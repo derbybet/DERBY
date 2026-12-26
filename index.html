@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#101b35">
   <meta name="description" content="DERBY؛ خانه فوتبال، خبرها، ویدئوها و نتایج مسابقات.">
   <title>DERBY | دربی</title>
-  <link rel="stylesheet" href="styles.css?v=video-feed-1">
-  <script defer src="app.js?v=rest-api-2"></script>
+  <link rel="stylesheet" href="styles.css?v=dedicated-pages-1">
+  <script defer src="app.js?v=dedicated-pages-1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -25,7 +25,7 @@
         <p class="eyebrow" data-fa="همه فوتبال، یک‌جا" data-en="ALL FOOTBALL. ONE PLACE.">همه فوتبال، یک‌جا</p>
         <h1 data-fa="ضربان فوتبال با دربی" data-en="Feel the game with DERBY">ضربان فوتبال با دربی</h1>
         <p class="hero-description" data-fa="خبرها، ویدئوها، نتایج و رقابت‌های فوتبال؛ با نگاهی تازه." data-en="News, videos, scores and football competitions — all in one place.">خبرها، ویدئوها، نتایج و رقابت‌های فوتبال؛ با نگاهی تازه.</p>
-        <a class="primary-button" href="#matches" data-fa="مشاهده مسابقات" data-en="Explore matches">مشاهده مسابقات</a>
+        <a class="primary-button" href="live.html" data-fa="مشاهده مسابقات" data-en="Explore matches">مشاهده مسابقات</a>
       </div>
       <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="football">⚽</div><span class="hero-word">DERBY</span></div>
     </section>
@@ -44,18 +44,18 @@
       </div>
     </section>
 
-    <section class="section two-column">
-      <article><div class="section-heading"><div><p class="eyebrow" data-fa="تازه‌ها" data-en="THE LATEST">تازه‌ها</p><h2 data-fa="اخبار فوتبال" data-en="Football news">اخبار فوتبال</h2></div></div><div class="public-article-list" id="publicArticles" aria-live="polite"><div class="empty-state compact"><strong data-fa="در حال دریافت خبرها…" data-en="Loading news…">در حال دریافت خبرها…</strong></div></div></article>
-      <article id="videos"><div class="section-heading"><div><p class="eyebrow" data-fa="تماشایی‌ها" data-en="WATCH">تماشایی‌ها</p><h2 data-fa="ویدئوها" data-en="Videos">ویدئوها</h2></div></div><div id="publicVideos" class="public-video-list" aria-live="polite"><div class="empty-state compact"><strong>در حال دریافت ویدئوها…</strong></div></div></article>
+    <section class="section" id="homeNews">
+      <div class="section-heading"><div><p class="eyebrow" data-fa="تازه‌ها" data-en="THE LATEST">تازه‌ها</p><h2 data-fa="آخرین اخبار فوتبال" data-en="Latest football news">آخرین اخبار فوتبال</h2></div><a class="article-read-more" href="news.html" data-fa="همه اخبار ←" data-en="All news →">همه اخبار ←</a></div>
+      <div class="public-article-list" id="publicArticles" aria-live="polite"><div class="empty-state compact"><strong data-fa="در حال دریافت خبرها…" data-en="Loading news…">در حال دریافت خبرها…</strong></div></div>
     </section>
   </main>
 
   <nav class="bottom-nav" aria-label="Main navigation">
-    <a class="active" href="#" data-fa="اخبار" data-en="News"><span>▤</span><small>اخبار</small></a>
-    <a href="#videos" data-fa="ویدئو" data-en="Videos"><span>▷</span><small>ویدئو</small></a>
-    <a href="#matches" data-fa="نتایج زنده" data-en="Live"><span>◉</span><small>نتایج زنده</small></a>
-    <a href="#competitions" data-fa="رقابت‌ها" data-en="Leagues"><span>♜</span><small>رقابت‌ها</small></a>
-    <a href="#profile" data-fa="پروفایل" data-en="Profile"><span>♙</span><small>پروفایل</small></a>
+    <a href="news.html" data-fa="اخبار" data-en="News"><span>▤</span><small>اخبار</small></a>
+    <a href="videos.html" data-fa="ویدئو" data-en="Videos"><span>▷</span><small>ویدئو</small></a>
+    <a href="live.html" data-fa="نتایج زنده" data-en="Live"><span>◉</span><small>نتایج زنده</small></a>
+    <a href="competitions.html" data-fa="رقابت‌ها" data-en="Leagues"><span>♜</span><small>رقابت‌ها</small></a>
+    <a href="profile.html" data-fa="پروفایل" data-en="Profile"><span>♙</span><small>پروفایل</small></a>
   </nav>
   <footer id="profile"><span class="brand-mark">D</span><span>DERBY</span><p data-fa="فوتبال، فراتر از ۹۰ دقیقه." data-en="Football is more than 90 minutes.">فوتبال، فراتر از ۹۰ دقیقه.</p></footer>
 </body>
