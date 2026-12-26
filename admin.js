@@ -1,79 +1,172 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-// These are public browser settings, not secret keys.
-// Replace them with the Project URL and publishable key from Supabase.
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const loginPanel = document.getElementById("loginPanel");
-const dashboardPanel = document.getElementById("dashboardPanel");
-const loginForm = document.getElementById("loginForm");
-const loginMessage = document.getElementById("loginMessage");
-const adminIdentity = document.getElementById("adminIdentity");
-const logoutButton = document.getElementById("logoutButton");
-
-let supabase = null;
+const $ = (id) => document.getElementById(id);
+const loginPanel = $("loginPanel");
+const dashboardPanel = $("dashboardPanel");
+const loginForm = $("loginForm");
+const loginMessage = $("loginMessage");
+const adminIdentity = $("adminIdentity");
+const articleForm = $("articleForm");
+const articleMessage = $("articleMessage");
+const articlesMessage = $("articlesMessage");
+const articleList = $("articleList");
+let currentRole = null;
 
 function showLogin(message = "") {
   loginPanel.classList.remove("hidden");
   dashboardPanel.classList.add("hidden");
   loginMessage.textContent = message;
 }
-
 function showDashboard(email, role) {
   loginPanel.classList.add("hidden");
   dashboardPanel.classList.remove("hidden");
   adminIdentity.textContent = email + " · " + (role === "super_admin" ? "مدیر اصلی" : "مدیر");
+  currentRole = role;
 }
-
-async function verifySession(session) {
-  if (!session?.user) {
-    showLogin();
+function escapeHtml(value = "") {
+  return String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function resetArticleForm() {
+  articleForm.reset();
+  articleForm.elements.id.value = "";
+  articleMessage.textContent = "";
+  articleForm.classList.remove("hidden");
+  $("titleFa").focus();
+}
+function closeArticleForm() {
+  articleForm.reset();
+  articleForm.elements.id.value = "";
+  articleForm.classList.add("hidden");
+  articleMessage.textContent = "";
+}
+function formPayload(status) {
+  const f = articleForm.elements;
+  return {
+    title_fa: f.title_fa.value.trim(),
+    summary_fa: f.summary_fa.value.trim(),
+    body_fa: f.body_fa.value.trim(),
+    title_en: f.title_en.value.trim(),
+    summary_en: f.summary_en.value.trim(),
+    body_en: f.body_en.value.trim(),
+    category: f.category.value.trim() || "عمومی",
+    image_url: f.image_url.value.trim(),
+    status,
+    published_at: status === "published" ? new Date().toISOString() : null
+  };
+}
+async function loadArticles() {
+  articlesMessage.textContent = "در حال دریافت خبرها…";
+  const { data, error } = await supabase.from("articles").select("*").order("created_at", { ascending: false });
+  if (error) {
+    articlesMessage.textContent = "دریافت خبرها ناموفق بود. اگر جدول اخبار را نساخته‌ای، ابتدا دستور SQL را اجرا کن. جزئیات: " + error.message;
+    articleList.innerHTML = "";
     return;
   }
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", session.user.id)
-    .single();
-
-  if (error || !profile || !["admin", "super_admin"].includes(profile.role)) {
-    await supabase.auth.signOut();
-    showLogin("این حساب دسترسی مدیریت DERBY را ندارد.");
+  articlesMessage.textContent = data.length ? data.length + " خبر ثبت شده است." : "هنوز خبری ثبت نشده است.";
+  if (!data.length) {
+    articleList.innerHTML = '<div class="empty-state">هنوز خبری نداری. روی «خبر جدید» بزن و اولین خبر DERBY را بنویس.</div>';
     return;
   }
-  showDashboard(session.user.email || "حساب مدیر", profile.role);
+  articleList.innerHTML = data.map((a) => `
+    <article class="article-row">
+      <div class="article-info">
+        <strong>${escapeHtml(a.title_fa)}</strong>
+        <span>${escapeHtml(a.category)} · ${new Date(a.created_at).toLocaleDateString("fa-IR")}</span>
+        <small class="article-status ${a.status === "published" ? "published" : "draft"}">${a.status === "published" ? "منتشرشده" : "پیش‌نویس"}</small>
+      </div>
+      <div class="article-actions">
+        <button class="secondary edit-article" data-id="${a.id}" type="button">ویرایش</button>
+        <button class="secondary delete-article" data-id="${a.id}" type="button">حذف</button>
+      </div>
+    </article>`).join("");
+  articleList.querySelectorAll(".edit-article").forEach((b) => b.addEventListener("click", () => editArticle(data.find((a) => a.id === b.dataset.id))));
+  articleList.querySelectorAll(".delete-article").forEach((b) => b.addEventListener("click", () => deleteArticle(b.dataset.id)));
 }
-
-if (SUPABASE_URL.startsWith("https://") && !SUPABASE_PUBLISHABLE_KEY.startsWith("YOUR_")) {
-  supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const { data } = await supabase.auth.getSession();
-  await verifySession(data.session);
-  supabase.auth.onAuthStateChange((_event, session) => {
-    queueMicrotask(() => verifySession(session));
-  });
-} else {
-  showLogin("برای فعال‌سازی ورود، نشانی پروژه و کلید عمومی Supabase باید تنظیم شود.");
+function editArticle(a) {
+  if (!a) return;
+  const f = articleForm.elements;
+  for (const key of ["id","title_fa","summary_fa","body_fa","title_en","summary_en","body_en","category","image_url"]) f[key].value = a[key] || "";
+  articleMessage.textContent = a.status === "published" ? "این خبر منتشر شده است؛ با ذخیره دوباره تغییرات آن اعمال می‌شود." : "این پیش‌نویس را ویرایش کن.";
+  articleForm.classList.remove("hidden");
+  articleForm.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function saveArticle(status) {
+  if (!articleForm.reportValidity()) return;
+  const payload = formPayload(status);
+  if (!payload.title_fa) return;
+  articleMessage.textContent = "در حال ذخیره…";
+  const id = articleForm.elements.id.value;
+  let result;
+  if (id) {
+    result = await supabase.from("articles").update(payload).eq("id", id).select().single();
+  } else {
+    result = await supabase.from("articles").insert({ ...payload, created_by: (await supabase.auth.getUser()).data.user?.id }).select().single();
+  }
+  if (result.error) {
+    articleMessage.textContent = "ذخیره انجام نشد: " + result.error.message;
+    return;
+  }
+  articleMessage.textContent = status === "published" ? "خبر منتشر شد." : "پیش‌نویس ذخیره شد.";
+  closeArticleForm();
+  await loadArticles();
+}
+async function deleteArticle(id) {
+  if (!confirm("این خبر برای همیشه حذف شود؟")) return;
+  const { error } = await supabase.from("articles").delete().eq("id", id);
+  if (error) {
+    articlesMessage.textContent = "حذف انجام نشد: " + error.message;
+    return;
+  }
+  await loadArticles();
 }
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!supabase) {
-    loginMessage.textContent = "تنظیمات اتصال Supabase هنوز وارد نشده است.";
-    return;
-  }
-  const email = new FormData(loginForm).get("email");
-  const password = new FormData(loginForm).get("password");
-  loginMessage.textContent = "در حال بررسی حساب...";
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  loginMessage.textContent = "در حال بررسی حساب…";
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: new FormData(loginForm).get("email"),
+    password: new FormData(loginForm).get("password")
+  });
   if (error) {
     loginMessage.textContent = "ورود انجام نشد؛ ایمیل و رمز عبور را بررسی کن.";
     return;
   }
   await verifySession(data.session);
 });
-
-logoutButton.addEventListener("click", async () => {
-  if (supabase) await supabase.auth.signOut();
+async function verifySession(session) {
+  if (!session?.user) {
+    currentRole = null;
+    showLogin();
+    return;
+  }
+  const { data: profile, error } = await supabase.from("profiles").select("role").eq("id", session.user.id).single();
+  if (error || !profile || !["admin","super_admin"].includes(profile.role)) {
+    await supabase.auth.signOut();
+    showLogin("این حساب دسترسی مدیریت DERBY را ندارد.");
+    return;
+  }
+  showDashboard(session.user.email || "حساب مدیر", profile.role);
+  await loadArticles();
+}
+supabase.auth.onAuthStateChange((_event, session) => {
+  queueMicrotask(() => verifySession(session));
+});
+$("logoutButton").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  closeArticleForm();
   showLogin("از حساب مدیریت خارج شدی.");
 });
+$("newArticleButton").addEventListener("click", resetArticleForm);
+$("cancelArticleButton").addEventListener("click", closeArticleForm);
+$("saveDraftButton").addEventListener("click", () => saveArticle("draft"));
+$("publishArticleButton").addEventListener("click", (event) => {
+  event.preventDefault();
+  saveArticle("published");
+});
+$("refreshArticlesButton").addEventListener("click", loadArticles);
+const { data: initialSession } = await supabase.auth.getSession();
+await verifySession(initialSession.session);
