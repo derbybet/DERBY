@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
   <link rel="stylesheet" href="admin.css">
-  <script type="module" src="admin.js?v=admin-pages-1"></script>
+  <script type="module" src="admin.js?v=admin-restore-2"></script>
 </head>
 <body>
-  <main class="admin-shell">
+  <main class="admin-shell" id="adminTop">
     <a class="brand" href="./"><span class="brand-mark">D</span><span>DERBY</span><small>ADMIN</small></a>
     <section class="panel" id="loginPanel">
       <p class="eyebrow">SECURE ACCESS</p>
@@ -31,12 +31,8 @@
       </div>
       <div class="status"><span class="status-dot"></span><span>ورود تأیید شد؛ سطح دسترسی از پایگاه داده بررسی شده است.</span></div>
 
-      <nav class="admin-home-grid" id="adminHome" aria-label="بخش‌های مدیریت">
-        <a class="admin-nav-card" href="?section=news"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
-        <a class="admin-nav-card" href="?section=comments"><span>💬</span><strong>مدیریت نظرات</strong><small>بررسی، تأیید و رد نظرات</small></a>
-      </nav>
-      <section class="news-manager admin-subpage hidden" id="newsManager">
-        <a class="back-to-admin" href="admin.html">← بازگشت به پنل مدیریت</a>
+      <section class="news-manager" id="newsManager">
+        <a class="back-to-admin" href="#adminTop">↑ بازگشت به بالای پنل</a>
         <div class="section-head">
           <div><p class="eyebrow">CONTENT STUDIO</p><h2>مدیریت اخبار</h2><p class="muted">خبر را بنویس، پیش‌نویس ذخیره کن یا منتشر کن.</p></div>
           <button class="primary new-article" id="newArticleButton" type="button">＋ خبر جدید</button>
@@ -61,7 +57,7 @@
         <p class="message" id="articlesMessage" role="status" aria-live="polite"></p>
         <div class="article-list" id="articleList"><p class="muted">برای دریافت خبرها کمی صبر کن…</p></div>
       </section>
-      <section class="comments-manager admin-subpage hidden" id="commentsManager">
+      <section class="comments-manager" id="commentsManager">
         <a class="back-to-admin" href="admin.html">← بازگشت به پنل مدیریت</a>
         <div class="section-head"><div><p class="eyebrow">COMMUNITY</p><h2>مدیریت نظرات</h2><p class="muted">نظرهای در انتظار بررسی را تأیید یا رد کن.</p></div><button class="secondary" id="refreshCommentsButton" type="button">به‌روزرسانی</button></div>
         <p class="message" id="commentsAdminMessage" role="status"></p>
