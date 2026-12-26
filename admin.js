@@ -30,6 +30,19 @@ function showDashboard(email, role) {
   dashboardPanel.classList.remove("hidden");
   adminIdentity.textContent = email + " · " + (role === "super_admin" ? "مدیر اصلی" : "مدیر");
   currentRole = role;
+  applyAdminPage();
+}
+function applyAdminPage() {
+  const section = new URLSearchParams(window.location.search).get("section");
+  const home = $("adminHome");
+  const news = $("newsManager");
+  const comments = $("commentsManager");
+  if (!home || !news || !comments) return;
+  home.classList.toggle("hidden", section === "news" || section === "comments");
+  news.classList.toggle("hidden", section !== "news");
+  comments.classList.toggle("hidden", section !== "comments");
+  if (section === "news") loadArticles();
+  if (section === "comments") loadPendingComments();
 }
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -243,7 +256,7 @@ async function verifySession(session) {
     return;
   }
   showDashboard(session.user.email || "حساب مدیر", profile.role);
-  await loadArticles();
+  applyAdminPage();
 }
 supabase.auth.onAuthStateChange((_event, session) => {
   queueMicrotask(() => verifySession(session));
