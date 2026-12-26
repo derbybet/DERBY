@@ -23,6 +23,22 @@
   }catch(e){}
   return '<a class="video-external-link" href="'+esc(url)+'" target="_blank" rel="noopener">تماشای ویدئو در منبع</a>';
  }
+
+ async function loadPosters(){
+  const track=document.getElementById("matchPosterTrack"),dots=document.getElementById("posterDots");if(!track)return;
+  try{
+   const url=SUPABASE_URL+"/rest/v1/match_posters?select=id,home_team,away_team,competition,match_date,caption,image_url,display_order&status=eq.published&order=display_order.asc&limit=12";
+   const r=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+   if(!r.ok)throw new Error("تعذر دریافت پوسترها");
+   const data=await r.json();
+   if(!data.length){track.innerHTML='<div class="poster-loading">پوستر بازی‌های هفته به‌زودی اینجا قرار می‌گیرد.</div>';dots.innerHTML="";return;}
+   track.innerHTML=data.map(p=>'<article class="match-poster-slide"><img src="'+esc(p.image_url)+'" alt="'+esc(p.home_team+' مقابل '+p.away_team)+'" loading="lazy"><div class="match-poster-overlay"><span>'+esc(p.competition||"مسابقات فوتبال")+'</span><h2>'+esc(p.home_team)+' <i>VS</i> '+esc(p.away_team)+'</h2><strong>'+esc(p.match_date||"")+'</strong>'+(p.caption?'<p>'+esc(p.caption)+'</p>':"")+'</div></article>').join("");
+   dots.innerHTML=data.map((_,i)=>'<button type="button" aria-label="پوستر '+(i+1)+'" class="'+(i===0?"active":"")+'"></button>').join("");
+   const slides=[...track.children],buttons=[...dots.children];
+   buttons.forEach((b,i)=>b.addEventListener("click",()=>slides[i].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"})));
+   let ticking=false;track.addEventListener("scroll",()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let best=0,dist=Infinity;slides.forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-center);if(d<dist){dist=d;best=i;}});buttons.forEach((b,i)=>b.classList.toggle("active",i===best));ticking=false;});},{passive:true});
+  }catch(e){track.innerHTML='<div class="poster-loading">پوسترها فعلاً بارگذاری نشدند.</div>';}
+ }
  async function load(){
   const page=document.body.dataset.page;
   try{
@@ -41,5 +57,6 @@
    }
   }catch(e){host.innerHTML='<div class="empty-state"><strong>'+esc(e.message||"دریافت اطلاعات ناموفق بود.")+'</strong></div>';}
  }
+ if(document.body.dataset.page==="news")loadPosters();
  load();
 })();
