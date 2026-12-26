@@ -14,6 +14,10 @@ const articleForm = $("articleForm");
 const articleMessage = $("articleMessage");
 const articlesMessage = $("articlesMessage");
 const articleList = $("articleList");
+const imageFile = $("imageFile");
+const imagePreview = $("imagePreview");
+const imageUrlField = $("imageUrl");
+let selectedImageFile = null;
 let currentRole = null;
 
 function showLogin(message = "") {
@@ -32,6 +36,9 @@ function escapeHtml(value = "") {
 }
 function resetArticleForm() {
   articleForm.reset();
+  selectedImageFile = null;
+  imagePreview.src = "";
+  imagePreview.classList.add("hidden");
   articleForm.elements.id.value = "";
   articleMessage.textContent = "";
   articleForm.classList.remove("hidden");
@@ -53,7 +60,7 @@ function formPayload(status) {
     summary_en: f.summary_en.value.trim(),
     body_en: f.body_en.value.trim(),
     category: f.category.value.trim() || "عمومی",
-    image_url: f.image_url.value.trim(),
+    image_url: imageUrlField.value.trim(),
     status,
     published_at: status === "published" ? new Date().toISOString() : null
   };
@@ -89,13 +96,26 @@ async function loadArticles() {
 function editArticle(a) {
   if (!a) return;
   const f = articleForm.elements;
-  for (const key of ["id","title_fa","summary_fa","body_fa","title_en","summary_en","body_en","category","image_url"]) f[key].value = a[key] || "";
+  for (const key of ["id","title_fa","summary_fa","body_fa","title_en","summary_en","body_en","category"]) f[key].value = a[key] || "";
+  imageUrlField.value = a.image_url || "";
+  selectedImageFile = null;
+  if (a.image_url) { imagePreview.src = a.image_url; imagePreview.classList.remove("hidden"); }
+  else { imagePreview.src = ""; imagePreview.classList.add("hidden"); }
   articleMessage.textContent = a.status === "published" ? "این خبر منتشر شده است؛ با ذخیره دوباره تغییرات آن اعمال می‌شود." : "این پیش‌نویس را ویرایش کن.";
   articleForm.classList.remove("hidden");
   articleForm.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 async function saveArticle(status) {
   if (!articleForm.reportValidity()) return;
+  articleMessage.textContent = "در حال آماده‌سازی عکس و ذخیره خبر…";
+  if (selectedImageFile) {
+    if (selectedImageFile.size > 5 * 1024 * 1024) { articleMessage.textContent = "حجم عکس باید کمتر از ۵ مگابایت باشد."; return; }
+    const ext = (selectedImageFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+    const path = `articles/${crypto.randomUUID()}.${ext}`;
+    const { error: uploadError } = await supabase.storage.from("news-images").upload(path, selectedImageFile, { cacheControl: "3600", upsert: false, contentType: selectedImageFile.type });
+    if (uploadError) { articleMessage.textContent = "آپلود عکس انجام نشد: " + uploadError.message + "؛ تنظیمات فضای ذخیره عکس را بررسی کن."; return; }
+    imageUrlField.value = supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;
+  }
   const payload = formPayload(status);
   if (!payload.title_fa) return;
   articleMessage.textContent = "در حال ذخیره…";
@@ -123,6 +143,19 @@ async function deleteArticle(id) {
   }
   await loadArticles();
 }
+
+imageFile.addEventListener("change", () => {
+  selectedImageFile = imageFile.files?.[0] || null;
+  if (!selectedImageFile) return;
+  if (!selectedImageFile.type.startsWith("image/")) {
+    selectedImageFile = null;
+    imageFile.value = "";
+    articleMessage.textContent = "لطفاً یک فایل تصویری انتخاب کن.";
+    return;
+  }
+  imagePreview.src = URL.createObjectURL(selectedImageFile);
+  imagePreview.classList.remove("hidden");
+});
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
