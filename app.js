@@ -33,7 +33,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   dialog.querySelector(".article-dialog-content").innerHTML=image+
    '<span class="public-article-meta">'+esc(a.category)+(date?" · "+esc(date):"")+'</span>'+
    '<h2>'+esc(title)+'</h2>'+(summary?'<p class="article-dialog-summary">'+esc(summary)+'</p>':"")+
-   '<div class="article-dialog-body">'+esc(body||summary||"").replace(/\n/g,"<br>")+'</div>';
+   '<div class="article-dialog-body">'+renderArticleBody(body||summary||"")+'</div>';
   dialog.querySelector(".article-dialog-content").dir=language==="fa"?"rtl":"ltr";
   if(!dialog.open)dialog.showModal();
  }
