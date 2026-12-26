@@ -22,6 +22,17 @@
     <div id="articlePageContent" class="article-page-content">
       <div class="empty-state"><strong>در حال بارگذاری خبر…</strong></div>
     </div>
+    <section class="comments-section" id="commentsSection">
+      <h2 id="commentsHeading">نظرات کاربران</h2>
+      <p class="comments-note" id="commentsNote">برای ثبت نظر باید وارد حساب کاربری شوی. نظرها پس از تأیید مدیر نمایش داده می‌شوند.</p>
+      <div id="commentsList" class="comments-list"><p>در حال دریافت نظرات…</p></div>
+      <form id="commentForm" class="comment-form">
+        <label for="commentBody" id="commentLabel">نظر شما</label>
+        <textarea id="commentBody" rows="4" maxlength="2000" minlength="2" required placeholder="دیدگاهت را بنویس…"></textarea>
+        <button class="primary-button" type="submit" id="sendCommentButton">ارسال نظر</button>
+        <p id="commentMessage" role="status" aria-live="polite"></p>
+      </form>
+    </section>
   </main>
   <footer class="footer"><span>DERBY</span><span>همه فوتبال، یک‌جا</span></footer>
 </body>
