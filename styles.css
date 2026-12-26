@@ -222,3 +222,24 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
 .category-page-main .public-video-player iframe,.category-page-main .public-video-player video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
 .category-page-main .public-video-card{background:var(--surface)}
 @media(max-width:600px){.category-page-main{width:calc(100% - 20px);margin-top:16px}.category-page-heading{padding:20px}.category-page-heading h1{font-size:27px}}
+
+
+/* Swipeable match-week poster carousel */
+.match-poster-slider{width:min(760px,calc(100% - 32px));margin:24px auto 30px}
+.poster-slider-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:12px}
+.poster-slider-head strong{font-size:17px}.poster-slider-head span{font-size:11px;color:var(--muted)}
+.match-poster-track{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0 8px;direction:rtl}
+.match-poster-track::-webkit-scrollbar{display:none}
+.match-poster-slide{position:relative;flex:0 0 min(100%,520px);height:390px;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:#172746;scroll-snap-align:center}
+.match-poster-slide img{width:100%;height:100%;display:block;object-fit:cover}
+.match-poster-overlay{position:absolute;inset:auto 0 0;padding:62px 22px 22px;background:linear-gradient(transparent,rgba(5,10,25,.94));color:#fff;text-align:center}
+.match-poster-overlay>span{font-size:12px;color:#ff8795;font-weight:800}
+.match-poster-overlay h2{font-size:clamp(22px,4vw,34px);line-height:1.6;margin:7px 0}
+.match-poster-overlay h2 i{font-style:normal;color:#ff6176;font-size:.75em;margin:0 8px}
+.match-poster-overlay strong{font-size:14px}
+.match-poster-overlay p{font-size:12px;margin:6px 0 0;color:#e3e9f5}
+.poster-loading{width:100%;min-height:180px;display:grid;place-items:center;text-align:center;padding:24px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);background:var(--surface)}
+.poster-dots{display:flex;justify-content:center;gap:7px;margin-top:8px}
+.poster-dots button{width:7px;height:7px;padding:0;border-radius:20px;background:#64748b}
+.poster-dots button.active{width:22px;background:var(--red)}
+@media(max-width:600px){.match-poster-slider{width:calc(100% - 24px);margin:18px auto 24px}.match-poster-slide{flex-basis:86%;height:350px;border-radius:18px}.poster-slider-head strong{font-size:15px}}
