@@ -143,6 +143,7 @@ async function deleteArticle(id) {
     return;
   }
   await loadArticles();
+  await loadPendingComments();
 }
 
 imageFile.addEventListener("change", () => {
