@@ -2,7 +2,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 (() => {
  const supabase=createClient("https://mnhrljqoejijuiuhiwni.supabase.co","sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi");
  const languageButton=document.getElementById("languageToggle"),themeButton=document.getElementById("themeToggle"),news=document.getElementById("publicArticles");
- let language="fa",articles=[],dialog=null;
+ let language="fa",articles=[],dialog=null,videos=[];
  const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function renderArticleBody(value) {
  const text=String(value||"");
@@ -51,6 +51,28 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     '<span class="article-read-more">'+(language==="fa"?"ادامه خبر ←":"Read full story →")+'</span></div></a>';
   }).join("");
  }
+
+ function videoEmbed(url){
+  try{
+   const u=new URL(url);
+   if(u.hostname==="youtu.be"){const id=u.pathname.slice(1).split("/")[0];return id?'<iframe src="https://www.youtube-nocookie.com/embed/'+esc(id)+'" title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>':"";}
+   if(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname)){const id=u.searchParams.get("v")||u.pathname.match(/\\/(?:embed|shorts)\\/([^/?]+)/)?.[1];return id?'<iframe src="https://www.youtube-nocookie.com/embed/'+esc(id)+'" title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>':"";}
+   if(["vimeo.com","www.vimeo.com","player.vimeo.com"].includes(u.hostname)){const id=u.pathname.split("/").filter(Boolean).pop();return /^\\d+$/.test(id||"")?'<iframe src="https://player.vimeo.com/video/'+esc(id)+'" title="Video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>':"";}
+   if(u.protocol==="https:"&&/\\.(mp4|webm|mov)(?:$|\\?)/i.test(u.pathname+u.search))return '<video controls playsinline preload="metadata" src="'+esc(u.href)+'"></video>';
+  }catch(e){}
+  return '<a class="video-external-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(language==="fa"?"تماشای ویدئو در سایت منبع":"Watch on source site")+'</a>';
+ }
+ function renderVideos(){
+  const host=document.getElementById("publicVideos");if(!host)return;
+  if(!videos.length){host.innerHTML='<div class="empty-state compact"><strong>'+(language==="fa"?"هنوز ویدئویی منتشر نشده":"No videos published yet")+'</strong><p>'+(language==="fa"?"ویدئوهای منتشرشده اینجا نمایش داده می‌شوند.":"Published videos will appear here.")+'</p></div>';return;}
+  host.innerHTML=videos.map(v=>'<article class="public-video-card">'+(v.cover_url?'<img class="public-video-cover" src="'+esc(v.cover_url)+'" alt="" loading="lazy">':"")+'<div class="public-video-copy"><span class="public-article-meta">'+esc(v.category||"")+'</span><h3>'+esc(v.title_fa)+'</h3>'+(v.description_fa?'<p>'+esc(v.description_fa)+'</p>':"")+'<div class="public-video-player">'+videoEmbed(v.video_url)+'</div></div></article>').join("");
+ }
+ async function loadVideos(){
+  const host=document.getElementById("publicVideos");if(!host)return;
+  const {data,error}=await supabase.from("videos").select("id,title_fa,description_fa,category,video_url,cover_url,source_type,created_at").eq("status","published").order("created_at",{ascending:false}).limit(12);
+  if(error){host.innerHTML='<div class="empty-state compact">'+esc(error.message)+'</div>';return;}
+  videos=data||[];renderVideos();
+ }
  async function load(){
   if(!news)return;
   const {data,error}=await supabase.from("articles").select("id,title_fa,summary_fa,body_fa,title_en,summary_en,body_en,category,image_url,published_at").eq("status","published").order("published_at",{ascending:false}).limit(12);
@@ -65,5 +87,5 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
  }
  languageButton?.addEventListener("click",()=>setLanguage(language==="fa"?"en":"fa"));
  themeButton?.addEventListener("click",()=>{const light=document.body.classList.toggle("light");themeButton.textContent=light?"☀":"☾";});
- load();
+ load();loadVideos();
 })();
