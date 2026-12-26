@@ -46,7 +46,7 @@
             <div><label for="titleEn">English title</label><input id="titleEn" name="title_en" maxlength="180" dir="ltr" placeholder="News title"></div>
             <div><label for="summaryEn">English summary</label><textarea id="summaryEn" name="summary_en" rows="2" dir="ltr" placeholder="Short summary"></textarea></div>
             <div class="wide"><label for="bodyEn">English article</label><textarea id="bodyEn" name="body_en" rows="4" dir="ltr" placeholder="Full article (optional)"></textarea></div>
-            <div class="wide"><label for="imageUrl">لینک تصویر خبر (اختیاری)</label><input id="imageUrl" name="image_url" type="url" dir="ltr" placeholder="https://..."></div>
+            <div class="wide image-upload-field"><label for="imageFile">تصویر خبر (اختیاری)</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">از گالری گوشی عکس انتخاب کن؛ حداکثر حجم ۵ مگابایت.</small><img id="imagePreview" class="image-preview hidden" alt="پیش‌نمایش تصویر خبر"><input id="imageUrl" name="image_url" type="hidden"></div>
           </div>
           <p class="message" id="articleMessage" role="status" aria-live="polite"></p>
           <div class="form-actions"><button class="secondary" id="cancelArticleButton" type="button">انصراف</button><button class="secondary" id="saveDraftButton" type="button">ذخیره پیش‌نویس</button><button class="primary" id="publishArticleButton" type="submit">انتشار خبر</button></div>
