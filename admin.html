@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
   <link rel="stylesheet" href="admin.css">
-  <script type="module" src="admin.js?v=video-manager-1"></script>
+  <script type="module" src="admin.js?v=video-manager-2"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -76,7 +76,7 @@
 <div><label for="videoTitle">عنوان فارسی *</label><input id="videoTitle" required maxlength="180" placeholder="مثلاً خلاصه بازی"></div>
 <div><label for="videoCategory">دسته‌بندی</label><select id="videoCategory"><option>گل‌ها</option><option>خلاصه مسابقات</option><option>صحنه‌های حساس</option><option>مصاحبه</option><option>مستند</option><option>سایر</option></select></div>
 <div class="wide"><label for="videoDescription">توضیحات</label><textarea id="videoDescription" rows="3" maxlength="1000" placeholder="توضیح کوتاه درباره ویدئو"></textarea></div>
-<div class="wide"><label for="videoFile">آپلود فایل از گوشی (حداکثر ۱۰۰ مگابایت)</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime"><small class="muted">از گالری یا فایل‌های گوشی انتخاب کن.</small></div>
+<div class="wide"><label for="videoFile">آپلود فایل از گوشی (حداکثر ۵۰ مگابایت)</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime"><small class="muted">از گالری یا فایل‌های گوشی انتخاب کن.</small></div>
 <div class="wide"><label for="videoUrl">یا لینک ویدئو از سایت</label><input id="videoUrl" type="url" dir="ltr" placeholder="https://..."><small class="muted">لینک مستقیم یا لینک قابل‌نمایش YouTube و Vimeo؛ فقط محتوایی که اجازه انتشارش را داری.</small></div>
 <div class="wide"><label for="videoCover">تصویر کاور (اختیاری)</label><input id="videoCover" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">حداکثر ۵ مگابایت.</small><img id="videoCoverPreview" class="image-preview hidden" alt="پیش‌نمایش کاور"></div>
 </div><p class="message" id="videoMessage" role="status" aria-live="polite"></p><div class="form-actions"><button class="primary" type="submit" id="saveVideoButton">ثبت و انتشار ویدئو</button></div></form>
