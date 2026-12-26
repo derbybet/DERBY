@@ -122,3 +122,31 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
     max-height: 88px;
   }
 }
+
+
+/* Larger homepage news thumbnails */
+#publicArticles .public-article-card {
+  grid-template-columns: 156px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 142px;
+}
+#publicArticles .public-article-card .public-article-image {
+  width: 156px;
+  height: 124px;
+  min-height: 124px;
+  max-height: 124px;
+  border-radius: 12px;
+}
+@media (max-width: 480px) {
+  #publicArticles .public-article-card {
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 12px;
+    min-height: 116px;
+  }
+  #publicArticles .public-article-card .public-article-image {
+    width: 124px;
+    height: 104px;
+    min-height: 104px;
+    max-height: 104px;
+  }
+}
