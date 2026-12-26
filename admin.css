@@ -29,3 +29,13 @@ textarea:focus{outline:2px solid #2764e888;border-color:var(--blue)}
 .pending-comment p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .pending-comment small{color:var(--muted);font-size:11px}
 @media(max-width:600px){.comments-manager{padding:14px}.pending-comment{flex-direction:column}.pending-comment .article-actions{width:100%}}
+
+
+/* Admin section navigation */
+.admin-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.admin-nav-card{display:flex;flex-direction:column;gap:7px;min-height:145px;padding:20px;text-decoration:none;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;transition:border-color .2s,transform .2s}
+.admin-nav-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.admin-nav-card span{font-size:27px}.admin-nav-card strong{font-size:16px}.admin-nav-card small{font-size:12px;color:var(--muted)}
+.back-to-admin{display:inline-flex;align-items:center;margin-bottom:18px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:#263858;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.back-to-admin:hover{background:#31507f}
+@media(max-width:480px){.admin-home-grid{grid-template-columns:1fr}.admin-nav-card{min-height:115px;padding:16px}}
