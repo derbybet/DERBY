@@ -22,3 +22,10 @@ textarea:focus{outline:2px solid #2764e888;border-color:var(--blue)}
 .inline-image-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
 .inline-image-tools .muted{margin:0;font-size:11px}
 .inline-image-tools button{font-size:12px;padding:8px 12px}
+
+.comments-manager{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#101b33}
+.pending-comments-list{display:grid;gap:10px}
+.pending-comment{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#15233f}
+.pending-comment p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pending-comment small{color:var(--muted);font-size:11px}
+@media(max-width:600px){.comments-manager{padding:14px}.pending-comment{flex-direction:column}.pending-comment .article-actions{width:100%}}
