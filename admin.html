@@ -42,10 +42,11 @@
             <div><label for="titleFa">عنوان فارسی *</label><input id="titleFa" name="title_fa" required maxlength="180" placeholder="عنوان خبر"></div>
             <div><label for="category">دسته‌بندی</label><input id="category" name="category" maxlength="60" placeholder="مثلاً لیگ برتر"></div>
             <div class="wide"><label for="summaryFa">خلاصه فارسی</label><textarea id="summaryFa" name="summary_fa" rows="2" maxlength="400" placeholder="خلاصه کوتاه خبر"></textarea></div>
-            <div class="wide"><label for="bodyFa">متن کامل فارسی</label><textarea id="bodyFa" name="body_fa" rows="6" placeholder="متن کامل خبر"></textarea></div>
+            <div class="wide"><label for="bodyFa">متن کامل فارسی</label><textarea id="bodyFa" name="body_fa" rows="8" placeholder="متن کامل خبر را اینجا بنویس…"></textarea><div class="inline-image-tools"><button class="secondary" id="insertBodyImage" type="button">＋ افزودن عکس داخل متن فارسی</button><small class="muted">عکس در محل نشانگر نوشتن قرار می‌گیرد و می‌توانی بعدش متن را ادامه بدهی.</small></div></div>
             <div><label for="titleEn">English title</label><input id="titleEn" name="title_en" maxlength="180" dir="ltr" placeholder="News title"></div>
             <div><label for="summaryEn">English summary</label><textarea id="summaryEn" name="summary_en" rows="2" dir="ltr" placeholder="Short summary"></textarea></div>
-            <div class="wide"><label for="bodyEn">English article</label><textarea id="bodyEn" name="body_en" rows="4" dir="ltr" placeholder="Full article (optional)"></textarea></div>
+            <div class="wide"><label for="bodyEn">English article</label><textarea id="bodyEn" name="body_en" rows="6" dir="ltr" placeholder="Write the full article here…"></textarea><div class="inline-image-tools"><button class="secondary" id="insertBodyImageEn" type="button">＋ Insert image in English article</button></div></div>
+            <input id="bodyImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
             <div class="wide image-upload-field"><label for="imageFile">تصویر خبر (اختیاری)</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">از گالری گوشی عکس انتخاب کن؛ حداکثر حجم ۵ مگابایت.</small><img id="imagePreview" class="image-preview hidden" alt="پیش‌نمایش تصویر خبر"><input id="imageUrl" name="image_url" type="hidden"></div>
           </div>
           <p class="message" id="articleMessage" role="status" aria-live="polite"></p>
