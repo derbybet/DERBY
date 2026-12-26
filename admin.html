@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
   <link rel="stylesheet" href="admin.css">
-  <script type="module" src="admin.js?v=video-manager-2"></script>
+  <script type="module" src="admin.js?v=video-manager-2"></script><script type="module" src="poster-admin.js?v=1"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -36,7 +36,7 @@
         <nav class="admin-home-grid">
           <a class="admin-nav-card" href="#newsManager"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
           <a class="admin-nav-card" href="#videoManager"><span>🎬</span><strong>مدیریت ویدئو</strong><small>آپلود از گوشی یا افزودن لینک سایت</small></a>
-          <div class="admin-nav-card is-coming"><span>⚽</span><strong>مدیریت مسابقات</strong><small>به‌زودی</small></div>
+          <a class="admin-nav-card" href="#posterManager"><span>🖼️</span><strong>پوستر بازی‌ها</strong><small>آپلود پوستر یا ساخت خودکار</small></a>
           <div class="admin-nav-card is-coming"><span>👥</span><strong>مدیریت کاربران</strong><small>به‌زودی</small></div>
           <div class="admin-nav-card is-coming"><span>📊</span><strong>آمار و گزارش‌ها</strong><small>به‌زودی</small></div>
           <div class="admin-nav-card is-coming"><span>🏆</span><strong>پیش‌بینی‌ها و جوایز</strong><small>به‌زودی</small></div>
@@ -82,7 +82,9 @@
 </div><p class="message" id="videoMessage" role="status" aria-live="polite"></p><div class="form-actions"><button class="primary" type="submit" id="saveVideoButton">ثبت و انتشار ویدئو</button></div></form>
 <div class="article-toolbar"><strong>ویدئوهای ثبت‌شده</strong></div><p class="message" id="videosMessage" role="status" aria-live="polite"></p><div class="article-list" id="videoList"><p class="muted">ویدئوها پس از آماده‌سازی فضای ذخیره‌سازی نمایش داده می‌شوند.</p></div>
 </section>
-      <section class="comments-manager" id="commentsManager">
+      
+<section class="news-manager" id="posterManager"><a class="back-to-admin" href="#adminTop">↑ بازگشت به بالای پنل</a><div class="section-head"><div><p class="eyebrow">MATCH POSTER STUDIO</p><h2>پوستر بازی‌های هفته</h2><p class="muted">پوستر آماده آپلود کن یا با اطلاعات مسابقه پوستر بساز.</p></div></div><form id="posterForm"><div class="form-grid"><div class="wide"><label>روش پوستر</label><select id="posterMode"><option value="upload">آپلود پوستر آماده از گوشی</option><option value="generate">ساخت خودکار پوستر از اطلاعات بازی</option></select></div><div class="wide" id="posterUploadBox"><label for="posterImage">انتخاب پوستر از گالری گوشی</label><input id="posterImage" type="file" accept="image/png,image/jpeg,image/webp"><img id="posterPreview" class="image-preview hidden" alt="پیش‌نمایش پوستر"></div><div><label for="posterHomeTeam">نام تیم میزبان *</label><input id="posterHomeTeam" required maxlength="70" placeholder="مثلاً پرسپولیس"></div><div><label for="posterAwayTeam">نام تیم مهمان *</label><input id="posterAwayTeam" required maxlength="70" placeholder="مثلاً استقلال"></div><div><label for="posterCompetition">نام لیگ یا رقابت</label><input id="posterCompetition" maxlength="100" placeholder="مثلاً هفته بیست‌وپنجم لیگ برتر"></div><div><label for="posterDate">تاریخ و ساعت بازی</label><input id="posterDate" maxlength="100" placeholder="مثلاً جمعه ۱۸:۳۰"></div><div class="wide"><label for="posterCaption">توضیح کوتاه (اختیاری)</label><input id="posterCaption" maxlength="180" placeholder="شهرآورد حساس این هفته"></div><div><label for="posterOrder">ترتیب نمایش</label><input id="posterOrder" type="number" value="0"></div><div><label for="posterStatus">وضعیت</label><select id="posterStatus"><option value="published">نمایش در سایت</option><option value="draft">پیش‌نویس</option></select></div></div><p class="message" id="posterMessage" role="status"></p><div class="form-actions"><button class="primary" type="submit">ذخیره پوستر</button><button class="secondary" id="refreshPosters" type="button">به‌روزرسانی فهرست</button></div></form><div class="article-toolbar"><strong>پوسترهای ثبت‌شده</strong></div><div id="posterList" class="article-list"></div></section>
+<section class="comments-manager" id="commentsManager">
         <a class="back-to-admin" href="#adminTop">↑ بازگشت به منوی پنل</a>
         <div class="section-head"><div><p class="eyebrow">COMMUNITY</p><h2>مدیریت نظرات</h2><p class="muted">نظرهای در انتظار بررسی را تأیید یا رد کن.</p></div><button class="secondary" id="refreshCommentsButton" type="button">به‌روزرسانی</button></div>
         <p class="message" id="commentsAdminMessage" role="status"></p>
