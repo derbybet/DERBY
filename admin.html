@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
   <link rel="stylesheet" href="admin.css">
-  <script type="module" src="admin.js?v=admin-restore-2"></script>
+  <script type="module" src="admin.js?v=admin-menu-cards-1"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -31,6 +31,18 @@
       </div>
       <div class="status"><span class="status-dot"></span><span>ورود تأیید شد؛ سطح دسترسی از پایگاه داده بررسی شده است.</span></div>
 
+      <section class="admin-menu" aria-label="بخش‌های مدیریت">
+        <div class="section-head"><div><p class="eyebrow">MANAGEMENT MENU</p><h2>بخش‌های پنل مدیریت</h2><p class="muted">برای ورود به هر بخش، کادر مربوط را انتخاب کن.</p></div></div>
+        <nav class="admin-home-grid">
+          <a class="admin-nav-card" href="#newsManager"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
+          <div class="admin-nav-card is-coming"><span>🎬</span><strong>مدیریت ویدئو</strong><small>به‌زودی</small></div>
+          <div class="admin-nav-card is-coming"><span>⚽</span><strong>مدیریت مسابقات</strong><small>به‌زودی</small></div>
+          <div class="admin-nav-card is-coming"><span>👥</span><strong>مدیریت کاربران</strong><small>به‌زودی</small></div>
+          <div class="admin-nav-card is-coming"><span>📊</span><strong>آمار و گزارش‌ها</strong><small>به‌زودی</small></div>
+          <div class="admin-nav-card is-coming"><span>🏆</span><strong>پیش‌بینی‌ها و جوایز</strong><small>به‌زودی</small></div>
+          <a class="admin-nav-card" href="#commentsManager"><span>💬</span><strong>مدیریت نظرات</strong><small>بررسی، تأیید و رد نظرات</small></a>
+        </nav>
+      </section>
       <section class="news-manager" id="newsManager">
         <a class="back-to-admin" href="#adminTop">↑ بازگشت به بالای پنل</a>
         <div class="section-head">
@@ -58,7 +70,7 @@
         <div class="article-list" id="articleList"><p class="muted">برای دریافت خبرها کمی صبر کن…</p></div>
       </section>
       <section class="comments-manager" id="commentsManager">
-        <a class="back-to-admin" href="admin.html">← بازگشت به پنل مدیریت</a>
+        <a class="back-to-admin" href="#adminTop">↑ بازگشت به منوی پنل</a>
         <div class="section-head"><div><p class="eyebrow">COMMUNITY</p><h2>مدیریت نظرات</h2><p class="muted">نظرهای در انتظار بررسی را تأیید یا رد کن.</p></div><button class="secondary" id="refreshCommentsButton" type="button">به‌روزرسانی</button></div>
         <p class="message" id="commentsAdminMessage" role="status"></p>
         <div id="pendingCommentsList" class="pending-comments-list"><p class="muted">در حال دریافت نظرات…</p></div>
