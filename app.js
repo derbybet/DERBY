@@ -69,9 +69,15 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
  }
  async function loadVideos(){
   const host=document.getElementById("publicVideos");if(!host)return;
-  const {data,error}=await supabase.from("videos").select("id,title_fa,description_fa,category,video_url,cover_url,source_type,created_at").eq("status","published").order("created_at",{ascending:false}).limit(12);
-  if(error){host.innerHTML='<div class="empty-state compact">'+esc(error.message)+'</div>';return;}
-  videos=data||[];renderVideos();
+  host.innerHTML='<div class="empty-state compact">'+(language==="fa"?"در حال دریافت ویدئوها…":"Loading videos…")+'</div>';
+  try{
+   const request=supabase.from("videos").select("id,title_fa,description_fa,category,video_url,cover_url,source_type,created_at").eq("status","published").order("created_at",{ascending:false}).limit(12);
+   const result=await Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error("اتصال به سرور ویدئوها بیش از حد طول کشید. صفحه را دوباره بارگذاری کن.")),12000))]);
+   if(result.error){host.innerHTML='<div class="empty-state compact">'+esc(result.error.message)+'</div>';return;}
+   videos=result.data||[];renderVideos();
+  }catch(error){
+   host.innerHTML='<div class="empty-state compact">'+esc(error.message||"دریافت ویدئوها ناموفق بود.")+'</div>';
+  }
  }
  async function load(){
   if(!news)return;
