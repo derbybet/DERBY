@@ -30,15 +30,32 @@
         <button class="secondary" id="logoutButton" type="button">خروج</button>
       </div>
       <div class="status"><span class="status-dot"></span><span>ورود تأیید شد؛ سطح دسترسی از پایگاه داده بررسی شده است.</span></div>
-      <div class="tiles">
-        <article class="tile"><span>📰</span><h2>اخبار</h2><p>مدیریت و انتشار خبرها</p><small>در مرحله بعد فعال می‌شود</small></article>
-        <article class="tile"><span>🎬</span><h2>ویدئوها</h2><p>مدیریت محتوای ویدئویی</p><small>در مرحله بعد فعال می‌شود</small></article>
-        <article class="tile"><span>⚽</span><h2>مسابقات</h2><p>لیگ‌ها و نتایج</p><small>پس از اتصال منبع داده</small></article>
-        <article class="tile"><span>👥</span><h2>کاربران و مدیران</h2><p>نقش‌ها و دسترسی‌ها</p><small>در مرحله بعد فعال می‌شود</small></article>
-        <article class="tile"><span>📊</span><h2>آمار سایت</h2><p>بازدید و فعالیت کاربران</p><small>پس از جمع‌آوری داده واقعی</small></article>
-        <article class="tile"><span>🏅</span><h2>پیش‌بینی و جوایز</h2><p>امتیازها و مدیریت جوایز</p><small>پرداخت نقدی فعلاً غیرفعال است</small></article>
-      </div>
-      <p class="footnote">آمار و داده‌های نمایشی تا زمان اتصال منابع واقعی، به‌عنوان اطلاعات واقعی نمایش داده نمی‌شوند.</p>
+
+      <section class="news-manager" id="newsManager">
+        <div class="section-head">
+          <div><p class="eyebrow">CONTENT STUDIO</p><h2>مدیریت اخبار</h2><p class="muted">خبر را بنویس، پیش‌نویس ذخیره کن یا منتشر کن.</p></div>
+          <button class="primary new-article" id="newArticleButton" type="button">＋ خبر جدید</button>
+        </div>
+        <form class="article-form hidden" id="articleForm">
+          <input type="hidden" name="id">
+          <div class="form-grid">
+            <div><label for="titleFa">عنوان فارسی *</label><input id="titleFa" name="title_fa" required maxlength="180" placeholder="عنوان خبر"></div>
+            <div><label for="category">دسته‌بندی</label><input id="category" name="category" maxlength="60" placeholder="مثلاً لیگ برتر"></div>
+            <div class="wide"><label for="summaryFa">خلاصه فارسی</label><textarea id="summaryFa" name="summary_fa" rows="2" maxlength="400" placeholder="خلاصه کوتاه خبر"></textarea></div>
+            <div class="wide"><label for="bodyFa">متن کامل فارسی</label><textarea id="bodyFa" name="body_fa" rows="6" placeholder="متن کامل خبر"></textarea></div>
+            <div><label for="titleEn">English title</label><input id="titleEn" name="title_en" maxlength="180" dir="ltr" placeholder="News title"></div>
+            <div><label for="summaryEn">English summary</label><textarea id="summaryEn" name="summary_en" rows="2" dir="ltr" placeholder="Short summary"></textarea></div>
+            <div class="wide"><label for="bodyEn">English article</label><textarea id="bodyEn" name="body_en" rows="4" dir="ltr" placeholder="Full article (optional)"></textarea></div>
+            <div class="wide"><label for="imageUrl">لینک تصویر خبر (اختیاری)</label><input id="imageUrl" name="image_url" type="url" dir="ltr" placeholder="https://..."></div>
+          </div>
+          <p class="message" id="articleMessage" role="status" aria-live="polite"></p>
+          <div class="form-actions"><button class="secondary" id="cancelArticleButton" type="button">انصراف</button><button class="secondary" id="saveDraftButton" type="button">ذخیره پیش‌نویس</button><button class="primary" id="publishArticleButton" type="submit">انتشار خبر</button></div>
+        </form>
+        <div class="article-toolbar"><strong>خبرهای ثبت‌شده</strong><button class="secondary refresh-button" id="refreshArticlesButton" type="button">به‌روزرسانی فهرست</button></div>
+        <p class="message" id="articlesMessage" role="status" aria-live="polite"></p>
+        <div class="article-list" id="articleList"><p class="muted">برای دریافت خبرها کمی صبر کن…</p></div>
+      </section>
+      <p class="footnote">انتشار خبر در پایگاه داده ذخیره می‌شود. نمایش خبر در صفحه عمومی سایت در گام اتصال فید اخبار انجام می‌شود.</p>
     </section>
     <p class="copyright">DERBY · Football, beyond 90 minutes.</p>
   </main>
