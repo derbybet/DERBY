@@ -27,7 +27,7 @@ function render(){
  content.innerHTML=image+
   '<div class="article-page-copy"><div class="article-page-meta"><span>'+esc(article.category||"فوتبال")+'</span>'+(date?'<span>'+esc(date)+'</span>':"")+'</div>'+
   '<h1>'+esc(title)+'</h1>'+(summary?'<p class="article-page-summary">'+esc(summary)+'</p>':"")+
-  '<div class="article-page-body">'+esc(body||summary||"متن کامل این خبر ثبت نشده است.").replace(/\n/g,"<br>")+'</div>'+
+  '<div class="article-page-body">'+renderArticleBody(body||summary||"متن کامل این خبر ثبت نشده است.")+'</div>'+
   '<div class="article-page-end">DERBY · '+(language==="fa"?"همه فوتبال، یک‌جا":"ALL FOOTBALL. ONE PLACE.")+'</div></div>';
  document.title=title+" | DERBY";
 }
