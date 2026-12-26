@@ -80,3 +80,45 @@ body.light{color-scheme:light;--bg:#f3f6fc;--surface:#fff;--surface2:#e8eef9;--t
     margin-inline-start: 10px;
   }
 }
+
+
+/* Homepage news cards: thumbnail is physically on the LEFT */
+#publicArticles .public-article-card {
+  display: grid !important;
+  grid-template-columns: 116px minmax(0, 1fr);
+  direction: ltr;
+  align-items: center;
+  text-align: start;
+}
+#publicArticles .public-article-card .public-article-image {
+  grid-column: 1;
+  grid-row: 1;
+  width: 116px;
+  height: 104px;
+  min-height: 104px;
+  max-height: 104px;
+  margin: 0;
+  object-fit: cover;
+}
+#publicArticles .public-article-card .public-article-copy {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  direction: rtl;
+  text-align: right;
+}
+html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
+  direction: ltr;
+  text-align: left;
+}
+@media (max-width: 480px) {
+  #publicArticles .public-article-card {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+  #publicArticles .public-article-card .public-article-image {
+    width: 92px;
+    height: 88px;
+    min-height: 88px;
+    max-height: 88px;
+  }
+}
