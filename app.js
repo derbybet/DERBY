@@ -83,7 +83,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   language=next;document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";
   document.querySelectorAll("[data-fa][data-en]").forEach(el=>el.textContent=el.dataset[language]);
   if(languageButton)languageButton.textContent=language==="fa"?"EN":"FA";
-  render();
+  render();renderVideos();
  }
  languageButton?.addEventListener("click",()=>setLanguage(language==="fa"?"en":"fa"));
  themeButton?.addEventListener("click",()=>{const light=document.body.classList.toggle("light");themeButton.textContent=light?"☀":"☾";});
