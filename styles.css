@@ -150,3 +150,31 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
     max-height: 104px;
   }
 }
+
+
+/* Final stronger size override for homepage news thumbnails */
+#publicArticles .public-article-card {
+  display: grid !important;
+  grid-template-columns: 184px minmax(0, 1fr) !important;
+  gap: 18px !important;
+}
+#publicArticles .public-article-card .public-article-image {
+  display: block !important;
+  width: 184px !important;
+  height: 144px !important;
+  min-height: 144px !important;
+  max-height: 144px !important;
+  object-fit: cover !important;
+}
+@media (max-width: 480px) {
+  #publicArticles .public-article-card {
+    grid-template-columns: 148px minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+  #publicArticles .public-article-card .public-article-image {
+    width: 148px !important;
+    height: 120px !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+  }
+}
