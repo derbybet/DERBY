@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <meta name="description" content="DERBY؛ خانه فوتبال، خبرها، ویدئوها و نتایج مسابقات.">
+  <title>DERBY | دربی</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="DERBY home"><span class="brand-mark">D</span><span>DERBY</span></a>
+    <div class="top-actions">
+      <button id="languageToggle" class="ghost-button" type="button" aria-label="Change language">EN</button>
+      <button id="themeToggle" class="icon-button" type="button" aria-label="Change theme">☾</button>
+      <a class="login-link" href="#profile" data-fa="ورود" data-en="Sign in">ورود</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-fa="همه فوتبال، یک‌جا" data-en="ALL FOOTBALL. ONE PLACE.">همه فوتبال، یک‌جا</p>
+        <h1 data-fa="ضربان فوتبال با دربی" data-en="Feel the game with DERBY">ضربان فوتبال با دربی</h1>
+        <p class="hero-description" data-fa="خبرها، ویدئوها، نتایج و رقابت‌های فوتبال؛ با نگاهی تازه." data-en="News, videos, scores and football competitions — all in one place.">خبرها، ویدئوها، نتایج و رقابت‌های فوتبال؛ با نگاهی تازه.</p>
+        <a class="primary-button" href="#matches" data-fa="مشاهده مسابقات" data-en="Explore matches">مشاهده مسابقات</a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="football">⚽</div><span class="hero-word">DERBY</span></div>
+    </section>
+
+    <section class="section" id="matches">
+      <div class="section-heading"><div><p class="eyebrow" data-fa="امروز در زمین" data-en="ON THE PITCH">امروز در زمین</p><h2 data-fa="نتایج و مسابقات" data-en="Scores & fixtures">نتایج و مسابقات</h2></div><span class="live-note"><i></i><span data-fa="اتصال داده زنده در مرحله بعد" data-en="Live data integration coming next">اتصال داده زنده در مرحله بعد</span></span></div>
+      <div class="empty-state"><span class="empty-icon">⚽</span><strong data-fa="هنوز داده مسابقات متصل نشده" data-en="Match data isn't connected yet">هنوز داده مسابقات متصل نشده</strong><p data-fa="پس از اتصال منبع معتبر نتایج، مسابقات و وضعیت زنده اینجا نمایش داده می‌شود." data-en="Fixtures and live scores will appear here after a trusted data provider is connected.">پس از اتصال منبع معتبر نتایج، مسابقات و وضعیت زنده اینجا نمایش داده می‌شود.</p></div>
+    </section>
+
+    <section class="section" id="competitions">
+      <div class="section-heading"><div><p class="eyebrow" data-fa="از سراسر جهان" data-en="AROUND THE WORLD">از سراسر جهان</p><h2 data-fa="رقابت‌ها" data-en="Competitions">رقابت‌ها</h2></div></div>
+      <div class="competition-grid">
+        <article class="competition-card"><span>🌍</span><h3 data-fa="فوتبال جهان" data-en="World football">فوتبال جهان</h3><p data-fa="لیگ‌ها و تورنمنت‌های بین‌المللی" data-en="Leagues and international tournaments">لیگ‌ها و تورنمنت‌های بین‌المللی</p></article>
+        <article class="competition-card"><span>🇮🇷</span><h3 data-fa="دربی ایران" data-en="DERBY Iran">دربی ایران</h3><p data-fa="لیگ‌ها، جام‌ها و تیم‌های ملی ایران" data-en="Iranian leagues, cups and national teams">لیگ‌ها، جام‌ها و تیم‌های ملی ایران</p></article>
+        <article class="competition-card"><span>🏆</span><h3 data-fa="مسابقات ملی" data-en="National competitions">مسابقات ملی</h3><p data-fa="جام جهانی و رقابت‌های قاره‌ای" data-en="World Cup and continental tournaments">جام جهانی و رقابت‌های قاره‌ای</p></article>
+      </div>
+    </section>
+
+    <section class="section two-column">
+      <article><div class="section-heading"><div><p class="eyebrow" data-fa="تازه‌ها" data-en="THE LATEST">تازه‌ها</p><h2 data-fa="اخبار فوتبال" data-en="Football news">اخبار فوتبال</h2></div></div><div class="empty-state compact"><strong data-fa="هنوز خبری منتشر نشده" data-en="No stories published yet">هنوز خبری منتشر نشده</strong><p data-fa="خبرهای تأییدشده پس از راه‌اندازی سامانه محتوا اینجا قرار می‌گیرند." data-en="Verified stories will appear here once the publishing system is ready.">خبرهای تأییدشده پس از راه‌اندازی سامانه محتوا اینجا قرار می‌گیرند.</p></div></article>
+      <article id="videos"><div class="section-heading"><div><p class="eyebrow" data-fa="تماشایی‌ها" data-en="WATCH">تماشایی‌ها</p><h2 data-fa="ویدئوها" data-en="Videos">ویدئوها</h2></div></div><div class="empty-state compact"><strong data-fa="ویدئویی در دسترس نیست" data-en="No videos available yet">ویدئویی در دسترس نیست</strong><p data-fa="ویدئوهای دارای مجوز انتشار در این بخش نمایش داده می‌شوند." data-en="Licensed video content will be shown in this section.">ویدئوهای دارای مجوز انتشار در این بخش نمایش داده می‌شوند.</p></div></article>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a class="active" href="#" data-fa="اخبار" data-en="News"><span>▤</span><small>اخبار</small></a>
+    <a href="#videos" data-fa="ویدئو" data-en="Videos"><span>▷</span><small>ویدئو</small></a>
+    <a href="#matches" data-fa="نتایج زنده" data-en="Live"><span>◉</span><small>نتایج زنده</small></a>
+    <a href="#competitions" data-fa="رقابت‌ها" data-en="Leagues"><span>♜</span><small>رقابت‌ها</small></a>
+    <a href="#profile" data-fa="پروفایل" data-en="Profile"><span>♙</span><small>پروفایل</small></a>
+  </nav>
+  <footer id="profile"><span class="brand-mark">D</span><span>DERBY</span><p data-fa="فوتبال، فراتر از ۹۰ دقیقه." data-en="Football is more than 90 minutes.">فوتبال، فراتر از ۹۰ دقیقه.</p></footer>
+</body>
+</html>
