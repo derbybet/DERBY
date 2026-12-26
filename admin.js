@@ -133,6 +133,7 @@ async function saveArticle(status) {
   articleMessage.textContent = status === "published" ? "خبر منتشر شد." : "پیش‌نویس ذخیره شد.";
   closeArticleForm();
   await loadArticles();
+  await loadPendingComments();
 }
 async function deleteArticle(id) {
   if (!confirm("این خبر برای همیشه حذف شود؟")) return;
@@ -183,6 +184,37 @@ bodyImageFile.addEventListener("change", async () => {
  editor.focus();
  articleMessage.textContent = "عکس داخل متن قرار گرفت؛ حالا می‌توانی نوشتن را ادامه بدهی.";
 });
+
+
+const pendingCommentsList=$("pendingCommentsList");
+const commentsAdminMessage=$("commentsAdminMessage");
+async function loadPendingComments(){
+ if(!pendingCommentsList)return;
+ commentsAdminMessage.textContent="در حال دریافت نظرات…";
+ const {data,error}=await supabase.from("article_comments").select("id,body,created_at,article_id,user_id").eq("status","pending").order("created_at",{ascending:true});
+ if(error){commentsAdminMessage.textContent="دریافت نظرات انجام نشد: "+error.message;return;}
+ if(!data.length){commentsAdminMessage.textContent="هیچ نظر در انتظاری وجود ندارد.";pendingCommentsList.innerHTML="";return;}
+ const articleIds=[...new Set(data.map(x=>x.article_id))];
+ const {data:articles}=await supabase.from("articles").select("id,title_fa").in("id",articleIds);
+ const titles=Object.fromEntries((articles||[]).map(x=>[x.id,x.title_fa]));
+ pendingCommentsList.innerHTML=data.map(c=>'<article class="pending-comment"><div><strong>'+escapeHtml(titles[c.article_id]||"خبر حذف‌شده")+'</strong><p>'+escapeHtml(c.body).replace(/\n/g,"<br>")+'</p><small>'+new Date(c.created_at).toLocaleString("fa-IR")+'</small></div><div class="article-actions"><button class="primary approve-comment" data-id="'+c.id+'" type="button">تأیید</button><button class="secondary reject-comment" data-id="'+c.id+'" type="button">رد</button><button class="secondary delete-comment" data-id="'+c.id+'" type="button">حذف</button></div></article>').join("");
+ pendingCommentsList.querySelectorAll(".approve-comment").forEach(b=>b.addEventListener("click",()=>moderateComment(b.dataset.id,"approved")));
+ pendingCommentsList.querySelectorAll(".reject-comment").forEach(b=>b.addEventListener("click",()=>moderateComment(b.dataset.id,"rejected")));
+ pendingCommentsList.querySelectorAll(".delete-comment").forEach(b=>b.addEventListener("click",()=>deleteComment(b.dataset.id)));
+ commentsAdminMessage.textContent=data.length+" نظر در انتظار بررسی است.";
+}
+async function moderateComment(id,status){
+ const {error}=await supabase.from("article_comments").update({status}).eq("id",id);
+ if(error){commentsAdminMessage.textContent="عملیات انجام نشد: "+error.message;return;}
+ await loadPendingComments();
+}
+async function deleteComment(id){
+ if(!confirm("این نظر برای همیشه حذف شود؟"))return;
+ const {error}=await supabase.from("article_comments").delete().eq("id",id);
+ if(error){commentsAdminMessage.textContent="حذف انجام نشد: "+error.message;return;}
+ await loadPendingComments();
+}
+$("refreshCommentsButton").addEventListener("click",loadPendingComments);
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
