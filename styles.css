@@ -30,3 +30,20 @@ body.light{color-scheme:light;--bg:#f3f6fc;--surface:#fff;--surface2:#e8eef9;--t
 .article-dialog-summary{color:var(--muted);font-size:15px;font-weight:600;border-inline-start:3px solid var(--red);padding-inline-start:12px}
 .article-dialog-body{font-size:15px;line-height:2.1;white-space:normal;margin-top:18px}
 @media(max-width:480px){.article-dialog-content{padding:0 16px 22px}.article-dialog-body{font-size:14px}}
+
+
+/* Dedicated article page */
+.article-page-main{width:min(900px,calc(100% - 32px));margin:28px auto 64px;min-height:60vh}
+.article-back-link{display:inline-flex;color:#e14b58;text-decoration:none;font-weight:700;margin:4px 0 22px}
+.article-page-content{background:var(--surface, #fff);border:1px solid rgba(120,140,180,.16);border-radius:22px;overflow:hidden;box-shadow:0 18px 55px rgba(8,18,42,.08)}
+.article-page-image{display:block;width:100%;max-height:460px;object-fit:cover;background:#172746}
+.article-page-copy{padding:clamp(22px,5vw,48px)}
+.article-page-meta{display:flex;gap:14px;flex-wrap:wrap;color:#e14b58;font-size:.88rem;font-weight:700;margin-bottom:16px}
+.article-page-copy h1{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.55;color:var(--text,#15213a);margin:0 0 16px}
+.article-page-summary{font-size:1.12rem;line-height:2;color:var(--muted,#667085);font-weight:600;border-right:3px solid #e14b58;padding-right:16px;margin:0 0 26px}
+.article-page-body{font-size:1.05rem;line-height:2.25;color:var(--text,#26334d);overflow-wrap:anywhere}
+.article-page-end{border-top:1px solid rgba(120,140,180,.2);margin-top:34px;padding-top:18px;color:#e14b58;font-weight:800;letter-spacing:.08em}
+.article-page .footer{display:flex;justify-content:space-between;gap:12px;padding:24px max(16px,calc((100% - 900px)/2));color:#9aa8c2}
+.public-article-card{text-decoration:none;color:inherit;display:block}
+.public-article-card:focus-visible{outline:3px solid #e14b58;outline-offset:3px}
+@media(max-width:600px){.article-page-main{width:calc(100% - 20px);margin-top:18px}.article-page-content{border-radius:16px}.article-page-image{max-height:260px}.article-page-copy{padding:20px}.article-page-body{font-size:1rem}}
