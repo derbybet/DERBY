@@ -33,14 +33,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
    const summary=language==="en"&&a.summary_en?a.summary_en:a.summary_fa;
    const date=a.published_at?new Date(a.published_at).toLocaleDateString(language==="fa"?"fa-IR":"en-GB"):"";
    const image=a.image_url?'<img class="public-article-image" src="'+esc(a.image_url)+'" alt="" loading="lazy">':"";
-   return '<article class="public-article-card" role="button" tabindex="0" data-id="'+esc(a.id)+'">'+image+
+   return '<a class="public-article-card" href="article.html?id='+encodeURIComponent(a.id)+'">'+image+
     '<div class="public-article-copy"><span class="public-article-meta">'+esc(a.category)+(date?" · "+esc(date):"")+'</span>'+
     '<h3>'+esc(title)+'</h3>'+(summary?'<p>'+esc(summary)+'</p>':"")+
-    '<span class="article-read-more">'+(language==="fa"?"ادامه خبر ←":"Read full story →")+'</span></div></article>';
+    '<span class="article-read-more">'+(language==="fa"?"ادامه خبر ←":"Read full story →")+'</span></div></a>';
   }).join("");
  }
- news?.addEventListener("click",e=>{const card=e.target.closest("[data-id]");if(card)showArticle(card.dataset.id);});
- news?.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-id]")){e.preventDefault();showArticle(e.target.dataset.id);}});
  async function load(){
   if(!news)return;
   const {data,error}=await supabase.from("articles").select("id,title_fa,summary_fa,body_fa,title_en,summary_en,body_en,category,image_url,published_at").eq("status","published").order("published_at",{ascending:false}).limit(12);
