@@ -6,14 +6,14 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
  const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function renderArticleBody(value) {
  const text=String(value||"");
- const re=/!\\[([^\\]]*)\\]\\((https:\\/\\/[^\\s)]+)\\)/g;
+ const re=/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g;
  let html="",last=0,match;
  while((match=re.exec(text))){
-  html+=esc(text.slice(last,match.index)).replace(/\\n/g,"<br>");
+  html+=esc(text.slice(last,match.index)).replace(/\n/g,"<br>");
   html+='<figure class="article-inline-figure"><img src="'+esc(match[2])+'" alt="'+esc(match[1])+'" loading="lazy"></figure>';
   last=re.lastIndex;
  }
- html+=esc(text.slice(last)).replace(/\\n/g,"<br>");
+ html+=esc(text.slice(last)).replace(/\n/g,"<br>");
  return html;
 }
  function showArticle(id){
