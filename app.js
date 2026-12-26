@@ -1,6 +1,13 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 (() => {
- const supabase=createClient("https://mnhrljqoejijuiuhiwni.supabase.co","sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi");
+ const SUPABASE_URL="https://mnhrljqoejijuiuhiwni.supabase.co";
+ const SUPABASE_KEY="sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
+ async function fetchPublicRows(table,select){
+  const order=table==="articles"?"published_at":"created_at";
+  const url=SUPABASE_URL+"/rest/v1/"+table+"?select="+encodeURIComponent(select)+"&status=eq.published&order="+order+".desc&limit=12";
+  const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+  if(!response.ok){const detail=await response.text();throw new Error("خطای دریافت اطلاعات ("+response.status+"): "+detail.slice(0,240));}
+  return await response.json();
+ }
  const languageButton=document.getElementById("languageToggle"),themeButton=document.getElementById("themeToggle"),news=document.getElementById("publicArticles");
  let language="fa",articles=[],dialog=null,videos=[];
  const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -71,19 +78,18 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   const host=document.getElementById("publicVideos");if(!host)return;
   host.innerHTML='<div class="empty-state compact">'+(language==="fa"?"در حال دریافت ویدئوها…":"Loading videos…")+'</div>';
   try{
-   const request=supabase.from("videos").select("id,title_fa,description_fa,category,video_url,cover_url,source_type,created_at").eq("status","published").order("created_at",{ascending:false}).limit(12);
-   const result=await Promise.race([request,new Promise((_,reject)=>setTimeout(()=>reject(new Error("اتصال به سرور ویدئوها بیش از حد طول کشید. صفحه را دوباره بارگذاری کن.")),12000))]);
-   if(result.error){host.innerHTML='<div class="empty-state compact">'+esc(result.error.message)+'</div>';return;}
-   videos=result.data||[];renderVideos();
+   videos=await fetchPublicRows("videos","id,title_fa,description_fa,category,video_url,cover_url,source_type,created_at");
+   renderVideos();
   }catch(error){
    host.innerHTML='<div class="empty-state compact">'+esc(error.message||"دریافت ویدئوها ناموفق بود.")+'</div>';
   }
  }
  async function load(){
   if(!news)return;
-  const {data,error}=await supabase.from("articles").select("id,title_fa,summary_fa,body_fa,title_en,summary_en,body_en,category,image_url,published_at").eq("status","published").order("published_at",{ascending:false}).limit(12);
-  if(error){news.innerHTML='<div class="empty-state compact">'+esc(error.message)+'</div>';return;}
-  articles=data||[];render();
+  try{
+   articles=await fetchPublicRows("articles","id,title_fa,summary_fa,body_fa,title_en,summary_en,body_en,category,image_url,published_at");
+   render();
+  }catch(error){news.innerHTML='<div class="empty-state compact">'+esc(error.message||"دریافت خبرها ناموفق بود.")+'</div>';}
  }
  function setLanguage(next){
   language=next;document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";
