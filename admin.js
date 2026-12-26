@@ -157,6 +157,33 @@ imageFile.addEventListener("change", () => {
   imagePreview.classList.remove("hidden");
 });
 
+
+const bodyImageFile = $("bodyImageFile");
+let activeBodyEditor = $("bodyFa");
+$("bodyFa").addEventListener("focus", () => { activeBodyEditor = $("bodyFa"); });
+$("bodyEn").addEventListener("focus", () => { activeBodyEditor = $("bodyEn"); });
+$("insertBodyImage").addEventListener("click", () => { activeBodyEditor = $("bodyFa"); bodyImageFile.click(); });
+$("insertBodyImageEn").addEventListener("click", () => { activeBodyEditor = $("bodyEn"); bodyImageFile.click(); });
+bodyImageFile.addEventListener("change", async () => {
+ const file = bodyImageFile.files?.[0]; bodyImageFile.value = "";
+ if (!file) return;
+ if (!file.type.startsWith("image/")) { articleMessage.textContent = "لطفاً یک فایل تصویری انتخاب کن."; return; }
+ if (file.size > 5 * 1024 * 1024) { articleMessage.textContent = "حجم عکس باید کمتر از ۵ مگابایت باشد."; return; }
+ articleMessage.textContent = "در حال آپلود عکس داخل متن…";
+ const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+ const path = "article-inline/" + crypto.randomUUID() + "." + ext;
+ const { error } = await supabase.storage.from("news-images").upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+ if (error) { articleMessage.textContent = "آپلود عکس انجام نشد: " + error.message; return; }
+ const url = supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;
+ const editor = activeBodyEditor || $("bodyFa");
+ const markdown = "\n\n![عکس خبر](" + url + ")\n\n";
+ const start = editor.selectionStart ?? editor.value.length;
+ const end = editor.selectionEnd ?? start;
+ editor.setRangeText(markdown, start, end, "end");
+ editor.focus();
+ articleMessage.textContent = "عکس داخل متن قرار گرفت؛ حالا می‌توانی نوشتن را ادامه بدهی.";
+});
+
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   loginMessage.textContent = "در حال بررسی حساب…";
