@@ -30,7 +30,8 @@ function showDashboard(email, role) {
   dashboardPanel.classList.remove("hidden");
   adminIdentity.textContent = email + " · " + (role === "super_admin" ? "مدیر اصلی" : "مدیر");
   currentRole = role;
-  applyAdminPage();
+  loadArticles();
+  loadPendingComments();
 }
 function applyAdminPage() {
   const section = new URLSearchParams(window.location.search).get("section");
@@ -256,7 +257,6 @@ async function verifySession(session) {
     return;
   }
   showDashboard(session.user.email || "حساب مدیر", profile.role);
-  applyAdminPage();
 }
 supabase.auth.onAuthStateChange((_event, session) => {
   queueMicrotask(() => verifySession(session));
