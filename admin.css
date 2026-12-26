@@ -39,3 +39,11 @@ textarea:focus{outline:2px solid #2764e888;border-color:var(--blue)}
 .back-to-admin{display:inline-flex;align-items:center;margin-bottom:18px;padding:9px 13px;border:1px solid var(--line);border-radius:10px;background:#263858;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
 .back-to-admin:hover{background:#31507f}
 @media(max-width:480px){.admin-home-grid{grid-template-columns:1fr}.admin-nav-card{min-height:115px;padding:16px}}
+
+/* Restored dashboard menu cards */
+.admin-menu{margin:24px 0 28px;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#142443,#101a30)}
+.admin-menu .section-head{margin-bottom:6px}
+.admin-nav-card{box-shadow:0 10px 24px #0002}
+.admin-nav-card.is-coming{opacity:.68;cursor:default}
+.admin-nav-card.is-coming:hover{border-color:var(--line);transform:none}
+@media(max-width:600px){.admin-menu{padding:14px}.admin-menu .section-head{display:block}}
