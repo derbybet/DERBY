@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
   <link rel="stylesheet" href="admin.css">
-  <script type="module" src="admin.js?v=admin-menu-cards-1"></script>
+  <script type="module" src="admin.js?v=video-manager-1"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -35,7 +35,7 @@
         <div class="section-head"><div><p class="eyebrow">MANAGEMENT MENU</p><h2>بخش‌های پنل مدیریت</h2><p class="muted">برای ورود به هر بخش، کادر مربوط را انتخاب کن.</p></div></div>
         <nav class="admin-home-grid">
           <a class="admin-nav-card" href="#newsManager"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
-          <div class="admin-nav-card is-coming"><span>🎬</span><strong>مدیریت ویدئو</strong><small>به‌زودی</small></div>
+          <a class="admin-nav-card" href="#videoManager"><span>🎬</span><strong>مدیریت ویدئو</strong><small>آپلود از گوشی یا افزودن لینک سایت</small></a>
           <div class="admin-nav-card is-coming"><span>⚽</span><strong>مدیریت مسابقات</strong><small>به‌زودی</small></div>
           <div class="admin-nav-card is-coming"><span>👥</span><strong>مدیریت کاربران</strong><small>به‌زودی</small></div>
           <div class="admin-nav-card is-coming"><span>📊</span><strong>آمار و گزارش‌ها</strong><small>به‌زودی</small></div>
@@ -69,6 +69,19 @@
         <p class="message" id="articlesMessage" role="status" aria-live="polite"></p>
         <div class="article-list" id="articleList"><p class="muted">برای دریافت خبرها کمی صبر کن…</p></div>
       </section>
+<section class="video-manager" id="videoManager">
+<a class="back-to-admin" href="#adminTop">↑ بازگشت به منوی پنل</a>
+<div class="section-head"><div><p class="eyebrow">VIDEO STUDIO</p><h2>مدیریت ویدئو</h2><p class="muted">ویدئو را از گوشی آپلود کن یا لینک مجاز آن را وارد کن.</p></div><button class="secondary" id="refreshVideosButton" type="button">به‌روزرسانی</button></div>
+<form class="video-form" id="videoForm"><div class="form-grid">
+<div><label for="videoTitle">عنوان فارسی *</label><input id="videoTitle" required maxlength="180" placeholder="مثلاً خلاصه بازی"></div>
+<div><label for="videoCategory">دسته‌بندی</label><select id="videoCategory"><option>گل‌ها</option><option>خلاصه مسابقات</option><option>صحنه‌های حساس</option><option>مصاحبه</option><option>مستند</option><option>سایر</option></select></div>
+<div class="wide"><label for="videoDescription">توضیحات</label><textarea id="videoDescription" rows="3" maxlength="1000" placeholder="توضیح کوتاه درباره ویدئو"></textarea></div>
+<div class="wide"><label for="videoFile">آپلود فایل از گوشی (حداکثر ۱۰۰ مگابایت)</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime"><small class="muted">از گالری یا فایل‌های گوشی انتخاب کن.</small></div>
+<div class="wide"><label for="videoUrl">یا لینک ویدئو از سایت</label><input id="videoUrl" type="url" dir="ltr" placeholder="https://..."><small class="muted">لینک مستقیم یا لینک قابل‌نمایش YouTube و Vimeo؛ فقط محتوایی که اجازه انتشارش را داری.</small></div>
+<div class="wide"><label for="videoCover">تصویر کاور (اختیاری)</label><input id="videoCover" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">حداکثر ۵ مگابایت.</small><img id="videoCoverPreview" class="image-preview hidden" alt="پیش‌نمایش کاور"></div>
+</div><p class="message" id="videoMessage" role="status" aria-live="polite"></p><div class="form-actions"><button class="primary" type="submit" id="saveVideoButton">ثبت و انتشار ویدئو</button></div></form>
+<div class="article-toolbar"><strong>ویدئوهای ثبت‌شده</strong></div><p class="message" id="videosMessage" role="status" aria-live="polite"></p><div class="article-list" id="videoList"><p class="muted">ویدئوها پس از آماده‌سازی فضای ذخیره‌سازی نمایش داده می‌شوند.</p></div>
+</section>
       <section class="comments-manager" id="commentsManager">
         <a class="back-to-admin" href="#adminTop">↑ بازگشت به منوی پنل</a>
         <div class="section-head"><div><p class="eyebrow">COMMUNITY</p><h2>مدیریت نظرات</h2><p class="muted">نظرهای در انتظار بررسی را تأیید یا رد کن.</p></div><button class="secondary" id="refreshCommentsButton" type="button">به‌روزرسانی</button></div>
