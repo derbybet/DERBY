@@ -4,7 +4,7 @@
  const host=document.getElementById("matchDetail");
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const id=new URLSearchParams(location.search).get("id");
- const faDate=value=>{if(!value)return "زمان نامشخص";const d=new Date(value);if(Number.isNaN(d.getTime()))return "زمان نامشخص";const date=d.toLocaleDateString("fa-IR",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tehran"});const weekday=d.toLocaleDateString("fa-IR",{weekday:"long",timeZone:"Asia/Tehran"});const time=d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"});return date+"، "+weekday+" ساعت "+time;};
+ const faDate=value=>{if(!value)return "زمان نامشخص";const d=new Date(value);if(Number.isNaN(d.getTime()))return "زمان نامشخص";const date=d.toLocaleDateString("fa-IR",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tehran"});const weekday=d.toLocaleDateString("fa-IR",{weekday:"long",timeZone:"Asia/Tehran"});return date+"، "+weekday;};
  const faNumber=value=>value==null?"—":Number(value).toLocaleString("fa-IR");
  const toPersianTeam=name=>window.DERBY_TEAM_NAMES?.toPersian(name)||String(name||"تیم");
  const leagueCodes=[
@@ -100,7 +100,7 @@
  const render=m=>{
   if(!m){host.innerHTML='<div class="live-empty"><strong>اطلاعات این مسابقه پیدا نشد.</strong><p>از صفحه نتایج زنده دوباره بازی را انتخاب کنید.</p></div>';return;}
   const f=m.fixture||{},h=m.teams?.home||{},a=m.teams?.away||{},s=f.status||{},g=m.goals||{},started=s.elapsed!=null||["HT","FT","AET","PEN","2H","1H","ET"].includes(s.short);
-  const score='<div class="match-score-center"><time class="match-score-date">'+esc(faDate(f.date))+'</time>'+(started?'<strong class="match-detail-score">'+faNumber(g.home??0)+' <i>:</i> '+faNumber(g.away??0)+'</strong>':'<strong class="match-detail-score match-detail-time">'+esc(f.date?new Date(f.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}):"—")+'</strong>')+'</div>';
+  const score='<div class="match-score-center"><time class="match-score-date">'+esc(faDate(f.date))+'</time>'+(started?'<strong class="match-detail-score">'+faNumber(g.home??0)+' <i>:</i> '+faNumber(g.away??0)+'</strong>':'<strong class="match-detail-score match-detail-time">'+esc(f.date?"ساعت "+new Date(f.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}):"—")+'</strong>')+'</div>';
   const league=m.league||{},venue=f.venue||{};
   const info=[["رقابت",league.name],["کشور",countryFa[league.country]||league.country],["مرحله",league.round],["ورزشگاه",[venue.name,venue.city].filter(Boolean).join("، ")],["داور",f.referee]].filter(x=>x[1]);
   const stats=Array.isArray(m.sportscoreStats)?m.sportscoreStats:[];
