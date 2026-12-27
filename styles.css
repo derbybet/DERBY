@@ -1001,3 +1001,51 @@ body.light .live-league-mark-fallback{color:#89672b}
   .live-league-heading{padding:9px 11px!important}
   .live-league-heading-text strong{font-size:13px!important}
 }
+
+/* DERBY league directory and competition detail */
+.league-directory{display:block!important}
+.league-directory-tools{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;margin:0 0 18px}
+.league-directory-tools label{font-weight:800;color:var(--text)}
+.league-directory-tools input{grid-column:1/-1;width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit}
+.league-directory-tools span{grid-column:2;grid-row:1;color:var(--muted);font-size:12px}
+.league-directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.league-link-card{display:flex;align-items:center;gap:13px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);text-decoration:none;transition:border-color .18s,transform .18s}
+.league-link-card:hover{border-color:var(--blue);transform:translateY(-2px)}
+.league-card-logo{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:12px;background:var(--surface2)}
+.league-card-logo img{width:36px;height:36px;object-fit:contain}
+.league-card-fallback{font-size:25px}
+.league-card-copy{display:grid;gap:5px;min-width:0}
+.league-card-copy strong{font-size:14px}
+.league-card-copy small{color:var(--muted);font-size:11px}
+.league-card-arrow{margin-inline-start:auto;color:var(--muted);font-size:20px}
+.league-page-main{max-width:1120px}
+.league-hero{display:flex;align-items:center;gap:18px;padding:22px;margin:12px 0 18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#172b50,#101b35);color:#fff}
+.league-hero-emblem{width:76px;height:76px;object-fit:contain;flex:0 0 76px}
+.league-hero-fallback{font-size:48px}
+.league-hero-copy{min-width:0;flex:1}
+.league-hero-copy h1{font-size:clamp(23px,4vw,34px);margin:5px 0}
+.league-hero-copy p{margin:0;color:#c5d0e4;font-size:13px}
+.league-season-select{display:grid;gap:6px;min-width:125px;font-size:11px;color:#d8e2f5}
+.league-season-select select{max-width:160px;padding:9px;border:1px solid #536987;border-radius:9px;background:#1a2e50;color:#fff;font:inherit}
+.league-section-nav{display:flex;gap:8px;overflow:auto;padding:0 0 14px}
+.league-section-nav a{white-space:nowrap;padding:9px 16px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--text);text-decoration:none;font-size:12px}
+.league-data-panel{margin:14px 0;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.league-panel-heading h2{margin:0 0 14px;font-size:19px}
+.league-subheading{font-size:13px;color:var(--muted);margin:12px 0}
+.league-table-wrap{width:100%;overflow-x:auto}
+.league-standings,.league-scorers{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}
+.league-standings th,.league-standings td,.league-scorers th,.league-scorers td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:center}
+.league-standings th,.league-scorers th{color:var(--muted);font-weight:700;background:var(--surface2)}
+.league-standings th:nth-child(2),.league-standings td:nth-child(2),.league-scorers th:nth-child(2),.league-scorers td:nth-child(2){text-align:right}
+.league-team-cell{display:flex;align-items:center;gap:8px;min-width:140px}
+.league-team-cell img,.league-match-team img{width:23px;height:23px;object-fit:contain}
+.league-empty-note{padding:16px;border-radius:12px;background:var(--surface2);color:var(--muted);font-size:13px}
+.league-warning{padding:12px 14px;margin:12px 0;border:1px solid #b7791f55;border-radius:12px;color:var(--muted);font-size:12px}
+.league-matches-list{display:grid;gap:8px}
+.league-match-row{display:grid;grid-template-columns:95px minmax(0,1fr) 64px minmax(0,1fr) 70px;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.league-match-row time,.league-match-status{color:var(--muted);font-size:10px;text-align:center}
+.league-match-team{display:flex;align-items:center;gap:7px;min-width:0}
+.league-match-team strong{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.league-match-team.away{justify-content:flex-start}
+.league-match-score,.league-match-time{text-align:center;font-size:14px}
+@media(max-width:650px){.league-hero{flex-wrap:wrap;padding:16px;gap:12px}.league-hero-emblem{width:54px;height:54px;flex-basis:54px}.league-season-select{width:100%;display:flex;align-items:center;justify-content:space-between}.league-season-select select{max-width:180px}.league-data-panel{padding:12px}.league-match-row{grid-template-columns:72px minmax(0,1fr) 48px minmax(0,1fr);gap:6px;padding:9px}.league-match-status{grid-column:2/-1;text-align:right}.league-match-team img{width:19px;height:19px}.league-match-team strong{font-size:10px}.league-match-score,.league-match-time{font-size:12px}}
