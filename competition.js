@@ -36,6 +36,8 @@
   }
   const dateFa = value => value ? new Date(value).toLocaleDateString("fa-IR",{day:"numeric",month:"short",year:"numeric"}) : "—";
   const teamName = team => team?.shortName || team?.name || "—";
+  const leagueTitleFa = {"PL":"لیگ برتر انگلیس","PD":"لالیگا اسپانیا","BL1":"بوندسلیگا آلمان","SA":"سری آ ایتالیا","FL1":"لیگ یک فرانسه","CL":"لیگ قهرمانان اروپا","EL":"لیگ اروپا","ECL":"لیگ کنفرانس اروپا","EC":"جام ملت‌های اروپا","WC":"جام جهانی"};
+  const countryTitleFa = {"England":"انگلیس","Spain":"اسپانیا","Germany":"آلمان","Italy":"ایتالیا","France":"فرانسه","Brazil":"برزیل","Portugal":"پرتغال","Netherlands":"هلند","Europe":"اروپا","World":"جهان","Iran":"ایران"};
 
   async function loadGoalApi() {
     const leagueId = params.get("league_id") || "";
@@ -163,7 +165,7 @@
     const seasonOptions = (competition.seasons || []).map(item => '<option value="' + esc(String(item.startDate || "").slice(0,4)) + '"' + (String(item.startDate || "").slice(0,4) === selectedSeason ? " selected" : "") + '>' + esc(String(item.startDate || "").slice(0,4)) + (item.endDate ? " / " + esc(String(item.endDate).slice(0,4)) : "") + '</option>').join("");
     const crest = competition.emblem ? '<img class="league-hero-emblem" src="' + esc(competition.emblem) + '" alt="" loading="lazy">' : '<span class="league-hero-fallback">🏆</span>';
     root.innerHTML =
-      '<section class="league-hero">' + crest + '<div class="league-hero-copy"><span class="eyebrow">DERBY · LEAGUE CENTER</span><h1>' + esc(competition.name || code) + '</h1><p>' + esc(competition.area?.name || "") + ' · ' + esc(selectedSeason || "فصل جاری") + '</p></div><label class="league-season-select">انتخاب فصل<select id="leagueSeason">' + (seasonOptions || '<option value="' + esc(selectedSeason) + '">' + esc(selectedSeason || "فصل جاری") + '</option>') + '</select></label></section>' +
+      '<section class="league-hero">' + crest + '<div class="league-hero-copy"><span class="eyebrow">مرکز لیگ دربی</span><h1>' + esc(leagueTitleFa[code] || competition.name || code) + '</h1><p>' + esc(countryTitleFa[competition.area?.name] || competition.area?.name || "") + ' · ' + esc(selectedSeason || "فصل جاری") + '</p></div><label class="league-season-select">انتخاب فصل<select id="leagueSeason">' + (seasonOptions || '<option value="' + esc(selectedSeason) + '">' + esc(selectedSeason || "فصل جاری") + '</option>') + '</select></label></section>' +
       '<nav class="league-section-nav league-tabs" role="tablist"><button class="active" type="button" data-league-tab="leagueStandings">جدول</button><button type="button" data-league-tab="leagueMatches">مسابقات</button><button type="button" data-league-tab="leagueScorers">گلزنان</button></nav>' +
       panel("جدول رده‌بندی",'<div class="league-empty-note">در حال دریافت جدول…</div>',"leagueStandings") +
       panel("مسابقات و نتایج",'<div class="league-empty-note" hidden>برای مشاهده مسابقات، تب مسابقات را انتخاب کن.</div>',"leagueMatches") +
