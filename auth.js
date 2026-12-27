@@ -136,21 +136,112 @@
   async function renderAccount(session) {
     if (!session?.user) { renderForm(); return; }
     shell('<div class="auth-loading">در حال دریافت حساب کاربری…</div>');
+    const user = session.user;
     let profile = null;
-    const { data, error } = await client.from("profiles").select("display_name,role").eq("id", session.user.id).maybeSingle();
-    if (!error) profile = data;
-    const email = esc(session.user.email || "");
-    const name = esc(profile?.display_name || session.user.user_metadata?.full_name || "کاربر دربی");
+    const { data, error } = await client.from("profiles")
+      .select("display_name,role,first_name,last_name,birth_date,favorite_team")
+      .eq("id", user.id).maybeSingle();
+    if (!error) profile = data || {};
+    const email = esc(user.email || "");
+    const firstName = profile?.first_name || "";
+    const lastName = profile?.last_name || "";
+    const displayName = esc(profile?.display_name || user.user_metadata?.full_name || "کاربر دربی");
     const roleLabels = { user: "کاربر", admin: "مدیر", super_admin: "مدیر ارشد" };
     const role = roleLabels[profile?.role] || "کاربر";
+
     shell(
-      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>حساب کاربری شما</h2><p>با موفقیت وارد شده‌اید.</p></div>' +
-      '<div class="auth-user-details"><div><small>نام</small><strong>' + name + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>سطح دسترسی</small><strong>' + role + '</strong></div></div>' +
-      (error ? '<p class="auth-message" data-type="error">اطلاعات تکمیلی پروفایل فعلاً قابل دریافت نیست.</p>' : '') +
-      '<details class="points-panel"><summary><span>🏆 امتیازات و جدول رده‌بندی</span><span class="points-summary-hint">مشاهده</span></summary><div class="points-panel-body"><div id="pointsSummary" class="points-summary"><span>در حال دریافت امتیازات…</span></div><h3>جدول رده‌بندی کاربران</h3><div id="pointsLeaderboard" class="points-leaderboard"><p>در حال دریافت جدول…</p></div><p class="points-rules">پیش‌بینی درست: ۱۰ امتیاز · پیش‌بینی اشتباه: ۲ امتیاز</p></div></details>' +
+      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>حساب کاربری شما</h2><p>خوش آمدید، ' + displayName + '</p></div>' +
+      '<div class="profile-menu-grid">' +
+        '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>اطلاعات کاربری من</strong><small>نام، نام خانوادگی، تولد و تیم محبوب</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>⚙</span><strong>تنظیمات</strong><small>مدیریت رمز عبور و حساب</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="points"><span>🏆</span><strong>امتیازات من</strong><small>امتیازها و جدول رده‌بندی</small></button>' +
+      '</div>' +
+      '<section class="profile-section" id="profilePersonal" hidden>' +
+        '<div class="profile-section-heading"><h3>اطلاعات کاربری من</h3><p>اطلاعاتت را تکمیل کن تا پروفایل فوتبالی‌ات ساخته شود.</p></div>' +
+        '<form id="personalInfoForm" class="auth-form">' +
+          '<div class="profile-form-row"><label>نام<input name="first_name" type="text" maxlength="60" autocomplete="given-name" value="' + esc(firstName) + '" placeholder="نام"></label>' +
+          '<label>نام خانوادگی<input name="last_name" type="text" maxlength="60" autocomplete="family-name" value="' + esc(lastName) + '" placeholder="نام خانوادگی"></label></div>' +
+          '<label>تاریخ تولد<input name="birth_date" type="date" value="' + esc(profile?.birth_date || "") + '"></label>' +
+          '<label>تیم مورد علاقه<input name="favorite_team" type="text" maxlength="80" value="' + esc(profile?.favorite_team || "") + '" placeholder="مثلاً پرسپولیس، استقلال، رئال مادرید…"></label>' +
+          '<label>ایمیل حساب<input type="email" value="' + email + '" disabled></label>' +
+          '<button class="auth-submit" type="submit">ذخیره اطلاعات</button>' +
+        '</form><p class="auth-message" id="personalInfoMessage" hidden role="status"></p>' +
+      '</section>' +
+      '<section class="profile-section" id="profileSettings" hidden>' +
+        '<div class="profile-section-heading"><h3>تنظیمات حساب</h3><p>برای امنیت حساب، رمز عبورت را از این قسمت تغییر بده.</p></div>' +
+        '<form id="changePasswordForm" class="auth-form">' +
+          '<label>رمز عبور جدید<input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="حداقل ۸ کاراکتر" required></label>' +
+          '<label>تکرار رمز عبور جدید<input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="رمز را دوباره وارد کن" required></label>' +
+          '<button class="auth-submit" type="submit">تغییر رمز عبور</button>' +
+        '</form><p class="auth-message" id="passwordMessage" hidden role="status"></p>' +
+        '<div class="auth-user-details"><div><small>ایمیل حساب</small><strong dir="ltr">' + email + '</strong></div><div><small>سطح دسترسی</small><strong>' + role + '</strong></div></div>' +
+      '</section>' +
+      '<section class="profile-section" id="profilePoints" hidden>' +
+        '<div class="profile-section-heading"><h3>امتیازات و جدول رده‌بندی</h3><p>پیش‌بینی درست ۱۰ امتیاز و پیش‌بینی اشتباه ۲ امتیاز دارد.</p></div>' +
+        '<div id="pointsSummary" class="points-summary"><span>در حال دریافت امتیازات…</span></div><h3>جدول رده‌بندی کاربران</h3>' +
+        '<div id="pointsLeaderboard" class="points-leaderboard"><p>در حال دریافت جدول…</p></div>' +
+      '</section>' +
       '<button class="auth-submit auth-signout" type="button">خروج از حساب</button><p class="auth-message" data-auth-message hidden role="status"></p>'
     );
-    loadPredictionPoints(session.user.id);
+
+    host.querySelectorAll("[data-profile-section]").forEach(button => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.profileSection;
+        host.querySelectorAll(".profile-section").forEach(section => section.hidden = true);
+        const target = host.querySelector("#profile" + key.charAt(0).toUpperCase() + key.slice(1));
+        if (target) { target.hidden = false; target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
+      });
+    });
+
+    const personalForm = host.querySelector("#personalInfoForm");
+    personalForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = personalForm.querySelector('button[type="submit"]');
+      const msg = host.querySelector("#personalInfoMessage");
+      const values = new FormData(personalForm);
+      const first = String(values.get("first_name") || "").trim();
+      const last = String(values.get("last_name") || "").trim();
+      const birth = String(values.get("birth_date") || "");
+      const team = String(values.get("favorite_team") || "").trim();
+      if (birth && new Date(birth + "T00:00:00") > new Date()) {
+        msg.textContent = "تاریخ تولد نمی‌تواند در آینده باشد."; msg.dataset.type = "error"; msg.hidden = false; return;
+      }
+      button.disabled = true; button.textContent = "در حال ذخیره…"; msg.hidden = true;
+      const fullName = [first, last].filter(Boolean).join(" ");
+      const update = {
+        first_name: first || null,
+        last_name: last || null,
+        birth_date: birth || null,
+        favorite_team: team || null,
+        display_name: fullName || profile?.display_name || user.user_metadata?.full_name || "کاربر دربی"
+      };
+      const { error: saveError } = await client.from("profiles").update(update).eq("id", user.id);
+      button.disabled = false; button.textContent = "ذخیره اطلاعات";
+      msg.textContent = saveError ? (saveError.message || "ذخیره اطلاعات ناموفق بود.") : "اطلاعات کاربری با موفقیت ذخیره شد.";
+      msg.dataset.type = saveError ? "error" : "success"; msg.hidden = false;
+      if (!saveError) profile = { ...profile, ...update };
+    });
+
+    const passwordForm = host.querySelector("#changePasswordForm");
+    passwordForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const values = new FormData(passwordForm);
+      const password = String(values.get("password") || "");
+      const confirm = String(values.get("confirmPassword") || "");
+      const msg = host.querySelector("#passwordMessage");
+      const button = passwordForm.querySelector('button[type="submit"]');
+      if (password.length < 8) { msg.textContent = "رمز عبور باید حداقل ۸ کاراکتر باشد."; msg.dataset.type = "error"; msg.hidden = false; return; }
+      if (password !== confirm) { msg.textContent = "تکرار رمز عبور با رمز جدید یکسان نیست."; msg.dataset.type = "error"; msg.hidden = false; return; }
+      button.disabled = true; button.textContent = "در حال تغییر…"; msg.hidden = true;
+      const { error: passwordError } = await client.auth.updateUser({ password });
+      button.disabled = false; button.textContent = "تغییر رمز عبور";
+      msg.textContent = passwordError ? (passwordError.message || "تغییر رمز عبور ناموفق بود.") : "رمز عبور با موفقیت تغییر کرد.";
+      msg.dataset.type = passwordError ? "error" : "success"; msg.hidden = false;
+      if (!passwordError) passwordForm.reset();
+    });
+
+    loadPredictionPoints(user.id);
     host.querySelector(".auth-signout").addEventListener("click", async event => {
       const button = event.currentTarget; button.disabled = true; button.textContent = "در حال خروج…";
       const { error: signoutError } = await client.auth.signOut();
@@ -158,6 +249,7 @@
       else { mode = "login"; renderForm(); message("با موفقیت خارج شدید.", "success"); }
     });
   }
+
   client.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
       shell('<div class="auth-card-heading"><p class="eyebrow">DERBY ACCOUNT</p><h2>تعیین رمز عبور جدید</h2></div><form id="newPasswordForm" class="auth-form"><label>رمز عبور جدید<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>تکرار رمز عبور<input name="confirmPassword" type="password" minlength="8" required autocomplete="new-password"></label><button class="auth-submit" type="submit">ذخیره رمز جدید</button></form><p class="auth-message" data-auth-message hidden role="status"></p>');
