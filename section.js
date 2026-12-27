@@ -108,15 +108,8 @@
      return '<article class="live-match-card'+(live?' is-live':'')+(done?' is-finished':'')+(short==="PST"||short==="CANC"?' is-delayed':'')+'"><div class="live-match-status '+(live?'status-live':done?'status-finished':'')+'">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span>'+penaltyLine+'</div><div class="live-match-main"><div class="live-match-teams">'+team(home,"home")+'<strong class="live-match-score">'+score+'</strong>'+team(away,"away")+'</div>'+meta+'</div></article>';
     };
         const renderLeagueGroup=matches=>{
-     const league=matches[0].league||{},round=league.round?(String(league.round).match(/\d+/)?.[0]||""):"";
-     const apiLeagueLogo=league.id&&/^\d+$/.test(String(league.id))?"https://media.api-sports.io/football/leagues/"+encodeURIComponent(league.id)+".png":"";
-     const leagueLogo=league.logo||apiLeagueLogo||(league.flag||"");
-     const leagueFallback=apiLeagueLogo&&apiLeagueLogo!==leagueLogo?apiLeagueLogo:(league.flag||"");
-     const leagueInitial=String(toPersianLeague(league.name||"مسابقات")).trim().slice(0,1)||"⚽";
-     const mark='<span class="live-league-mark'+(leagueLogo?'':' is-fallback')+'">'+(leagueLogo?'<img class="live-league-logo" src="'+esc(leagueLogo)+'" data-fallback="'+esc(leagueFallback)+'" data-flag="'+esc(league.flag||"")+'" alt="" loading="lazy" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\';}else if(this.dataset.flag){this.src=this.dataset.flag;this.dataset.flag=\'\';}else{this.hidden=true;this.parentNode.classList.add(\'is-fallback\');}">':'')+'<span class="live-league-mark-fallback"'+(leagueLogo?' hidden':'')+'>'+esc(leagueInitial)+'</span></span>';
-     const country=league.country?'<small class="live-league-country">'+esc(toPersianCountry(league.country))+'</small>':"";
-     const roundLabel=round?'<small>هفته '+esc(round)+'</small>':(league.round?'<small>'+esc(league.round)+'</small>':"");
-     return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title">'+mark+'<div class="live-league-heading-text"><strong>'+esc(toPersianLeague(league.name))+'</strong><div class="live-league-subtitle">'+country+roundLabel+'</div></div></div><span class="live-league-count">'+matches.length+' بازی</span></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
+     const league=matches[0].league||{};
+     return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title"><div class="live-league-heading-text"><strong>'+esc(toPersianLeague(league.name))+'</strong></div></div></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
     };
     const renderMatches=matches=>{
      const visible=liveOnly?matches.filter(match=>liveCodes.includes(match.fixture?.status?.short||"")):matches;
