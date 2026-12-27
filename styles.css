@@ -547,3 +547,20 @@ footer .derby-word{font-size:20px}
 .video-detail-copy h1{font-size:clamp(23px,5vw,36px);line-height:1.5;margin:8px 0 12px}
 .video-detail-copy p{font-size:15px;line-height:2;color:var(--muted);white-space:pre-wrap}
 @media(max-width:520px){.public-video-card{grid-template-columns:124px minmax(0,1fr);gap:12px;padding:10px}.public-video-cover{width:124px;height:100px}.public-video-copy h2{font-size:14px}.public-video-copy p{font-size:11px}}
+
+/* DERBY match center foundation */
+.category-page-main #sectionContent.live-center{display:grid;gap:18px}
+.live-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.live-tab{white-space:nowrap;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:13px;font-weight:800}
+.live-tab.active,.live-tab:hover{background:#1b3764;color:#fff;border-color:#3765a5}
+.live-panel{padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.live-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.live-panel-heading h2{margin:0;font-size:20px}
+.live-panel-heading .eyebrow{margin:0;font-size:10px}
+.live-date-label{padding:5px 12px;border-radius:9px;background:#1a2e50;color:#c7d8f5;font-size:12px}
+.live-status{color:#ff6879;font-size:12px;font-weight:800}.live-status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff5268;margin-left:5px}
+.live-empty{min-height:145px;border:1px dashed #465879;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.live-empty>span{font-size:28px;margin-bottom:5px}.live-empty strong{font-size:14px}.live-empty p{margin:5px 0 0;color:var(--muted);font-size:12px;max-width:520px}.compact-live{min-height:95px}
+.live-provider-note{padding:16px 18px;border-right:3px solid var(--red);border-radius:12px;background:#152541}
+.live-provider-note strong{font-size:13px}.live-provider-note p{margin:4px 0 0;color:#b9c5d9;font-size:12px}
+@media(max-width:600px){.live-panel{padding:13px}.live-panel-heading h2{font-size:17px}.live-empty{min-height:125px;padding:14px}}
