@@ -133,6 +133,7 @@
     async function loadDayMatches(){
      const serial=++requestSerial,date=dateFor(selectedOffset),list=document.getElementById("dayMatchList");
      if(!list)return;
+     cachedMatches=[];
      list.innerHTML='<div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div>';
      const dateObj=new Date(date+"T12:00:00");
      const label=document.getElementById("fixturesDate");if(label)label.textContent=dateObj.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
