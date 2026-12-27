@@ -313,3 +313,10 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
 .match-poster-track{align-items:flex-start;transition:height .25s ease}
 .match-poster-slide{height:auto!important;align-self:flex-start}
 .match-poster-slide img{height:auto!important;aspect-ratio:auto;object-fit:contain}
+
+
+/* Compact home icon in category page headers */
+.home-icon-link{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--surface);text-decoration:none;transition:background .18s ease,color .18s ease}
+.home-icon-link:hover{background:var(--surface2);color:var(--red)}
+.home-icon-link svg{width:21px;height:21px;display:block}
+.home-icon-link:focus-visible{outline:2px solid var(--red);outline-offset:3px}
