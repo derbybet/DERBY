@@ -473,3 +473,14 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
   .topbar .brand{font-size:20px!important}
   .topbar .top-actions{gap:6px!important}
 }
+
+
+/* Gold DERBY wordmark in the text-only header */
+.topbar .brand{
+  color:#e5b34f!important;
+  background:linear-gradient(180deg,#fff1b7 0%,#e5b34f 48%,#a66b25 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 1px 10px rgba(229,179,79,.16);
+}
