@@ -6,6 +6,20 @@
  const id=new URLSearchParams(location.search).get("id");
  const faDate=value=>value?new Date(value).toLocaleString("fa-IR",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"}):"زمان نامشخص";
  const faNumber=value=>value==null?"—":Number(value).toLocaleString("fa-IR");
+ const toPersianTeam=name=>window.DERBY_TEAM_NAMES?.toPersian(name)||String(name||"تیم");
+ const leagueCodes=[
+  [/premier league/i,"PL"],[/la liga|primera division/i,"PD"],[/bundesliga/i,"BL1"],[/serie a/i,"SA"],[/ligue 1/i,"FL1"],
+  [/champions league/i,"CL"],[/europa league/i,"EL"],[/conference league/i,"ECL"],[/european championship|euro 20/i,"EC"],[/world cup/i,"WC"]
+ ];
+ const countryFa={"England":"انگلیس","Spain":"اسپانیا","Germany":"آلمان","Italy":"ایتالیا","France":"فرانسه","Iran":"ایران","Europe":"اروپا","Saudi Arabia":"عربستان"};
+ const detectLeague=league=>{
+  const name=String(league?.name||"").toLowerCase(),country=String(league?.country||"");
+  if(/iran|persian gulf|khalij fars/.test(name+" "+String(league?.slug||"")))return {provider:"goalapi",leagueId:"cmr77dwp200mrrx06bg1xzttm"};
+  if(/premier league/.test(name)&&country==="England")return {code:"PL"};
+  for(const [pattern,code] of leagueCodes)if(pattern.test(name))return {code};
+  return null;
+ };
+
  const statusText=(s)=>{const code=s?.short||"";if(["1H","2H","HT","ET","BT","P","LIVE"].includes(code))return s.elapsed!=null?faNumber(s.elapsed)+" دقیقه":"در جریان";if(["FT","AET","PEN"].includes(code))return "پایان مسابقه";return ({NS:"شروع نشده",PST:"به تعویق افتاده",CANC:"لغو شده",ABD:"متوقف شده",SUSP:"معلق",HT:"بین دو نیمه",TBD:"زمان نامشخص"})[code]||s?.long||"وضعیت نامشخص";};
 
  let predictionClient=null,predictionRun=0;
@@ -75,13 +89,13 @@
    if(run===predictionRun){const message=section.querySelector("#predictionMessage");if(message)message.textContent="دریافت اطلاعات پیش‌بینی ناموفق بود. صفحه را تازه‌سازی کن.";}
   }
  }
- const team=(t)=>'<div class="match-detail-team">'+(t?.logo?'<img src="'+esc(t.logo)+'" alt="" onerror="this.style.display=\'none\'">':'<span class="match-team-placeholder">⚽</span>')+'<strong>'+esc(t?.name||"تیم")+'</strong></div>';
+ const team=(t)=>'<div class="match-detail-team">'+(t?.logo?'<img src="'+esc(t.logo)+'" alt="" onerror="this.style.display=\'none\'">':'<span class="match-team-placeholder">⚽</span>')+'<strong>'+esc(toPersianTeam(t?.name||"تیم"))+'</strong></div>';
  const render=m=>{
   if(!m){host.innerHTML='<div class="live-empty"><strong>اطلاعات این مسابقه پیدا نشد.</strong><p>از صفحه نتایج زنده دوباره بازی را انتخاب کنید.</p></div>';return;}
   const f=m.fixture||{},h=m.teams?.home||{},a=m.teams?.away||{},s=f.status||{},g=m.goals||{},started=s.elapsed!=null||["HT","FT","AET","PEN","2H","1H","ET"].includes(s.short);
   const score=started?'<strong class="match-detail-score">'+faNumber(g.home??0)+' <i>:</i> '+faNumber(g.away??0)+'</strong>':'<strong class="match-detail-score match-detail-time">'+faDate(f.date).split("، ").slice(-1)[0]+'</strong>';
   const league=m.league||{},venue=f.venue||{};
-  const info=[["رقابت",league.name],["کشور",league.country],["مرحله",league.round],["ورزشگاه",[venue.name,venue.city].filter(Boolean).join("، ")],["داور",f.referee]].filter(x=>x[1]);
+  const info=[["رقابت",league.name],["کشور",countryFa[league.country]||league.country],["مرحله",league.round],["ورزشگاه",[venue.name,venue.city].filter(Boolean).join("، ")],["داور",f.referee]].filter(x=>x[1]);
   const stats=Array.isArray(m.sportscoreStats)?m.sportscoreStats:[];
   const statOrder=["مالکیت توپ","امید گل","شانس گلزنی","مجموع شوت ها","شوت در چارچوب","شوت خارج از چارچوب","شوت بلوکه‌ شده","مهار توپ","ضربه آزاد","پاس","کارت زرد","کارت قرمز","خطا","آفساید","کرنر"];
   const statKey=value=>String(value||"").toLocaleLowerCase("fa").replace(/[يى]/g,"ی").replace(/\s+/g," ").trim();
@@ -127,23 +141,45 @@
   const pitchHtml=(homeLineup||awayLineup)?'<div class="derby-pitch derby-pitch-combined">'+half(homeLineup,"home")+'<div class="derby-pitch-midline"><span>نیمه اول</span><i></i><span>نیمه دوم</span></div>'+half(awayLineup,"away")+'</div>':'<p class="match-detail-muted">ترکیب رسمی این مسابقه هنوز منتشر نشده است.</p>';
   const subCards=(l,side)=>'<section class="derby-bench-team '+side+'"><h4>'+(l?.team?.logo?'<img src="'+esc(l.team.logo)+'" alt="">':"")+'ذخیره‌های '+esc(l?.team?.name||(side==="home"?h.name:a.name)||"تیم")+'</h4>'+((l?.substitutes||[]).length?'<div class="derby-bench-list">'+l.substitutes.map(p=>'<div class="derby-sub-player">'+(p.player?.photo?'<img src="'+esc(p.player.photo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="derby-sub-number">#</span>')+'<span><b>'+esc(p.player?.name||"بازیکن")+'</b><small>'+esc(p.player?.number??"")+(p.position?' · '+esc(p.position):"")+'</small></span></div>').join("")+'</div>':'<p class="match-detail-muted">فهرست ذخیره‌ها در دسترس نیست.</p>')+'</section>';
   const lineupHtml='<section class="match-detail-section match-tab-panel" data-match-panel="lineups"><h2>ترکیب دو تیم</h2>'+pitchHtml+'<div class="derby-bench-grid">'+subCards(homeLineup,"home")+subCards(awayLineup,"away")+'</div>'+[homeLineup,awayLineup].filter(l=>l?.coach).map(l=>'<p class="match-detail-muted">سرمربی '+esc(l.team?.name||"")+' : '+esc(l.coach)+'</p>').join("")+'</section>';
-  host.innerHTML='<section class="match-scoreboard"><div class="match-scoreboard-league">'+esc(league.name||"مسابقات فوتبال")+(league.country?' · '+esc(league.country):"")+'</div><div class="match-scoreboard-teams">'+team(h)+score+team(a)+'</div><div class="match-scoreboard-status">'+esc(statusText(s))+(s.elapsed!=null&&["1H","2H","ET"].includes(s.short)?' · '+faNumber(s.elapsed)+'′':"")+'</div><div class="match-scoreboard-date">'+esc(faDate(f.date))+'</div></section><nav class="match-detail-tabs" aria-label="بخش‌های مسابقه"><button type="button" class="active" data-match-tab="events">اتفاقات بازی</button><button type="button" data-match-tab="standings">جدول زنده</button><button type="button" data-match-tab="lineups">ترکیب</button><button type="button" data-match-tab="stats">آمار بازی</button><button type="button" data-match-tab="related">اخبار و ویدیو</button></nav><section class="match-detail-section match-tab-panel" data-match-panel="events"><h2>اتفاقات بازی</h2><div class="match-events-list">'+eventHtml+'</div></section><section class="match-detail-section match-tab-panel" data-match-panel="standings"><h2>جدول زنده لیگ</h2><div id="matchStandings" class="match-standings-content"><p class="match-detail-muted">در حال دریافت جدول لیگ…</p></div></section>'+lineupHtml+'<section class="match-detail-section match-tab-panel" data-match-panel="stats"><h2>آمار بازی</h2><div class="match-info-grid">'+statsHtml+'</div></section><section class="match-detail-section match-tab-panel" data-match-panel="related"><h2>اخبار و ویدیوهای مرتبط با این مسابقه</h2><div class="match-related-block"><h3>اخبار مرتبط</h3><div id="matchRelatedNews"><p class="match-detail-muted">در حال بررسی خبرهای مرتبط…</p></div></div><div class="match-related-block"><h3>ویدیوهای مرتبط</h3><div id="matchRelatedVideos"><p class="match-detail-muted">در حال بررسی ویدیوهای مرتبط…</p></div></div></section><section class="match-info-grid match-detail-meta">'+info.map(x=>'<div class="match-info-item"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join("")+'</section><section class="match-prediction-card" id="matchPrediction" aria-live="polite"><div class="prediction-loading">در حال آماده‌سازی بخش پیش‌بینی…</div></section><p class="match-data-note">اطلاعات مسابقه با داده‌های دریافتی به‌روزرسانی می‌شود. · Powered by <a href="https://sportscore.com/" target="_blank" rel="noopener">SportScore</a></p>';
+  host.innerHTML='<section class="match-scoreboard"><div class="match-scoreboard-league">'+esc((detectLeague(league)?.code==="PL"?"لیگ برتر انگلیس":league.name)||"مسابقات فوتبال")+(league.country?' · '+esc(countryFa[league.country]||league.country):"")+'</div><div class="match-scoreboard-teams">'+team(h)+score+team(a)+'</div><div class="match-scoreboard-status">'+esc(statusText(s))+(s.elapsed!=null&&["1H","2H","ET"].includes(s.short)?' · '+faNumber(s.elapsed)+'′':"")+'</div><div class="match-scoreboard-date">'+esc(faDate(f.date))+'</div></section><nav class="match-detail-tabs" aria-label="بخش‌های مسابقه"><button type="button" class="active" data-match-tab="events">اتفاقات بازی</button><button type="button" data-match-tab="standings">جدول زنده</button><button type="button" data-match-tab="lineups">ترکیب</button><button type="button" data-match-tab="stats">آمار بازی</button><button type="button" data-match-tab="related">اخبار و ویدیو</button></nav><section class="match-detail-section match-tab-panel" data-match-panel="events"><h2>اتفاقات بازی</h2><div class="match-events-list">'+eventHtml+'</div></section><section class="match-detail-section match-tab-panel" data-match-panel="standings"><h2>جدول زنده لیگ</h2><div id="matchStandings" class="match-standings-content"><p class="match-detail-muted">در حال دریافت جدول لیگ…</p></div></section>'+lineupHtml+'<section class="match-detail-section match-tab-panel" data-match-panel="stats"><h2>آمار بازی</h2><div class="match-info-grid">'+statsHtml+'</div></section><section class="match-detail-section match-tab-panel" data-match-panel="related"><h2>اخبار و ویدیوهای مرتبط با این مسابقه</h2><div class="match-related-block"><h3>اخبار مرتبط</h3><div id="matchRelatedNews"><p class="match-detail-muted">در حال بررسی خبرهای مرتبط…</p></div></div><div class="match-related-block"><h3>ویدیوهای مرتبط</h3><div id="matchRelatedVideos"><p class="match-detail-muted">در حال بررسی ویدیوهای مرتبط…</p></div></div></section><section class="match-info-grid match-detail-meta">'+info.map(x=>'<div class="match-info-item"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join("")+'</section><section class="match-prediction-card" id="matchPrediction" aria-live="polite"><div class="prediction-loading">در حال آماده‌سازی بخش پیش‌بینی…</div></section><p class="match-data-note">اطلاعات مسابقه با داده‌های دریافتی به‌روزرسانی می‌شود. · Powered by <a href="https://sportscore.com/" target="_blank" rel="noopener">SportScore</a></p>';
   const tabButtons=[...host.querySelectorAll("[data-match-tab]")],tabPanels=[...host.querySelectorAll("[data-match-panel]")];
   const activateTab=name=>{tabButtons.forEach(button=>{const active=button.dataset.matchTab===name;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});tabPanels.forEach(panel=>{panel.hidden=panel.dataset.matchPanel!==name;});};
   tabButtons.forEach(button=>button.addEventListener("click",()=>activateTab(button.dataset.matchTab)));
   activateTab("events");
-  const slug=league.slug||m.competition_slug||m.competition?.slug||"";
-  if(slug){
-   fetch("https://sportscore.com/api/v1/standings/?sport=football&slug="+encodeURIComponent(slug),{headers:{Accept:"application/json"}}).then(r=>r.json()).then(payload=>{
-    const root=payload?.standings||payload?.data||payload?.response||payload;
-    const groups=Array.isArray(root)?root:(root?.table?[root.table]:root?.standings?[root.standings]:[]);
-    let rows=groups.flatMap(group=>Array.isArray(group)?group:(group?.table||group?.rows||[]));
-    if(!rows.length&&Array.isArray(root?.data))rows=root.data;
-    const box=host.querySelector("#matchStandings");if(!box)return;
-    if(!rows.length){box.innerHTML='<p class="match-detail-muted">جدول زنده برای این رقابت از منبع فعلی دریافت نشد.</p>';return;}
-    box.innerHTML='<div class="match-standings-table-wrap"><table class="match-standings-table"><thead><tr><th>#</th><th>تیم</th><th>بازی</th><th>تفاضل</th><th>امتیاز</th></tr></thead><tbody>'+rows.map((row,i)=>{const name=row.team?.name||row.team_name||row.name||"تیم";const teamId=row.team?.id||row.team_id;const ours=[h.id,a.id].filter(Boolean).map(String).includes(String(teamId))||[h.name,a.name].includes(name);return '<tr class="'+(ours?'is-match-team':'')+'"><td>'+esc(row.rank??row.position??i+1)+'</td><td>'+(row.team?.logo||row.logo?'<img src="'+esc(row.team?.logo||row.logo)+'" alt="">':"")+esc(name)+'</td><td>'+esc(row.all?.played??row.played??row.matches??"—")+'</td><td>'+esc(row.goalsDiff??row.goal_difference??"—")+'</td><td><b>'+esc(row.points??"—")+'</b></td></tr>';}).join("")+'</tbody></table></div>';
-   }).catch(()=>{const box=host.querySelector("#matchStandings");if(box)box.innerHTML='<p class="match-detail-muted">دریافت جدول زنده فعلاً ناموفق بود.</p>';});
-  }else{const box=host.querySelector("#matchStandings");if(box)box.innerHTML='<p class="match-detail-muted">شناسه جدول این رقابت در اطلاعات مسابقه موجود نیست.</p>';}
+  const standingsBox=host.querySelector("#matchStandings");
+  const leagueLookup=detectLeague(league);
+  const loadMatchStandings=async()=>{
+   if(!standingsBox)return;
+   if(!leagueLookup){standingsBox.innerHTML='<p class="match-detail-muted">جدول این رقابت در سرویس فعلی پوشش داده نمی‌شود.</p>';return;}
+   const cacheKey="derby:match-standings:"+(leagueLookup.code||leagueLookup.leagueId);
+   let cached=null;
+   try{const item=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(item&&item.expires>Date.now())cached=item.value;}catch(_){}
+   const renderRows=payload=>{
+    const groups=Array.isArray(payload?.response)?payload.response:[];
+    let rows=groups.flatMap(group=>Array.isArray(group?.table)?group.table:(group?.team||group?.teamName?[group]:[]));
+    const total=groups.filter(group=>String(group?.type||"").toUpperCase()==="TOTAL");
+    if(total.length)rows=total.flatMap(group=>group.table||[]);
+    rows.sort((x,y)=>Number(x.position||999)-Number(y.position||999));
+    if(!rows.length){standingsBox.innerHTML='<p class="match-detail-muted">جدول رده‌بندی این لیگ هنوز در دسترس نیست.</p>';return;}
+    const matchNames=[window.DERBY_TEAM_NAMES?.normalize(h.name),window.DERBY_TEAM_NAMES?.normalize(a.name)].filter(Boolean);
+    standingsBox.innerHTML='<div class="match-standings-table-wrap"><table class="match-standings-table"><thead><tr><th>رتبه</th><th>تیم</th><th>بازی</th><th>تفاضل</th><th>امتیاز</th></tr></thead><tbody>'+rows.map((row,i)=>{
+     const team=row.team||{},name=team.name||row.teamName||row.team_name||row.name||"تیم";
+     const ours=matchNames.includes(window.DERBY_TEAM_NAMES?.normalize(name));
+     return '<tr class="'+(ours?'is-match-team':'')+'"><td>'+esc(row.position??row.rank??i+1)+'</td><td>'+(team.crest||team.logo||row.logo?'<img src="'+esc(team.crest||team.logo||row.logo)+'" alt="" loading="lazy">':"")+esc(toPersianTeam(name))+'</td><td>'+esc(row.playedGames??row.all?.played??row.played??row.matches??"—")+'</td><td>'+esc(row.goalDifference??row.goalsDiff??row.goal_difference??"—")+'</td><td><b>'+esc(row.points??"—")+'</b></td></tr>';
+    }).join("")+'</tbody></table></div>';
+   };
+   if(cached)renderRows(cached);
+   else standingsBox.innerHTML='<p class="match-detail-muted">در حال دریافت جدول لیگ…</p>';
+   try{
+    const query=leagueLookup.provider==="goalapi"?"?provider=goalapi&mode=standings&league_id="+encodeURIComponent(leagueLookup.leagueId):"?mode=standings&code="+encodeURIComponent(leagueLookup.code);
+    const response=await fetch(API+query,{headers:{apikey:KEY},signal:AbortSignal.timeout(18000)});
+    const payload=await response.json();
+    if(!response.ok||payload.errors&&Object.keys(payload.errors).length)throw new Error(payload.errors?.provider||"دریافت جدول ناموفق بود.");
+    try{sessionStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+600000,value:payload}));}catch(_){}
+    renderRows(payload);
+   }catch(error){if(!cached)standingsBox.innerHTML='<p class="match-detail-muted">'+esc(error.message||"دریافت جدول ناموفق بود.")+'</p>';}
+  };
+  loadMatchStandings();
   const teamNames=[h.name,a.name].filter(Boolean).map(x=>String(x).toLocaleLowerCase());
   const related=(table,fields,container,kind)=>{
    const box=host.querySelector(container);if(!box)return;
