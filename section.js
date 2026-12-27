@@ -86,12 +86,19 @@
      // Unknown names stay intact rather than being rendered with incorrect Persian spelling.
      return raw.replace(/\\b(FC|CF|AFC|SC|AC|Football Club|Hotspur|Wanderers|Rovers)\\b/gi,"").replace(/\\s+/g," ").trim()||raw;
     };
+    const leagueFa={"premier league":"لیگ برتر انگلیس","la liga":"لالیگا","serie a":"سری آ ایتالیا","serie b":"سری بی ایتالیا","bundesliga":"بوندسلیگا","ligue 1":"لیگ یک فرانسه","eredivisie":"اردویژه هلند","primeira liga":"لیگ برتر پرتغال","champions league":"لیگ قهرمانان اروپا","europa league":"لیگ اروپا","fa cup":"جام حذفی انگلیس","persian gulf pro league":"لیگ برتر ایران"};
+    const toPersianLeague=name=>leagueFa[String(name||"").toLowerCase()]||String(name||"مسابقات فوتبال");
     const renderCard=m=>{
      const st=m.fixture?.status||{},home=m.teams?.home||{},away=m.teams?.away||{},goals=m.goals||{},short=st.short||"";
      const time=m.fixture?.date?new Date(m.fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):"";
-     const state=liveCodes.includes(short)?(st.elapsed!=null?st.elapsed+"′":"زنده"):doneCodes.includes(short)?"پایان‌یافته":short==="NS"?"شروع نشده":st.long||"";
+     const live=liveCodes.includes(short),done=doneCodes.includes(short);
+     const status=live?(st.elapsed!=null?st.elapsed+"′":"زنده"):done?"پایان بازی":short==="NS"?time:(st.long||time);
      const team=t=>'<div class="live-team">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="lazy">':"")+'<span>'+esc(toPersianTeam(t.name||"تیم"))+'</span></div>';
-     return '<article class="live-match-card"><div class="live-match-meta"><span>'+esc(m.league?.name||"مسابقات")+'</span><span>'+esc(state||time)+'</span></div><div class="live-match-teams">'+team(home)+'<strong class="live-match-score">'+(goals.home??"—")+' : '+(goals.away??"—")+'</strong>'+team(away)+'</div><div class="live-match-time">'+(doneCodes.includes(short)?"":esc(time))+'</div></article>';
+     return '<article class="live-match-card'+(live?' is-live':'')+'"><div class="live-match-status">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span></div><div class="live-match-teams">'+team(home)+'<strong class="live-match-score">'+(goals.home??"—")+' <i>:</i> '+(goals.away??"—")+'</strong>'+team(away)+'</div></article>';
+    };
+    const renderLeagueGroup=matches=>{
+     const league=matches[0].league||{},round=league.round?String(league.round).replace(/^Regular Season/i,"هفته ").replace(/^Week/i,"هفته "):"";
+     return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title"><span class="live-league-ball">⚽</span><strong>'+esc(toPersianLeague(league.name))+'</strong>'+(round?'<small>'+esc(round)+'</small>':"")+'</div><span class="live-league-count">'+matches.length+' بازی</span></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
     };
     async function loadDayMatches(){
      const serial=++requestSerial,date=dateFor(selectedOffset),list=document.getElementById("dayMatchList");
@@ -104,7 +111,15 @@
       if(serial!==requestSerial)return;
       if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length))throw new Error("دریافت مسابقات با خطا روبه‌رو شد.");
       const matches=Array.isArray(payload.response)?payload.response:[];
-      list.innerHTML=matches.length?matches.map(renderCard).join(""):'<div class="live-empty"><strong>برای این روز مسابقه‌ای در رقابت‌های تحت پوشش ثبت نشده است.</strong></div>';
+      if(matches.length){
+       const groups=new Map();
+       matches.sort((x,y)=>new Date(x.fixture?.date||0)-new Date(y.fixture?.date||0)).forEach(match=>{
+        const key=String(match.league?.id||match.league?.name||"other");
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(match);
+       });
+       list.innerHTML=[...groups.values()].map(renderLeagueGroup).join("");
+      }else list.innerHTML='<div class="live-empty"><strong>برای این روز مسابقه‌ای در رقابت‌های تحت پوشش ثبت نشده است.</strong></div>';
      }catch(error){if(serial===requestSerial)list.innerHTML='<div class="live-empty"><strong>'+esc(error.message||"دریافت مسابقات ناموفق بود.")+'</strong></div>';}
     }
     host.querySelectorAll(".match-day-tab").forEach(button=>button.addEventListener("click",()=>{
