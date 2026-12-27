@@ -27,9 +27,22 @@
       if (data?.display_name) displayName = data.display_name;
     } catch (_) {}
 
-    link.textContent = displayName || (document.documentElement.lang === "en" ? "My profile" : "پروفایل من");
+    let totalPoints = 0;
+    try {
+      const { data: scoreRows, error: scoreError } = await client
+        .from("match_prediction_scores")
+        .select("points")
+        .eq("user_id", session.user.id);
+      if (!scoreError && Array.isArray(scoreRows)) {
+        totalPoints = scoreRows.reduce((sum, row) => sum + Number(row.points || 0), 0);
+      }
+    } catch (_) {}
+
+    const pointsLabel = document.documentElement.lang === "en" ? "Points" : "امتیاز";
+    const formattedPoints = totalPoints.toLocaleString(document.documentElement.lang === "en" ? "en-US" : "fa-IR");
+    link.innerHTML = '<span class="header-points-label">' + pointsLabel + '</span><strong class="header-points-value">' + formattedPoints + '</strong>';
     link.href = "profile.html";
-    link.setAttribute("aria-label", "رفتن به پروفایل کاربری");
+    link.setAttribute("aria-label", pointsLabel + ": " + formattedPoints + "؛ رفتن به پروفایل کاربری");
   };
 
   client.auth.getSession().then(({ data, error }) => {
