@@ -260,3 +260,20 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
  .match-poster-overlay{padding:42px 16px 17px}
  .match-poster-overlay h2{font-size:clamp(21px,6vw,29px)}
 }
+
+
+/* Single-card swipe carousel with gentle five-second autoplay */
+.match-poster-track{
+ display:flex;gap:0;overflow-x:auto;overflow-y:hidden;
+ scroll-snap-type:x mandatory;scroll-behavior:smooth;
+ overscroll-behavior-x:contain;touch-action:pan-x pan-y;
+ scrollbar-width:none;padding:0;margin:0;
+}
+.match-poster-track::-webkit-scrollbar{display:none}
+.match-poster-slide{flex:0 0 100%;width:100%;height:310px;scroll-snap-align:center;scroll-snap-stop:always}
+.poster-dots{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:10px}
+.poster-dots .poster-dot{display:block;width:7px;height:7px;border-radius:99px;background:#8792a5;transition:width .18s ease,background .18s ease}
+.poster-dots .poster-dot.active{width:22px;background:#e74761}
+@media(max-width:600px){
+ .match-poster-slide{flex-basis:100%;width:100%;height:265px}
+}
