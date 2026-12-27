@@ -143,3 +143,38 @@
 .prediction-cover-fallback>span{display:block;color:#aab8cf;font-size:11px;margin-bottom:12px}
 .prediction-cover-card .my-prediction-result,.prediction-cover-card .my-prediction-pending{margin-top:8px}
 @media(max-width:420px){.prediction-cover-team img,.prediction-team-fallback{width:32px;height:32px}.prediction-team-fallback{font-size:18px}.prediction-cover-center{min-width:65px}.prediction-cover-center strong{font-size:18px}.prediction-cover-teams{gap:6px}.prediction-cover-team{gap:6px}.prediction-cover-team strong{font-size:11px}}
+
+
+/* Final size correction: team crests in My Predictions */
+.prediction-cover-card .prediction-cover-team img,
+.prediction-cover-card .prediction-cover-team .prediction-team-fallback{
+  display:block;
+  width:22px !important;
+  height:22px !important;
+  min-width:22px !important;
+  max-width:22px !important;
+  min-height:22px !important;
+  max-height:22px !important;
+  object-fit:contain;
+  flex:0 0 22px;
+}
+.prediction-cover-card .prediction-cover-team .prediction-team-fallback{
+  display:grid;
+  place-items:center;
+  font-size:13px !important;
+}
+@media(max-width:600px){
+  .prediction-cover-card .prediction-cover-team img,
+  .prediction-cover-card .prediction-cover-team .prediction-team-fallback{
+    width:20px !important;
+    height:20px !important;
+    min-width:20px !important;
+    max-width:20px !important;
+    min-height:20px !important;
+    max-height:20px !important;
+    flex-basis:20px;
+  }
+  .prediction-cover-card .prediction-cover-team .prediction-team-fallback{
+    font-size:12px !important;
+  }
+}
