@@ -83,7 +83,28 @@
   const league=m.league||{},venue=f.venue||{};
   const info=[["رقابت",league.name],["کشور",league.country],["مرحله",league.round],["ورزشگاه",[venue.name,venue.city].filter(Boolean).join("، ")],["داور",f.referee]].filter(x=>x[1]);
   const stats=Array.isArray(m.sportscoreStats)?m.sportscoreStats:[];
-  const statsHtml=stats.length?stats.map(stat=>'<div class="match-info-item"><small>'+esc(stat.label||stat.type||"آمار")+'</small><strong>'+esc(stat.home??"—")+(stat.suffix||"")+' – '+esc(stat.away??"—")+(stat.suffix||"")+'</strong></div>').join(""):'<p class="match-detail-muted">آمار این مسابقه هنوز از منبع داده دریافت نشده است.</p>';
+  const statOrder=["مالکیت توپ","امید گل","شانس گلزنی","مجموع شوت ها","شوت در چارچوب","شوت خارج از چارچوب","شوت بلوکه‌ شده","مهار توپ","ضربه آزاد","پاس","کارت زرد","کارت قرمز","خطا","آفساید","کرنر"];
+  const statKey=value=>String(value||"").toLocaleLowerCase("fa").replace(/[يى]/g,"ی").replace(/\s+/g," ").trim();
+  const statAliases=[
+    ["مالکیت توپ",["ball possession","possession","مالکیت توپ"]],
+    ["امید گل",["expected goals","xg","امید گل"]],
+    ["شانس گلزنی",["big chances","goal chances","شانس گلزنی","موقعیت‌های بزرگ"]],
+    ["مجموع شوت ها",["total shots","shots total","مجموع شوت ها","کل شوت"]],
+    ["شوت در چارچوب",["shots on target","شوت در چارچوب"]],
+    ["شوت خارج از چارچوب",["shots off target","شوت خارج از چارچوب"]],
+    ["شوت بلوکه‌ شده",["blocked shots","شوت بلوکه شده","شوت بلوکه‌ شده"]],
+    ["مهار توپ",["goalkeeper saves","saves","مهار توپ"]],
+    ["ضربه آزاد",["free kicks","ضربه آزاد"]],
+    ["پاس",["passes","پاس"]],
+    ["کارت زرد",["yellow cards","کارت زرد"]],
+    ["کارت قرمز",["red cards","کارت قرمز"]],
+    ["خطا",["fouls","خطا"]],
+    ["آفساید",["offsides","offside","آفساید"]],
+    ["کرنر",["corner kicks","corners","کرنر"]]
+  ];
+  const orderedStats=statAliases.map(([label,aliases])=>{const found=stats.find(s=>aliases.some(a=>statKey(s.label||s.type||s.name).includes(statKey(a))));return found?{...found,displayLabel:label}:null;}).filter(Boolean);
+  const known=new Set(orderedStats);
+  const statsHtml=orderedStats.length?'<div class="derby-match-stats">'+orderedStats.map(stat=>'<div class="derby-match-stat"><strong class="derby-stat-value home-value">'+esc(stat.home??"—")+(stat.suffix||"")+'</strong><span class="derby-stat-label">'+esc(stat.displayLabel)+'</span><strong class="derby-stat-value away-value">'+esc(stat.away??"—")+(stat.suffix||"")+'</strong></div>').join("")+'</div>':'<p class="match-detail-muted">آمار این مسابقه هنوز از منبع داده دریافت نشده است.</p>';
   const events=Array.isArray(m.events)?m.events:[];
   const eventHtml=events.length?events.map(e=>'<div class="match-event"><span class="match-event-time">'+faNumber(e.time?.elapsed)+(e.time?.extra?'+'+faNumber(e.time.extra):'')+'′</span><div><strong>'+esc(e.player?.name||e.type||"رویداد")+'</strong><small>'+esc([e.type,e.detail,e.team?.name,e.assist?.name].filter(Boolean).join(" · "))+'</small></div></div>').join(""):'<p class="match-detail-muted">هنوز اتفاقی برای این مسابقه ثبت نشده است.</p>';
   const lineups=Array.isArray(m.lineups)?m.lineups:[];
