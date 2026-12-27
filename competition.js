@@ -45,7 +45,7 @@
     }
     root.innerHTML = '<div class="empty-state"><strong>در حال دریافت جدول لیگ برتر ایران…</strong></div>';
     try {
-      const cacheKey = "derby-goalapi-iran-standings:v1";
+      const cacheKey = "derby-goalapi-iran-standings:v2";
       let payload = cacheRead(cacheKey);
       if (!payload) {
         const response = await fetch(API + "?provider=goalapi&mode=standings&league_id=" + encodeURIComponent(leagueId), {
@@ -84,10 +84,15 @@
   }
   function renderStandings(payload) {
     const allTables = Array.isArray(payload?.response) ? payload.response : [];
-    // Football-Data returns TOTAL, HOME and AWAY variants. The default table
-    // should be the official overall ranking, not three duplicate-looking tables.
-    const overall = allTables.filter(group => String(group.type || "").toUpperCase() === "TOTAL");
-    const tables = overall.length ? overall : allTables.filter(group => !["HOME","AWAY"].includes(String(group.type || "").toUpperCase()));
+    // GOAL API standings are normalized as a flat list of team rows, while
+    // Football-Data returns table groups containing a .table array.
+    const isFlatRows = allTables.length > 0 && allTables.some(item =>
+      item && (item.team || item.teamName) && !Array.isArray(item.table)
+    );
+    const normalizedTables = isFlatRows ? [{ type: "TOTAL", table: allTables }] : allTables;
+    // Show only the overall standings, never separate home/away tables.
+    const overall = normalizedTables.filter(group => String(group.type || "").toUpperCase() === "TOTAL");
+    const tables = overall.length ? overall : normalizedTables.filter(group => !["HOME","AWAY"].includes(String(group.type || "").toUpperCase()));
     if (!tables.length) return '<div class="league-empty-note">جدول رده‌بندی برای این رقابت یا فصل در دسترس نیست.</div>';
     return tables.map((group,index) => {
       const rows = Array.isArray(group.table) ? [...group.table] : [];
