@@ -2,11 +2,15 @@
  const SUPABASE_URL="https://mnhrljqoejijuiuhiwni.supabase.co";
  const SUPABASE_KEY="sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
  async function fetchPublicRows(table,select){
+  const cacheKey="derby:public:"+table+":"+select;
+  try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(cached&&cached.expires>Date.now())return cached.value;}catch(_){}
   const order=table==="articles"?"published_at":"created_at";
   const url=SUPABASE_URL+"/rest/v1/"+table+"?select="+encodeURIComponent(select)+"&status=eq.published&order="+order+".desc&limit=12";
   const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
   if(!response.ok){const detail=await response.text();throw new Error("خطای دریافت اطلاعات ("+response.status+"): "+detail.slice(0,240));}
-  return await response.json();
+  const data=await response.json();
+  try{sessionStorage.setItem("derby:public:"+table+":"+select,JSON.stringify({expires:Date.now()+90000,value:data}));}catch(_){}
+  return data;
  }
  const languageButton=document.getElementById("languageToggle"),themeButton=document.getElementById("themeToggle"),news=document.getElementById("publicArticles");
  let language="fa",articles=[],dialog=null,videos=[];
