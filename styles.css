@@ -2100,3 +2100,48 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
 .match-score-date{display:block;color:var(--muted);font-size:12px;line-height:1.8;text-align:center;direction:rtl}
 .match-score-center .match-detail-score{font-size:clamp(25px,6vw,42px)}
 @media(max-width:480px){.match-scoreboard{padding:20px 10px}.match-scoreboard-teams{grid-template-columns:minmax(0,1fr) minmax(116px,1.35fr) minmax(0,1fr);gap:5px;margin:20px auto 14px}.match-score-date{font-size:10px;line-height:1.7}.match-detail-team{font-size:12px}.match-detail-team img{width:48px;height:48px}.match-score-center .match-detail-score{font-size:24px}}
+
+
+/* Final layout fix: league fixture date/time belongs in the center column */
+.league-match-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(190px,1.35fr) minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+}
+.league-match-center{
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.league-match-date{
+  display:block;
+  width:100%;
+  direction:rtl;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:11px;
+  line-height:1.8;
+}
+.league-match-status{
+  grid-column:1/-1;
+  grid-row:2;
+  text-align:center;
+}
+.league-match-team.home{grid-column:1;grid-row:1;justify-content:flex-end;text-align:right}
+.league-match-team.away{grid-column:3;grid-row:1;justify-content:flex-start;text-align:left}
+@media(max-width:650px){
+ .league-match-row{grid-template-columns:minmax(0,1fr) minmax(112px,1.35fr) minmax(0,1fr);gap:5px;padding:9px}
+ .league-match-center{grid-column:2;grid-row:1}
+ .league-match-team.home{grid-column:1;grid-row:1}
+ .league-match-team.away{grid-column:3;grid-row:1}
+ .league-match-date{font-size:9px;line-height:1.7}
+ .league-match-status{grid-column:1/-1;grid-row:2}
+}
