@@ -148,7 +148,7 @@
      const dateObj=new Date(date+"T12:00:00");
      const label=document.getElementById("fixturesDate");if(label)label.textContent=dateObj.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
      try{
-      const mode=selectedOffset===0?"live":"fixtures";
+      const mode="fixtures";
       const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?provider=sportscore&mode="+mode+"&date="+encodeURIComponent(date),{headers:{apikey:SUPABASE_KEY}});
       const payload=await response.json();
       if(serial!==requestSerial)return;
