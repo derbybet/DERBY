@@ -37,24 +37,40 @@
   const dateFa = value => value ? new Date(value).toLocaleDateString("fa-IR",{day:"numeric",month:"short",year:"numeric"}) : "—";
   const teamName = team => team?.shortName || team?.name || "—";
 
-  async function loadSportScore() {
-    const slug=params.get("slug")||"";
-    if(!/^[a-z0-9-]{2,100}$/i.test(slug)){root.innerHTML='<div class="empty-state">شناسه لیگ معتبر نیست.</div>';return;}
-    root.innerHTML='<div class="empty-state"><strong>در حال دریافت جدول از SportScore…</strong></div>';
-    try{
-      const response=await fetch(API+"?provider=sportscore&mode=standings&slug="+encodeURIComponent(slug),{headers:{apikey:KEY}});
-      const payload=await response.json();
-      if(!response.ok||payload.errors)throw new Error(payload.errors?.provider||"دریافت جدول ناموفق بود.");
-      const competition=payload.competition||"لیگ فوتبال";
-      const groups=Array.isArray(payload.tables)?payload.tables:[];
-      const tables=groups.map(group=>{
-        const rows=Array.isArray(group.rows)?group.rows:[];
-        return '<div class="league-table-wrap"><table class="league-standings"><thead><tr><th>#</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>گل زده</th><th>گل خورده</th><th>تفاضل</th><th>امتیاز</th><th>فرم</th></tr></thead><tbody>'+rows.map(row=>'<tr><td>'+esc(row.pos)+'</td><td><span class="league-team-cell">'+(row.team_logo?'<img src="'+esc(row.team_logo)+'" alt="" loading="lazy">':"")+'<strong>'+esc(row.team)+'</strong></span></td><td>'+esc(row.p)+'</td><td>'+esc(row.w)+'</td><td>'+esc(row.d)+'</td><td>'+esc(row.l)+'</td><td>'+esc(row.gf)+'</td><td>'+esc(row.ga)+'</td><td>'+esc(row.gd)+'</td><td><strong>'+esc(row.pts)+'</strong></td><td>'+esc(row.form||"—")+'</td></tr>').join("")+'</tbody></table></div>';
-      }).join("");
-      root.innerHTML='<section class="league-hero"><img class="league-hero-emblem" src="'+esc(payload.competition_logo||"")+'" alt="" loading="lazy"><div class="league-hero-copy"><span class="eyebrow">DERBY · LEAGUE CENTER</span><h1>'+esc(competition)+'</h1><p>جدول رده‌بندی رقابت</p></div></section><section class="league-data-panel"><div class="league-panel-heading"><h2>جدول رده‌بندی</h2></div><div class="league-panel-body">'+(tables||'<p class="league-empty-note">جدول در دسترس نیست.</p>')+'</div></section><p class="match-data-note">Powered by <a href="https://sportscore.com/" target="_blank" rel="noopener">SportScore</a></p>';
-    }catch(error){root.innerHTML='<div class="empty-state"><strong>دریافت جدول ناموفق بود.</strong><p>'+esc(error.message||"خطای ارتباط")+'</p><button class="primary-button" id="retrySportScore">تلاش دوباره</button></div>';document.getElementById("retrySportScore")?.addEventListener("click",loadSportScore);}
+  async function loadGoalApi() {
+    const leagueId = params.get("league_id") || "";
+    if (leagueId !== "cmr77dwp200mrrx06bg1xzttm") {
+      root.innerHTML = '<div class="empty-state">شناسه لیگ معتبر نیست.</div>';
+      return;
+    }
+    root.innerHTML = '<div class="empty-state"><strong>در حال دریافت جدول لیگ برتر ایران…</strong></div>';
+    try {
+      const cacheKey = "derby-goalapi-iran-standings:v1";
+      let payload = cacheRead(cacheKey);
+      if (!payload) {
+        const response = await fetch(API + "?provider=goalapi&mode=standings&league_id=" + encodeURIComponent(leagueId), {
+          headers: { apikey: KEY },
+          signal: AbortSignal.timeout(15000)
+        });
+        payload = await response.json();
+        if (!response.ok || (payload.errors && Object.keys(payload.errors).length)) {
+          const detail = payload.errors?.provider || payload.errors?.config || payload.errors?.function || "دریافت جدول ناموفق بود.";
+          throw new Error(detail);
+        }
+        cacheWrite(cacheKey, payload);
+      }
+      const table = renderStandings(payload);
+      root.innerHTML =
+        '<section class="league-hero"><span class="league-hero-fallback">🏆</span><div class="league-hero-copy"><span class="eyebrow">DERBY · LEAGUE CENTER</span><h1>لیگ برتر خلیج فارس</h1><p>ایران · جدول رده‌بندی فصل جاری</p></div></section>' +
+        '<section class="league-data-panel"><div class="league-panel-heading"><h2>جدول رده‌بندی</h2></div><div class="league-panel-body">' +
+        (table || '<p class="league-empty-note">جدول فعلاً از سرویس دریافت نشد.</p>') +
+        '</div></section><p class="match-data-note">منبع اطلاعات: <a href="https://goal-api.com/" target="_blank" rel="noopener">GOAL API</a></p>';
+    } catch (error) {
+      root.innerHTML = '<div class="empty-state"><strong>دریافت جدول لیگ ایران ناموفق بود.</strong><p>' + esc(error?.message || "خطای ارتباط با سرویس") + '</p><button class="primary-button" id="retryGoalApi" type="button">تلاش دوباره</button></div>';
+      document.getElementById("retryGoalApi")?.addEventListener("click", loadGoalApi);
+    }
   }
-  if(params.get("provider")==="sportscore"){loadSportScore();return;}
+  if (params.get("provider") === "goalapi") { loadGoalApi(); return; }
 
   function renderForm(value) {
     const forms = String(value || "").split(/[,s]+/).filter(Boolean).slice(0,5);
