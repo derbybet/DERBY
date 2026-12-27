@@ -75,7 +75,7 @@
    active=(active+1)%cards.length;
    cards[active].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
   };
-  news._derbyRailTimer=setInterval(advance,5000);
+  news._derbyRailTimer=setInterval(advance,10000);
   news.addEventListener("pointerdown",()=>{paused=true;},{passive:true});
   const resume=()=>{paused=false;};
   news.addEventListener("pointerup",resume,{passive:true});
