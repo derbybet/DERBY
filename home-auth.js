@@ -10,49 +10,50 @@
   );
 
   const pointsLabel = document.documentElement.lang === "en" ? "Points" : "امتیاز";
-  const setPoints = (totalPoints) => {
-    const formattedPoints = Number(totalPoints || 0).toLocaleString(document.documentElement.lang === "en" ? "en-US" : "fa-IR");
+  const setPoints = (totalPoints, loading = false) => {
+    const formattedPoints = loading ? "…" : Number(totalPoints || 0).toLocaleString(document.documentElement.lang === "en" ? "en-US" : "fa-IR");
     link.innerHTML = '<span class="header-points-label">' + pointsLabel + '</span><strong class="header-points-value">' + formattedPoints + '</strong>';
     link.href = "profile.html?view=predictions";
     link.setAttribute("aria-label", pointsLabel + ": " + formattedPoints + "؛ رفتن به پیش‌بینی‌های من");
+    link.style.visibility = "visible";
   };
 
-  // Render the points shortcut immediately, so the login label never flashes on refresh.
-  setPoints(0);
+  // Keep the header shortcut hidden until this script replaces the static login text.
+  setPoints(0, true);
 
-  const showSignedIn = async (session) => {
-    if (!session?.user) {
-      setPoints(0);
-      return;
-    }
+  let refreshPromise = null;
+  const refreshPoints = async () => {
+    if (refreshPromise) return refreshPromise;
+    refreshPromise = (async () => {
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        const user = data.session?.user;
+        if (!user) { setPoints(0); return; }
 
-    let totalPoints = 0;
-    try {
-      const [classic, sport] = await Promise.all([
-        client.from("match_prediction_scores").select("points").eq("user_id", session.user.id),
-        client.from("sportscore_match_prediction_scores").select("points").eq("user_id", session.user.id)
-      ]);
-      if (!classic.error && Array.isArray(classic.data)) {
-        totalPoints += classic.data.reduce((sum, row) => sum + Number(row.points || 0), 0);
+        const [classic, sport] = await Promise.all([
+          client.from("match_prediction_scores").select("points").eq("user_id", user.id),
+          client.from("sportscore_match_prediction_scores").select("points").eq("user_id", user.id)
+        ]);
+        if (classic.error && sport.error) throw classic.error;
+        const total = [
+          ...(classic.error ? [] : (classic.data || [])),
+          ...(sport.error ? [] : (sport.data || []))
+        ].reduce((sum, row) => sum + Number(row.points || 0), 0);
+        setPoints(total);
+      } catch (error) {
+        console.warn("DERBY header points:", error);
+        // Keep the link usable even if the score service is temporarily unavailable.
+        setPoints(0);
+      } finally {
+        refreshPromise = null;
       }
-      if (!sport.error && Array.isArray(sport.data)) {
-        totalPoints += sport.data.reduce((sum, row) => sum + Number(row.points || 0), 0);
-      }
-    } catch (_) {}
-    setPoints(totalPoints);
+    })();
+    return refreshPromise;
   };
 
-  client.auth.getSession().then(({ data, error }) => {
-    if (!error) showSignedIn(data.session);
-  });
-
-  client.auth.onAuthStateChange((_event, session) => {
-    showSignedIn(session);
-  });
-
-  window.addEventListener("pageshow", () => {
-    client.auth.getSession().then(({ data, error }) => {
-      if (!error) showSignedIn(data.session);
-    });
-  });
+  refreshPoints();
+  client.auth.onAuthStateChange(() => { refreshPoints(); });
+  window.addEventListener("pageshow", refreshPoints);
+  window.addEventListener("focus", refreshPoints);
 })();
