@@ -65,6 +65,7 @@
         '<section class="league-data-panel"><div class="league-panel-heading"><h2>جدول رده‌بندی</h2></div><div class="league-panel-body">' +
         (table || '<p class="league-empty-note">جدول فعلاً از سرویس دریافت نشد.</p>') +
         '</div></section><p class="match-data-note">منبع اطلاعات: <a href="https://goal-api.com/" target="_blank" rel="noopener">GOAL API</a></p>';
+      bindFullTableButtons(root);
     } catch (error) {
       root.innerHTML = '<div class="empty-state"><strong>دریافت جدول لیگ ایران ناموفق بود.</strong><p>' + esc(error?.message || "خطای ارتباط با سرویس") + '</p><button class="primary-button" id="retryGoalApi" type="button">تلاش دوباره</button></div>';
       document.getElementById("retryGoalApi")?.addEventListener("click", loadGoalApi);
@@ -84,13 +85,10 @@
   }
   function renderStandings(payload) {
     const allTables = Array.isArray(payload?.response) ? payload.response : [];
-    // GOAL API standings are normalized as a flat list of team rows, while
-    // Football-Data returns table groups containing a .table array.
     const isFlatRows = allTables.length > 0 && allTables.some(item =>
       item && (item.team || item.teamName) && !Array.isArray(item.table)
     );
     const normalizedTables = isFlatRows ? [{ type: "TOTAL", table: allTables }] : allTables;
-    // Show only the overall standings, never separate home/away tables.
     const overall = normalizedTables.filter(group => String(group.type || "").toUpperCase() === "TOTAL");
     const tables = overall.length ? overall : normalizedTables.filter(group => !["HOME","AWAY"].includes(String(group.type || "").toUpperCase()));
     if (!tables.length) return '<div class="league-empty-note">جدول رده‌بندی برای این رقابت یا فصل در دسترس نیست.</div>';
@@ -98,13 +96,32 @@
       const rows = Array.isArray(group.table) ? [...group.table] : [];
       rows.sort((x,y) => Number(x.position || 999) - Number(y.position || 999));
       const heading = group.group ? '<h3 class="league-subheading">' + esc(group.group) + '</h3>' : (tables.length > 1 ? '<h3 class="league-subheading">' + esc(group.type || ("جدول " + (index+1))) + '</h3>' : '');
-      const body = rows.map(row => {
+      const compactRows = rows.map(row => {
         const pos = Number(row.position || 0);
         const rowClass = pos === 1 ? "league-rank-first" : pos > 0 && pos <= 4 ? "league-rank-top" : "";
-        return '<tr class="' + rowClass + '"><td><span class="league-rank">' + esc(row.position ?? "—") + '</span></td><td><span class="league-team-cell">' + (row.team?.crest ? '<img src="' + esc(row.team.crest) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(row.team)) + '</strong></span></td><td>' + esc(row.playedGames ?? "—") + '</td><td>' + esc(row.won ?? "—") + '</td><td>' + esc(row.draw ?? "—") + '</td><td>' + esc(row.lost ?? "—") + '</td><td>' + esc(row.goalsFor ?? "—") + '</td><td>' + esc(row.goalsAgainst ?? "—") + '</td><td>' + esc(row.goalDifference ?? "—") + '</td><td><strong class="league-points">' + esc(row.points ?? "—") + '</strong></td><td>' + renderForm(row.form) + '</td></tr>';
+        return '<tr class="' + rowClass + '"><td><span class="league-rank">' + esc(row.position ?? "—") + '</span></td><td><span class="league-team-cell">' + (row.team?.crest ? '<img src="' + esc(row.team.crest) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(row.team || {name:row.teamName})) + '</strong></span></td><td>' + esc(row.playedGames ?? "—") + '</td><td>' + esc(row.goalDifference ?? "—") + '</td><td><strong class="league-points">' + esc(row.points ?? "—") + '</strong></td></tr>';
       }).join("");
-      return heading + '<div class="league-table-wrap"><table class="league-standings"><thead><tr><th>رتبه</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>گل زده</th><th>گل خورده</th><th>تفاضل</th><th>امتیاز</th><th>فرم</th></tr></thead><tbody>' + (body || '<tr><td colspan="11">اطلاعات جدول موجود نیست.</td></tr>') + '</tbody></table></div>';
+      const fullRows = rows.map(row => {
+        const pos = Number(row.position || 0);
+        const rowClass = pos === 1 ? "league-rank-first" : pos > 0 && pos <= 4 ? "league-rank-top" : "";
+        return '<tr class="' + rowClass + '"><td><span class="league-rank">' + esc(row.position ?? "—") + '</span></td><td><span class="league-team-cell">' + (row.team?.crest ? '<img src="' + esc(row.team.crest) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(row.team || {name:row.teamName})) + '</strong></span></td><td>' + esc(row.playedGames ?? "—") + '</td><td>' + esc(row.won ?? "—") + '</td><td>' + esc(row.draw ?? "—") + '</td><td>' + esc(row.lost ?? "—") + '</td><td>' + esc(row.goalsFor ?? "—") + '</td><td>' + esc(row.goalsAgainst ?? "—") + '</td><td>' + esc(row.goalDifference ?? "—") + '</td><td><strong class="league-points">' + esc(row.points ?? "—") + '</strong></td><td>' + renderForm(row.form) + '</td></tr>';
+      }).join("");
+      return heading +
+        '<div class="league-table-wrap league-compact-wrap"><table class="league-standings league-standings-compact"><thead><tr><th>رتبه</th><th>تیم</th><th>بازی</th><th>تفاضل</th><th>امتیاز</th></tr></thead><tbody>' + (compactRows || '<tr><td colspan="5">اطلاعات جدول موجود نیست.</td></tr>') + '</tbody></table></div>' +
+        '<button class="league-full-toggle" type="button" aria-expanded="false">نمایش جدول کامل <span>＋</span></button>' +
+        '<div class="league-full-table" hidden><div class="league-table-wrap"><table class="league-standings"><thead><tr><th>رتبه</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>گل زده</th><th>گل خورده</th><th>تفاضل</th><th>امتیاز</th><th>فرم</th></tr></thead><tbody>' + (fullRows || '<tr><td colspan="11">اطلاعات جدول موجود نیست.</td></tr>') + '</tbody></table></div></div>';
     }).join("");
+  }
+  function bindFullTableButtons(scope) {
+    scope.querySelectorAll(".league-full-toggle").forEach(button => {
+      button.addEventListener("click", () => {
+        const full = button.nextElementSibling;
+        const expanded = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!expanded));
+        full.hidden = expanded;
+        button.innerHTML = expanded ? 'نمایش جدول کامل <span>＋</span>' : 'بستن جدول کامل <span>－</span>';
+      });
+    });
   }
   const statusFa = status => ({FINISHED:"پایان‌یافته",FT:"پایان‌یافته",IN_PLAY:"در جریان",LIVE:"زنده",PAUSED:"بین دو نیمه",HT:"بین دو نیمه",SCHEDULED:"برگزارنشده",NS:"برگزارنشده",TIMED:"زمان‌بندی‌شده",POSTPONED:"به تعویق افتاده",PST:"به تعویق افتاده",CANCELLED:"لغوشده",CANC:"لغوشده",SUSPENDED:"معلق",SUSP:"معلق",AWARDED:"رأی انضباطی"}[status] || status || "—");
   function renderMatches(payload) {
@@ -147,10 +164,10 @@
     const crest = competition.emblem ? '<img class="league-hero-emblem" src="' + esc(competition.emblem) + '" alt="" loading="lazy">' : '<span class="league-hero-fallback">🏆</span>';
     root.innerHTML =
       '<section class="league-hero">' + crest + '<div class="league-hero-copy"><span class="eyebrow">DERBY · LEAGUE CENTER</span><h1>' + esc(competition.name || code) + '</h1><p>' + esc(competition.area?.name || "") + ' · ' + esc(selectedSeason || "فصل جاری") + '</p></div><label class="league-season-select">انتخاب فصل<select id="leagueSeason">' + (seasonOptions || '<option value="' + esc(selectedSeason) + '">' + esc(selectedSeason || "فصل جاری") + '</option>') + '</select></label></section>' +
-      '<nav class="league-section-nav"><a href="#leagueStandings">جدول</a><a href="#leagueMatches">مسابقات</a><a href="#leagueScorers">گلزنان</a></nav>' +
+      '<nav class="league-section-nav league-tabs" role="tablist"><button class="active" type="button" data-league-tab="leagueStandings">جدول</button><button type="button" data-league-tab="leagueMatches">مسابقات</button><button type="button" data-league-tab="leagueScorers">گلزنان</button></nav>' +
       panel("جدول رده‌بندی",'<div class="league-empty-note">در حال دریافت جدول…</div>',"leagueStandings") +
-      panel("مسابقات و نتایج",'<div class="league-empty-note">در حال دریافت مسابقات…</div>',"leagueMatches") +
-      panel("بهترین گلزنان",'<div class="league-empty-note">در حال دریافت آمار گلزنان…</div>',"leagueScorers");
+      panel("مسابقات و نتایج",'<div class="league-empty-note" hidden>برای مشاهده مسابقات، تب مسابقات را انتخاب کن.</div>',"leagueMatches") +
+      panel("بهترین گلزنان",'<div class="league-empty-note" hidden>برای مشاهده گلزنان، تب گلزنان را انتخاب کن.</div>',"leagueScorers");
     document.getElementById("leagueSeason")?.addEventListener("change",event => {
       const next = new URL(location.href);
       if (event.target.value) next.searchParams.set("season",event.target.value); else next.searchParams.delete("season");
@@ -161,27 +178,39 @@
       {mode:"competition-matches",id:"leagueMatches",render:renderMatches,label:"مسابقات"},
       {mode:"scorers",id:"leagueScorers",render:renderScorers,label:"گلزنان"}
     ];
-    for (const section of sections) {
-      const body = document.querySelector("#" + section.id + " .league-panel-body");
+    const loaded = new Set();
+    async function showSection(id) {
+      sections.forEach(section => {
+        const panelElement = document.getElementById(section.id);
+        if (panelElement) panelElement.hidden = section.id !== id;
+      });
+      document.querySelectorAll("[data-league-tab]").forEach(button => {
+        const active = button.dataset.leagueTab === id;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+      });
+      const section = sections.find(item => item.id === id);
+      if (!section || loaded.has(id)) return;
+      const body = document.querySelector("#" + id + " .league-panel-body");
+      if (!body) return;
+      body.innerHTML = '<div class="league-empty-note">در حال دریافت ' + esc(section.label) + '…</div>';
       try {
         const payload = await request(section.mode);
-        if (body) body.innerHTML = section.render(payload);
+        body.innerHTML = section.render(payload);
+        if (id === "leagueStandings") bindFullTableButtons(body);
+        loaded.add(id);
       } catch (error) {
-        if (body) body.innerHTML = '<div class="league-empty-note">' + esc(section.label + ": " + (error?.message || "دریافت اطلاعات ناموفق بود.")) + '</div><button class="primary-button league-retry-section" type="button">تلاش دوباره</button>';
-        body?.querySelector("button")?.addEventListener("click", async event => {
-          const button = event.currentTarget;
-          button.disabled = true;
-          button.textContent = "در حال تلاش…";
-          try {
-            const payload = await request(section.mode);
-            body.innerHTML = section.render(payload);
-          } catch (retryError) {
-            body.innerHTML = '<div class="league-empty-note">' + esc(retryError?.message || "دریافت اطلاعات ناموفق بود.") + '</div><button class="primary-button" type="button">تلاش دوباره</button>';
-            body.querySelector("button")?.addEventListener("click",() => load());
-          }
+        body.innerHTML = '<div class="league-empty-note">' + esc(section.label + ": " + (error?.message || "دریافت اطلاعات ناموفق بود.")) + '</div><button class="primary-button league-retry-section" type="button">تلاش دوباره</button>';
+        body.querySelector("button")?.addEventListener("click", () => {
+          loaded.delete(id);
+          showSection(id);
         });
       }
     }
+    document.querySelectorAll("[data-league-tab]").forEach(button => {
+      button.addEventListener("click", () => showSection(button.dataset.leagueTab));
+    });
+    showSection("leagueStandings");
   }
   load();
 })();
