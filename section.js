@@ -88,6 +88,8 @@
     };
     const leagueFa={"premier league":"لیگ برتر انگلیس","championship":"چمپیونشیپ انگلیس","league one":"لیگ یک انگلیس","league two":"لیگ دو انگلیس","scottish premiership":"پریمیرشیپ اسکاتلند","jupiler pro league":"ژوپیر لیگ بلژیک","qatar stars league":"لیگ ستارگان قطر","saudi pro league":"لیگ حرفه‌ای عربستان","uefa europa league":"لیگ اروپا","uefa conference league":"لیگ کنفرانس اروپا","afc champions league":"لیگ قهرمانان آسیا","afc champions league elite":"لیگ نخبگان آسیا","la liga":"لالیگا","serie a":"سری آ ایتالیا","serie b":"سری بی ایتالیا","bundesliga":"بوندسلیگا","ligue 1":"لیگ یک فرانسه","eredivisie":"اردویژه هلند","primeira liga":"لیگ برتر پرتغال","champions league":"لیگ قهرمانان اروپا","europa league":"لیگ اروپا","fa cup":"جام حذفی انگلیس","persian gulf pro league":"لیگ برتر ایران"};
     const toPersianLeague=name=>leagueFa[String(name||"").toLowerCase()]||String(name||"مسابقات فوتبال");
+    const countryFa={"england":"انگلیس","spain":"اسپانیا","italy":"ایتالیا","germany":"آلمان","france":"فرانسه","portugal":"پرتغال","netherlands":"هلند","turkey":"ترکیه","saudi arabia":"عربستان","iran":"ایران","belgium":"بلژیک","scotland":"اسکاتلند","qatar":"قطر","iraq":"عراق","australia":"استرالیا","europe":"اروپا","world":"جهانی"};
+    const toPersianCountry=name=>countryFa[String(name||"").toLowerCase()]||String(name||"");
     const renderCard=m=>{
      const st=m.fixture?.status||{},home=m.teams?.home||{},away=m.teams?.away||{},goals=m.goals||{},short=st.short||"";
      const live=liveCodes.includes(short),done=doneCodes.includes(short),started=live||done||["HT","AET","PEN"].includes(short);
@@ -99,9 +101,9 @@
      return '<article class="live-match-card'+(live?' is-live':'')+(done?' is-finished':'')+'"><div class="live-match-status '+(live?'status-live':done?'status-finished':'')+'">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span></div><div class="live-match-teams">'+team(home,"home")+'<strong class="live-match-score">'+score+'</strong>'+team(away,"away")+'</div></article>';
     };
     const renderLeagueGroup=matches=>{
-     const league=matches[0].league||{},round=league.round?String(league.round).replace(/^Regular Season/i,"هفته ").replace(/^Week/i,"هفته ").replace(/^Matchday/i,"هفته "):"";
+     const league=matches[0].league||{},round=league.round?(String(league.round).match(/\\d+/)?.[0]||""):"";
      const mark=league.logo?'<img class="live-league-logo" src="'+esc(league.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':league.flag?'<img class="live-league-logo" src="'+esc(league.flag)+'" alt="" loading="lazy">':'<span class="live-league-ball">⚽</span>';
-     const country=league.country?'<small class="live-league-country">'+esc(league.country)+'</small>':"";
+     const country=league.country?'<small class="live-league-country">'+esc(toPersianCountry(league.country))+'</small>':"";
      return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title">'+mark+'<div class="live-league-heading-text"><strong>'+esc(toPersianLeague(league.name))+'</strong><div class="live-league-subtitle">'+country+(round?'<small>'+esc(round)+'</small>':"")+'</div></div></div><span class="live-league-count">'+matches.length+' بازی</span></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
     };
     async function loadDayMatches(){
