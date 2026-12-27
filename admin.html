@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
   <link rel="stylesheet" href="admin.css">
-  <script type="module" src="admin.js?v=image-opt-2"></script><script type="module" src="poster-admin.js?v=image-opt-2"></script>
+  <script type="module" src="admin.js?v=image-opt-3"></script><script type="module" src="poster-admin.js?v=image-opt-3"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -30,6 +30,10 @@
         <button class="secondary" id="logoutButton" type="button">خروج</button>
       </div>
       <div class="status"><span class="status-dot"></span><span>ورود تأیید شد؛ سطح دسترسی از پایگاه داده بررسی شده است.</span></div>
+      <section class="panel" aria-label="بهینه‌سازی تصاویر قبلی">
+        <div class="section-head"><div><h2>بهینه‌سازی تصاویر قبلی</h2><p class="muted">تصاویر JPG و PNG قدیمی خبرها، متن خبر، کاور و پوسترها را کم‌حجم می‌کند. فایل اصلی حذف نمی‌شود.</p></div><button class="secondary" id="optimizeOldImagesButton" type="button">شروع بهینه‌سازی</button></div>
+        <p class="message" id="optimizeOldImagesMessage" role="status" aria-live="polite"></p>
+      </section>
 
       <section class="admin-menu" id="adminHome" aria-label="بخش‌های مدیریت">
         <div class="section-head"><div><p class="eyebrow">MANAGEMENT MENU</p><h2>بخش‌های پنل مدیریت</h2><p class="muted">برای ورود به هر بخش، کادر مربوط را انتخاب کن.</p></div></div>
