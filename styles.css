@@ -1887,3 +1887,33 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
  .derby-stat-value{font-size:12px}
  .derby-stat-label{font-size:11px}
 }
+
+
+/* DERBY match event timeline: home on right, away on left */
+.match-detail-section[data-match-panel="events"] .match-events-list{display:block;max-width:100%;margin:0}
+.derby-event-timeline{display:flex;flex-direction:column;gap:9px;position:relative}
+.derby-event-row{direction:rtl;display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);align-items:center;gap:8px;min-height:58px}
+.derby-event-home{grid-column:1;display:flex;justify-content:flex-start;min-width:0}
+.derby-event-minute{grid-column:2;grid-row:1;text-align:center;direction:ltr;font-size:12px;font-weight:900;color:#f5cf68;white-space:nowrap;z-index:1}
+.derby-event-away{grid-column:3;display:flex;justify-content:flex-end;min-width:0}
+.derby-event-card{display:flex;align-items:center;gap:9px;width:100%;max-width:310px;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:13px;background:var(--surface2)}
+.derby-event-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:rgba(255,255,255,.07);font-size:19px}
+.derby-event-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.derby-event-copy b{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.derby-event-copy small{font-size:10px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.derby-event-card.goal{border-color:rgba(64,190,126,.38)}
+.derby-event-card.yellow{border-color:rgba(246,202,73,.38)}
+.derby-event-card.red{border-color:rgba(239,75,86,.42)}
+.derby-event-card.var{border-color:rgba(93,151,255,.42)}
+.derby-event-card.sub{border-color:rgba(150,160,180,.32)}
+.derby-event-row.neutral .derby-event-home{grid-column:1 / 4;justify-content:center}
+.derby-event-row.neutral .derby-event-away{display:none}
+.derby-event-row.neutral .derby-event-home .derby-event-card{max-width:360px}
+@media(max-width:480px){
+ .derby-event-row{grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);gap:4px}
+ .derby-event-card{gap:6px;padding:8px 6px;border-radius:10px}
+ .derby-event-icon{width:25px;height:25px;flex-basis:25px;font-size:16px;border-radius:7px}
+ .derby-event-copy b{font-size:10px}
+ .derby-event-copy small{font-size:9px}
+ .derby-event-minute{font-size:10px}
+}
