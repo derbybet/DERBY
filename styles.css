@@ -1050,3 +1050,37 @@ body.light .live-league-mark-fallback{color:#89672b}
 @media(max-width:650px){.league-hero{flex-wrap:wrap;padding:16px;gap:12px}.league-hero-emblem{width:54px;height:54px;flex-basis:54px}.league-season-select{width:100%;display:flex;align-items:center;justify-content:space-between}.league-season-select select{max-width:180px}.league-data-panel{padding:12px}.league-match-row{grid-template-columns:72px minmax(0,1fr) 48px minmax(0,1fr);gap:6px;padding:9px}.league-match-status{grid-column:2/-1;text-align:right}.league-match-team img{width:19px;height:19px}.league-match-team strong{font-size:10px}.league-match-score,.league-match-time{font-size:12px}}
 
 @media(max-width:700px){.topbar,.bottom-nav{backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Dedicated football match detail page */
+.live-match-link{display:block;color:inherit;text-decoration:none;border-radius:14px}
+.live-match-link:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.live-match-link .live-match-card{cursor:pointer;transition:border-color .18s,transform .18s}
+.live-match-link:hover .live-match-card{border-color:#527de0;transform:translateY(-1px)}
+.match-detail-page{width:min(920px,calc(100% - 28px));min-height:60vh;margin:26px auto 60px}
+.match-detail-back{display:inline-block;color:#ff7180;font-weight:700;margin-bottom:16px}
+.match-scoreboard,.match-info-grid,.match-detail-section{background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:16px}
+.match-scoreboard{padding:26px 18px;text-align:center;background:radial-gradient(circle at 50% 0%,#203d70 0,transparent 65%),var(--surface)}
+.match-scoreboard-league{color:var(--muted);font-size:13px;font-weight:700}
+.match-scoreboard-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:26px auto 16px;max-width:680px}
+.match-detail-team{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;font-size:clamp(14px,2.6vw,19px)}
+.match-detail-team img{width:clamp(54px,10vw,86px);height:clamp(54px,10vw,86px);object-fit:contain}
+.match-team-placeholder{font-size:48px}
+.match-detail-score{font-size:clamp(30px,7vw,52px);font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.match-detail-score i{font-style:normal;color:var(--red);padding:0 5px}
+.match-detail-time{font-size:clamp(16px,3vw,22px)}
+.match-scoreboard-status{color:#ff7180;font-weight:800;margin-bottom:5px}
+.match-scoreboard-date,.match-detail-muted,.match-data-note{color:var(--muted);font-size:13px}
+.match-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;overflow:hidden}
+.match-info-item{padding:14px;background:var(--surface2);display:flex;flex-direction:column;gap:4px;min-width:0}
+.match-info-item small{color:var(--muted)}.match-info-item strong{overflow-wrap:anywhere;font-size:14px}
+.match-detail-section{padding:20px}
+.match-detail-section h2{font-size:18px;margin:0 0 16px}
+.match-events-list{display:grid;gap:12px}
+.match-event{display:flex;align-items:flex-start;gap:14px;padding:10px 12px;border-radius:12px;background:var(--surface2)}
+.match-event-time{font-weight:900;color:#ff7180;white-space:nowrap;direction:ltr}
+.match-event div{display:flex;flex-direction:column;min-width:0}.match-event small{color:var(--muted);font-size:12px}
+.match-lineup-team+.match-lineup-team{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.match-lineup-team h3{display:flex;align-items:center;gap:8px;font-size:15px}.match-lineup-team h3 img{width:24px;height:24px;object-fit:contain}.match-lineup-team h3 small{color:var(--muted);font-weight:400}
+.match-lineup-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.match-lineup-players span{padding:7px 10px;background:var(--surface2);border-radius:8px;font-size:12px}
+.match-data-note{text-align:center;margin:20px 0}
+@media(max-width:480px){.match-detail-page{width:calc(100% - 18px);margin-top:16px}.match-scoreboard{padding:20px 10px}.match-scoreboard-teams{gap:5px}.match-detail-section{padding:16px}}
