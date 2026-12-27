@@ -175,6 +175,44 @@
     }
   }
 
+  async function loadMyPredictions(userId) {
+    const box = host.querySelector("#myPredictionsList");
+    if (!box) return;
+    const fa = value => Number(value || 0).toLocaleString("fa-IR");
+    const outcomeText = value => ({home:"برد میزبان",draw:"مساوی",away:"برد میهمان"})[value] || "نامشخص";
+    const dateText = value => value ? new Date(value).toLocaleDateString("fa-IR",{year:"numeric",month:"short",day:"numeric"}) : "تاریخ نامشخص";
+    try {
+      const [classic,sport,classicScores,sportScores] = await Promise.all([
+        client.from("match_predictions").select("fixture_id,prediction,predicted_home_goals,predicted_away_goals,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(100),
+        client.from("sportscore_match_predictions").select("match_id,prediction,predicted_home_goals,predicted_away_goals,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(100),
+        client.from("match_prediction_scores").select("fixture_id,points,actual_outcome,scored_at").eq("user_id",userId),
+        client.from("sportscore_match_prediction_scores").select("match_id,points,actual_outcome,scored_at").eq("user_id",userId)
+      ]);
+      for (const result of [classic,sport,classicScores,sportScores]) if (result.error) throw result.error;
+      const scores = new Map();
+      (classicScores.data||[]).forEach(item=>scores.set("classic:"+item.fixture_id,item));
+      (sportScores.data||[]).forEach(item=>scores.set("sport:"+item.match_id,item));
+      const rows = [
+        ...(classic.data||[]).map(item=>({...item,provider:"classic",key:"classic:"+item.fixture_id,matchLabel:"شناسه مسابقه "+item.fixture_id})),
+        ...(sport.data||[]).map(item=>({...item,provider:"sport",key:"sport:"+item.match_id,matchLabel:"شناسه مسابقه "+item.match_id}))
+      ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      if (!rows.length) {
+        box.innerHTML='<div class="predictions-empty"><span>⚽</span><strong>هنوز پیش‌بینی ثبت نکرده‌ای</strong><p>به صفحه مسابقات برو، نتیجه دقیق بازی‌ها را پیش‌بینی کن و امتیاز بگیر.</p><a href="competitions.html">مشاهده مسابقات</a></div>';
+        return;
+      }
+      box.innerHTML=rows.map(item=>{
+        const score=scores.get(item.key);
+        const exact=item.predicted_home_goals!=null&&item.predicted_away_goals!=null;
+        const prediction=exact?fa(item.predicted_home_goals)+" - "+fa(item.predicted_away_goals):outcomeText(item.prediction);
+        const result=score?'<div class="my-prediction-result"><span>نتیجه واقعی: '+outcomeText(score.actual_outcome)+'</span><strong class="my-prediction-points">+'+fa(score.points)+' امتیاز</strong></div>':'<div class="my-prediction-pending">در انتظار ثبت نتیجه و محاسبه امتیاز</div>';
+        return '<article class="my-prediction-card"><div class="my-prediction-top"><strong>'+item.matchLabel+'</strong><time>'+dateText(item.created_at)+'</time></div><div class="my-prediction-score"><small>پیش‌بینی شما</small><strong>'+prediction+'</strong></div>'+result+'</article>';
+      }).join("");
+    } catch(error) {
+      box.innerHTML='<p class="points-empty">دریافت پیش‌بینی‌ها ناموفق بود. لطفاً صفحه را تازه‌سازی کن.</p>';
+      console.warn("DERBY prediction history:",error);
+    }
+  }
+
   async function renderAccount(session) {
     if (!session?.user) { renderForm(); return; }
     shell('<div class="auth-loading">در حال دریافت حساب کاربری…</div>');
@@ -196,7 +234,7 @@
       '<div class="profile-menu-grid">' +
         '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>اطلاعات کاربری من</strong><small>نام، نام خانوادگی، تولد و تیم محبوب</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>⚙</span><strong>تنظیمات</strong><small>مدیریت رمز عبور و حساب</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="points"><span>🏆</span><strong>امتیازات من</strong><small>امتیازها و جدول رده‌بندی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="predictions"><span>⚽</span><strong>پیش‌بینی‌ها</strong><small>مشاهده پیش‌بینی‌های ثبت‌شده و امتیاز هر مسابقه</small></button><button type="button" class="profile-menu-card" data-profile-section="points"><span>🏆</span><strong>امتیازات من</strong><small>امتیازها و جدول رده‌بندی</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="app"><span>📲</span><strong>دانلود اپلیکیشن</strong><small>نصب نسخه اندروید دربی روی گوشی</small></button>' +
       '</div>' +
       '<section class="profile-section" id="profilePersonal" hidden>' +
@@ -220,6 +258,10 @@
           '<button class="auth-submit" type="submit">تغییر رمز عبور</button>' +
         '</form><p class="auth-message" id="passwordMessage" hidden role="status"></p>' +
         '<div class="auth-user-details"><div><small>ایمیل حساب</small><strong dir="ltr">' + email + '</strong></div><div><small>سطح دسترسی</small><strong>' + role + '</strong></div></div>' +
+      '</section>' +
+      '<section class="profile-section" id="profilePredictions" hidden>' +
+        '<div class="profile-section-heading"><h3>پیش‌بینی‌های من</h3><p>همه پیش‌بینی‌هایی که برای مسابقات ثبت کرده‌ای، همراه با وضعیت و امتیازشان.</p></div>' +
+        '<div id="myPredictionsList" class="my-predictions-list"><p class="points-empty">در حال دریافت پیش‌بینی‌ها…</p></div>' +
       '</section>' +
       '<section class="profile-section" id="profilePoints" hidden>' +
         '<div class="profile-section-heading"><h3>امتیازات و جدول رده‌بندی</h3><p>پیش‌بینی دقیق ۱۰ امتیاز، تشخیص درست برد یا مساوی ۵ امتیاز و پیش‌بینی اشتباه ۲ امتیاز دارد.</p></div>' +
@@ -368,6 +410,7 @@
     });
 
     loadPredictionPoints(user.id);
+    loadMyPredictions(user.id);
     host.querySelector(".auth-signout").addEventListener("click", async event => {
       const button = event.currentTarget; button.disabled = true; button.textContent = "در حال خروج…";
       const { error: signoutError } = await client.auth.signOut();
