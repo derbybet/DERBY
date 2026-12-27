@@ -564,3 +564,17 @@ footer .derby-word{font-size:20px}
 .live-provider-note{padding:16px 18px;border-right:3px solid var(--red);border-radius:12px;background:#152541}
 .live-provider-note strong{font-size:13px}.live-provider-note p{margin:4px 0 0;color:#b9c5d9;font-size:12px}
 @media(max-width:600px){.live-panel{padding:13px}.live-panel-heading h2{font-size:17px}.live-empty{min-height:125px;padding:14px}}
+
+
+/* Live match cards */
+.live-match-list{display:grid;gap:10px}
+.live-match-card{padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.live-match-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:12px}
+.live-match-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.live-team{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:800}
+.live-team:last-child{justify-content:flex-end;text-align:right}
+.live-team img{width:26px;height:26px;object-fit:contain;flex:0 0 26px}
+.live-team span{overflow-wrap:anywhere}
+.live-match-score{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.live-match-time{text-align:center;color:var(--muted);font-size:10px;margin-top:8px}
+@media(max-width:480px){.live-match-card{padding:11px}.live-match-teams{gap:6px}.live-team{font-size:11px;gap:5px}.live-team img{width:21px;height:21px;flex-basis:21px}.live-match-score{font-size:16px}}
