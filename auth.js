@@ -202,7 +202,7 @@
           '<div class="profile-form-row"><label>نام<input name="first_name" type="text" maxlength="60" autocomplete="given-name" value="' + esc(firstName) + '" placeholder="نام"></label>' +
           '<label>نام خانوادگی<input name="last_name" type="text" maxlength="60" autocomplete="family-name" value="' + esc(lastName) + '" placeholder="نام خانوادگی"></label></div>' +
           '<label>تاریخ تولد (شمسی)<input name="birth_date_jalali" type="text" inputmode="none" autocomplete="bday" placeholder="انتخاب تاریخ تولد" readonly value="' + esc(jalaliPartsFromGregorian(profile?.birth_date || "")) + '"></label>' +
-          '<div class="jalali-picker" id="jalaliBirthPicker" dir="rtl" hidden><div class="jalali-picker-head"><button type="button" data-jalali-nav="-1" aria-label="ماه قبل">‹</button><strong data-jalali-title></strong><button type="button" data-jalali-nav="1" aria-label="ماه بعد">›</button></div><div class="jalali-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="jalali-days" data-jalali-days></div><div class="jalali-picker-foot"><button type="button" data-jalali-clear>پاک کردن تاریخ</button><button type="button" data-jalali-close>بستن</button></div></div>' +
+          '<div class="jalali-picker" id="jalaliBirthPicker" dir="rtl" hidden><div class="jalali-picker-head"><button type="button" data-jalali-nav="-1" aria-label="ماه قبل">‹</button><button type="button" class="jalali-title-button" data-jalali-title aria-label="انتخاب سال"></button><button type="button" data-jalali-nav="1" aria-label="ماه بعد">›</button></div><div class="jalali-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="jalali-days" data-jalali-days></div><div class="jalali-picker-foot"><button type="button" data-jalali-clear>پاک کردن تاریخ</button><button type="button" data-jalali-close>بستن</button></div></div>' +
           '<small class="profile-date-hint">برای انتخاب تاریخ، روی کادر بالا بزن.</small>' +
           '<label>تیم مورد علاقه<input name="favorite_team" type="text" maxlength="80" value="' + esc(profile?.favorite_team || "") + '" placeholder="مثلاً پرسپولیس، استقلال، رئال مادرید…"></label>' +
           '<label>ایمیل حساب<input type="email" value="' + email + '" disabled></label>' +
@@ -248,7 +248,7 @@
       const days = month <= 6 ? (month - 1) * 31 : 186 + (month - 7) * 30;
       return new Date(newYear.getTime() + days * 86400000);
     };
-    let pickerYear, pickerMonth;
+    let pickerYear, pickerMonth, pickerView = "days";
     const initialBirth = birthInput.value ? toLatinDigits(birthInput.value).split("/").map(Number) : null;
     const currentJalali = Object.fromEntries(persianDateFormatter.formatToParts(new Date()).map(p => [p.type, p.value]));
     pickerYear = initialBirth?.[0] || Number(currentJalali.year);
@@ -260,17 +260,39 @@
       const count = Math.round((next.getTime() - start.getTime()) / 86400000);
       const offset = (start.getUTCDay() + 1) % 7;
       const selected = birthInput.value ? toLatinDigits(birthInput.value).split("/").map(Number) : [];
-      jalaliPicker.querySelector("[data-jalali-title]").textContent = jalaliMonths[pickerMonth - 1] + " " + toPersianDigits(pickerYear);
-      let daysHtml = "";
-      for (let i = 0; i < offset; i++) daysHtml += '<span class="jalali-day-empty"></span>';
-      for (let day = 1; day <= count; day++) {
-        const isSelected = selected[0] === pickerYear && selected[1] === pickerMonth && selected[2] === day;
-        daysHtml += '<button type="button" class="jalali-day' + (isSelected ? ' is-selected' : '') + '" data-jalali-day="' + day + '">' + toPersianDigits(day) + '</button>';
+      const titleButton = jalaliPicker.querySelector("[data-jalali-title]");
+      titleButton.textContent = pickerView === "years" ? "انتخاب سال تولد" : jalaliMonths[pickerMonth - 1] + " " + toPersianDigits(pickerYear) + " ▾";
+      const daysContainer = jalaliPicker.querySelector("[data-jalali-days]");
+      if (pickerView === "years") {
+        const currentYear = Number(currentJalali.year);
+        let yearsHtml = "";
+        for (let year = currentYear; year >= 1200; year--) {
+          yearsHtml += '<button type="button" class="jalali-year' + (year === pickerYear ? ' is-selected' : '') + '" data-jalali-year="' + year + '">' + toPersianDigits(year) + '</button>';
+        }
+        daysContainer.classList.add("jalali-year-grid");
+        daysContainer.innerHTML = yearsHtml;
+      } else {
+        daysContainer.classList.remove("jalali-year-grid");
+        let daysHtml = "";
+        for (let i = 0; i < offset; i++) daysHtml += '<span class="jalali-day-empty"></span>';
+        for (let day = 1; day <= count; day++) {
+          const isSelected = selected[0] === pickerYear && selected[1] === pickerMonth && selected[2] === day;
+          daysHtml += '<button type="button" class="jalali-day' + (isSelected ? ' is-selected' : '') + '" data-jalali-day="' + day + '">' + toPersianDigits(day) + '</button>';
+        }
+        daysContainer.innerHTML = daysHtml;
       }
-      jalaliPicker.querySelector("[data-jalali-days]").innerHTML = daysHtml;
     }
-    birthInput.addEventListener("click", () => { jalaliPicker.hidden = !jalaliPicker.hidden; drawJalaliPicker(); });
+    birthInput.addEventListener("click", () => { jalaliPicker.hidden = !jalaliPicker.hidden; pickerView = "days"; drawJalaliPicker(); });
     jalaliPicker.addEventListener("click", event => {
+      if (event.target.closest("[data-jalali-title]")) {
+        pickerView = pickerView === "years" ? "days" : "years";
+        drawJalaliPicker(); return;
+      }
+      const yearButton = event.target.closest("[data-jalali-year]");
+      if (yearButton) {
+        pickerYear = Number(yearButton.dataset.jalaliYear);
+        pickerView = "days"; drawJalaliPicker(); return;
+      }
       const nav = event.target.closest("[data-jalali-nav]");
       if (nav) {
         pickerMonth += Number(nav.dataset.jalaliNav);
