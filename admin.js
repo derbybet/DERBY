@@ -296,6 +296,9 @@ const videosMessage=$("videosMessage");
 const videoList=$("videoList");
 let selectedVideoFile=null;
 let selectedVideoCover=null;
+let editingVideo=null;
+const saveVideoButton=$("saveVideoButton");
+const cancelVideoEditButton=$("cancelVideoEditButton");
 
 videoFile.addEventListener("change",()=>{
  selectedVideoFile=videoFile.files?.[0]||null;
@@ -322,9 +325,21 @@ async function loadVideos(){
  if(error){videosMessage.textContent="دریافت ویدئوها انجام نشد: "+error.message;videoList.innerHTML="";return;}
  videosMessage.textContent=data.length+" ویدئو ثبت شده است.";
  if(!data.length){videoList.innerHTML='<div class="empty-state">هنوز ویدئویی ثبت نشده است.</div>';return;}
- videoList.innerHTML=data.map(v=>'<article class="video-row">'+(v.cover_url?'<img class="video-admin-thumb" src="'+escapeHtml(v.cover_url)+'" alt="کاور '+escapeHtml(v.title_fa)+'" loading="lazy">':'<div class="video-admin-thumb video-admin-no-thumb">▶</div>')+'<div><strong>'+escapeHtml(v.title_fa)+'</strong><small>'+escapeHtml(v.category||"سایر")+' · '+(v.source_type==="upload"?"فایل آپلودشده":"لینک سایت")+' · '+(v.status==="published"?"منتشرشده":"پیش‌نویس")+(v.cover_url?" · کاور ثبت شده":" · بدون کاور") +'</small></div><div class="article-actions"><button class="secondary delete-video" data-id="'+v.id+'" type="button">حذف</button></div></article>').join("");
+ videoList.innerHTML=data.map(v=>'<article class="video-row">'+(v.cover_url?'<img class="video-admin-thumb" src="'+escapeHtml(v.cover_url)+'" alt="کاور '+escapeHtml(v.title_fa)+'" loading="lazy">':'<div class="video-admin-thumb video-admin-no-thumb">▶</div>')+'<div><strong>'+escapeHtml(v.title_fa)+'</strong><small>'+escapeHtml(v.category||"سایر")+' · '+(v.source_type==="upload"?"فایل آپلودشده":"لینک سایت")+' · '+(v.status==="published"?"منتشرشده":"پیش‌نویس")+(v.cover_url?" · کاور ثبت شده":" · بدون کاور") +'</small></div><div class="article-actions"><button class="secondary edit-video" data-id="'+v.id+'" type="button">ویرایش</button><button class="secondary delete-video" data-id="'+v.id+'" type="button">حذف</button></div></article>').join("");
  videoList.querySelectorAll(".delete-video").forEach(b=>b.addEventListener("click",()=>deleteVideo(b.dataset.id)));
+ videoList.querySelectorAll(".edit-video").forEach(b=>b.addEventListener("click",()=>editVideo(b.dataset.id,data)));
 }
+function editVideo(id,data){
+ const v=data.find(x=>String(x.id)===String(id));if(!v)return;
+ editingVideo=v;$("videoTitle").value=v.title_fa||"";$("videoDescription").value=v.description_fa||"";$("videoCategory").value=v.category||"سایر";$("videoUrl").value=v.video_url||"";
+ videoFile.value="";videoCover.value="";selectedVideoFile=null;selectedVideoCover=null;
+ if(v.cover_url){videoCoverPreview.src=v.cover_url;videoCoverPreview.classList.remove("hidden");}else{videoCoverPreview.removeAttribute("src");videoCoverPreview.classList.add("hidden");}
+ saveVideoButton.textContent="ذخیره تغییرات ویدئو";cancelVideoEditButton.classList.remove("hidden");
+ videoMessage.textContent="در حال ویرایش؛ برای حفظ فیلم یا کاور فعلی، فایل یا عکس جدید انتخاب نکن.";
+ videoForm.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetVideoEdit(){editingVideo=null;videoForm.reset();selectedVideoFile=null;selectedVideoCover=null;videoCoverPreview.removeAttribute("src");videoCoverPreview.classList.add("hidden");saveVideoButton.textContent="ثبت و انتشار ویدئو";cancelVideoEditButton.classList.add("hidden");videoMessage.textContent="";}
+cancelVideoEditButton.addEventListener("click",resetVideoEdit);
 async function deleteVideo(id){
  if(!confirm("این ویدئو از فهرست حذف شود؟"))return;
  const {error}=await supabase.from("videos").delete().eq("id",id);
@@ -335,11 +350,11 @@ videoForm.addEventListener("submit",async e=>{
  e.preventDefault();
  const title=$("videoTitle").value.trim(),url=$("videoUrl").value.trim();
  if(!title){videoMessage.textContent="عنوان ویدئو را وارد کن.";return;}
- if(!selectedVideoFile&&!url){videoMessage.textContent="یک فایل از گوشی انتخاب کن یا لینک ویدئو را وارد کن.";return;}
+ if(!selectedVideoFile&&!url&&!editingVideo){videoMessage.textContent="یک فایل از گوشی انتخاب کن یا لینک ویدئو را وارد کن.";return;}
  if(selectedVideoFile&&url){videoMessage.textContent="برای هر ویدئو فقط یکی از دو روش فایل یا لینک را انتخاب کن.";return;}
  if(url&&!/^https:\/\//i.test(url)){videoMessage.textContent="لینک باید با https:// شروع شود.";return;}
  videoMessage.textContent="در حال آماده‌سازی ویدئو…";
- let videoUrl=url,sourceType="link",coverUrl=null,uploadedPath=null;
+ let videoUrl=url||(editingVideo?editingVideo.video_url:""),sourceType=editingVideo?editingVideo.source_type:"link",coverUrl=editingVideo?editingVideo.cover_url:null,uploadedPath=null;
  if(selectedVideoFile){
   const ext=(selectedVideoFile.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
   uploadedPath="videos/"+crypto.randomUUID()+"."+ext;
@@ -357,10 +372,11 @@ videoForm.addEventListener("submit",async e=>{
  }
  videoMessage.textContent="در حال ثبت ویدئو…";
  const user=(await supabase.auth.getUser()).data.user;
- const {error}=await supabase.from("videos").insert({title_fa:title,description_fa:$("videoDescription").value.trim(),category:$("videoCategory").value,video_url:videoUrl,cover_url:coverUrl,source_type:sourceType,status:"published",created_by:user?.id});
+ const payload={title_fa:title,description_fa:$("videoDescription").value.trim(),category:$("videoCategory").value,video_url:videoUrl,cover_url:coverUrl,source_type:sourceType,status:"published"};
+ const result=editingVideo?await supabase.from("videos").update(payload).eq("id",editingVideo.id):await supabase.from("videos").insert({...payload,created_by:user?.id});
+ const {error}=result;
  if(error){videoMessage.textContent="ثبت ویدئو انجام نشد: "+error.message;return;}
- videoForm.reset();selectedVideoFile=null;selectedVideoCover=null;videoCoverPreview.src="";videoCoverPreview.classList.add("hidden");
- videoMessage.textContent="ویدئو با موفقیت ثبت شد.";
+ const wasEditing=!!editingVideo;resetVideoEdit();videoMessage.textContent="ویدئو با موفقیت "+(wasEditing?"ویرایش":"ثبت")+" شد.";
  await loadVideos();
 });
 $("refreshVideosButton").addEventListener("click",loadVideos);
