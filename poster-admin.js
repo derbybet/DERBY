@@ -2,9 +2,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase=createClient("https://mnhrljqoejijuiuhiwni.supabase.co","sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi");
 const $=id=>document.getElementById(id);
 const form=$("posterForm"); if(form){
- const mode=$("posterMode"), uploadBox=$("posterUploadBox"), file=$("posterImage"), preview=$("posterPreview"), msg=$("posterMessage"), list=$("posterList");
+ const mode=$("posterMode"), uploadBox=$("posterUploadBox"), urlBox=$("posterUrlBox"), urlInput=$("posterImageUrl"), urlPreview=$("posterUrlPreview"), file=$("posterImage"), preview=$("posterPreview"), msg=$("posterMessage"), list=$("posterList");
  let selected=null;
- mode.addEventListener("change",()=>{uploadBox.classList.toggle("hidden",mode.value!=="upload");});
+ mode.addEventListener("change",()=>{uploadBox.classList.toggle("hidden",mode.value!=="upload");urlBox.classList.toggle("hidden",mode.value!=="url");});
+ urlInput.addEventListener("input",()=>{const v=urlInput.value.trim();if(/^https:\/\//i.test(v)){urlPreview.src=v;urlPreview.classList.remove("hidden");}else{urlPreview.removeAttribute("src");urlPreview.classList.add("hidden");}});
  file.addEventListener("change",()=>{selected=file.files?.[0]||null;if(!selected){preview.classList.add("hidden");return;}if(!selected.type.startsWith("image/")||selected.size>5*1024*1024){msg.textContent="تصویر باید حداکثر ۵ مگابایت باشد.";selected=null;file.value="";return;}preview.src=URL.createObjectURL(selected);preview.classList.remove("hidden");});
  async function makePoster(home,away,competition,date,caption){
   const c=document.createElement("canvas");c.width=1600;c.height=900;const x=c.getContext("2d");
@@ -31,17 +32,13 @@ const form=$("posterForm"); if(form){
  }
  form.addEventListener("submit",async e=>{
   e.preventDefault();const home=$("posterHomeTeam").value.trim(),away=$("posterAwayTeam").value.trim();if(!home||!away){msg.textContent="نام هر دو تیم را وارد کن.";return;}
-  msg.textContent="در حال آماده‌سازی پوستر…";let blob=selected;
-  if(mode.value==="generate")blob=await makePoster(home,away,$("posterCompetition").value.trim(),$("posterDate").value.trim(),$("posterCaption").value.trim());
-  if(!blob){msg.textContent="لطفاً تصویر پوستر را انتخاب کن.";return;}
-  const path="match-posters/"+crypto.randomUUID()+(mode.value==="generate"?".png":"."+((selected.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg"));
-  const {error:upErr}=await supabase.storage.from("news-images").upload(path,blob,{cacheControl:"3600",upsert:false,contentType:blob.type||"image/jpeg"});
-  if(upErr){msg.textContent="آپلود پوستر انجام نشد: "+upErr.message;return;}
-  const image_url=supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;
+  msg.textContent="در حال آماده‌سازی پوستر…";let image_url="";
+  if(mode.value==="url"){image_url=urlInput.value.trim();if(!/^https:\/\//i.test(image_url)){msg.textContent="آدرس عکس باید با https:// شروع شود.";return;}}
+  else {if(!selected){msg.textContent="لطفاً یک عکس از گالری انتخاب کن.";return;}const path="match-posters/"+crypto.randomUUID()+"."+((selected.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg");const {error:upErr}=await supabase.storage.from("news-images").upload(path,selected,{cacheControl:"3600",upsert:false,contentType:selected.type||"image/jpeg"});if(upErr){msg.textContent="آپلود پوستر انجام نشد: "+upErr.message;return;}image_url=supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;}
   const user=(await supabase.auth.getUser()).data.user;
   const {error}=await supabase.from("match_posters").insert({home_team:home,away_team:away,competition:$("posterCompetition").value.trim(),match_date:$("posterDate").value.trim(),caption:$("posterCaption").value.trim(),image_url,display_order:Number($("posterOrder").value)||0,status:$("posterStatus").value,created_by:user?.id});
   if(error){msg.textContent="پوستر آپلود شد اما ثبت اطلاعات ناموفق بود: "+error.message;return;}
-  form.reset();selected=null;preview.src="";preview.classList.add("hidden");uploadBox.classList.remove("hidden");msg.textContent="پوستر با موفقیت ذخیره شد.";await load();
+  form.reset();selected=null;preview.src="";preview.classList.add("hidden");urlPreview.removeAttribute("src");urlPreview.classList.add("hidden");uploadBox.classList.remove("hidden");urlBox.classList.add("hidden");msg.textContent="پوستر با موفقیت ذخیره شد.";await load();
  });
  $("refreshPosters").addEventListener("click",load);
  const {data:{session}}=await supabase.auth.getSession();if(session){const {data:profile}=await supabase.from("profiles").select("role").eq("id",session.user.id).single();if(profile&&["admin","super_admin"].includes(profile.role))load();}
