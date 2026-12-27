@@ -17,6 +17,46 @@
   let mode = "login";
   let busy = false;
 
+  // Persian (Jalali) date helpers. Store dates as ISO Gregorian in Supabase.
+  const persianDateFormatter = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", {
+    year: "numeric", month: "numeric", day: "numeric", timeZone: "UTC"
+  });
+  function jalaliPartsFromGregorian(isoDate) {
+    if (!isoDate) return "";
+    const date = new Date(isoDate + "T00:00:00Z");
+    if (Number.isNaN(date.getTime())) return "";
+    const parts = Object.fromEntries(persianDateFormatter.formatToParts(date).map(p => [p.type, p.value]));
+    return String(parts.year).padStart(4, "0") + "/" +
+      String(parts.month).padStart(2, "0") + "/" + String(parts.day).padStart(2, "0");
+  }
+  function findJalaliNewYear(jalaliYear) {
+    const guess = Date.UTC(jalaliYear + 621, 2, 19);
+    for (let offset = 0; offset <= 4; offset++) {
+      const candidate = new Date(guess + offset * 86400000);
+      const parts = Object.fromEntries(persianDateFormatter.formatToParts(candidate).map(p => [p.type, p.value]));
+      if (Number(parts.year) === jalaliYear && Number(parts.month) === 1 && Number(parts.day) === 1) return candidate;
+    }
+    return null;
+  }
+  function jalaliToIso(value) {
+    const normalized = String(value || "")
+      .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+      .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+      .replace(/-/g, "/").trim();
+    const match = normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
+    if (!match) return null;
+    const jy = Number(match[1]), jm = Number(match[2]), jd = Number(match[3]);
+    if (jy < 1200 || jy > 1600 || jm < 1 || jm > 12 || jd < 1) return null;
+    const start = findJalaliNewYear(jy);
+    const next = findJalaliNewYear(jy + 1);
+    if (!start || !next) return null;
+    const yearLength = Math.round((next.getTime() - start.getTime()) / 86400000);
+    const monthLength = jm <= 6 ? 31 : jm <= 11 ? 30 : yearLength - 336;
+    if (jd > monthLength) return null;
+    const daysBeforeMonth = jm <= 6 ? (jm - 1) * 31 : 186 + (jm - 7) * 30;
+    return new Date(start.getTime() + (daysBeforeMonth + jd - 1) * 86400000).toISOString().slice(0, 10);
+  }
+
   function message(text, type = "info") {
     const node = host.querySelector("[data-auth-message]");
     if (node) { node.textContent = text; node.dataset.type = type; node.hidden = !text; }
@@ -161,7 +201,7 @@
         '<form id="personalInfoForm" class="auth-form">' +
           '<div class="profile-form-row"><label>نام<input name="first_name" type="text" maxlength="60" autocomplete="given-name" value="' + esc(firstName) + '" placeholder="نام"></label>' +
           '<label>نام خانوادگی<input name="last_name" type="text" maxlength="60" autocomplete="family-name" value="' + esc(lastName) + '" placeholder="نام خانوادگی"></label></div>' +
-          '<label>تاریخ تولد<input name="birth_date" type="date" value="' + esc(profile?.birth_date || "") + '"></label>' +
+          '<label>تاریخ تولد (شمسی)<input name="birth_date_jalali" type="text" inputmode="numeric" autocomplete="bday" placeholder="مثلاً ۱۳۷۵/۰۵/۲۱" maxlength="10" value="' + esc(jalaliPartsFromGregorian(profile?.birth_date || "")) + '"></label><small class="profile-date-hint">تاریخ را به شکل سال/ماه/روز وارد کن؛ نمونه: ۱۳۷۵/۰۵/۲۱</small>' +
           '<label>تیم مورد علاقه<input name="favorite_team" type="text" maxlength="80" value="' + esc(profile?.favorite_team || "") + '" placeholder="مثلاً پرسپولیس، استقلال، رئال مادرید…"></label>' +
           '<label>ایمیل حساب<input type="email" value="' + email + '" disabled></label>' +
           '<button class="auth-submit" type="submit">ذخیره اطلاعات</button>' +
@@ -202,9 +242,13 @@
       const values = new FormData(personalForm);
       const first = String(values.get("first_name") || "").trim();
       const last = String(values.get("last_name") || "").trim();
-      const birth = String(values.get("birth_date") || "");
+      const birthInput = String(values.get("birth_date_jalali") || "").trim();
+      const birth = birthInput ? jalaliToIso(birthInput) : "";
       const team = String(values.get("favorite_team") || "").trim();
-      if (birth && new Date(birth + "T00:00:00") > new Date()) {
+      if (birthInput && !birth) {
+        msg.textContent = "تاریخ شمسی معتبر وارد کن؛ نمونه: ۱۳۷۵/۰۵/۲۱"; msg.dataset.type = "error"; msg.hidden = false; return;
+      }
+      if (birth && birth > new Date().toISOString().slice(0, 10)) {
         msg.textContent = "تاریخ تولد نمی‌تواند در آینده باشد."; msg.dataset.type = "error"; msg.hidden = false; return;
       }
       button.disabled = true; button.textContent = "در حال ذخیره…"; msg.hidden = true;
