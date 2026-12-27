@@ -80,7 +80,7 @@
      "red star belgrade":"ستاره سرخ","crvena zvezda":"ستاره سرخ","copenhagen":"کپنهاگ","feyenoord":"فاینورد",
      "galatasaray":"گالاتاسرای","fenerbahce":"فنرباغچه","al ahli":"الاهلی","al ain":"العین"
     };
-    const removableSuffixes=new Set(["fc","cf","afc","sc","ac","football","club","hotspur","the"]);
+    const removableSuffixes=new Set(["fc","cf","afc","sc","ac","football","club","hotspur","wanderers","rovers","the"]);
     const toPersianTeam=name=>{
      const words=String(name||"تیم").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
       .replace(/[^a-z0-9 ]/g," ").split(/\\s+/).filter(Boolean);
