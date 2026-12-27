@@ -36,21 +36,17 @@
   const matchValue=isSportScore?matchId:fixtureId;
   const status=match.fixture?.status?.short||"";
   const closed=["FT","AET","PEN"].includes(status);
-  const choices=[["home","برد "+home],["draw","مساوی"],["away","برد "+away]];
-  section.innerHTML='<div class="prediction-heading"><div><span class="eyebrow">YOUR MATCH PICK</span><h2>پیش‌بینی نتیجه</h2></div><span class="prediction-lock">'+(closed?"پیش‌بینی بسته است":(match.fixture?.status?.elapsed!=null?"تا پایان مسابقه فرصت پیش‌بینی داری":"قبل از شروع بازی رأی بده"))+'</span></div><p class="prediction-hint">نتیجه این مسابقه را پیش‌بینی کن و نظر کاربران را ببین.</p><div class="prediction-options" id="predictionOptions">'+choices.map(([value,label])=>'<button type="button" class="prediction-option" data-prediction="'+value+'" '+(closed?"disabled":"")+'>'+esc(label)+'</button>').join("")+'</div><div class="prediction-results" id="predictionResults"><span class="prediction-loading">در حال دریافت آمار پیش‌بینی‌ها…</span></div><p class="prediction-message" id="predictionMessage" role="status"></p>';
+  const goalOptions=Array.from({length:11},(_,n)=>'<option value="'+n+'">'+faNumber(n)+'</option>').join("");
+  section.innerHTML='<div class="prediction-heading"><div><span class="eyebrow">EXACT SCORE</span><h2>پیش‌بینی دقیق نتیجه</h2></div><span class="prediction-lock">'+(closed?"پیش‌بینی بسته است":(match.fixture?.status?.elapsed!=null?"تا پایان مسابقه فرصت پیش‌بینی داری":"قبل از شروع بازی پیش‌بینی کن"))+'</span></div><p class="prediction-hint">تعداد گل هر دو تیم را انتخاب کن. پیش‌بینی دقیق ۱۰، تشخیص درست برد یا مساوی ۵ و پیش‌بینی اشتباه ۲ امتیاز دارد.</p><div class="exact-score-picker" dir="rtl"><label><span>'+esc(toPersianTeam(home))+'</span><select id="predictHomeGoals" aria-label="گل میزبان" '+(closed?"disabled":"")+'>'+goalOptions+'</select></label><b class="exact-score-separator">:</b><label><span>'+esc(toPersianTeam(away))+'</span><select id="predictAwayGoals" aria-label="گل میهمان" '+(closed?"disabled":"")+'>'+goalOptions+'</select></label></div><button type="button" class="prediction-submit" id="saveExactPrediction" '+(closed?"disabled":"")+'>ثبت پیش‌بینی</button><div class="prediction-results" id="predictionResults"><span class="prediction-loading">در حال دریافت آمار پیش‌بینی‌ها…</span></div><p class="prediction-message" id="predictionMessage" role="status"></p>';
   const client=getPredictionClient();
   if(!client){section.querySelector("#predictionMessage").textContent="سرویس پیش‌بینی بارگذاری نشد.";return;}
   let session=null;
   try{
    const auth=await client.auth.getSession();session=auth.data?.session||null;
-   if(session?.access_token&&["FT","AET","PEN"].includes(status)){
+   if(session?.access_token&&closed){
     const scoreQuery=isSportScore?"?mode=score&provider=sportscore&match_id="+encodeURIComponent(matchId):"?mode=score&fixture_id="+encodeURIComponent(fixtureId);
-    fetch(API+scoreQuery,{
-     headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}
-    }).catch(()=>{});
+    fetch(API+scoreQuery,{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}}).catch(()=>{});
    }
-   // The trusted admin session records the final provider score; a database trigger
-   // then scores every user's prediction exactly once.
    if(session?.user&&closed&&match.goals?.home!=null&&match.goals?.away!=null){
     try{
      const profileResult=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
@@ -67,11 +63,13 @@
     }catch(scoreError){console.warn("DERBY prediction scoring:",scoreError);}
    }
    if(run!==predictionRun||!host.querySelector("#matchPrediction"))return;
-   let selected=null;
+   let ownPrediction=null;
    if(session?.user){
-    const own=await client.from(predictionTable).select("prediction").eq(matchField,matchValue).maybeSingle();
+    const own=await client.from(predictionTable).select("prediction,predicted_home_goals,predicted_away_goals").eq(matchField,matchValue).maybeSingle();
     if(own.error)throw own.error;
-    selected=own.data?.prediction||null;
+    ownPrediction=own.data||null;
+    if(ownPrediction?.predicted_home_goals!=null)section.querySelector("#predictHomeGoals").value=String(ownPrediction.predicted_home_goals);
+    if(ownPrediction?.predicted_away_goals!=null)section.querySelector("#predictAwayGoals").value=String(ownPrediction.predicted_away_goals);
    }
    const statsRpc=isSportScore?"get_sportscore_match_prediction_stats":"get_match_prediction_stats";
    const statsArgs=isSportScore?{p_match_id:matchId}:{p_fixture_id:fixtureId};
@@ -79,26 +77,26 @@
    if(statsResult.error)throw statsResult.error;
    if(run!==predictionRun||!host.querySelector("#matchPrediction"))return;
    const stats=Array.isArray(statsResult.data)?statsResult.data[0]:statsResult.data||{};
-   const total=Number(stats.total_count||0);
-   const counts={home:Number(stats.home_count||0),draw:Number(stats.draw_count||0),away:Number(stats.away_count||0)};
-   const optionButtons=[...section.querySelectorAll("[data-prediction]")];
-   optionButtons.forEach(button=>{
-    button.classList.toggle("selected",button.dataset.prediction===selected);
-    button.addEventListener("click",async()=>{
-     if(!session?.user){section.querySelector("#predictionMessage").innerHTML='برای ثبت پیش‌بینی ابتدا <a href="profile.html">وارد حساب کاربری</a> شو.';return;}
-     if(closed)return;
-     optionButtons.forEach(b=>b.disabled=true);
-     section.querySelector("#predictionMessage").textContent="در حال ثبت پیش‌بینی…";
-     const predictionRow=isSportScore?{match_id:matchId,user_id:session.user.id,prediction:button.dataset.prediction}:{fixture_id:fixtureId,user_id:session.user.id,prediction:button.dataset.prediction};
-     const {error}=await client.from(predictionTable).upsert(predictionRow,{onConflict:isSportScore?"match_id,user_id":"fixture_id,user_id"});
-     if(error){section.querySelector("#predictionMessage").textContent="ثبت پیش‌بینی انجام نشد: "+error.message;optionButtons.forEach(b=>b.disabled=false);return;}
-     selected=button.dataset.prediction;
-     optionButtons.forEach(b=>{b.disabled=closed;b.classList.toggle("selected",b.dataset.prediction===selected);});
-     section.querySelector("#predictionMessage").textContent="پیش‌بینی شما ثبت شد.";
-     await refreshStats();
-    });
+   const saveButton=section.querySelector("#saveExactPrediction");
+   saveButton.addEventListener("click",async()=>{
+    const message=section.querySelector("#predictionMessage");
+    if(!session?.user){message.innerHTML='برای ثبت پیش‌بینی ابتدا <a href="profile.html">وارد حساب کاربری</a> شو.';return;}
+    if(closed)return;
+    const homeGoals=Number(section.querySelector("#predictHomeGoals").value);
+    const awayGoals=Number(section.querySelector("#predictAwayGoals").value);
+    const outcome=homeGoals>awayGoals?"home":homeGoals<awayGoals?"away":"draw";
+    saveButton.disabled=true;message.textContent="در حال ثبت پیش‌بینی…";
+    const predictionRow=isSportScore
+     ?{match_id:matchId,user_id:session.user.id,prediction:outcome,predicted_home_goals:homeGoals,predicted_away_goals:awayGoals}
+     :{fixture_id:fixtureId,user_id:session.user.id,prediction:outcome,predicted_home_goals:homeGoals,predicted_away_goals:awayGoals};
+    const {error}=await client.from(predictionTable).upsert(predictionRow,{onConflict:isSportScore?"match_id,user_id":"fixture_id,user_id"});
+    if(error){message.textContent="ثبت پیش‌بینی انجام نشد: "+error.message;saveButton.disabled=false;return;}
+    ownPrediction={...predictionRow};
+    message.textContent="پیش‌بینی "+faNumber(homeGoals)+" - "+faNumber(awayGoals)+" ثبت شد.";
+    saveButton.textContent="ویرایش پیش‌بینی";
+    await refreshStats();
    });
-   if(!session?.user)section.querySelector("#predictionMessage").innerHTML='برای ثبت رأی، <a href="profile.html">وارد حساب کاربری</a> شو.';
+   if(!session?.user)section.querySelector("#predictionMessage").innerHTML='برای ثبت پیش‌بینی، <a href="profile.html">وارد حساب کاربری</a> شو.';
    function renderStats(data){
     const sum=Number(data.total_count||0),c={home:Number(data.home_count||0),draw:Number(data.draw_count||0),away:Number(data.away_count||0)};
     const names={home:"برد میزبان",draw:"مساوی",away:"برد میهمان"};
