@@ -213,6 +213,28 @@
     }
   }
 
+  async function loadPeriodLeaderboard(period, userId) {
+    const board = host.querySelector("#periodLeaderboard");
+    if (!board) return;
+    board.innerHTML = '<p class="points-empty">در حال دریافت جدول…</p>';
+    const fa = value => Number(value || 0).toLocaleString("fa-IR");
+    try {
+      const { data, error } = await client.rpc("get_prediction_leaderboard_period", { p_period: period });
+      if (error) throw error;
+      const rows = data || [];
+      if (!rows.length) {
+        board.innerHTML = '<p class="points-empty">در این بازه هنوز امتیازی ثبت نشده است.</p>';
+        return;
+      }
+      board.innerHTML = '<table><thead><tr><th>رتبه</th><th>کاربر</th><th>امتیاز</th><th>پیش‌بینی درست</th></tr></thead><tbody>' +
+        rows.map(item => '<tr class="' + (item.user_id === userId ? 'is-current-user' : '') + '"><td>' + fa(item.rank) + '</td><td>' + esc(item.display_name) + (item.user_id === userId ? ' <small>(شما)</small>' : '') + '</td><td><strong>' + fa(item.points) + '</strong></td><td>' + fa(item.correct_predictions) + '</td></tr>').join('') +
+        '</tbody></table>';
+    } catch (error) {
+      board.innerHTML = '<p class="points-empty">دریافت جدول ناموفق بود. صفحه را تازه‌سازی کن.</p>';
+      console.warn("DERBY period leaderboard:", error);
+    }
+  }
+
   async function renderAccount(session) {
     if (!session?.user) { renderForm(); return; }
     shell('<div class="auth-loading">در حال دریافت حساب کاربری…</div>');
@@ -259,9 +281,16 @@
         '</form><p class="auth-message" id="passwordMessage" hidden role="status"></p>' +
         '<div class="auth-user-details"><div><small>ایمیل حساب</small><strong dir="ltr">' + email + '</strong></div><div><small>سطح دسترسی</small><strong>' + role + '</strong></div></div>' +
       '</section>' +
-      '<section class="profile-section" id="profilePredictions" hidden>' +
-        '<div class="profile-section-heading"><h3>پیش‌بینی‌های من</h3><p>همه پیش‌بینی‌هایی که برای مسابقات ثبت کرده‌ای، همراه با وضعیت و امتیازشان.</p></div>' +
-        '<div id="myPredictionsList" class="my-predictions-list"><p class="points-empty">در حال دریافت پیش‌بینی‌ها…</p></div>' +
+      '<section class="predictions-hub" id="profilePredictions" hidden>' +
+        '<div class="predictions-hub-head"><button type="button" class="predictions-back" data-predictions-back>← بازگشت به پروفایل</button><span class="eyebrow">DERBY PREDICTIONS</span><h2>مرکز پیش‌بینی دربی</h2><p>پیش‌بینی کن، امتیاز بگیر و در جدول رقابت کن.</p></div>' +
+        '<nav class="predictions-main-tabs" aria-label="بخش‌های پیش‌بینی">' +
+          '<button type="button" class="predictions-main-tab is-active" data-pred-tab="mine">⚽ پیش‌بینی‌های من</button>' +
+          '<button type="button" class="predictions-main-tab" data-pred-tab="tables">🏆 جداول</button>' +
+          '<button type="button" class="predictions-main-tab" data-pred-tab="prizes">🎁 جوایز</button>' +
+        '</nav>' +
+        '<div class="predictions-tab-panel" data-pred-panel="mine"><div class="profile-section-heading"><h3>بازی‌های پیش‌بینی‌شده</h3><p>وضعیت و امتیاز پیش‌بینی‌های ثبت‌شده‌ات را اینجا ببین.</p></div><div id="myPredictionsList" class="my-predictions-list"><p class="points-empty">در حال دریافت پیش‌بینی‌ها…</p></div></div>' +
+        '<div class="predictions-tab-panel" data-pred-panel="tables" hidden><div class="profile-section-heading"><h3>جدول رده‌بندی کاربران</h3><p>رقابت کاربران در بازه‌های زمانی مختلف.</p></div><div class="predictions-period-tabs" aria-label="بازه جدول"><button type="button" class="is-active" data-period="daily">روزانه</button><button type="button" data-period="weekly">هفتگی</button><button type="button" data-period="monthly">ماهانه</button></div><div id="periodLeaderboard" class="points-leaderboard"><p class="points-empty">در حال دریافت جدول…</p></div></div>' +
+        '<div class="predictions-tab-panel" data-pred-panel="prizes" hidden><div class="profile-section-heading"><h3>جوایز دربی</h3><p>برای کسب امتیاز بیشتر پیش‌بینی‌های دقیق ثبت کن.</p></div><div class="predictions-prize-card"><span>🏆</span><strong>جوایز به‌زودی</strong><p>جزئیات جوایز و زمان‌بندی رقابت‌ها پس از فعال‌شدن طرح جوایز در همین بخش اعلام می‌شود.</p></div></div>' +
       '</section>' +
       '<section class="profile-section" id="profilePoints" hidden>' +
         '<div class="profile-section-heading"><h3>امتیازات و جدول رده‌بندی</h3><p>پیش‌بینی دقیق ۱۰ امتیاز، تشخیص درست برد یا مساوی ۵ امتیاز و پیش‌بینی اشتباه ۲ امتیاز دارد.</p></div>' +
@@ -275,15 +304,44 @@
       '<button class="auth-submit auth-signout" type="button">خروج از حساب</button><p class="auth-message" data-auth-message hidden role="status"></p>'
     );
 
+    const profileMenu = host.querySelector(".profile-menu-grid");
+    const predictionsHub = host.querySelector("#profilePredictions");
     host.querySelectorAll("[data-profile-section]").forEach(button => {
       button.addEventListener("click", () => {
         const key = button.dataset.profileSection;
         host.querySelectorAll(".profile-section").forEach(section => section.hidden = true);
+        host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
+        if (key === "predictions") {
+          profileMenu.hidden = true;
+          predictionsHub.hidden = false;
+          predictionsHub.scrollIntoView({ behavior: "smooth", block: "start" });
+          loadMyPredictions(user.id);
+          loadPeriodLeaderboard("daily", user.id);
+          return;
+        }
+        profileMenu.hidden = false;
+        predictionsHub.hidden = true;
         const target = host.querySelector("#profile" + key.charAt(0).toUpperCase() + key.slice(1));
         if (target) { target.hidden = false; target.scrollIntoView({ behavior: "smooth", block: "start" }); }
-        host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
       });
     });
+    predictionsHub.querySelector("[data-predictions-back]").addEventListener("click", () => {
+      predictionsHub.hidden = true;
+      profileMenu.hidden = false;
+      host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.remove("is-active"));
+      profileMenu.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    predictionsHub.querySelectorAll("[data-pred-tab]").forEach(button => button.addEventListener("click", () => {
+      const tab = button.dataset.predTab;
+      predictionsHub.querySelectorAll("[data-pred-tab]").forEach(item => item.classList.toggle("is-active", item === button));
+      predictionsHub.querySelectorAll("[data-pred-panel]").forEach(panel => panel.hidden = panel.dataset.predPanel !== tab);
+      if (tab === "mine") loadMyPredictions(user.id);
+      if (tab === "tables") loadPeriodLeaderboard("daily", user.id);
+    }));
+    predictionsHub.querySelectorAll("[data-period]").forEach(button => button.addEventListener("click", () => {
+      predictionsHub.querySelectorAll("[data-period]").forEach(item => item.classList.toggle("is-active", item === button));
+      loadPeriodLeaderboard(button.dataset.period, user.id);
+    }));
 
     const personalForm = host.querySelector("#personalInfoForm");
     const birthInput = personalForm.querySelector('[name="birth_date_jalali"]');
