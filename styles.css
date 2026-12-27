@@ -504,3 +504,28 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
 .derby-red{color:#f04455!important;-webkit-text-fill-color:#f04455!important}
 footer .derby-word{font-size:20px}
 @media(max-width:700px){.topbar .brand{font-size:20px!important}}
+
+
+/* Live local date and clock beside the header controls */
+.live-date-time{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-width:118px;
+  padding:4px 10px;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:10px;
+  background:rgba(255,255,255,.06);
+  color:#e8edf7;
+  line-height:1.35;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.live-clock-date{font-size:11px;color:#b9c5d9}
+.live-clock-time{font-size:15px;font-weight:800;letter-spacing:.5px;color:#fff}
+@media(max-width:700px){
+  .live-date-time{min-width:88px;padding:3px 6px;border-radius:8px}
+  .live-clock-date{font-size:9px}
+  .live-clock-time{font-size:12px}
+}
