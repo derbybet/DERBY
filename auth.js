@@ -95,6 +95,44 @@
       if (button) { button.disabled = false; button.textContent = mode === "signup" ? "ثبت‌نام" : mode === "forgot" ? "ارسال لینک بازیابی" : "ورود"; }
     }
   }
+
+  async function loadPredictionPoints(userId) {
+    const summary = host.querySelector("#pointsSummary");
+    const board = host.querySelector("#pointsLeaderboard");
+    if (!summary || !board) return;
+    try {
+      const [mine, ranking] = await Promise.all([
+        client.from("match_prediction_scores").select("points,is_correct").eq("user_id", userId),
+        client.rpc("get_prediction_leaderboard")
+      ]);
+      if (mine.error) throw mine.error;
+      if (ranking.error) throw ranking.error;
+      const scores = mine.data || [];
+      const points = scores.reduce((sum, item) => sum + Number(item.points || 0), 0);
+      const correct = scores.filter(item => item.is_correct).length;
+      const incorrect = scores.length - correct;
+      const fa = value => Number(value || 0).toLocaleString("fa-IR");
+      summary.innerHTML =
+        '<div><small>امتیاز کل</small><strong>' + fa(points) + '</strong></div>' +
+        '<div><small>پیش‌بینی درست</small><strong>' + fa(correct) + '</strong></div>' +
+        '<div><small>پیش‌بینی اشتباه</small><strong>' + fa(incorrect) + '</strong></div>';
+      const rows = ranking.data || [];
+      const top = rows.slice(0, 20);
+      const mineInTop = top.some(item => item.user_id === userId);
+      const visible = mineInTop ? top : top.concat(rows.filter(item => item.user_id === userId));
+      if (!visible.length) {
+        board.innerHTML = '<p class="points-empty">هنوز امتیازی ثبت نشده است. با پیش‌بینی مسابقات، اولین امتیاز را بگیر!</p>';
+      } else {
+        board.innerHTML = '<table><thead><tr><th>رتبه</th><th>کاربر</th><th>امتیاز</th><th>درست</th></tr></thead><tbody>' +
+          visible.map(item => '<tr class="' + (item.user_id === userId ? 'is-current-user' : '') + '"><td>' + fa(item.rank) + '</td><td>' + esc(item.display_name) + (item.user_id === userId ? ' <small>(شما)</small>' : '') + '</td><td><strong>' + fa(item.points) + '</strong></td><td>' + fa(item.correct_predictions) + '</td></tr>').join('') +
+          '</tbody></table>';
+      }
+    } catch (error) {
+      summary.innerHTML = '<p class="points-empty">دریافت امتیازات ناموفق بود. صفحه را تازه‌سازی کنید.</p>';
+      board.innerHTML = '';
+    }
+  }
+
   async function renderAccount(session) {
     if (!session?.user) { renderForm(); return; }
     shell('<div class="auth-loading">در حال دریافت حساب کاربری…</div>');
@@ -109,9 +147,10 @@
       '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>حساب کاربری شما</h2><p>با موفقیت وارد شده‌اید.</p></div>' +
       '<div class="auth-user-details"><div><small>نام</small><strong>' + name + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>سطح دسترسی</small><strong>' + role + '</strong></div></div>' +
       (error ? '<p class="auth-message" data-type="error">اطلاعات تکمیلی پروفایل فعلاً قابل دریافت نیست.</p>' : '') +
+      '<details class="points-panel"><summary><span>🏆 امتیازات و جدول رده‌بندی</span><span class="points-summary-hint">مشاهده</span></summary><div class="points-panel-body"><div id="pointsSummary" class="points-summary"><span>در حال دریافت امتیازات…</span></div><h3>جدول رده‌بندی کاربران</h3><div id="pointsLeaderboard" class="points-leaderboard"><p>در حال دریافت جدول…</p></div><p class="points-rules">پیش‌بینی درست: ۱۰ امتیاز · پیش‌بینی اشتباه: ۲ امتیاز</p></div></details>' +
       '<button class="auth-submit auth-signout" type="button">خروج از حساب</button><p class="auth-message" data-auth-message hidden role="status"></p>'
     );
-    host.querySelector(".auth-signout").addEventListener("click", async event => {
+    loadPredictionPoints(session.user.id);\n    host.querySelector(".auth-signout").addEventListener("click", async event => {
       const button = event.currentTarget; button.disabled = true; button.textContent = "در حال خروج…";
       const { error: signoutError } = await client.auth.signOut();
       if (signoutError) { button.disabled = false; button.textContent = "خروج از حساب"; message(signoutError.message, "error"); }
