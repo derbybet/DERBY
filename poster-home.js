@@ -6,12 +6,18 @@
   const track=document.getElementById("matchPosterTrack"),dots=document.getElementById("posterDots");
   if(!track||!dots)return;
   try{
-   const url=SUPABASE_URL+"/rest/v1/match_posters?select=id,home_team,away_team,competition,match_date,caption,image_url,display_order&status=eq.published&order=display_order.asc&limit=12";
-   const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-   if(!response.ok)throw new Error("HTTP "+response.status);
-   const data=await response.json();
+   const cacheKey="derby:home:posters:v1";
+   let data=null;
+   try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(cached&&cached.expires>Date.now())data=cached.value;}catch(_){}
+   if(!data){
+    const url=SUPABASE_URL+"/rest/v1/match_posters?select=id,home_team,away_team,competition,match_date,caption,image_url,display_order&status=eq.published&order=display_order.asc&limit=12";
+    const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    data=await response.json();
+    try{sessionStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+120000,value:data}));}catch(_){}
+   }
    if(!data.length){track.innerHTML="";dots.hidden=true;return;}
-   track.innerHTML=data.map(p=>'<article class="match-poster-slide"><img src="'+esc(p.image_url)+'" alt="'+esc(p.home_team+' مقابل '+p.away_team)+'" loading="lazy"></article>').join("");
+   track.innerHTML=data.map((p,i)=>'<article class="match-poster-slide"><img src="'+esc(p.image_url)+'" alt="'+esc(p.home_team+' مقابل '+p.away_team)+'" loading="'+(i===0?'eager':'lazy')+'"'+(i===0?' fetchpriority="high"':'')+'></article>').join("");
    dots.innerHTML=data.map((_,i)=>'<span class="poster-dot'+(i===0?" active":"")+'" aria-hidden="true"></span>').join("");
    const slides=[...track.children],indicators=[...dots.children];
    let active=0,timer=null,paused=false;
