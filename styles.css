@@ -1433,3 +1433,28 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
   .match-detail-tabs{gap:5px;padding:5px;border-radius:12px}
   .match-detail-tabs button{min-width:76px;min-height:40px;padding:8px 11px;font-size:12px}
 }
+
+
+/* DERBY football-pitch lineup */
+.derby-pitch{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-around;gap:15px;min-height:430px;margin:14px 0 18px;padding:25px 8px;border:2px solid rgba(255,255,255,.72);border-radius:15px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0,rgba(255,255,255,.035) 12.5%,transparent 12.5%,transparent 25%),linear-gradient(180deg,#176c45,#125a3b);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.derby-pitch:before{content:"";position:absolute;inset:50% 0 auto;height:1px;background:rgba(255,255,255,.65);z-index:-0}
+.derby-pitch:after{content:"";position:absolute;left:50%;top:50%;width:92px;height:92px;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.65);border-radius:50%;z-index:-0}
+.derby-pitch-row{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-evenly;gap:3px;width:100%}
+.derby-pitch-player{position:relative;display:flex;flex:1 1 0;min-width:0;max-width:92px;flex-direction:column;align-items:center;text-align:center;color:#fff;text-shadow:0 1px 3px #073522}
+.derby-player-photo,.derby-player-shirt{width:37px;height:37px;border:2px solid #fff;border-radius:50%;object-fit:cover;background:#e8f4ec;box-shadow:0 2px 6px #073522}
+.derby-player-shirt{display:grid;place-items:center;color:#167247;font-size:23px;text-shadow:none}
+.derby-player-number{position:absolute;top:27px;right:calc(50% - 23px);display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:#fff;color:#123b2b;font-size:10px;font-weight:900;text-shadow:none}
+.derby-player-name{display:block;width:100%;margin-top:5px;padding:3px 4px;border-radius:5px;background:rgba(4,31,20,.78);font-size:10px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.derby-captain{position:absolute;top:-3px;left:calc(50% - 25px);width:15px;height:15px;border-radius:50%;background:#f7d45c;color:#25351f;font-size:9px;font-style:normal;font-weight:900;text-shadow:none}
+.derby-pitch-goal{position:absolute;left:50%;width:34%;height:13px;transform:translateX(-50%);border:1px solid rgba(255,255,255,.7);z-index:0}
+.derby-pitch-goal-top{top:0;border-top:0}.derby-pitch-goal-bottom{bottom:0;border-bottom:0}
+.derby-pitch-center{position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,255,255,.8)}
+.match-lineup-team h4{margin:12px 0 9px;font-size:13px}
+.derby-subs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.derby-sub-player{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface2)}
+.derby-sub-player img,.derby-sub-number{width:32px;height:32px;flex:0 0 32px;border-radius:50%;object-fit:cover;background:var(--surface)}
+.derby-sub-number{display:grid;place-items:center;font-size:12px;font-weight:800}
+.derby-sub-player span:last-child{display:flex;flex-direction:column;min-width:0}
+.derby-sub-player b{font-size:11px;overflow-wrap:anywhere}
+.derby-sub-player small{color:var(--muted);font-size:10px}
+@media(max-width:480px){.derby-pitch{min-height:405px;gap:13px;padding:23px 4px}.derby-player-photo,.derby-player-shirt{width:32px;height:32px}.derby-player-number{top:23px;right:calc(50% - 20px);min-width:16px;height:16px;font-size:9px}.derby-player-name{font-size:9px;padding:2px}.derby-pitch-player{max-width:75px}.derby-subs-grid{grid-template-columns:1fr}}
