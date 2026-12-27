@@ -1248,3 +1248,48 @@ body.light .live-league-mark-fallback{color:#89672b}
   .home-news-rail .public-article-copy{padding:14px 16px 16px}
   .home-news-rail .public-article-copy h3{font-size:18px}
 }
+
+
+/* Final homepage polish: clear hierarchy, refined cards and keyboard focus */
+.home-match-poster{
+  width:min(1120px,calc(100% - 28px));
+  margin:22px auto 30px;
+}
+.home-news-section .section-heading{
+  padding-bottom:12px;
+  border-bottom:1px solid var(--line);
+}
+.home-news-rail .public-article-card{
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:linear-gradient(155deg,var(--surface),#101a30);
+  box-shadow:0 12px 30px rgba(0,0,0,.16);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.home-news-rail .public-article-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(78,128,235,.65);
+  box-shadow:0 16px 34px rgba(0,0,0,.24);
+}
+.home-news-rail .public-article-image{
+  display:block;
+  object-position:center;
+}
+.home-news-rail .public-article-copy h3{
+  font-weight:900;
+  letter-spacing:-.25px;
+}
+.home-news-rail .public-article-card:focus-visible,
+.section-heading a:focus-visible,
+.bottom-nav a:focus-visible{
+  outline:2px solid #e8bd63;
+  outline-offset:3px;
+}
+@media(max-width:600px){
+  .home-match-poster{margin:14px auto 22px}
+  .home-news-section .section-heading{align-items:center;margin-bottom:14px}
+  .home-news-section .section-heading h2{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-news-rail .public-article-card{transition:none}
+}
