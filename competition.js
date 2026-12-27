@@ -37,12 +37,13 @@
       '</tbody></table></div>';
     }).join("");
   }
-  const statusFa = status => ({FINISHED:"پایان‌یافته",IN_PLAY:"در جریان",LIVE:"زنده",PAUSED:"بین دو نیمه",SCHEDULED:"برگزارنشده",TIMED:"زمان‌بندی‌شده",POSTPONED:"به تعویق افتاده",CANCELLED:"لغوشده",SUSPENDED:"معلق",AWARDED:"رأی انضباطی"}[status] || status || "—");
+  const statusFa = status => ({FINISHED:"پایان‌یافته",FT:"پایان‌یافته",IN_PLAY:"در جریان",LIVE:"زنده",PAUSED:"بین دو نیمه",HT:"بین دو نیمه",SCHEDULED:"برگزارنشده",NS:"برگزارنشده",TIMED:"زمان‌بندی‌شده",POSTPONED:"به تعویق افتاده",PST:"به تعویق افتاده",CANCELLED:"لغوشده",CANC:"لغوشده",SUSPENDED:"معلق",SUSP:"معلق",AWARDED:"رأی انضباطی"}[status] || status || "—");
   function renderMatches(payload) {
     const matches = Array.isArray(payload?.response) ? [...payload.response] : [];
     if (!matches.length) return '<div class="league-empty-note">مسابقه‌ای برای نمایش در این فصل پیدا نشد.</div>';
-    matches.sort((a,b) => new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0));
-    const visible = matches.slice(-60);
+    const now = Date.now();
+    matches.sort((a,b) => Math.abs(new Date(a.fixture?.date || 0).getTime()-now) - Math.abs(new Date(b.fixture?.date || 0).getTime()-now));
+    const visible = matches.slice(0,60).sort((a,b) => new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0));
     return '<div class="league-matches-list">' + visible.map(match => {
       const fixture = match.fixture || {}, status = fixture.status || {}, home = match.teams?.home || {}, away = match.teams?.away || {};
       const played = ["FT","AET","PEN"].includes(status.short) || status.long === "FINISHED";
