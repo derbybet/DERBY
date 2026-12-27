@@ -1458,3 +1458,99 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
 .derby-sub-player b{font-size:11px;overflow-wrap:anywhere}
 .derby-sub-player small{color:var(--muted);font-size:10px}
 @media(max-width:480px){.derby-pitch{min-height:405px;gap:13px;padding:23px 4px}.derby-player-photo,.derby-player-shirt{width:32px;height:32px}.derby-player-number{top:23px;right:calc(50% - 20px);min-width:16px;height:16px;font-size:9px}.derby-player-name{font-size:9px;padding:2px}.derby-pitch-player{max-width:75px}.derby-subs-grid{grid-template-columns:1fr}}
+
+
+/* DERBY match centre — Varzesh3-inspired information hierarchy */
+.match-detail-page{
+ width:min(1040px,calc(100% - 28px));
+ margin:20px auto 76px;
+}
+.match-detail-back{
+ display:inline-flex;align-items:center;gap:8px;
+ padding:8px 12px;margin:0 0 12px;
+ border:1px solid var(--line);border-radius:10px;
+ background:var(--surface);color:var(--muted);
+ font-size:12px;text-decoration:none;
+}
+.match-scoreboard{
+ position:relative;overflow:hidden;
+ padding:18px 22px 20px;
+ border:1px solid rgba(112,145,215,.24);
+ border-radius:20px;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(54,104,192,.35),transparent 58%),
+  linear-gradient(145deg,#111e38 0%,#17294a 52%,#111b31 100%);
+ box-shadow:0 14px 36px rgba(0,0,0,.2);
+ color:#f7f9ff;
+}
+.match-scoreboard:before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;
+ background:linear-gradient(115deg,transparent 0 35%,rgba(255,255,255,.13) 35.2%,transparent 35.7% 64%,rgba(255,255,255,.1) 64.2%,transparent 64.7%);
+}
+.match-scoreboard-league{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+ width:max-content;max-width:100%;margin:0 auto;padding:7px 13px;
+ border:1px solid rgba(255,255,255,.13);border-radius:30px;
+ background:rgba(255,255,255,.07);color:#d8e4ff;font-size:12px;
+}
+.match-scoreboard-teams{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.72fr) minmax(0,1fr);
+ align-items:center;gap:18px;max-width:760px;margin:22px auto 12px;
+}
+.match-detail-team{gap:9px;color:#fff;font-size:clamp(13px,2.2vw,18px);font-weight:800}
+.match-detail-team img{width:clamp(58px,9vw,88px);height:clamp(58px,9vw,88px);padding:5px;object-fit:contain;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 7px 20px rgba(0,0,0,.18)}
+.match-detail-score{font-size:clamp(34px,7vw,58px);font-weight:900;letter-spacing:1px;color:#fff}
+.match-detail-score i{color:#ff657c}
+.match-detail-time{font-size:clamp(17px,3vw,23px);color:#f5d37a}
+.match-scoreboard-status{position:relative;display:table;margin:0 auto 6px;padding:5px 13px;border-radius:30px;background:rgba(238,69,94,.15);color:#ff91a1;font-size:12px}
+.match-scoreboard-date{position:relative;text-align:center;color:#b8c6df;font-size:12px}
+.match-scoreboard .match-detail-team strong{max-width:100%;text-align:center;line-height:1.55}
+.match-detail-tabs{
+ position:sticky;top:8px;z-index:5;gap:5px;margin:14px 0;
+ padding:6px;border:1px solid var(--line);border-radius:13px;
+ background:color-mix(in srgb,var(--surface) 92%,transparent);
+ box-shadow:0 8px 22px rgba(0,0,0,.12);backdrop-filter:blur(14px);
+}
+.match-detail-tabs button{min-width:78px;min-height:40px;padding:8px 12px;border-radius:9px;font-size:12px}
+.match-detail-tabs button.active{border-color:transparent;background:linear-gradient(110deg,#2458a6,#a72e4b);box-shadow:0 4px 12px rgba(39,87,166,.2)}
+.match-info-grid,.match-detail-section,.match-prediction-card{
+ border-radius:16px;border-color:var(--line);box-shadow:0 5px 18px rgba(0,0,0,.07);
+}
+.match-detail-section{padding:18px}
+.match-detail-section>h2{
+ display:flex;align-items:center;gap:9px;padding-bottom:12px;margin-bottom:14px;
+ border-bottom:1px solid var(--line);font-size:16px;font-weight:900;
+}
+.match-detail-section>h2:before{content:"";width:4px;height:20px;border-radius:5px;background:linear-gradient(var(--blue),var(--red))}
+.match-info-grid{gap:1px}
+.match-info-item{padding:14px 16px}
+.match-info-item small{font-size:11px}
+.match-info-item strong{font-size:13px}
+.match-events-list{position:relative;gap:8px;max-width:760px;margin:auto}
+.match-event{position:relative;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)}
+.match-event-time{min-width:42px;padding:4px 7px;border-radius:7px;background:rgba(237,53,77,.1);text-align:center;font-size:12px}
+.match-event div{gap:3px}
+.match-event div strong{font-size:13px}
+.match-event small{font-size:11px;line-height:1.7}
+.match-lineup-team h3{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);font-size:14px}
+.match-lineup-team h3 small{margin-inline-start:auto;font-size:11px}
+.derby-pitch{min-height:470px;border-radius:14px}
+.derby-player-name{font-size:10px}
+.match-prediction-card{padding:18px}
+.match-data-note{margin:18px 0 26px}
+@media(max-width:600px){
+ .match-detail-page{width:calc(100% - 16px);margin:12px auto 82px}
+ .match-scoreboard{padding:15px 10px 17px;border-radius:16px}
+ .match-scoreboard-teams{grid-template-columns:minmax(0,1fr) minmax(76px,.62fr) minmax(0,1fr);gap:5px;margin:19px auto 10px}
+ .match-detail-team{font-size:12px;gap:7px}
+ .match-detail-team img{width:53px;height:53px;padding:4px;border-radius:13px}
+ .match-detail-score{font-size:34px}
+ .match-detail-time{font-size:16px}
+ .match-scoreboard-date{font-size:11px}
+ .match-detail-tabs{top:4px;margin:10px 0;padding:4px;gap:3px}
+ .match-detail-tabs button{min-width:68px;min-height:38px;padding:7px 9px;font-size:11px}
+ .match-detail-section{padding:13px}
+ .match-info-item{padding:11px}
+ .derby-pitch{min-height:420px}
+}
+@media(prefers-reduced-motion:reduce){.match-detail-tabs button{transition:none}}
