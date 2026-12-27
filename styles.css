@@ -739,3 +739,42 @@ body.light .live-match-card{background:linear-gradient(135deg,#fff,#edf3fc)!impo
  .live-team img{flex-basis:29px!important;width:29px!important;height:29px!important}
  .live-match-score{width:52px!important;min-width:52px!important}
 }
+
+
+/* Varzesh3-inspired league-grouped live score layout */
+.live-panel{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.live-panel-heading{padding:4px 2px 12px!important;margin-bottom:8px!important}
+.live-league-group{margin:0 0 18px;border:1px solid rgba(218,170,75,.22);border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#142440,#101b31);box-shadow:0 8px 22px rgba(0,0,0,.13)}
+.live-league-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:rgba(255,255,255,.055);border-bottom:1px solid rgba(218,170,75,.2)}
+.live-league-title{display:flex;align-items:center;gap:9px;min-width:0}
+.live-league-title strong{font-size:15px;font-weight:900;color:var(--text)}
+.live-league-title small{font-size:11px;color:var(--muted);white-space:nowrap}
+.live-league-ball{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(229,179,79,.12);font-size:16px}
+.live-league-count{font-size:11px;color:var(--muted);white-space:nowrap}
+.live-league-matches{display:grid}
+.live-league-matches .live-match-card{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:10px;padding:14px 15px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.live-league-matches .live-match-card+.live-match-card{border-top:1px solid rgba(255,255,255,.075)!important}
+.live-match-status{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--muted);font-size:11px;font-weight:800;white-space:nowrap}
+.live-match-status .live-status-dot{width:7px;height:7px;border-radius:50%;background:#e34f5f;box-shadow:0 0 0 4px rgba(227,79,95,.12)}
+.live-match-card.is-live .live-match-status{color:#ff8790}
+.live-league-matches .live-match-teams{min-height:44px!important;gap:10px!important;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr)!important}
+.live-league-matches .live-team{font-size:14px!important;font-weight:800!important;gap:8px!important;line-height:1.35!important}
+.live-league-matches .live-team img{width:30px!important;height:30px!important;flex-basis:30px!important}
+.live-league-matches .live-team:first-child{justify-content:flex-start!important;text-align:start!important}
+.live-league-matches .live-team:last-child{justify-content:flex-end!important;text-align:end!important}
+.live-league-matches .live-match-score{font-size:20px!important;min-width:62px!important;width:62px!important;font-weight:900!important}
+.live-league-matches .live-match-score i{font-style:normal;color:var(--muted);padding:0 2px}
+@media(max-width:520px){
+ .live-league-group{margin-bottom:13px;border-radius:13px}
+ .live-league-heading{padding:12px 11px}
+ .live-league-title strong{font-size:13px}
+ .live-league-matches .live-match-card{grid-template-columns:55px minmax(0,1fr);gap:5px;padding:12px 9px!important}
+ .live-match-status{font-size:10px}
+ .live-league-matches .live-match-teams{gap:4px!important;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)!important}
+ .live-league-matches .live-team{font-size:12px!important;gap:5px!important}
+ .live-league-matches .live-team img{width:25px!important;height:25px!important;flex-basis:25px!important}
+ .live-league-matches .live-match-score{font-size:17px!important;min-width:48px!important;width:48px!important}
+}
+body.light .live-league-group{background:linear-gradient(145deg,#fff,#edf3fc)}
+body.light .live-league-heading{background:rgba(30,55,95,.045)}
+body.light .live-league-matches .live-match-card+.live-match-card{border-top-color:rgba(30,55,95,.1)!important}
