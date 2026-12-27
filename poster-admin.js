@@ -27,16 +27,15 @@ const form=$("posterForm"); if(form){
   const {data,error}=await supabase.from("match_posters").select("*").order("display_order").order("created_at",{ascending:false});
   if(error){msg.textContent="فهرست پوسترها: "+error.message+"؛ اگر جدول را نساخته‌ای، SQL راه‌اندازی پوسترها را اجرا کن.";return;}
   msg.textContent=data.length+" پوستر ثبت شده است.";
-  list.innerHTML=data.length?data.map(p=>'<article class="article-row"><div class="article-info"><strong>'+String(p.home_team||"")+" - "+String(p.away_team||"")+'</strong><span>'+String(p.competition||"")+" · "+(p.status==="published"?"منتشرشده":"پیش‌نویس")+'</span></div><div class="article-actions"><button class="secondary delete-poster" data-id="'+p.id+'" type="button">حذف</button></div></article>').join(""):'<p class="muted">هنوز پوستری ثبت نشده است.</p>';
+  list.innerHTML=data.length?data.map(p=>'<article class="article-row"><div class="article-info"><strong>'+"پوستر"+'</strong><span>'+String(p.competition||"")+" · "+(p.status==="published"?"منتشرشده":"پیش‌نویس")+'</span></div><div class="article-actions"><button class="secondary delete-poster" data-id="'+p.id+'" type="button">حذف</button></div></article>').join(""):'<p class="muted">هنوز پوستری ثبت نشده است.</p>';
   list.querySelectorAll(".delete-poster").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("این پوستر حذف شود؟"))return;const {error}=await supabase.from("match_posters").delete().eq("id",b.dataset.id);msg.textContent=error?"حذف نشد: "+error.message:"پوستر حذف شد.";load();}));
  }
  form.addEventListener("submit",async e=>{
-  e.preventDefault();const home=$("posterHomeTeam").value.trim(),away=$("posterAwayTeam").value.trim();if(!home||!away){msg.textContent="نام هر دو تیم را وارد کن.";return;}
-  msg.textContent="در حال آماده‌سازی پوستر…";let image_url="";
+  e.preventDefault();msg.textContent="در حال آماده‌سازی پوستر…";let image_url="";
   if(mode.value==="url"){image_url=urlInput.value.trim();if(!/^https:\/\//i.test(image_url)){msg.textContent="آدرس عکس باید با https:// شروع شود.";return;}}
   else {if(!selected){msg.textContent="لطفاً یک عکس از گالری انتخاب کن.";return;}const path="match-posters/"+crypto.randomUUID()+"."+((selected.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg");const {error:upErr}=await supabase.storage.from("news-images").upload(path,selected,{cacheControl:"3600",upsert:false,contentType:selected.type||"image/jpeg"});if(upErr){msg.textContent="آپلود پوستر انجام نشد: "+upErr.message;return;}image_url=supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;}
   const user=(await supabase.auth.getUser()).data.user;
-  const {error}=await supabase.from("match_posters").insert({home_team:home,away_team:away,competition:$("posterCompetition").value.trim(),match_date:$("posterDate").value.trim(),caption:$("posterCaption").value.trim(),image_url,display_order:Number($("posterOrder").value)||0,status:$("posterStatus").value,created_by:user?.id});
+  const {error}=await supabase.from("match_posters").insert({home_team:"",away_team:"",image_url,display_order:0,status:"published",created_by:user?.id});
   if(error){msg.textContent="پوستر آپلود شد اما ثبت اطلاعات ناموفق بود: "+error.message;return;}
   form.reset();selected=null;preview.src="";preview.classList.add("hidden");urlPreview.removeAttribute("src");urlPreview.classList.add("hidden");uploadBox.classList.remove("hidden");urlBox.classList.add("hidden");msg.textContent="پوستر با موفقیت ذخیره شد.";await load();
  });
