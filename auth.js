@@ -267,9 +267,9 @@
             '<a class="prediction-match-cover" href="match.html?id='+encodeURIComponent(item.provider==="sport"?item.match_id:item.fixture_id)+'&provider='+provider+'" aria-label="مشاهده جزئیات مسابقه">'+
               '<div class="prediction-cover-league"><span>'+esc(league)+'</span><small>'+esc(statusLabel)+'</small></div>'+
               '<div class="prediction-cover-teams">'+
-                '<div class="prediction-cover-team">'+(home.logo?'<img src="'+esc(home.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="prediction-team-fallback">⚽</span>')+'<strong>'+esc(persianTeamName(home.name))+'</strong></div>'+
+                '<div class="prediction-cover-team">'+(home.logo?'<img src="'+esc(home.logo)+'" alt="" loading="lazy" style="width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;min-height:18px!important;max-height:18px!important;object-fit:contain!important;flex:0 0 18px!important" onerror="this.style.display=\'none\'">':'<span class="prediction-team-fallback">⚽</span>')+'<strong>'+esc(persianTeamName(home.name))+'</strong></div>'+
                 '<div class="prediction-cover-center"><strong>'+scoreLine+'</strong><small>'+esc(matchDate)+'</small></div>'+
-                '<div class="prediction-cover-team">'+(away.logo?'<img src="'+esc(away.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="prediction-team-fallback">⚽</span>')+'<strong>'+esc(persianTeamName(away.name))+'</strong></div>'+
+                '<div class="prediction-cover-team">'+(away.logo?'<img src="'+esc(away.logo)+'" alt="" loading="lazy" style="width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;min-height:18px!important;max-height:18px!important;object-fit:contain!important;flex:0 0 18px!important" onerror="this.style.display=\'none\'">':'<span class="prediction-team-fallback">⚽</span>')+'<strong>'+esc(persianTeamName(away.name))+'</strong></div>'+
               '</div>'+
             '</a><div class="prediction-cover-details"><div class="prediction-cover-userpick"><small>پیش‌بینی شما</small><strong>'+prediction+'</strong></div>'+result+'<small class="prediction-created-date">ثبت پیش‌بینی: '+matchDate+'</small></div>';
         } catch (error) {
