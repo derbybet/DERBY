@@ -14,8 +14,18 @@ function player(url){
  }catch(e){return '<div class="empty-state">نشانی ویدئو معتبر نیست.</div>';}
 }
 async function load(){
- const id=new URLSearchParams(location.search).get("id");
+ const params=new URLSearchParams(location.search);
+ const id=params.get("id");
  if(!id){content.innerHTML='<div class="empty-state"><strong>آدرس ویدئو معتبر نیست.</strong><a class="primary-button" href="videos.html">بازگشت به فهرست ویدئوها</a></div>';return;}
+ if(params.get("source")==="highlights"){
+  if(!/^[A-Za-z0-9_-]+$/.test(id)){content.innerHTML='<div class="empty-state">شناسه ویدئو معتبر نیست.</div>';return;}
+  const title=params.get("title")||"خلاصه بازی فوتبال";
+  const thumbnail=params.get("thumbnail")||"";
+  const league=params.get("league")||"فوتبال";
+  content.innerHTML='<div class="video-detail-copy"><div class="video-detail-player"><iframe src="https://highlights.watch/embed/video/'+encodeURIComponent(id)+'" title="'+esc(title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="article-page-meta"><span>'+esc(league)+'</span><span>هایلایت فوتبال</span></div><h1>'+esc(title)+'</h1>'+(thumbnail?'<img src="'+esc(thumbnail)+'" alt="" hidden>':"")+'<div class="article-page-end">پخش درون‌صفحه‌ای با سرویس Highlights.watch · DERBY</div></div>';
+  document.title=title+" | DERBY";
+  return;
+ }
  const {data,error}=await supabase.from("videos").select("id,title_fa,description_fa,category,video_url,cover_url,created_at,status").eq("id",id).eq("status","published").maybeSingle();
  if(error||!data){content.innerHTML='<div class="empty-state"><strong>ویدئو پیدا نشد.</strong><p>ممکن است حذف شده یا هنوز منتشر نشده باشد.</p><a class="primary-button" href="videos.html">بازگشت به ویدئوها</a></div>';return;}
  const date=data.created_at?new Date(data.created_at).toLocaleDateString("fa-IR"):"";
