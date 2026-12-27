@@ -35,6 +35,120 @@ function imageExtension(file) {
   return (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
 }
 
+async function optimizeExistingImages() {
+  const button = $("optimizeOldImagesButton");
+  const message = $("optimizeOldImagesMessage");
+  if (currentRole !== "admin" && currentRole !== "super_admin") {
+    message.textContent = "برای اجرای این عملیات باید وارد حساب مدیر شوی.";
+    return;
+  }
+  button.disabled = true;
+  let converted = 0, skipped = 0, updatedRows = 0, failed = 0;
+  try {
+    message.textContent = "در حال بررسی تصاویر خبرها، کاورها و پوسترهای قبلی…";
+    const [articlesResult, videosResult, postersResult] = await Promise.all([
+      supabase.from("articles").select("id,image_url,body_fa,body_en"),
+      supabase.from("videos").select("id,cover_url"),
+      supabase.from("match_posters").select("id,image_url")
+    ]);
+    for (const result of [articlesResult, videosResult, postersResult]) {
+      if (result.error) throw result.error;
+    }
+    const articles = articlesResult.data || [];
+    const videos = videosResult.data || [];
+    const posters = postersResult.data || [];
+    const found = new Map();
+    const addUrl = (value) => {
+      if (!value || typeof value !== "string") return;
+      const matches = value.match(/https:\/\/mnhrljqoejijuiuhiwni\.supabase\.co\/storage\/v1\/object\/public\/news-images\/[^\s)"'<>]+/g) || [];
+      for (const raw of matches) {
+        const clean = raw.replace(/[.,;]+$/, "");
+        try {
+          const parsed = new URL(clean);
+          const prefix = "/storage/v1/object/public/news-images/";
+          if (parsed.origin !== SUPABASE_URL || !parsed.pathname.startsWith(prefix)) continue;
+          const path = decodeURIComponent(parsed.pathname.slice(prefix.length));
+          if (!/^(articles|article-inline|video-covers|match-posters)\//.test(path)) continue;
+          if (!/\.(jpe?g|png)$/i.test(path)) continue;
+          found.set(clean, path);
+        } catch {}
+      }
+    };
+    for (const row of articles) { addUrl(row.image_url); addUrl(row.body_fa); addUrl(row.body_en); }
+    for (const row of videos) addUrl(row.cover_url);
+    for (const row of posters) addUrl(row.image_url);
+    if (!found.size) {
+      message.textContent = "تصویر قدیمیِ قابل تبدیل پیدا نشد؛ فایل‌های WebP و GIF دست‌نخورده باقی می‌مانند.";
+      return;
+    }
+    const replacements = new Map();
+    let index = 0;
+    for (const [oldUrl, oldPath] of found) {
+      index++;
+      message.textContent = "در حال فشرده‌سازی تصویر " + index + " از " + found.size + "…";
+      try {
+        const { data, error } = await supabase.storage.from("news-images").download(oldPath);
+        if (error || !data) { failed++; continue; }
+        const ext = oldPath.toLowerCase().endsWith(".png") ? "png" : "jpg";
+        const source = new File([data], oldPath.split("/").pop() || ("image." + ext), { type: data.type || (ext === "png" ? "image/png" : "image/jpeg") });
+        const optimized = await optimizeImage(source, 1600, 0.80);
+        if (optimized === source || optimized.size >= source.size || optimized.type !== "image/webp") { skipped++; continue; }
+        const folder = oldPath.slice(0, oldPath.lastIndexOf("/") + 1);
+        const newPath = folder + crypto.randomUUID() + ".webp";
+        const { error: uploadError } = await supabase.storage.from("news-images").upload(newPath, optimized, {
+          cacheControl: "31536000", upsert: false, contentType: "image/webp"
+        });
+        if (uploadError) { failed++; continue; }
+        const newUrl = supabase.storage.from("news-images").getPublicUrl(newPath).data.publicUrl;
+        replacements.set(oldUrl, newUrl);
+        converted++;
+      } catch (error) {
+        console.error("Existing image optimization failed:", oldPath, error);
+        failed++;
+      }
+    }
+    const replaceText = (value) => {
+      if (!value || !replacements.size) return value;
+      let next = value;
+      for (const [oldUrl, newUrl] of replacements) next = next.split(oldUrl).join(newUrl);
+      return next;
+    };
+    for (const row of articles) {
+      const patch = {};
+      const image_url = replaceText(row.image_url);
+      const body_fa = replaceText(row.body_fa);
+      const body_en = replaceText(row.body_en);
+      if (image_url !== row.image_url) patch.image_url = image_url;
+      if (body_fa !== row.body_fa) patch.body_fa = body_fa;
+      if (body_en !== row.body_en) patch.body_en = body_en;
+      if (Object.keys(patch).length) {
+        const { error } = await supabase.from("articles").update(patch).eq("id", row.id);
+        if (error) failed++; else updatedRows++;
+      }
+    }
+    for (const row of videos) {
+      const cover_url = replaceText(row.cover_url);
+      if (cover_url !== row.cover_url) {
+        const { error } = await supabase.from("videos").update({ cover_url }).eq("id", row.id);
+        if (error) failed++; else updatedRows++;
+      }
+    }
+    for (const row of posters) {
+      const image_url = replaceText(row.image_url);
+      if (image_url !== row.image_url) {
+        const { error } = await supabase.from("match_posters").update({ image_url }).eq("id", row.id);
+        if (error) failed++; else updatedRows++;
+      }
+    }
+    message.textContent = "پایان عملیات: " + converted + " تصویر به WebP تبدیل شد؛ " + skipped + " تصویر نیاز به تبدیل نداشت؛ " + updatedRows + " رکورد به‌روزرسانی شد؛ " + failed + " مورد ناموفق بود. فایل‌های اصلی حذف نشده‌اند.";
+  } catch (error) {
+    console.error("Existing image optimization error:", error);
+    message.textContent = "عملیات کامل نشد: " + (error.message || "خطای نامشخص") + ". فایل‌های اصلی حفظ شده‌اند.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 const loginPanel = $("loginPanel");
 const dashboardPanel = $("dashboardPanel");
 const loginForm = $("loginForm");
@@ -311,6 +425,7 @@ $("publishArticleButton").addEventListener("click", (event) => {
   saveArticle("published");
 });
 $("refreshArticlesButton").addEventListener("click", loadArticles);
+$("optimizeOldImagesButton").addEventListener("click", optimizeExistingImages);
 const { data: initialSession } = await supabase.auth.getSession();
 await verifySession(initialSession.session);
 
