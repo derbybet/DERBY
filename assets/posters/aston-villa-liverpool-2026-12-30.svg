@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#08172f"/><stop offset=".52" stop-color="#101c37"/><stop offset="1" stop-color="#210d17"/></linearGradient>
+ <linearGradient id="villa"><stop stop-color="#6c1834"/><stop offset="1" stop-color="#8ec9e9"/></linearGradient>
+ <linearGradient id="red"><stop stop-color="#8d0018"/><stop offset="1" stop-color="#e31b35"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="30"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<circle cx="300" cy="320" r="250" fill="#6b1b42" opacity=".45" filter="url(#blur)"/><circle cx="1300" cy="320" r="250" fill="#d20b2f" opacity=".38" filter="url(#blur)"/>
+<path d="M0 0H800L610 900H0Z" fill="#6e1d40" opacity=".28"/><path d="M1600 0H800L990 900H1600Z" fill="#d10b2c" opacity=".22"/>
+<g opacity=".18" stroke="#fff"><path d="M0 210H1600M0 260H1600M0 310H1600M0 360H1600" stroke-width="2"/><path d="M80 0V480M200 0V480M320 0V480M440 0V480M560 0V480M680 0V480M920 0V480M1040 0V480M1160 0V480M1280 0V480M1400 0V480M1520 0V480"/></g>
+<ellipse cx="800" cy="760" rx="760" ry="180" fill="#0b3329"/><path d="M0 790Q800 700 1600 790V900H0Z" fill="#0b4b37"/><path d="M0 825Q800 755 1600 825" fill="none" stroke="#79c99d" stroke-opacity=".35" stroke-width="4"/>
+<!-- abstract back-facing player silhouettes, no identifiable faces -->
+<g transform="translate(145 160)">
+ <path d="M170 100Q250 20 330 100L380 170 470 265 420 450H-20L-70 265 20 170Z" fill="url(#villa)" stroke="#d7eaff" stroke-opacity=".6" stroke-width="5"/>
+ <path d="M170 100Q250 20 330 100L355 155 145 155Z" fill="#17253f"/><path d="M70 190L250 320 430 190" fill="none" stroke="#e9f4ff" stroke-width="18" opacity=".28"/>
+ <path d="M135 170V450M250 170V450M365 170V450" stroke="#a9d8f0" stroke-opacity=".16" stroke-width="8"/>
+</g>
+<g transform="translate(985 160)">
+ <path d="M170 100Q250 20 330 100L380 170 470 265 420 450H-20L-70 265 20 170Z" fill="url(#red)" stroke="#ffdce2" stroke-opacity=".5" stroke-width="5"/>
+ <path d="M170 100Q250 20 330 100L355 155 145 155Z" fill="#7b0019"/><path d="M70 190L250 320 430 190" fill="none" stroke="#fff" stroke-width="18" opacity=".2"/>
+ <path d="M135 170V450M250 170V450M365 170V450" stroke="#fff" stroke-opacity=".12" stroke-width="8"/>
+</g>
+<text x="800" y="92" text-anchor="middle" fill="#dce8f8" font-family="Arial,sans-serif" font-size="27" letter-spacing="9">DERBY  •  BIG MATCH</text>
+<text x="800" y="155" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="5">PREMIER LEAGUE</text>
+<circle cx="800" cy="420" r="95" fill="#09152b" stroke="#fff" stroke-opacity=".75" stroke-width="5"/><text x="800" y="450" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="78" font-weight="900" font-style="italic">VS</text>
+<rect x="75" y="590" width="650" height="112" rx="14" fill="#5c1738" fill-opacity=".92" stroke="#a8d7f0" stroke-opacity=".65" stroke-width="3"/>
+<rect x="875" y="590" width="650" height="112" rx="14" fill="#a90025" fill-opacity=".92" stroke="#ffc2ce" stroke-opacity=".55" stroke-width="3"/>
+<text x="400" y="662" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="55" font-weight="900" letter-spacing="2">ASTON VILLA</text>
+<text x="1200" y="662" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="58" font-weight="900" letter-spacing="2">LIVERPOOL</text>
+<text x="800" y="770" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="43" font-weight="800" letter-spacing="4">30 DECEMBER 2026</text>
+<text x="800" y="835" text-anchor="middle" fill="#ffd7df" font-family="Arial,sans-serif" font-size="48" font-weight="900">21:15  CET</text>
+<text x="800" y="882" text-anchor="middle" fill="#dce8f8" font-family="Arial,sans-serif" font-size="22" letter-spacing="8">THE GAME. THE PASSION. DERBY.</text>
+</svg>
