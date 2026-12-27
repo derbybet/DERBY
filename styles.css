@@ -1705,3 +1705,132 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
   .match-detail-section[data-match-panel="lineups"] .derby-player-number{font-size:10px}
   .match-detail-section[data-match-panel="lineups"] .derby-bench-grid{gap:7px}
 }
+
+
+/* DERBY lineup polish: larger player markers and clearer labels */
+.match-detail-section[data-match-panel="lineups"] .derby-pitch-half{
+  min-height:330px;
+  padding:18px 10px;
+  gap:18px;
+}
+.match-detail-section[data-match-panel="lineups"] .derby-pitch-row{
+  gap:7px;
+  align-items:flex-start;
+}
+.match-detail-section[data-match-panel="lineups"] .derby-pitch-player{
+  flex:1 1 0;
+  max-width:16%;
+  gap:2px;
+}
+.match-detail-section[data-match-panel="lineups"] .derby-pitch-player img,
+.match-detail-section[data-match-panel="lineups"] .derby-player-shirt{
+  width:clamp(42px,5vw,54px);
+  height:clamp(42px,5vw,54px);
+  border:2px solid rgba(255,255,255,.98);
+  box-shadow:0 3px 9px rgba(0,0,0,.32),0 0 0 2px rgba(255,255,255,.15);
+}
+.match-detail-section[data-match-panel="lineups"] .derby-player-shirt{
+  background:linear-gradient(145deg,#fff,#e4edff);
+  color:#245ba6;
+  font-size:25px;
+}
+.match-detail-section[data-match-panel="lineups"] .derby-player-number{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:20px;
+  min-height:19px;
+  padding:0 5px;
+  margin-top:-7px;
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:20px;
+  background:#f6d46f;
+  color:#17233b;
+  font-size:11px;
+  line-height:1;
+  box-shadow:0 2px 5px rgba(0,0,0,.25);
+}
+.match-detail-section[data-match-panel="lineups"] .derby-player-name{
+  display:block;
+  width:100%;
+  margin-top:3px;
+  padding:4px 5px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:7px;
+  background:rgba(5,30,20,.86);
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.5;
+  text-shadow:none;
+  overflow-wrap:anywhere;
+}
+.match-detail-section[data-match-panel="lineups"] .derby-captain{
+  top:0;
+  left:calc(50% - 29px);
+  width:17px;
+  height:17px;
+  display:grid;
+  place-items:center;
+  border:1px solid #fff;
+  box-shadow:0 2px 5px rgba(0,0,0,.2);
+}
+.match-detail-section[data-match-panel="lineups"] .derby-pitch-team-label{
+  font-size:15px;
+  font-weight:900;
+}
+.match-detail-section[data-match-panel="lineups"] .derby-pitch-team-label small{
+  padding:3px 8px;
+  border-radius:20px;
+  background:rgba(0,0,0,.2);
+}
+.match-detail-section[data-match-panel="lineups"] .derby-bench-team{
+  padding:12px;
+  border-radius:14px;
+}
+.match-detail-section[data-match-panel="lineups"] .derby-bench-team h4{
+  font-size:12px;
+  font-weight:900;
+  padding-bottom:8px;
+  border-bottom:1px solid var(--line);
+}
+.match-detail-section[data-match-panel="lineups"] .derby-sub-player{
+  gap:8px;
+  padding:5px 3px;
+  border-bottom:1px solid var(--line);
+}
+.match-detail-section[data-match-panel="lineups"] .derby-sub-player>img,
+.match-detail-section[data-match-panel="lineups"] .derby-sub-number{
+  width:32px;
+  height:32px;
+  flex-basis:32px;
+}
+.match-detail-section[data-match-panel="lineups"] .derby-sub-player b{font-size:11px}
+.match-detail-section[data-match-panel="lineups"] .derby-sub-player small{font-size:10px}
+@media(max-width:600px){
+  .match-detail-section[data-match-panel="lineups"] .derby-pitch-half{
+    min-height:290px;
+    padding:14px 2px;
+    gap:14px;
+  }
+  .match-detail-section[data-match-panel="lineups"] .derby-pitch-player{
+    max-width:19%;
+  }
+  .match-detail-section[data-match-panel="lineups"] .derby-pitch-player img,
+  .match-detail-section[data-match-panel="lineups"] .derby-player-shirt{
+    width:clamp(34px,9vw,42px);
+    height:clamp(34px,9vw,42px);
+  }
+  .match-detail-section[data-match-panel="lineups"] .derby-player-shirt{font-size:21px}
+  .match-detail-section[data-match-panel="lineups"] .derby-player-number{
+    min-width:18px;
+    min-height:17px;
+    font-size:10px;
+  }
+  .match-detail-section[data-match-panel="lineups"] .derby-player-name{
+    font-size:clamp(9px,2.65vw,11px);
+    padding:3px 2px;
+    line-height:1.4;
+  }
+  .match-detail-section[data-match-panel="lineups"] .derby-bench-team{padding:9px 7px}
+}
