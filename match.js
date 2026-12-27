@@ -15,7 +15,7 @@
  const detectLeague=league=>{
   const name=String(league?.name||"").toLowerCase(),country=String(league?.country||"");
   if(/iran|persian gulf|khalij fars/.test(name+" "+String(league?.slug||"")))return {provider:"goalapi",leagueId:"cmr77dwp200mrrx06bg1xzttm"};
-  if(/premier league/.test(name)&&country==="England")return {code:"PL"};
+  if(/english-premier-league/.test(String(league?.slug||""))||(/premier league/.test(name)&&(!country||country==="England")))return {code:"PL"};
   for(const [pattern,code] of leagueCodes)if(pattern.test(name))return {code};
   return null;
  };
