@@ -50,8 +50,24 @@
     const data=await rows("articles","id,title_fa,summary_fa,category,image_url,published_at","published_at");
     host.innerHTML=data.length?data.map(newsCard).join(""):'<div class="empty-state"><strong>هنوز خبری منتشر نشده است.</strong></div>';
    }else if(page==="videos"){
-    const data=await rows("videos","id,title_fa,description_fa,category,video_url,cover_url,created_at","created_at");
-    host.innerHTML=data.length?data.map(v=>'<a class="public-video-card" href="video.html?id='+encodeURIComponent(v.id)+'">' +(v.cover_url?'<img class="public-video-cover" src="'+esc(v.cover_url)+'" alt="" loading="lazy">':'<div class="public-video-cover video-cover-placeholder" aria-hidden="true">▶</div>')+'<div class="public-video-copy"><span class="public-article-meta">'+esc(v.category||"ویدئو") +'</span><h2>'+esc(v.title_fa||"ویدئو") +'</h2>'+(v.description_fa?'<p>'+esc(v.description_fa)+'</p>':"")+'<span class="article-read-more">تماشای ویدئو ←</span></div></a>').join(""):'<div class="empty-state"><strong>هنوز ویدئویی منتشر نشده است.</strong></div>';
+    const cacheKey="derby:highlights-watch:soccer";
+    let payload=null;
+    try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(cached&&cached.expires>Date.now())payload=cached.value;}catch(_){}
+    if(!payload){
+     const response=await fetch("https://highlights.watch/api/v1/videos?sport=soccer&kind=highlights&limit=24&embed=true");
+     if(!response.ok)throw new Error("سرویس ویدئو پاسخ نداد ("+response.status+")");
+     payload=await response.json();
+     try{sessionStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+300000,value:payload}));}catch(_){}
+    }
+    const videos=Array.isArray(payload.videos)?payload.videos:[];
+    host.innerHTML=videos.length?videos.map(v=>{
+     const id=String(v.id||"");
+     if(!/^[A-Za-z0-9_-]+$/.test(id))return "";
+     const title=v.title||"خلاصه بازی فوتبال",thumb=v.thumbnail||"";
+     const href="video.html?source=highlights&id="+encodeURIComponent(id)+"&title="+encodeURIComponent(title)+"&thumbnail="+encodeURIComponent(thumb)+"&league="+encodeURIComponent(v.league?.name||"فوتبال");
+     return '<a class="public-video-card" href="'+href+'">'+(thumb?'<img class="public-video-cover" src="'+esc(thumb)+'" alt="" loading="lazy">':'<div class="public-video-cover video-cover-placeholder" aria-hidden="true">▶</div>')+'<div class="public-video-copy"><span class="public-article-meta">'+esc(v.league?.name||"فوتبال")+(v.channel?.official?' · رسمی':' · غیراَسمی')+'</span><h2>'+esc(title)+'</h2><p>'+esc(v.channel?.name||"منبع ویدئو")+'</p><span class="article-read-more">پخش داخل دربی ←</span></div></a>';
+    }).join(""):'<div class="empty-state"><strong>فعلاً ویدئوی فوتبالی در دسترس نیست.</strong></div>';
+    if(!host.innerHTML.trim())host.innerHTML='<div class="empty-state"><strong>فعلاً ویدئوی فوتبالی در دسترس نیست.</strong></div>';
    }else if(page==="live"){
     host.classList.add("live-center");
     host.innerHTML='<div class="live-filter-bar"><span class="live-filter-caption"><i class="live-filter-dot"></i> زنده</span><button type="button" class="live-filter-toggle" id="liveOnlyToggle" role="switch" aria-checked="false" aria-label="زنده"><span></span></button></div><nav class="match-day-tabs live-day-tabs" aria-label="انتخاب روز مسابقات"><button class="match-day-tab" type="button" data-offset="-1"><span class="tab-label">دیروز</span><small class="tab-date"></small></button><button class="match-day-tab active" type="button" data-offset="0" aria-pressed="true"><span class="tab-label">امروز</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="1"><span class="tab-label">فردا</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="2"><span class="tab-label">پس‌فردا</span><small class="tab-date"></small></button></nav><section class="live-panel" id="dayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>مسابقات فوتبال</h2></div><div class="live-date-tools"><span class="live-date-label" id="fixturesDate">امروز</span><small class="live-updated" id="liveUpdated">در انتظار دریافت</small></div></div><div id="dayMatchList" class="live-match-list"><div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div></div></section>';
