@@ -222,7 +222,7 @@
         '<div class="auth-user-details"><div><small>ایمیل حساب</small><strong dir="ltr">' + email + '</strong></div><div><small>سطح دسترسی</small><strong>' + role + '</strong></div></div>' +
       '</section>' +
       '<section class="profile-section" id="profilePoints" hidden>' +
-        '<div class="profile-section-heading"><h3>امتیازات و جدول رده‌بندی</h3><p>پیش‌بینی درست ۱۰ امتیاز و پیش‌بینی اشتباه ۲ امتیاز دارد.</p></div>' +
+        '<div class="profile-section-heading"><h3>امتیازات و جدول رده‌بندی</h3><p>پیش‌بینی دقیق ۱۰ امتیاز، تشخیص درست برد یا مساوی ۵ امتیاز و پیش‌بینی اشتباه ۲ امتیاز دارد.</p></div>' +
         '<div id="pointsSummary" class="points-summary"><span>در حال دریافت امتیازات…</span></div><h3>جدول رده‌بندی کاربران</h3>' +
         '<div id="pointsLeaderboard" class="points-leaderboard"><p>در حال دریافت جدول…</p></div>' +
       '</section>' +
