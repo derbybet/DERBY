@@ -398,3 +398,42 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
   .topbar .top-actions .ghost-button,
   .topbar .top-actions .icon-button{padding:6px 8px;font-size:12px}
 }
+
+
+/* Unified compact DERBY masthead on every public page */
+.topbar{
+  height:84px!important;
+  min-height:84px!important;
+  padding:0 16px!important;
+  background-color:#05080f!important;
+  background-image:url("derby-header.svg")!important;
+  background-repeat:no-repeat!important;
+  background-position:center center!important;
+  background-size:auto 100%!important;
+  border-bottom:1px solid rgba(218,170,75,.48)!important;
+  overflow:hidden!important;
+}
+.topbar .brand{display:none!important}
+.topbar .top-actions{
+  position:absolute!important;
+  left:14px!important;
+  right:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  z-index:3!important;
+  gap:8px!important;
+}
+.topbar .top-actions>*{flex:0 0 auto}
+@media(max-width:700px){
+  .topbar{
+    height:68px!important;
+    min-height:68px!important;
+    padding:0 8px!important;
+    background-position:center center!important;
+    background-size:auto 100%!important;
+  }
+  .topbar .top-actions{left:8px!important;gap:5px!important}
+  .topbar .top-actions .login-link{padding:5px 8px!important;font-size:11px!important}
+  .topbar .top-actions .ghost-button,
+  .topbar .top-actions .icon-button{padding:5px 7px!important;font-size:11px!important}
+}
