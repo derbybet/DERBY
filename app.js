@@ -133,5 +133,5 @@
  languageButton?.addEventListener("click",()=>setLanguage(language==="fa"?"en":"fa"));
  themeButton?.addEventListener("click",()=>{const light=document.body.classList.toggle("light");themeButton.textContent=light?"☀":"☾";});
  load();loadVideos();loadHomeMatches();
- if(document.getElementById("homeMatchList"))setInterval(loadHomeMatches,60000);
+ if(document.getElementById("homeMatchList")){setInterval(()=>{if(document.visibilityState==="visible")loadHomeMatches();},60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")loadHomeMatches();});}
 })();
