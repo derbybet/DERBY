@@ -150,7 +150,8 @@
       '<details class="points-panel"><summary><span>🏆 امتیازات و جدول رده‌بندی</span><span class="points-summary-hint">مشاهده</span></summary><div class="points-panel-body"><div id="pointsSummary" class="points-summary"><span>در حال دریافت امتیازات…</span></div><h3>جدول رده‌بندی کاربران</h3><div id="pointsLeaderboard" class="points-leaderboard"><p>در حال دریافت جدول…</p></div><p class="points-rules">پیش‌بینی درست: ۱۰ امتیاز · پیش‌بینی اشتباه: ۲ امتیاز</p></div></details>' +
       '<button class="auth-submit auth-signout" type="button">خروج از حساب</button><p class="auth-message" data-auth-message hidden role="status"></p>'
     );
-    loadPredictionPoints(session.user.id);\n    host.querySelector(".auth-signout").addEventListener("click", async event => {
+    loadPredictionPoints(session.user.id);
+    host.querySelector(".auth-signout").addEventListener("click", async event => {
       const button = event.currentTarget; button.disabled = true; button.textContent = "در حال خروج…";
       const { error: signoutError } = await client.auth.signOut();
       if (signoutError) { button.disabled = false; button.textContent = "خروج از حساب"; message(signoutError.message, "error"); }
