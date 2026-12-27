@@ -1048,3 +1048,5 @@ body.light .live-league-mark-fallback{color:#89672b}
 .league-match-team.away{justify-content:flex-start}
 .league-match-score,.league-match-time{text-align:center;font-size:14px}
 @media(max-width:650px){.league-hero{flex-wrap:wrap;padding:16px;gap:12px}.league-hero-emblem{width:54px;height:54px;flex-basis:54px}.league-season-select{width:100%;display:flex;align-items:center;justify-content:space-between}.league-season-select select{max-width:180px}.league-data-panel{padding:12px}.league-match-row{grid-template-columns:72px minmax(0,1fr) 48px minmax(0,1fr);gap:6px;padding:9px}.league-match-status{grid-column:2/-1;text-align:right}.league-match-team img{width:19px;height:19px}.league-match-team strong{font-size:10px}.league-match-score,.league-match-time{font-size:12px}}
+
+@media(max-width:700px){.topbar,.bottom-nav{backdrop-filter:none;-webkit-backdrop-filter:none}}
