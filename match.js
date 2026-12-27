@@ -30,9 +30,9 @@
  async function setupPrediction(match){
   const run=++predictionRun,section=host.querySelector("#matchPrediction");
   if(!section)return;
-  const fixtureId=Number(match.fixture?.id),home=match.teams?.home?.name||"میزبان",away=match.teams?.away?.name||"میهمان";
+  const isSportScore=!!match.sportscore,matchId=String(match.fixture?.id||""),fixtureId=Number(match.fixture?.id),home=match.teams?.home?.name||"میزبان",away=match.teams?.away?.name||"میهمان";
   const status=match.fixture?.status?.short||"";
-  const closed=match.fixture?.status?.elapsed!=null||["1H","2H","HT","ET","BT","P","LIVE","FT","AET","PEN"].includes(status);
+  const closed=["FT","AET","PEN"].includes(status);
   const choices=[["home","برد "+home],["draw","مساوی"],["away","برد "+away]];
   section.innerHTML='<div class="prediction-heading"><div><span class="eyebrow">YOUR MATCH PICK</span><h2>پیش‌بینی نتیجه</h2></div><span class="prediction-lock">'+(closed?"پیش‌بینی بسته است":"قبل از شروع بازی رأی بده")+'</span></div><p class="prediction-hint">نتیجه این مسابقه را پیش‌بینی کن و نظر کاربران را ببین.</p><div class="prediction-options" id="predictionOptions">'+choices.map(([value,label])=>'<button type="button" class="prediction-option" data-prediction="'+value+'" '+(closed?"disabled":"")+'>'+esc(label)+'</button>').join("")+'</div><div class="prediction-results" id="predictionResults"><span class="prediction-loading">در حال دریافت آمار پیش‌بینی‌ها…</span></div><p class="prediction-message" id="predictionMessage" role="status"></p>';
   const client=getPredictionClient();
@@ -41,18 +41,24 @@
   try{
    const auth=await client.auth.getSession();session=auth.data?.session||null;
    if(session?.access_token&&["FT","AET","PEN"].includes(status)){
-    fetch(API+"?mode=score&fixture_id="+encodeURIComponent(fixtureId),{
+    const scoreQuery=isSportScore?"?mode=score&provider=sportscore&match_id="+encodeURIComponent(matchId):"?mode=score&fixture_id="+encodeURIComponent(fixtureId);
+    fetch(API+scoreQuery,{
      headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}
     }).catch(()=>{});
    }
    if(run!==predictionRun||!host.querySelector("#matchPrediction"))return;
    let selected=null;
    if(session?.user){
-    const own=await client.from("match_predictions").select("prediction").eq("fixture_id",fixtureId).maybeSingle();
+    const predictionTable=isSportScore?"sportscore_match_predictions":"match_predictions";
+    const matchField=isSportScore?"match_id":"fixture_id";
+    const matchValue=isSportScore?matchId:fixtureId;
+    const own=await client.from(predictionTable).select("prediction").eq(matchField,matchValue).maybeSingle();
     if(own.error)throw own.error;
     selected=own.data?.prediction||null;
    }
-   const statsResult=await client.rpc("get_match_prediction_stats",{p_fixture_id:fixtureId});
+   const statsRpc=isSportScore?"get_sportscore_match_prediction_stats":"get_match_prediction_stats";
+   const statsArgs=isSportScore?{p_match_id:matchId}:{p_fixture_id:fixtureId};
+   const statsResult=await client.rpc(statsRpc,statsArgs);
    if(statsResult.error)throw statsResult.error;
    if(run!==predictionRun||!host.querySelector("#matchPrediction"))return;
    const stats=Array.isArray(statsResult.data)?statsResult.data[0]:statsResult.data||{};
@@ -66,7 +72,8 @@
      if(closed)return;
      optionButtons.forEach(b=>b.disabled=true);
      section.querySelector("#predictionMessage").textContent="در حال ثبت پیش‌بینی…";
-     const {error}=await client.from("match_predictions").upsert({fixture_id:fixtureId,user_id:session.user.id,prediction:button.dataset.prediction},{onConflict:"fixture_id,user_id"});
+     const predictionRow=isSportScore?{match_id:matchId,user_id:session.user.id,prediction:button.dataset.prediction}:{fixture_id:fixtureId,user_id:session.user.id,prediction:button.dataset.prediction};
+     const {error}=await client.from(predictionTable).upsert(predictionRow,{onConflict:isSportScore?"match_id,user_id":"fixture_id,user_id"});
      if(error){section.querySelector("#predictionMessage").textContent="ثبت پیش‌بینی انجام نشد: "+error.message;optionButtons.forEach(b=>b.disabled=false);return;}
      selected=button.dataset.prediction;
      optionButtons.forEach(b=>{b.disabled=closed;b.classList.toggle("selected",b.dataset.prediction===selected);});
@@ -81,7 +88,7 @@
     section.querySelector("#predictionResults").innerHTML='<div class="prediction-results-head"><strong>نظر کاربران</strong><span>'+faNumber(sum)+' رأی</span></div>'+["home","draw","away"].map(key=>{const pct=sum?Math.round(c[key]*100/sum):0;return '<div class="prediction-result-row"><div><span>'+names[key]+'</span><strong>'+faNumber(pct)+'٪</strong></div><div class="prediction-bar"><i style="width:'+pct+'%"></i></div></div>';}).join("");
    }
    async function refreshStats(){
-    const result=await client.rpc("get_match_prediction_stats",{p_fixture_id:fixtureId});
+    const result=await client.rpc(statsRpc,statsArgs);
     if(!result.error&&run===predictionRun){const data=Array.isArray(result.data)?result.data[0]:result.data||{};renderStats(data);}
    }
    renderStats(stats);
@@ -192,7 +199,7 @@
   };
   related("articles","id,title_fa,summary_fa,category,image_url,content_fa,published_at"," #matchRelatedNews".trim(),"news");
   related("videos","id,title_fa,description_fa,category,cover_url,created_at"," #matchRelatedVideos".trim(),"video");
-  if(m.sportscore){const prediction=host.querySelector("#matchPrediction");if(prediction)prediction.innerHTML='<div class="prediction-heading"><div><span class="eyebrow">MATCH PICK</span><h2>پیش‌بینی نتیجه</h2></div></div><p class="prediction-hint">ثبت امتیاز پیش‌بینی برای شناسه‌های SportScore هنوز به سیستم امتیازدهی متصل نشده است.</p>';}else setupPrediction(m);
+  setupPrediction(m);
  };
  async function init(){
   if(!id){render(null);return;}
