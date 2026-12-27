@@ -659,3 +659,36 @@ body.light .live-day-tabs .match-day-tab.active{background:linear-gradient(145de
 @media(max-width:520px){.live-day-tabs{gap:7px!important;padding:10px 0 14px!important}.live-day-tabs .match-day-tab{min-height:52px!important;font-size:14px!important;padding:8px 2px!important}.live-panel{padding:13px!important}.live-match-card{padding:15px 11px!important}.live-match-teams{gap:5px!important;min-height:58px}.live-team{font-size:13px!important;gap:6px!important}.live-team img{width:34px!important;height:34px!important;flex-basis:34px!important}.live-match-score{font-size:22px!important;min-width:54px}.live-match-meta{font-size:11px!important}}
 body.light .live-panel{background:linear-gradient(145deg,#fff,#edf3fc)!important}
 body.light .live-match-card{background:linear-gradient(135deg,#fff,#edf3fc)!important}
+
+
+/* Live match typography and logo sizing refinement */
+.category-page-main #sectionContent.live-center{gap:16px}
+.live-panel-heading h2{font-size:25px!important;font-weight:900!important}
+.live-date-label{font-size:14px!important;font-weight:800!important;padding:7px 14px!important}
+.live-match-card{padding:21px 22px!important}
+.live-match-teams{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:16px!important;min-height:76px!important}
+.live-team{display:flex!important;align-items:center!important;min-width:0!important;gap:12px!important;font-size:18px!important;font-weight:900!important;line-height:1.6!important}
+.live-team:first-child{justify-content:flex-start!important;text-align:start!important}
+.live-team:last-child{justify-content:flex-end!important;text-align:end!important}
+.live-team img{display:block!important;width:48px!important;height:48px!important;flex:0 0 48px!important;object-fit:contain!important}
+.live-team span{min-width:0!important;overflow-wrap:anywhere!important}
+.live-match-score{font-size:30px!important;font-weight:900!important;min-width:86px!important;letter-spacing:.5px}
+.live-match-meta{font-size:14px!important;font-weight:800!important}
+.live-match-time{font-size:13px!important;font-weight:700!important}
+@media(max-width:600px){
+ .live-panel-heading h2{font-size:21px!important}
+ .live-date-label{font-size:12px!important}
+ .live-match-card{padding:16px 12px!important}
+ .live-match-teams{gap:7px!important;min-height:66px!important}
+ .live-team{font-size:14px!important;line-height:1.55!important;gap:7px!important}
+ .live-team img{width:38px!important;height:38px!important;flex-basis:38px!important}
+ .live-match-score{font-size:24px!important;min-width:58px!important}
+ .live-match-meta{font-size:11px!important}
+ .live-match-time{font-size:12px!important}
+}
+@media(max-width:380px){
+ .live-match-teams{gap:4px!important}
+ .live-team{font-size:12px!important;gap:5px!important}
+ .live-team img{width:32px!important;height:32px!important;flex-basis:32px!important}
+ .live-match-score{font-size:21px!important;min-width:48px!important}
+}
