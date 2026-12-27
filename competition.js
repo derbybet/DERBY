@@ -138,7 +138,7 @@
       const hasScore = match.goals?.home !== null && match.goals?.home !== undefined;
       const kickoff = fixture.date ? new Date(fixture.date) : null;
       const dateLabel = kickoff && !Number.isNaN(kickoff.getTime())
-        ? (kickoff.toLocaleDateString("fa-IR",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tehran"}) + "، " + kickoff.toLocaleDateString("fa-IR",{weekday:"long",timeZone:"Asia/Tehran"}) + " ساعت " + kickoff.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}))
+        ? (kickoff.toLocaleDateString("fa-IR",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tehran"}) + "، " + kickoff.toLocaleDateString("fa-IR",{weekday:"long",timeZone:"Asia/Tehran"}))
         : "زمان مسابقه نامشخص";
       const centerValue = hasScore
         ? '<strong class="league-match-score">' + esc(match.goals.home) + ' - ' + esc(match.goals.away) + '</strong>'
