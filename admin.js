@@ -5,6 +5,35 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const $ = (id) => document.getElementById(id);
+// Convert large raster uploads to efficient WebP while preserving GIFs and unsupported formats.
+async function optimizeImage(file, maxDimension = 1920, quality = 0.82) {
+  if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type) || typeof createImageBitmap !== "function") return file;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d", { alpha: true });
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
+    if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
+    const baseName = file.name.replace(/\\.[^.]+$/, "") || "image";
+    return new File([blob], baseName + ".webp", { type: "image/webp", lastModified: Date.now() });
+  } catch (error) {
+    console.warn("Image optimization skipped:", error);
+    return file;
+  } finally {
+    bitmap?.close?.();
+  }
+}
+function imageExtension(file) {
+  if (file.type === "image/webp") return "webp";
+  return (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+}
+
 const loginPanel = $("loginPanel");
 const dashboardPanel = $("dashboardPanel");
 const loginForm = $("loginForm");
@@ -131,9 +160,9 @@ async function saveArticle(status) {
   articleMessage.textContent = "در حال آماده‌سازی عکس و ذخیره خبر…";
   if (selectedImageFile) {
     if (selectedImageFile.size > 5 * 1024 * 1024) { articleMessage.textContent = "حجم عکس باید کمتر از ۵ مگابایت باشد."; return; }
-    const ext = (selectedImageFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-    const path = `articles/${crypto.randomUUID()}.${ext}`;
-    const { error: uploadError } = await supabase.storage.from("news-images").upload(path, selectedImageFile, { cacheControl: "3600", upsert: false, contentType: selectedImageFile.type });
+    const optimizedImage = await optimizeImage(selectedImageFile);
+    const path = `articles/${crypto.randomUUID()}.${imageExtension(optimizedImage)}`;
+    const { error: uploadError } = await supabase.storage.from("news-images").upload(path, optimizedImage, { cacheControl: "31536000", upsert: false, contentType: optimizedImage.type || selectedImageFile.type });
     if (uploadError) { articleMessage.textContent = "آپلود عکس انجام نشد: " + uploadError.message + "؛ تنظیمات فضای ذخیره عکس را بررسی کن."; return; }
     imageUrlField.value = supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;
   }
@@ -193,9 +222,9 @@ bodyImageFile.addEventListener("change", async () => {
  if (!file.type.startsWith("image/")) { articleMessage.textContent = "لطفاً یک فایل تصویری انتخاب کن."; return; }
  if (file.size > 5 * 1024 * 1024) { articleMessage.textContent = "حجم عکس باید کمتر از ۵ مگابایت باشد."; return; }
  articleMessage.textContent = "در حال آپلود عکس داخل متن…";
- const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
- const path = "article-inline/" + crypto.randomUUID() + "." + ext;
- const { error } = await supabase.storage.from("news-images").upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+ const optimizedImage = await optimizeImage(file);
+ const path = "article-inline/" + crypto.randomUUID() + "." + imageExtension(optimizedImage);
+ const { error } = await supabase.storage.from("news-images").upload(path, optimizedImage, { cacheControl: "31536000", upsert: false, contentType: optimizedImage.type || file.type });
  if (error) { articleMessage.textContent = "آپلود عکس انجام نشد: " + error.message; return; }
  const url = supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;
  const editor = activeBodyEditor || $("bodyFa");
@@ -365,9 +394,9 @@ videoForm.addEventListener("submit",async e=>{
   sourceType="upload";
  }
  if(selectedVideoCover){
-  const ext=(selectedVideoCover.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-  const path="video-covers/"+crypto.randomUUID()+"."+ext;
-  const {error}=await supabase.storage.from("news-images").upload(path,selectedVideoCover,{cacheControl:"3600",upsert:false,contentType:selectedVideoCover.type});
+  const optimizedCover=await optimizeImage(selectedVideoCover);
+  const path="video-covers/"+crypto.randomUUID()+"."+imageExtension(optimizedCover);
+  const {error}=await supabase.storage.from("news-images").upload(path,optimizedCover,{cacheControl:"31536000",upsert:false,contentType:optimizedCover.type||selectedVideoCover.type});
   if(error){videoMessage.textContent="ویدئو ذخیره شد اما کاور آپلود نشد: "+error.message;return;}
   coverUrl=supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;
  }
