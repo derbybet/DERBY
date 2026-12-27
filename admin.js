@@ -252,11 +252,13 @@ async function loadArticles() {
       </div>
       <div class="article-actions">
         <button class="secondary edit-article" data-id="${a.id}" type="button">ویرایش</button>
+        ${a.status !== "published" ? '<button class="primary approve-article" data-id="' + a.id + '" type="button">تأیید و انتشار</button>' : ""}
         <button class="secondary delete-article" data-id="${a.id}" type="button">حذف</button>
       </div>
     </article>`).join("");
   articleList.querySelectorAll(".edit-article").forEach((b) => b.addEventListener("click", () => editArticle(data.find((a) => a.id === b.dataset.id))));
   articleList.querySelectorAll(".delete-article").forEach((b) => b.addEventListener("click", () => deleteArticle(b.dataset.id)));
+  articleList.querySelectorAll(".approve-article").forEach((b) => b.addEventListener("click", () => approveArticle(b.dataset.id)));
 }
 function editArticle(a) {
   if (!a) return;
@@ -299,6 +301,13 @@ async function saveArticle(status) {
   closeArticleForm();
   await loadArticles();
   await loadPendingComments();
+}
+async function approveArticle(id) {
+  if (!confirm("این خبر منتشر شود و برای همه کاربران قابل مشاهده باشد؟")) return;
+  const { error } = await supabase.from("articles").update({ status: "published", published_at: new Date().toISOString() }).eq("id", id);
+  if (error) { articlesMessage.textContent = "انتشار انجام نشد: " + error.message; return; }
+  articlesMessage.textContent = "خبر با تأیید مدیر منتشر شد.";
+  await loadArticles();
 }
 async function deleteArticle(id) {
   if (!confirm("این خبر برای همیشه حذف شود؟")) return;
@@ -471,8 +480,9 @@ async function loadVideos(){
  if(error){videosMessage.textContent="دریافت ویدئوها انجام نشد: "+error.message;videoList.innerHTML="";return;}
  videosMessage.textContent=data.length+" ویدئو ثبت شده است.";
  if(!data.length){videoList.innerHTML='<div class="empty-state">هنوز ویدئویی ثبت نشده است.</div>';return;}
- videoList.innerHTML=data.map(v=>'<article class="video-row">'+(v.cover_url?'<img class="video-admin-thumb" src="'+escapeHtml(v.cover_url)+'" alt="کاور '+escapeHtml(v.title_fa)+'" loading="lazy">':'<div class="video-admin-thumb video-admin-no-thumb">▶</div>')+'<div><strong>'+escapeHtml(v.title_fa)+'</strong><small>'+escapeHtml(v.category||"سایر")+' · '+(v.source_type==="upload"?"فایل آپلودشده":"لینک سایت")+' · '+(v.status==="published"?"منتشرشده":"پیش‌نویس")+(v.cover_url?" · کاور ثبت شده":" · بدون کاور") +'</small></div><div class="article-actions"><button class="secondary edit-video" data-id="'+v.id+'" type="button">ویرایش ویدئو</button><button class="secondary delete-video" data-id="'+v.id+'" type="button">حذف</button></div></article>').join("");
+ videoList.innerHTML=data.map(v=>'<article class="video-row">'+(v.cover_url?'<img class="video-admin-thumb" src="'+escapeHtml(v.cover_url)+'" alt="کاور '+escapeHtml(v.title_fa)+'" loading="lazy">':'<div class="video-admin-thumb video-admin-no-thumb">▶</div>')+'<div><strong>'+escapeHtml(v.title_fa)+'</strong><small>'+escapeHtml(v.category||"سایر")+' · '+(v.source_type==="upload"?"فایل آپلودشده":"لینک سایت")+' · '+(v.status==="published"?"منتشرشده":"پیش‌نویس")+(v.cover_url?" · کاور ثبت شده":" · بدون کاور") +'</small></div><div class="article-actions"><button class="secondary edit-video" data-id="'+v.id+'" type="button">ویرایش ویدئو</button>'+(v.status!=="published"?'<button class="primary approve-video" data-id="'+v.id+'" type="button">تأیید و انتشار</button>':'')+'<button class="secondary delete-video" data-id="'+v.id+'" type="button">حذف</button></div></article>').join("");
  videoList.querySelectorAll(".delete-video").forEach(b=>b.addEventListener("click",()=>deleteVideo(b.dataset.id)));
+ videoList.querySelectorAll(".approve-video").forEach(b=>b.addEventListener("click",()=>approveVideo(b.dataset.id)));
  videoList.querySelectorAll(".edit-video").forEach(b=>b.addEventListener("click",()=>editVideo(b.dataset.id,data)));
 }
 function editVideo(id,data){
@@ -480,12 +490,19 @@ function editVideo(id,data){
  editingVideo=v;$("videoTitle").value=v.title_fa||"";$("videoDescription").value=v.description_fa||"";$("videoCategory").value=v.category||"سایر";$("videoUrl").value=v.video_url||"";
  videoFile.value="";videoCover.value="";selectedVideoFile=null;selectedVideoCover=null;
  if(v.cover_url){videoCoverPreview.src=v.cover_url;videoCoverPreview.classList.remove("hidden");}else{videoCoverPreview.removeAttribute("src");videoCoverPreview.classList.add("hidden");}
- saveVideoButton.textContent="ذخیره تغییرات ویدئو";cancelVideoEditButton.classList.remove("hidden");
+ saveVideoButton.textContent="انتشار ویدئو با تأیید من";cancelVideoEditButton.classList.remove("hidden");
  videoMessage.textContent="در حال ویرایش؛ برای حفظ فیلم یا کاور فعلی، فایل یا عکس جدید انتخاب نکن.";
  videoForm.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function resetVideoEdit(){editingVideo=null;videoForm.reset();selectedVideoFile=null;selectedVideoCover=null;videoCoverPreview.removeAttribute("src");videoCoverPreview.classList.add("hidden");saveVideoButton.textContent="ثبت و انتشار ویدئو";cancelVideoEditButton.classList.add("hidden");videoMessage.textContent="";}
+function resetVideoEdit(){editingVideo=null;videoForm.reset();selectedVideoFile=null;selectedVideoCover=null;videoCoverPreview.removeAttribute("src");videoCoverPreview.classList.add("hidden");saveVideoButton.textContent="انتشار ویدئو با تأیید من";cancelVideoEditButton.classList.add("hidden");videoMessage.textContent="";}
 cancelVideoEditButton.addEventListener("click",resetVideoEdit);
+async function approveVideo(id){
+ if(!confirm("این ویدئو منتشر شود و برای همه کاربران قابل مشاهده باشد؟"))return;
+ const {error}=await supabase.from("videos").update({status:"published"}).eq("id",id);
+ if(error){videosMessage.textContent="انتشار انجام نشد: "+error.message;return;}
+ videosMessage.textContent="ویدئو با تأیید مدیر منتشر شد.";
+ await loadVideos();
+}
 async function deleteVideo(id){
  if(!confirm("این ویدئو از فهرست حذف شود؟"))return;
  const {error}=await supabase.from("videos").delete().eq("id",id);
@@ -494,6 +511,7 @@ async function deleteVideo(id){
 }
 videoForm.addEventListener("submit",async e=>{
  e.preventDefault();
+ const desiredStatus=e.submitter?.dataset.status==="published"?"published":"draft";
  const title=$("videoTitle").value.trim(),url=$("videoUrl").value.trim();
  if(!title){videoMessage.textContent="عنوان ویدئو را وارد کن.";return;}
  if(!selectedVideoFile&&!url&&!editingVideo){videoMessage.textContent="یک فایل از گوشی انتخاب کن یا لینک ویدئو را وارد کن.";return;}
@@ -518,11 +536,11 @@ videoForm.addEventListener("submit",async e=>{
  }
  videoMessage.textContent="در حال ثبت ویدئو…";
  const user=(await supabase.auth.getUser()).data.user;
- const payload={title_fa:title,description_fa:$("videoDescription").value.trim(),category:$("videoCategory").value,video_url:videoUrl,cover_url:coverUrl,source_type:sourceType,status:"published"};
+ const payload={title_fa:title,description_fa:$("videoDescription").value.trim(),category:$("videoCategory").value,video_url:videoUrl,cover_url:coverUrl,source_type:sourceType,status:desiredStatus};
  const result=editingVideo?await supabase.from("videos").update(payload).eq("id",editingVideo.id):await supabase.from("videos").insert({...payload,created_by:user?.id});
  const {error}=result;
  if(error){videoMessage.textContent="ثبت ویدئو انجام نشد: "+error.message;return;}
- const wasEditing=!!editingVideo;resetVideoEdit();videoMessage.textContent="ویدئو با موفقیت "+(wasEditing?"ویرایش":"ثبت")+" شد.";
+ const wasEditing=!!editingVideo;resetVideoEdit();videoMessage.textContent=desiredStatus==="published"?"ویدئو با تأیید مدیر منتشر شد.":"پیش‌نویس ویدئو ذخیره شد؛ هنوز عمومی نیست.";
  await loadVideos();
 });
 $("refreshVideosButton").addEventListener("click",loadVideos);
