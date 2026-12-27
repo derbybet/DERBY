@@ -136,13 +136,27 @@
       if(!groups.has(key))groups.set(key,[]);
       groups.get(key).push(match);
      });
-     const priorityNames=["uefa champions league","champions league","premier league","english premier league","la liga","serie a","bundesliga","ligue 1","persian gulf pro league","iran pro league","uefa europa league","europa league","uefa conference league","conference league","eredivisie","primeira liga","saudi pro league","championship","fa cup"];
      const leagueRank=league=>{
       const name=String(league?.name||"").toLowerCase().trim();
       const slug=String(league?.id||"").toLowerCase().trim();
-      let index=priorityNames.findIndex(item=>name===item||slug===item||name.includes(item));
-      if(index<0&&/iran|persian gulf/.test(name+" "+slug))index=8;
-      return index<0?priorityNames.length+10:index;
+      const country=String(league?.country||"").toLowerCase().trim();
+      // Country-aware matching prevents Congo's domestic Premier League
+      // from being mistaken for the English Premier League.
+      if(slug==="english-premier-league"||(country==="england"&&name==="premier league"))return 0;
+      if(/uefa champions league|champions league/.test(name)&&(!country||country==="europe"))return 1;
+      if(name==="la liga"||slug==="la-liga")return 2;
+      if(name==="serie a"||slug==="serie-a")return 3;
+      if(name==="bundesliga"||slug==="bundesliga")return 4;
+      if(name==="ligue 1"||slug==="ligue-1")return 5;
+      if(/persian gulf pro league|iran pro league/.test(name+" "+slug))return 6;
+      if(/uefa europa league|europa league/.test(name))return 7;
+      if(/uefa conference league|conference league/.test(name))return 8;
+      if(name==="eredivisie"||slug==="eredivisie")return 9;
+      if(/primeira liga|liga portugal/.test(name))return 10;
+      if(/saudi pro league/.test(name))return 11;
+      if(country==="england"&&name==="championship")return 12;
+      if(country==="england"&&name==="fa cup")return 13;
+      return 100;
      };
      const orderedGroups=[...groups.values()].sort((a,b)=>{
       const rank=leagueRank(a[0].league)-leagueRank(b[0].league);
