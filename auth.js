@@ -240,7 +240,8 @@
     const birthInput = personalForm.querySelector('[name="birth_date_jalali"]');
     const jalaliPicker = host.querySelector("#jalaliBirthPicker");
     const jalaliMonths = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
-    const toPersianDigits = value => String(value).replace(/\\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+    const toPersianDigits = value => String(value).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+    const toLatinDigits = value => String(value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
     const monthStartDate = (year, month) => {
       const newYear = findJalaliNewYear(year);
       if (!newYear) return null;
@@ -248,7 +249,7 @@
       return new Date(newYear.getTime() + days * 86400000);
     };
     let pickerYear, pickerMonth;
-    const initialBirth = birthInput.value ? birthInput.value.split("/").map(Number) : null;
+    const initialBirth = birthInput.value ? toLatinDigits(birthInput.value).split("/").map(Number) : null;
     const currentJalali = Object.fromEntries(persianDateFormatter.formatToParts(new Date()).map(p => [p.type, p.value]));
     pickerYear = initialBirth?.[0] || Number(currentJalali.year);
     pickerMonth = initialBirth?.[1] || Number(currentJalali.month);
@@ -258,7 +259,7 @@
       const next = pickerMonth === 12 ? findJalaliNewYear(pickerYear + 1) : monthStartDate(pickerYear, pickerMonth + 1);
       const count = Math.round((next.getTime() - start.getTime()) / 86400000);
       const offset = (start.getUTCDay() + 1) % 7;
-      const selected = birthInput.value ? birthInput.value.split("/").map(Number) : [];
+      const selected = birthInput.value ? toLatinDigits(birthInput.value).split("/").map(Number) : [];
       jalaliPicker.querySelector("[data-jalali-title]").textContent = jalaliMonths[pickerMonth - 1] + " " + toPersianDigits(pickerYear);
       let daysHtml = "";
       for (let i = 0; i < offset; i++) daysHtml += '<span class="jalali-day-empty"></span>';
@@ -280,7 +281,7 @@
       const dayButton = event.target.closest("[data-jalali-day]");
       if (dayButton) {
         birthInput.value = String(pickerYear).padStart(4,"0") + "/" + String(pickerMonth).padStart(2,"0") + "/" + String(Number(dayButton.dataset.jalaliDay)).padStart(2,"0");
-        birthInput.value = birthInput.value.replace(/\\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+        birthInput.value = birthInput.value.replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
         jalaliPicker.hidden = true; return;
       }
       if (event.target.closest("[data-jalali-clear]")) { birthInput.value = ""; jalaliPicker.hidden = true; return; }
