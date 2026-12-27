@@ -1203,3 +1203,20 @@ body.light .live-league-mark-fallback{color:#89672b}
  .home-news-rail .public-article-card{flex-basis:82vw;max-width:330px}
  .home-news-rail .public-article-image{height:155px;max-height:155px}
 }
+
+
+/* Homepage news rail: larger story cards */
+.home-news-rail .public-article-card{
+  flex-basis:360px;
+  border-radius:20px;
+}
+.home-news-rail .public-article-image{
+  height:205px;
+  max-height:205px;
+}
+.home-news-rail .public-article-copy{padding:16px 18px 18px}
+.home-news-rail .public-article-copy h3{font-size:17px}
+@media(max-width:600px){
+  .home-news-rail .public-article-card{flex-basis:90vw;max-width:390px}
+  .home-news-rail .public-article-image{height:190px;max-height:190px}
+}
