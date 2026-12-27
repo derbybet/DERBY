@@ -307,3 +307,9 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
  .match-poster-slider{width:calc(100% - 16px);margin:14px auto 22px}
  .match-poster-slide{height:auto!important;border-radius:12px}
 }
+
+
+/* Carousel height follows the currently visible poster's own image ratio */
+.match-poster-track{align-items:flex-start;transition:height .25s ease}
+.match-poster-slide{height:auto!important;align-self:flex-start}
+.match-poster-slide img{height:auto!important;aspect-ratio:auto;object-fit:contain}
