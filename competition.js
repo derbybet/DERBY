@@ -1,0 +1,95 @@
+(() => {
+  const root = document.getElementById("leaguePageContent");
+  if (!root) return;
+  const params = new URLSearchParams(location.search);
+  const code = (params.get("code") || "PL").toUpperCase();
+  const season = params.get("season") || "";
+  const API = "https://mnhrljqoejijuiuhiwni.supabase.co/functions/v1/football-data";
+  const KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const cacheRead = key => { try { const item = JSON.parse(sessionStorage.getItem(key) || "null"); return item && item.expires > Date.now() ? item.value : null; } catch (_) { return null; } };
+  const cacheWrite = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify({value, expires:Date.now()+120000})); } catch (_) {} };
+  async function request(mode) {
+    const key = "derby-league:" + code + ":" + season + ":" + mode;
+    const cached = cacheRead(key);
+    if (cached) return cached;
+    const query = new URLSearchParams({mode,code});
+    if (season) query.set("season",season);
+    const response = await fetch(API + "?" + query.toString(), {headers:{apikey:KEY,Authorization:"Bearer " + KEY}});
+    const payload = await response.json();
+    if (!response.ok || (payload.errors && Object.keys(payload.errors).length)) {
+      const detail = payload.errors?.provider || payload.errors?.function || payload.errors?.config || "خطا در دریافت اطلاعات.";
+      throw new Error(detail);
+    }
+    cacheWrite(key,payload);
+    return payload;
+  }
+  const dateFa = value => value ? new Date(value).toLocaleDateString("fa-IR",{day:"numeric",month:"short",year:"numeric"}) : "—";
+  const teamName = team => team?.shortName || team?.name || "—";
+  function renderStandings(payload) {
+    const tables = Array.isArray(payload?.response) ? payload.response : [];
+    if (!tables.length) return '<div class="league-empty-note">جدول رده‌بندی برای این رقابت یا فصل در دسترس نیست.</div>';
+    return tables.map((group,index) => {
+      const rows = Array.isArray(group.table) ? group.table : [];
+      return (group.group ? '<h3 class="league-subheading">' + esc(group.group) + '</h3>' : (tables.length > 1 ? '<h3 class="league-subheading">' + esc(group.type || ("جدول " + (index+1))) + '</h3>' : '')) +
+      '<div class="league-table-wrap"><table class="league-standings"><thead><tr><th>#</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th></tr></thead><tbody>' +
+      rows.map(row => '<tr><td>' + esc(row.position) + '</td><td><span class="league-team-cell">' + (row.team?.crest ? '<img src="' + esc(row.team.crest) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(row.team)) + '</strong></span></td><td>' + esc(row.playedGames) + '</td><td>' + esc(row.won) + '</td><td>' + esc(row.draw) + '</td><td>' + esc(row.lost) + '</td><td>' + esc(row.goalDifference) + '</td><td><strong>' + esc(row.points) + '</strong></td></tr>').join("") +
+      '</tbody></table></div>';
+    }).join("");
+  }
+  const statusFa = status => ({FINISHED:"پایان‌یافته",IN_PLAY:"در جریان",LIVE:"زنده",PAUSED:"بین دو نیمه",SCHEDULED:"برگزارنشده",TIMED:"زمان‌بندی‌شده",POSTPONED:"به تعویق افتاده",CANCELLED:"لغوشده",SUSPENDED:"معلق",AWARDED:"رأی انضباطی"}[status] || status || "—");
+  function renderMatches(payload) {
+    const matches = Array.isArray(payload?.response) ? [...payload.response] : [];
+    if (!matches.length) return '<div class="league-empty-note">مسابقه‌ای برای نمایش در این فصل پیدا نشد.</div>';
+    matches.sort((a,b) => new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0));
+    const visible = matches.slice(-60);
+    return '<div class="league-matches-list">' + visible.map(match => {
+      const fixture = match.fixture || {}, status = fixture.status || {}, home = match.teams?.home || {}, away = match.teams?.away || {};
+      const played = ["FT","AET","PEN"].includes(status.short) || status.long === "FINISHED";
+      const hasScore = match.goals?.home !== null && match.goals?.home !== undefined;
+      const score = hasScore ? '<strong class="league-match-score">' + esc(match.goals.home) + ' - ' + esc(match.goals.away) + '</strong>' : '<strong class="league-match-time">' + esc(fixture.date ? new Date(fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}) : "—") + '</strong>';
+      return '<article class="league-match-row"><time>' + dateFa(fixture.date) + '</time><span class="league-match-team home">' + (home.logo ? '<img src="' + esc(home.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(home)) + '</strong></span>' + score + '<span class="league-match-team away">' + (away.logo ? '<img src="' + esc(away.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(away)) + '</strong></span><small class="league-match-status">' + (played ? 'تمام' : esc(statusFa(status.long))) + '</small></article>';
+    }).join("") + '</div>';
+  }
+  function renderScorers(payload) {
+    const scorers = Array.isArray(payload?.response) ? payload.response : [];
+    if (!scorers.length) return '<div class="league-empty-note">آمار گلزنان برای این فصل در دسترس نیست.</div>';
+    return '<div class="league-table-wrap"><table class="league-scorers"><thead><tr><th>#</th><th>بازیکن</th><th>تیم</th><th>گل</th><th>پاس گل</th></tr></thead><tbody>' +
+      scorers.slice(0,20).map(item => '<tr><td>' + esc(item.rank) + '</td><td><strong>' + esc(item.player?.name || "—") + '</strong></td><td>' + esc(teamName(item.team)) + '</td><td><strong>' + esc(item.goals) + '</strong></td><td>' + esc(item.assists ?? "—") + '</td></tr>').join("") +
+      '</tbody></table></div>';
+  }
+  function panel(title,content,id) { return '<section class="league-data-panel" id="' + id + '"><div class="league-panel-heading"><h2>' + title + '</h2></div>' + content + '</section>'; }
+  async function load() {
+    if (!/^[A-Z0-9]{2,8}$/.test(code)) { root.innerHTML = '<div class="empty-state"><strong>کد لیگ معتبر نیست.</strong></div>'; return; }
+    root.innerHTML = '<div class="empty-state"><strong>در حال دریافت اطلاعات لیگ…</strong></div>';
+    const tasks = await Promise.allSettled([request("competition"),request("standings"),request("competition-matches"),request("scorers")]);
+    const [competitionResult,standingsResult,matchesResult,scorersResult] = tasks;
+    if (competitionResult.status !== "fulfilled") {
+      root.innerHTML = '<div class="empty-state"><strong>اطلاعات لیگ دریافت نشد.</strong><p>' + esc(competitionResult.reason?.message || "خطای ارتباط با سرویس") + '</p><button class="primary-button" id="retryLeague" type="button">تلاش دوباره</button></div>';
+      document.getElementById("retryLeague")?.addEventListener("click",load);
+      return;
+    }
+    const competition = competitionResult.value.response || {};
+    const currentSeason = competition.currentSeason || {};
+    const selectedSeason = season || String(currentSeason.startDate || "").slice(0,4);
+    const seasonOptions = (competition.seasons || []).map(item => '<option value="' + esc(String(item.startDate || "").slice(0,4)) + '"' + (String(item.startDate || "").slice(0,4) === selectedSeason ? " selected" : "") + '>' + esc(String(item.startDate || "").slice(0,4)) + (item.endDate ? " / " + esc(String(item.endDate).slice(0,4)) : "") + '</option>').join("");
+    const crest = competition.emblem ? '<img class="league-hero-emblem" src="' + esc(competition.emblem) + '" alt="" loading="lazy">' : '<span class="league-hero-fallback">🏆</span>';
+    const errors = [];
+    if (standingsResult.status !== "fulfilled") errors.push("جدول: " + (standingsResult.reason?.message || "ناموفق"));
+    if (matchesResult.status !== "fulfilled") errors.push("مسابقات: " + (matchesResult.reason?.message || "ناموفق"));
+    if (scorersResult.status !== "fulfilled") errors.push("گلزنان: " + (scorersResult.reason?.message || "ناموفق"));
+    root.innerHTML =
+      '<section class="league-hero">' + crest + '<div class="league-hero-copy"><span class="eyebrow">DERBY · LEAGUE CENTER</span><h1>' + esc(competition.name || code) + '</h1><p>' + esc(competition.area?.name || "") + ' · ' + esc(selectedSeason || "فصل جاری") + '</p></div><label class="league-season-select">انتخاب فصل<select id="leagueSeason">' + (seasonOptions || '<option value="' + esc(selectedSeason) + '">' + esc(selectedSeason || "فصل جاری") + '</option>') + '</select></label></section>' +
+      '<nav class="league-section-nav"><a href="#leagueStandings">جدول</a><a href="#leagueMatches">مسابقات</a><a href="#leagueScorers">گلزنان</a></nav>' +
+      (errors.length ? '<div class="league-warning">بخشی از اطلاعات دریافت نشد: ' + esc(errors.join(" · ")) + '</div>' : '') +
+      panel("جدول رده‌بندی",standingsResult.status === "fulfilled" ? renderStandings(standingsResult.value) : '<div class="league-empty-note">جدول فعلاً بارگذاری نشد.</div>',"leagueStandings") +
+      panel("مسابقات و نتایج",matchesResult.status === "fulfilled" ? renderMatches(matchesResult.value) : '<div class="league-empty-note">مسابقات فعلاً بارگذاری نشد.</div>',"leagueMatches") +
+      panel("بهترین گلزنان",scorersResult.status === "fulfilled" ? renderScorers(scorersResult.value) : '<div class="league-empty-note">آمار گلزنان فعلاً بارگذاری نشد.</div>',"leagueScorers");
+    document.getElementById("leagueSeason")?.addEventListener("change",event => {
+      const next = new URL(location.href);
+      if (event.target.value) next.searchParams.set("season",event.target.value); else next.searchParams.delete("season");
+      location.href = next.toString();
+    });
+  }
+  load();
+})();
