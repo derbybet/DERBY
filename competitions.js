@@ -10,7 +10,7 @@
     const key = "derby-football-data:" + mode;
     const cached = cacheRead(key);
     if (cached) return cached;
-    const response = await fetch(API + "?mode=" + encodeURIComponent(mode), {headers:{apikey:KEY,Authorization:"Bearer " + KEY}});
+    const response = await fetch(API + "?mode=" + encodeURIComponent(mode), {headers:{apikey:KEY}});
     const payload = await response.json();
     if (!response.ok || (payload.errors && Object.keys(payload.errors).length)) {
       const detail = payload.errors?.provider || payload.errors?.function || payload.errors?.config || "پاسخ سرویس معتبر نیست.";
