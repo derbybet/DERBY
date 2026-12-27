@@ -203,7 +203,8 @@ async function loadAnalytics() {
   $("analyticsTopPages").innerHTML = pages.length ? pages.map(x => '<div class="analytics-page-row"><span>' + (pageNames[x.page] || escapeHtml(x.page)) + '</span><strong>' + faNumber(x.views) + '</strong></div>').join("") : '<span class="muted">هنوز داده‌ای ثبت نشده است.</span>';
   message.textContent = "آمار با موفقیت به‌روزرسانی شد.";
 }
-\nfunction showDashboard(email, role) {
+
+function showDashboard(email, role) {
   loginPanel.classList.add("hidden");
   dashboardPanel.classList.remove("hidden");
   adminIdentity.textContent = email + " · " + (role === "super_admin" ? "مدیر اصلی" : "مدیر");
