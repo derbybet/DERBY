@@ -484,3 +484,23 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
   -webkit-text-fill-color:transparent;
   text-shadow:0 1px 10px rgba(229,179,79,.16);
 }
+
+
+/* DERBY wordmark: blue DER + red BY, in every page header and footer */
+.topbar .brand{
+  display:flex!important;
+  align-items:center!important;
+  gap:0!important;
+  background:none!important;
+  color:inherit!important;
+  -webkit-text-fill-color:initial!important;
+  text-shadow:none!important;
+  font-size:23px!important;
+  font-weight:900!important;
+  letter-spacing:2px!important;
+}
+.derby-word{display:inline-flex;direction:ltr;align-items:center;gap:0;font-weight:900;letter-spacing:2px;white-space:nowrap}
+.derby-blue{color:#2587ff!important;-webkit-text-fill-color:#2587ff!important}
+.derby-red{color:#f04455!important;-webkit-text-fill-color:#f04455!important}
+footer .derby-word{font-size:20px}
+@media(max-width:700px){.topbar .brand{font-size:20px!important}}
