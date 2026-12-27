@@ -578,3 +578,8 @@ footer .derby-word{font-size:20px}
 .live-match-score{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .live-match-time{text-align:center;color:var(--muted);font-size:10px;margin-top:8px}
 @media(max-width:480px){.live-match-card{padding:11px}.live-match-teams{gap:6px}.live-team{font-size:11px;gap:5px}.live-team img{width:21px;height:21px;flex-basis:21px}.live-match-score{font-size:16px}}
+
+/* Homepage live fixtures from the connected football data provider */
+.home-live-match-list{display:grid;gap:10px;margin:12px 0 16px}
+.home-live-match-list .live-match-card{background:var(--surface)}
+#matches>.article-read-more{display:inline-block;margin-top:8px}
