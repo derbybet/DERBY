@@ -2039,3 +2039,38 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
   .league-team-cell img{width:24px;height:24px;flex-basis:24px}
   .league-hero-emblem{width:52px;height:52px}
 }
+
+/* Compact mobile-first standings, expandable full statistics */
+.league-standings-compact{width:100%;min-width:0!important;table-layout:auto}
+.league-standings-compact thead th{padding:10px 6px;font-size:10px}
+.league-standings-compact thead th:nth-child(2){min-width:0}
+.league-standings-compact tbody td{padding:9px 5px;font-size:11px}
+.league-standings-compact .league-team-cell{min-width:0;gap:6px}
+.league-standings-compact .league-team-cell img{width:22px;height:22px;flex-basis:22px}
+.league-standings-compact .league-team-cell strong{font-size:10px;white-space:normal;line-height:1.35}
+.league-standings-compact .league-points{min-width:27px;height:25px;padding:0 4px;font-size:12px}
+.league-full-toggle{
+ display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:10px 0 2px;
+ padding:10px 14px;border:1px solid rgba(75,150,235,.28);border-radius:11px;
+ background:rgba(55,130,220,.1);color:#8fc5ff;font:inherit;font-size:12px;font-weight:900;cursor:pointer;
+}
+.league-full-toggle span{font-size:16px;line-height:1}
+.league-full-table[hidden],.league-data-panel[hidden]{display:none!important}
+.league-full-table{margin-top:9px}
+.league-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px 0 13px}
+.league-tabs button{
+ min-width:0;padding:11px 8px;border:1px solid var(--line);border-radius:12px;
+ background:var(--surface2);color:var(--muted);font:inherit;font-size:12px;font-weight:900;cursor:pointer;
+}
+.league-tabs button.active{
+ color:#fff;border-color:rgba(75,155,245,.5);
+ background:linear-gradient(135deg,rgba(49,126,218,.28),rgba(226,66,79,.13));
+ box-shadow:inset 0 0 0 1px rgba(100,160,230,.08);
+}
+.league-tabs button:active{transform:scale(.98)}
+@media(max-width:390px){
+ .league-standings-compact thead th{font-size:9px;padding:9px 3px}
+ .league-standings-compact tbody td{padding:8px 3px;font-size:10px}
+ .league-standings-compact .league-team-cell img{width:19px;height:19px;flex-basis:19px}
+ .league-standings-compact .league-team-cell strong{font-size:9px}
+}
