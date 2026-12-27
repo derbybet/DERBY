@@ -1293,3 +1293,27 @@ body.light .live-league-mark-fallback{color:#89672b}
 @media(prefers-reduced-motion:reduce){
   .home-news-rail .public-article-card{transition:none}
 }
+
+
+/* Signed-in header points indicator */
+.topbar .login-link:has(.header-points-value){
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  min-height:36px;
+  padding:6px 12px;
+  border:1px solid rgba(232,189,99,.38);
+  border-radius:999px;
+  background:rgba(232,189,99,.10);
+  color:var(--text);
+  white-space:nowrap;
+  text-decoration:none;
+}
+.header-points-label{font-size:12px;font-weight:700;color:var(--muted)}
+.header-points-value{font-size:14px;font-weight:900;color:#e8bd63;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ .topbar .login-link:has(.header-points-value){gap:5px;min-height:32px;padding:5px 9px}
+ .header-points-label{font-size:11px}
+ .header-points-value{font-size:13px}
+}
