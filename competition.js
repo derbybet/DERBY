@@ -15,7 +15,17 @@
     if (cached) return cached;
     const query = new URLSearchParams({mode,code});
     if (season) query.set("season",season);
-    const response = await fetch(API + "?" + query.toString(), {headers:{apikey:KEY}});
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    let response;
+    try {
+      response = await fetch(API + "?" + query.toString(), {headers:{apikey:KEY},signal:controller.signal});
+    } catch (error) {
+      if (error?.name === "AbortError") throw new Error("زمان دریافت اطلاعات لیگ تمام شد. لطفاً دوباره تلاش کن.");
+      throw new Error("ارتباط با سرویس اطلاعات لیگ برقرار نشد.");
+    } finally {
+      clearTimeout(timeout);
+    }
     const payload = await response.json();
     if (!response.ok || (payload.errors && Object.keys(payload.errors).length)) {
       const detail = payload.errors?.provider || payload.errors?.function || payload.errors?.config || "خطا در دریافت اطلاعات.";
