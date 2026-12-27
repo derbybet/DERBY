@@ -68,3 +68,25 @@ textarea:focus{outline:2px solid #2764e888;border-color:var(--blue)}
 .video-row{display:flex;align-items:center;gap:14px}
 .video-row>div:nth-child(2){min-width:0;flex:1}
 @media(max-width:520px){.video-admin-thumb{width:84px;height:64px}.video-row{gap:9px}}
+
+/* Analytics dashboard */
+.analytics-manager{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#101b33}
+.analytics-periods{display:flex;gap:8px;margin:18px 0 8px;flex-wrap:wrap}
+.analytics-periods button{font-size:12px;padding:8px 14px}
+.analytics-periods button.is-active{background:var(--blue);border-color:var(--blue)}
+.analytics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.analytics-stat{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#172947,#101b33);min-width:0}
+.analytics-stat>span{font-size:22px}.analytics-stat small{color:var(--muted);font-size:11px}.analytics-stat strong{font-size:26px;line-height:1.35;color:#fff}.analytics-stat em{font-size:10px;font-style:normal;color:#8da9d8}
+.analytics-lower{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:14px}
+.analytics-box{min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#0d172b}
+.analytics-box h3{font-size:15px;margin:0 0 14px}
+.analytics-daily{display:flex;align-items:flex-end;gap:8px;min-height:160px;overflow-x:auto;padding:8px 2px}
+.analytics-day{display:flex;flex:1 0 28px;flex-direction:column;align-items:center;gap:4px;height:145px;justify-content:flex-end}
+.analytics-bar-wrap{height:100px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.analytics-bar{display:block;width:min(22px,80%);min-height:4px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#4c91ff,#2454c9)}
+.analytics-day small{font-size:9px;color:var(--muted);white-space:nowrap}.analytics-day b{font-size:10px}
+.analytics-pages{display:grid;gap:8px}
+.analytics-page-row{display:flex;justify-content:space-between;gap:10px;padding:9px 10px;background:#172641;border-radius:9px;font-size:12px}
+.analytics-page-row strong{color:#8fb6ff}
+.analytics-note{font-size:11px;color:var(--muted);line-height:1.8;margin:14px 0 0}
+@media(max-width:600px){.analytics-manager{padding:14px}.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.analytics-stat{padding:12px}.analytics-stat strong{font-size:22px}.analytics-lower{grid-template-columns:1fr}.analytics-daily{min-height:145px}}
