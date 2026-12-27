@@ -220,12 +220,14 @@ function applyAdminPage() {
     news: $("newsManager"),
     videos: $("videoManager"),
     posters: $("posterManager"),
-    comments: $("commentsManager"),\n    analytics: $("analyticsManager")
+    comments: $("commentsManager"),
+    analytics: $("analyticsManager")
   };
   Object.entries(sections).forEach(([name, element]) => {
     if (element) element.classList.toggle("hidden", name !== section);
   });
-  if (section === "analytics") loadAnalytics();\n  if (!sections[section]) {
+  if (section === "analytics") loadAnalytics();
+  if (!sections[section]) {
     sections.home?.classList.remove("hidden");
     ["news","videos","posters","comments"].forEach(name => sections[name]?.classList.add("hidden"));
   }
@@ -425,7 +427,14 @@ async function deleteComment(id){
 }
 $("refreshCommentsButton").addEventListener("click",loadPendingComments);
 
-$("refreshAnalyticsButton")?.addEventListener("click", loadAnalytics);\ndocument.querySelectorAll("[data-analytics-period]").forEach(button => button.addEventListener("click", () => {\n  analyticsPeriod = button.dataset.analyticsPeriod;\n  document.querySelectorAll("[data-analytics-period]").forEach(item => item.classList.toggle("is-active", item === button));\n  loadAnalytics();\n}));\n\nloginForm.addEventListener("submit", async (event) => {
+$("refreshAnalyticsButton")?.addEventListener("click", loadAnalytics);
+document.querySelectorAll("[data-analytics-period]").forEach(button => button.addEventListener("click", () => {
+  analyticsPeriod = button.dataset.analyticsPeriod;
+  document.querySelectorAll("[data-analytics-period]").forEach(item => item.classList.toggle("is-active", item === button));
+  loadAnalytics();
+}));
+
+loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   loginMessage.textContent = "در حال بررسی حساب…";
   const { data, error } = await supabase.auth.signInWithPassword({
