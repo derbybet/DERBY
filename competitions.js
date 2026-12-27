@@ -22,7 +22,7 @@
   function card(item) {
     const season = item.currentSeason?.currentMatchday ? "هفته " + item.currentSeason.currentMatchday : (item.currentSeason?.startDate ? item.currentSeason.startDate.slice(0,4) : "فصل جاری");
     const logo = item.emblem ? '<img src="' + esc(item.emblem) + '" alt="" loading="lazy">' : '<span class="league-card-fallback">🏆</span>';
-    return '<a class="league-link-card" href="competition.html?code=' + encodeURIComponent(item.code) + '"><span class="league-card-logo">' + logo + '</span><span class="league-card-copy"><strong>' + esc(item.name) + '</strong><small>' + esc(item.area || "رقابت بین‌المللی") + ' · ' + esc(season) + '</small></span><span class="league-card-arrow" aria-hidden="true">←</span></a>';
+    return '<a class="league-link-card" href="competition.html?' + (item.provider==="sportscore" ? "provider=sportscore&slug="+encodeURIComponent(item.slug) : "code="+encodeURIComponent(item.code)) + '"><span class="league-card-logo">' + logo + '</span><span class="league-card-copy"><strong>' + esc(item.name) + '</strong><small>' + esc(item.area || "رقابت بین‌المللی") + ' · ' + esc(season) + '</small></span><span class="league-card-arrow" aria-hidden="true">←</span></a>';
   }
   async function load() {
     root.classList.add("league-directory");
@@ -47,6 +47,7 @@
         {code:"EC",name:"UEFA European Championship",area:"Europe"}
       ];
       const byCode = new Map(apiItems.map(item => [item.code,item]));
+      byCode.set("SPORTSCORE_IRAN",{provider:"sportscore",slug:"iran-pro-league",name:"Iran Pro League",area:"ایران",emblem:"https://img.thesports.com/football/competition/613992f25f20f204d13e4b690e25d840.png"});
       for (const item of featured) if (!byCode.has(item.code)) byCode.set(item.code,item);
       const items = [...byCode.values()];
       if (!items.length) throw new Error("در حال حاضر رقابتی از سرویس دریافت نشد.");
