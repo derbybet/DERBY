@@ -183,7 +183,7 @@
       const matches=rawMatches.map(item=>{
        const matchId=String(item.url||"").split("/").filter(Boolean).pop()||"";
        const rawStatus=String(item.status||"").toLowerCase(),label=String(item.status_text||"").toLowerCase();
-       const isLive=/live|in[ _-]?play|in progress|playing/.test(rawStatus)||/live|1st half|2nd half|first half|second half|half time|in play/.test(label);const short=isLive?( /half time|half-time|halftime/.test(label)?"HT":/1st half|first half/.test(label)?"1H":/2nd half|second half/.test(label)?"2H":"2H"):rawStatus==="finished"?"FT":rawStatus==="postponed"?"PST":rawStatus==="cancelled"?"CANC":"NS";
+       const isLive=/live|in[ _-]?play|in[ _-]?progress|playing/.test(rawStatus)||/live|1st half|2nd half|first half|second half|half time|in play/.test(label);const short=isLive?( /half time|half-time|halftime/.test(label)?"HT":/1st half|first half/.test(label)?"1H":/2nd half|second half/.test(label)?"2H":"2H"):rawStatus==="finished"?"FT":rawStatus==="postponed"?"PST":rawStatus==="cancelled"?"CANC":"NS";
        const minute=String(item.live_minute||"").replace("+","");
        return {fixture:{id:matchId,date:item.time,status:{short,long:item.status_text||item.status,elapsed:/^\d+$/.test(minute)?Number(minute):null,extra:String(item.live_minute||"").endsWith("+")?1:null}},league:{id:item.competition_slug,name:item.competition||"Football",country:item.country,emblem:item.competition_logo},teams:{home:{name:item.home,logo:item.home_logo},away:{name:item.away,logo:item.away_logo}},goals:{home:item.home_score==null?null:Number(item.home_score),away:item.away_score==null?null:Number(item.away_score)},score:{},sportscore:true};
       }).filter(item=>item.fixture.id);
