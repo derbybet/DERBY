@@ -870,3 +870,52 @@ body.light .live-league-matches .live-match-status:not(.status-live):not(.status
 }
 body.light .live-league-matches .live-match-extra{color:#78869a}
 body.light .live-league-matches .live-match-card.is-delayed .live-match-status{color:#9a672b}
+
+
+/* Live results: fixed score/time column and single-line team names */
+.live-league-matches .live-match-teams{
+  grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr)!important;
+  column-gap:12px!important;
+}
+.live-league-matches .live-team{
+  min-width:0!important;
+  flex-wrap:nowrap!important;
+  gap:7px!important;
+}
+.live-league-matches .live-team-name{
+  display:block!important;
+  flex:1 1 0!important;
+  min-width:0!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  overflow-wrap:normal!important;
+}
+.live-league-matches .live-team-home .live-team-name{margin-inline-end:7px!important}
+.live-league-matches .live-team-away .live-team-name{margin-inline-start:7px!important}
+.live-league-matches .live-match-score{
+  width:84px!important;
+  min-width:84px!important;
+  justify-self:center!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:520px){
+  .live-league-matches .live-match-teams{
+    grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr)!important;
+    column-gap:9px!important;
+  }
+  .live-league-matches .live-team-name{font-size:11px!important}
+  .live-league-matches .live-team-home .live-team-name{margin-inline-end:5px!important}
+  .live-league-matches .live-team-away .live-team-name{margin-inline-start:5px!important}
+  .live-league-matches .live-match-score{width:68px!important;min-width:68px!important}
+}
+@media(max-width:360px){
+  .live-league-matches .live-match-teams{
+    grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr)!important;
+    column-gap:7px!important;
+  }
+  .live-league-matches .live-match-score{width:62px!important;min-width:62px!important}
+  .live-league-matches .live-team-name{font-size:10px!important}
+}
