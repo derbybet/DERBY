@@ -136,8 +136,14 @@
       const fixture = match.fixture || {}, status = fixture.status || {}, home = match.teams?.home || {}, away = match.teams?.away || {};
       const played = ["FT","AET","PEN"].includes(status.short) || status.long === "FINISHED";
       const hasScore = match.goals?.home !== null && match.goals?.home !== undefined;
-      const score = hasScore ? '<strong class="league-match-score">' + esc(match.goals.home) + ' - ' + esc(match.goals.away) + '</strong>' : '<strong class="league-match-time">' + esc(fixture.date ? new Date(fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}) : "—") + '</strong>';
-      return '<article class="league-match-row"><time>' + dateFa(fixture.date) + '</time><span class="league-match-team home">' + (home.logo ? '<img src="' + esc(home.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(home)) + '</strong></span>' + score + '<span class="league-match-team away">' + (away.logo ? '<img src="' + esc(away.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(away)) + '</strong></span><small class="league-match-status">' + (played ? 'تمام' : esc(statusFa(status.long))) + '</small></article>';
+      const kickoff = fixture.date ? new Date(fixture.date) : null;
+      const dateLabel = kickoff && !Number.isNaN(kickoff.getTime())
+        ? (kickoff.toLocaleDateString("fa-IR",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tehran"}) + "، " + kickoff.toLocaleDateString("fa-IR",{weekday:"long",timeZone:"Asia/Tehran"}) + " ساعت " + kickoff.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}))
+        : "زمان مسابقه نامشخص";
+      const centerValue = hasScore
+        ? '<strong class="league-match-score">' + esc(match.goals.home) + ' - ' + esc(match.goals.away) + '</strong>'
+        : '<strong class="league-match-time">' + esc(kickoff ? kickoff.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}) : "—") + '</strong>';
+      return '<article class="league-match-row"><span class="league-match-team home">' + (home.logo ? '<img src="' + esc(home.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(home)) + '</strong></span><span class="league-match-center"><time class="league-match-date">' + esc(dateLabel) + '</time>' + centerValue + '</span><span class="league-match-team away">' + (away.logo ? '<img src="' + esc(away.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(away)) + '</strong></span><small class="league-match-status">' + (played ? 'تمام' : esc(statusFa(status.long))) + '</small></article>';
     }).join("") + '</div>';
   }
   function renderScorers(payload) {
