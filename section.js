@@ -70,7 +70,14 @@
     try{
      const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY}});
      const payload=await response.json();
-     if(!response.ok||payload.errors&&Object.keys(payload.errors).length)throw new Error("دریافت اطلاعات مسابقات ناموفق بود. وضعیت: "+response.status);
+     if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length)){
+      let detail="";
+      try{
+       const raw=typeof payload.errors==="string"?payload.errors:JSON.stringify(payload.errors);
+       detail=String(raw||"").replace(/(?:Bearer\\s+)?(?:sb_secret_|sb_publishable_|eyJ)[A-Za-z0-9._-]{12,}/g,"[محرمانه]").slice(0,420);
+      }catch(e){detail="جزئیات خطا قابل خواندن نیست.";}
+      throw new Error("سرویس مسابقات پاسخ خطا داد (HTTP "+response.status+"). "+(detail||"علت از طرف سرویس مشخص نشده است."));
+     }
      const matches=Array.isArray(payload.response)?payload.response:[];
      const live=matches.filter(m=>liveCodes.includes(m.fixture?.status?.short));
      const finished=matches.filter(m=>doneCodes.includes(m.fixture?.status?.short));
