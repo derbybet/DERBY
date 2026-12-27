@@ -197,6 +197,7 @@
         '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>اطلاعات کاربری من</strong><small>نام، نام خانوادگی، تولد و تیم محبوب</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>⚙</span><strong>تنظیمات</strong><small>مدیریت رمز عبور و حساب</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="points"><span>🏆</span><strong>امتیازات من</strong><small>امتیازها و جدول رده‌بندی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="app"><span>📲</span><strong>دانلود اپلیکیشن</strong><small>نصب نسخه اندروید دربی روی گوشی</small></button>' +
       '</div>' +
       '<section class="profile-section" id="profilePersonal" hidden>' +
         '<div class="profile-section-heading"><h3>اطلاعات کاربری من</h3><p>اطلاعاتت را تکمیل کن تا پروفایل فوتبالی‌ات ساخته شود.</p></div>' +
@@ -224,6 +225,10 @@
         '<div class="profile-section-heading"><h3>امتیازات و جدول رده‌بندی</h3><p>پیش‌بینی درست ۱۰ امتیاز و پیش‌بینی اشتباه ۲ امتیاز دارد.</p></div>' +
         '<div id="pointsSummary" class="points-summary"><span>در حال دریافت امتیازات…</span></div><h3>جدول رده‌بندی کاربران</h3>' +
         '<div id="pointsLeaderboard" class="points-leaderboard"><p>در حال دریافت جدول…</p></div>' +
+      '</section>' +
+      '<section class="profile-section" id="profileApp" hidden>' +
+        '<div class="profile-section-heading"><h3>دانلود اپلیکیشن دربی</h3><p>نسخه اندروید دربی را نصب کن و فوتبال را همیشه همراهت داشته باش.</p></div>' +
+        '<div class="app-download-card"><span class="app-download-icon">⚽</span><strong>DERBY برای اندروید</strong><p>برای دریافت آخرین فایل نصب، روی دکمه زیر بزن. در صفحه بازشده از بخش Artifacts فایل DERBY-Android-APK را دریافت کن؛ سپس فایل ZIP را باز کن و app-debug.apk را نصب کن.</p><a class="auth-submit app-download-button" href="https://github.com/hoseinsafa25/DERBY/actions/runs/52138737476" target="_blank" rel="noopener noreferrer">دریافت اپلیکیشن اندروید</a><small>نسخه فعلی: ۱.۰ · فایل نصب داخل بسته ZIP قرار دارد.</small></div>' +
       '</section>' +
       '<button class="auth-submit auth-signout" type="button">خروج از حساب</button><p class="auth-message" data-auth-message hidden role="status"></p>'
     );
