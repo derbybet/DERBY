@@ -2074,3 +2074,21 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
  .league-standings-compact .league-team-cell img{width:19px;height:19px;flex-basis:19px}
  .league-standings-compact .league-team-cell strong{font-size:9px}
 }
+
+
+/* Competition match cards: center Persian date and kickoff between the teams */
+.league-match-row{grid-template-columns:minmax(0,1fr) minmax(150px,1.35fr) minmax(0,1fr);column-gap:12px}
+.league-match-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center}
+.league-match-date{display:block;color:var(--muted);font-size:10px;line-height:1.6;text-align:center;white-space:normal}
+.league-match-center .league-match-score,.league-match-center .league-match-time{font-size:15px;line-height:1.5}
+.league-match-status{grid-column:1/-1;text-align:center}
+.league-match-team.home{justify-content:flex-end;text-align:right}
+.league-match-team.away{justify-content:flex-start;text-align:left}
+@media(max-width:650px){
+ .league-match-row{grid-template-columns:minmax(0,1fr) minmax(112px,1.3fr) minmax(0,1fr);gap:5px;padding:9px}
+ .league-match-team{gap:4px}
+ .league-match-team img{width:20px;height:20px}
+ .league-match-team strong{font-size:10px;line-height:1.4;white-space:normal}
+ .league-match-date{font-size:9px;line-height:1.5}
+ .league-match-center .league-match-score,.league-match-center .league-match-time{font-size:12px}
+}
