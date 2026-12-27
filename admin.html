@@ -75,7 +75,7 @@
       </section>
 <section class="video-manager" id="videoManager">
 <a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
-<div class="section-head"><div><p class="eyebrow">VIDEO STUDIO</p><h2>مدیریت ویدئو</h2><p class="muted">ویدئو را از گوشی آپلود کن یا لینک مجاز آن را وارد کن.</p></div><button class="secondary" id="refreshVideosButton" type="button">به‌روزرسانی</button></div>
+<div class="section-head"><div><p class="eyebrow">VIDEO STUDIO</p><h2>مدیریت ویدئو</h2><p class="muted">ویدئو ابتدا پیش‌نویس می‌شود؛ انتشار فقط با تأیید مدیر انجام می‌شود.</p></div><button class="secondary" id="refreshVideosButton" type="button">به‌روزرسانی</button></div>
 <form class="video-form" id="videoForm"><div class="form-grid">
 <div><label for="videoTitle">عنوان فارسی *</label><input id="videoTitle" required maxlength="180" placeholder="مثلاً خلاصه بازی"></div>
 <div><label for="videoCategory">دسته‌بندی</label><select id="videoCategory"><option>گل‌ها</option><option>خلاصه مسابقات</option><option>صحنه‌های حساس</option><option>مصاحبه</option><option>مستند</option><option>سایر</option></select></div>
@@ -83,7 +83,7 @@
 <div class="wide"><label for="videoFile">آپلود فایل از گوشی (حداکثر ۵۰ مگابایت)</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime"><small class="muted">از گالری یا فایل‌های گوشی انتخاب کن.</small></div>
 <div class="wide"><label for="videoUrl">یا لینک ویدئو از سایت</label><input id="videoUrl" type="url" dir="ltr" placeholder="https://..."><small class="muted">لینک مستقیم یا لینک قابل‌نمایش YouTube و Vimeo؛ فقط محتوایی که اجازه انتشارش را داری.</small></div>
 <div class="wide video-cover-upload"><label for="videoCover">کاور ویدئو — عکس کنار عنوان در فهرست ویدئوها</label><input id="videoCover" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">عکسی را انتخاب کن که کاربران قبل از ورود به صفحه ویدئو کنار عنوان و توضیح ببینند. حداکثر ۵ مگابایت؛ بهتر است تصویر افقی باشد.</small><img id="videoCoverPreview" class="image-preview hidden" alt="پیش‌نمایش کاور ویدئو"></div>
-</div><p class="message" id="videoMessage" role="status" aria-live="polite"></p><div class="form-actions"><button class="primary" type="submit" id="saveVideoButton">ثبت و انتشار ویدئو</button><button class="secondary hidden" type="button" id="cancelVideoEditButton">لغو ویرایش</button></div></form>
+</div><p class="message" id="videoMessage" role="status" aria-live="polite"></p><div class="form-actions"><button class="secondary" type="submit" id="saveVideoDraftButton" data-status="draft">ذخیره پیش‌نویس</button><button class="primary" type="submit" id="saveVideoButton" data-status="published">انتشار ویدئو با تأیید من</button><button class="secondary hidden" type="button" id="cancelVideoEditButton">لغو ویرایش</button></div></form>
 <div class="article-toolbar"><strong>ویدئوهای ثبت‌شده</strong></div><p class="message" id="videosMessage" role="status" aria-live="polite"></p><div class="article-list" id="videoList"><p class="muted">ویدئوها پس از آماده‌سازی فضای ذخیره‌سازی نمایش داده می‌شوند.</p></div>
 </section>
       
