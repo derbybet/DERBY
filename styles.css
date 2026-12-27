@@ -1220,3 +1220,31 @@ body.light .live-league-mark-fallback{color:#89672b}
   .home-news-rail .public-article-card{flex-basis:90vw;max-width:390px}
   .home-news-rail .public-article-image{height:190px;max-height:190px}
 }
+
+
+/* News carousel sized like the large featured slider on Varzesh3 */
+.home-news-section{width:min(1120px,calc(100% - 28px))}
+.home-news-rail{gap:16px}
+.home-news-rail .public-article-card{
+  flex:0 0 min(78vw,760px);
+  max-width:760px;
+  border-radius:20px;
+}
+.home-news-rail .public-article-image{
+  width:100%;
+  height:auto;
+  max-height:none;
+  aspect-ratio:16/9;
+  object-fit:cover;
+}
+.home-news-rail .public-article-copy{padding:18px 22px 20px}
+.home-news-rail .public-article-copy h3{font-size:clamp(18px,2.2vw,24px);line-height:1.6}
+.home-news-rail .public-article-copy p{font-size:14px;-webkit-line-clamp:2}
+@media(max-width:600px){
+  .home-news-section{width:calc(100% - 16px)}
+  .home-news-rail{gap:12px}
+  .home-news-rail .public-article-card{flex-basis:94%;max-width:none}
+  .home-news-rail .public-article-image{aspect-ratio:16/9;height:auto;max-height:none}
+  .home-news-rail .public-article-copy{padding:14px 16px 16px}
+  .home-news-rail .public-article-copy h3{font-size:18px}
+}
