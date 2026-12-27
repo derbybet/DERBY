@@ -93,7 +93,7 @@
   const activateTab=(name)=>{tabButtons.forEach(button=>{const active=button.dataset.matchTab===name;button.classList.toggle("active",active);button.setAttribute("aria-selected",String(active));});tabPanels.forEach(panel=>{panel.hidden=panel.dataset.matchPanel!==name;});};
   tabButtons.forEach(button=>button.addEventListener("click",()=>activateTab(button.dataset.matchTab)));
   activateTab("lineups");
-  setupPrediction(m);
+  if(m.sportscore){const prediction=host.querySelector("#matchPrediction");if(prediction)prediction.innerHTML='<div class="prediction-heading"><div><span class="eyebrow">MATCH PICK</span><h2>پیش‌بینی نتیجه</h2></div></div><p class="prediction-hint">ثبت امتیاز پیش‌بینی برای شناسه‌های SportScore هنوز به سیستم امتیازدهی متصل نشده است.</p>';}else setupPrediction(m);
  };
  async function init(){
   if(!id){render(null);return;}
