@@ -2163,3 +2163,13 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
   font-weight:900 !important;
   opacity:1 !important;
 }
+
+
+/* DERBY exact-score prediction */
+.exact-score-picker{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:12px;margin:18px 0 12px}
+.exact-score-picker label{display:grid;gap:8px;min-width:0;text-align:center;color:var(--muted);font-size:12px;font-weight:800}
+.exact-score-picker select{width:100%;min-height:54px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);color:var(--text);font-size:24px;font-weight:900;text-align:center;padding:8px}
+.exact-score-picker select:disabled{opacity:.7}
+.exact-score-separator{font-size:25px;padding-bottom:12px;color:var(--muted)}
+.prediction-submit{width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(100deg,#2366bd,#d9435e);color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.prediction-submit:disabled{opacity:.55;cursor:not-allowed}
