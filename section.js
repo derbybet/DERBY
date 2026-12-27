@@ -47,7 +47,7 @@
     host.innerHTML=data.length?data.map(newsCard).join(""):'<div class="empty-state"><strong>هنوز خبری منتشر نشده است.</strong></div>';
    }else if(page==="videos"){
     const data=await rows("videos","id,title_fa,description_fa,category,video_url,cover_url,created_at","created_at");
-    host.innerHTML=data.length?data.map(v=>'<article class="public-video-card">'+(v.cover_url?'<img class="public-video-cover" src="'+esc(v.cover_url)+'" alt="" loading="lazy">':"")+'<div class="public-video-copy"><span class="public-article-meta">'+esc(v.category||"")+'</span><h2>'+esc(v.title_fa)+'</h2>'+(v.description_fa?'<p>'+esc(v.description_fa)+'</p>':"")+'<div class="public-video-player">'+embed(v.video_url)+'</div></div></article>').join(""):'<div class="empty-state"><strong>هنوز ویدئویی منتشر نشده است.</strong></div>';
+    host.innerHTML=data.length?data.map(v=>'<a class="public-video-card" href="video.html?id='+encodeURIComponent(v.id)+'">' +(v.cover_url?'<img class="public-video-cover" src="'+esc(v.cover_url)+'" alt="" loading="lazy">':'<div class="public-video-cover video-cover-placeholder" aria-hidden="true">▶</div>')+'<div class="public-video-copy"><span class="public-article-meta">'+esc(v.category||"ویدئو") +'</span><h2>'+esc(v.title_fa||"ویدئو") +'</h2>'+(v.description_fa?'<p>'+esc(v.description_fa)+'</p>':"")+'<span class="article-read-more">تماشای ویدئو ←</span></div></a>').join(""):'<div class="empty-state"><strong>هنوز ویدئویی منتشر نشده است.</strong></div>';
    }else if(page==="live"){
     host.innerHTML='<div class="empty-state"><span class="empty-icon">⚽</span><strong>داده مسابقات هنوز متصل نشده است.</strong><p>پس از اتصال منبع معتبر، مسابقات زنده و نتایج اینجا نمایش داده می‌شوند.</p></div>';
    }else if(page==="competitions"){
