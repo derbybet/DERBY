@@ -41,8 +41,8 @@
     const pointsLabel = document.documentElement.lang === "en" ? "Points" : "امتیاز";
     const formattedPoints = totalPoints.toLocaleString(document.documentElement.lang === "en" ? "en-US" : "fa-IR");
     link.innerHTML = '<span class="header-points-label">' + pointsLabel + '</span><strong class="header-points-value">' + formattedPoints + '</strong>';
-    link.href = "profile.html";
-    link.setAttribute("aria-label", pointsLabel + ": " + formattedPoints + "؛ رفتن به پروفایل کاربری");
+    link.href = "profile.html?view=predictions";
+    link.setAttribute("aria-label", pointsLabel + ": " + formattedPoints + "؛ رفتن به پیش‌بینی‌های من");
   };
 
   client.auth.getSession().then(({ data, error }) => {
