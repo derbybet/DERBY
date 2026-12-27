@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#101b35">
   <meta name="description" content="DERBY؛ خانه فوتبال، خبرها، ویدئوها و نتایج مسابقات.">
   <title>DERBY | دربی</title>
-  <link rel="stylesheet" href="styles.css?v=dedicated-pages-1">
-  <script defer src="app.js?v=dedicated-pages-1"></script>
+  <link rel="stylesheet" href="styles.css?v=home-posters-1">
+  <script defer src="app.js?v=dedicated-pages-1"></script>\n  <script defer src="poster-home.js?v=1"></script>
 </head>
 <body>
   <header class="topbar">
@@ -20,14 +20,10 @@
   </header>
 
   <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow" data-fa="همه فوتبال، یک‌جا" data-en="ALL FOOTBALL. ONE PLACE.">همه فوتبال، یک‌جا</p>
-        <h1 data-fa="ضربان فوتبال با دربی" data-en="Feel the game with DERBY">ضربان فوتبال با دربی</h1>
-        <p class="hero-description" data-fa="خبرها، ویدئوها، نتایج و رقابت‌های فوتبال؛ با نگاهی تازه." data-en="News, videos, scores and football competitions — all in one place.">خبرها، ویدئوها، نتایج و رقابت‌های فوتبال؛ با نگاهی تازه.</p>
-        <a class="primary-button" href="live.html" data-fa="مشاهده مسابقات" data-en="Explore matches">مشاهده مسابقات</a>
-      </div>
-      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="football">⚽</div><span class="hero-word">DERBY</span></div>
+    <section class="match-poster-slider home-match-poster" aria-label="پوستر بازی‌های هفته">
+      <div class="poster-slider-head"><strong>بازی‌های هفته</strong><span>برای دیدن پوستر بعدی بکش</span></div>
+      <div id="matchPosterTrack" class="match-poster-track"><div class="poster-loading">در حال دریافت پوسترهای مسابقات…</div></div>
+      <div id="posterDots" class="poster-dots"></div>
     </section>
 
     <section class="section" id="matches">
