@@ -22,7 +22,7 @@
   function card(item) {
     const season = item.currentSeason?.currentMatchday ? "هفته " + item.currentSeason.currentMatchday : (item.currentSeason?.startDate ? item.currentSeason.startDate.slice(0,4) : "فصل جاری");
     const logo = item.emblem ? '<img src="' + esc(item.emblem) + '" alt="" loading="lazy">' : '<span class="league-card-fallback">🏆</span>';
-    return '<a class="league-link-card" href="competition.html?' + (item.provider==="sportscore" ? "provider=sportscore&slug="+encodeURIComponent(item.slug) : "code="+encodeURIComponent(item.code)) + '"><span class="league-card-logo">' + logo + '</span><span class="league-card-copy"><strong>' + esc(item.name) + '</strong><small>' + esc(item.area || "رقابت بین‌المللی") + ' · ' + esc(season) + '</small></span><span class="league-card-arrow" aria-hidden="true">←</span></a>';
+    return '<a class="league-link-card" href="competition.html?' + (item.provider==="goalapi" ? "provider=goalapi&league_id="+encodeURIComponent(item.league_id) : "code="+encodeURIComponent(item.code)) + '"><span class="league-card-logo">' + logo + '</span><span class="league-card-copy"><strong>' + esc(item.name) + '</strong><small>' + esc(item.area || "رقابت بین‌المللی") + ' · ' + esc(season) + '</small></span><span class="league-card-arrow" aria-hidden="true">←</span></a>';
   }
   async function load() {
     root.classList.add("league-directory");
@@ -31,9 +31,9 @@
       const payload = await request("competitions");
       const apiItems = (Array.isArray(payload.response) ? payload.response : []).filter(item => item.code);
       // Only show competitions actually returned by Football-Data.
-      // Keep Iran as a separate SportScore competition because it is not in this catalogue.
+      // Keep Iran as a separate GOAL API competition because it is not in Football-Data's catalogue.
       const byCode = new Map(apiItems.map(item => [item.code,item]));
-      byCode.set("SPORTSCORE_IRAN",{provider:"sportscore",slug:"iran-pro-league",name:"Iran Pro League",area:"ایران",emblem:"https://img.thesports.com/football/competition/613992f25f20f204d13e4b690e25d840.png"});
+      byCode.set("GOALAPI_IRAN",{provider:"goalapi",league_id:"cmr77dwp200mrrx06bg1xzttm",name:"لیگ برتر خلیج فارس",area:"ایران",emblem:"https://img.thesports.com/football/competition/613992f25f20f204d13e4b690e25d840.png"});
       const items = [...byCode.values()];
       if (!items.length) throw new Error("در حال حاضر رقابتی از سرویس دریافت نشد.");
       items.sort((a,b) => (a.area || "").localeCompare(b.area || "") || (a.name || "").localeCompare(b.name || ""));
