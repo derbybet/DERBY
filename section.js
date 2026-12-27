@@ -50,7 +50,7 @@
     host.innerHTML=data.length?data.map(v=>'<a class="public-video-card" href="video.html?id='+encodeURIComponent(v.id)+'">' +(v.cover_url?'<img class="public-video-cover" src="'+esc(v.cover_url)+'" alt="" loading="lazy">':'<div class="public-video-cover video-cover-placeholder" aria-hidden="true">▶</div>')+'<div class="public-video-copy"><span class="public-article-meta">'+esc(v.category||"ویدئو") +'</span><h2>'+esc(v.title_fa||"ویدئو") +'</h2>'+(v.description_fa?'<p>'+esc(v.description_fa)+'</p>':"")+'<span class="article-read-more">تماشای ویدئو ←</span></div></a>').join(""):'<div class="empty-state"><strong>هنوز ویدئویی منتشر نشده است.</strong></div>';
    }else if(page==="live"){
     host.classList.add("live-center");
-    host.innerHTML='<nav class="match-day-tabs live-day-tabs" aria-label="انتخاب روز مسابقات"><button class="match-day-tab" type="button" data-offset="-1">دیروز</button><button class="match-day-tab active" type="button" data-offset="0" aria-pressed="true">امروز</button><button class="match-day-tab" type="button" data-offset="1">فردا</button><button class="match-day-tab" type="button" data-offset="2">پس‌فردا</button></nav><section class="live-panel" id="dayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>مسابقات فوتبال</h2></div><span class="live-date-label" id="fixturesDate">امروز</span></div><div id="dayMatchList" class="live-match-list"><div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div></div></section>';
+    host.innerHTML='<nav class="match-day-tabs live-day-tabs" aria-label="انتخاب روز مسابقات"><button class="match-day-tab" type="button" data-offset="-1"><span class="tab-label">دیروز</span><small class="tab-date"></small></button><button class="match-day-tab active" type="button" data-offset="0" aria-pressed="true"><span class="tab-label">امروز</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="1"><span class="tab-label">فردا</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="2"><span class="tab-label">پس‌فردا</span><small class="tab-date"></small></button></nav><section class="live-panel" id="dayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>مسابقات فوتبال</h2></div><div class="live-date-tools"><span class="live-date-label" id="fixturesDate">امروز</span><small class="live-updated" id="liveUpdated">در انتظار دریافت</small></div></div><div id="dayMatchList" class="live-match-list"><div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div></div></section>';
     let selectedOffset=0,requestSerial=0;
     const dateFor=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
     const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"],doneCodes=["FT","AET","PEN"];
@@ -81,10 +81,10 @@
      const normalized=normalizeTeamName(raw);
      if(teamAliases[normalized]) return teamAliases[normalized];
      // Remove only generic competition/provider suffixes; retain meaningful words.
-     const shortened=normalized.replace(/\\b(fc|cf|afc|sc|ac|football club|hotspur|wanderers|rovers)\\b/g,"").replace(/\\s+/g," ").trim();
+     const shortened=normalized.replace(/\b(fc|cf|afc|sc|ac|football club|hotspur|wanderers|rovers)\b/g,"").replace(/\s+/g," ").trim();
      if(teamAliases[shortened]) return teamAliases[shortened];
      // Unknown names stay intact rather than being rendered with incorrect Persian spelling.
-     return raw.replace(/\\b(FC|CF|AFC|SC|AC|Football Club|Hotspur|Wanderers|Rovers)\\b/gi,"").replace(/\\s+/g," ").trim()||raw;
+     return raw.replace(/\b(FC|CF|AFC|SC|AC|Football Club|Hotspur|Wanderers|Rovers)\b/gi,"").replace(/\s+/g," ").trim()||raw;
     };
     const leagueFa={"premier league":"لیگ برتر انگلیس","championship":"چمپیونشیپ انگلیس","league one":"لیگ یک انگلیس","league two":"لیگ دو انگلیس","scottish premiership":"پریمیرشیپ اسکاتلند","jupiler pro league":"ژوپیر لیگ بلژیک","qatar stars league":"لیگ ستارگان قطر","saudi pro league":"لیگ حرفه‌ای عربستان","uefa europa league":"لیگ اروپا","uefa conference league":"لیگ کنفرانس اروپا","afc champions league":"لیگ قهرمانان آسیا","afc champions league elite":"لیگ نخبگان آسیا","la liga":"لالیگا","serie a":"سری آ ایتالیا","serie b":"سری بی ایتالیا","bundesliga":"بوندسلیگا","ligue 1":"لیگ یک فرانسه","eredivisie":"اردویژه هلند","primeira liga":"لیگ برتر پرتغال","champions league":"لیگ قهرمانان اروپا","europa league":"لیگ اروپا","fa cup":"جام حذفی انگلیس","persian gulf pro league":"لیگ برتر ایران"};
     const toPersianLeague=name=>leagueFa[String(name||"").toLowerCase()]||String(name||"مسابقات فوتبال");
@@ -95,8 +95,8 @@
      const live=liveCodes.includes(short),done=doneCodes.includes(short),started=live||done||["HT","AET","PEN"].includes(short);
      const time=m.fixture?.date?new Date(m.fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):"";
      const statusMap={HT:"بین دو نیمه",BT:"وقت اضافه",AET:"وقت اضافه",PEN:"ضربات پنالتی",PST:"به تعویق افتاد",CANC:"لغو شد",ABD:"متوقف شد",SUSP:"معلق"};
-     const status=live?(st.elapsed!=null?st.elapsed+"′":"زنده"):done?"پایان بازی":statusMap[short]||time;
-     const score=started?(goals.home??0)+' <i>:</i> '+(goals.away??0):'<span class="live-kickoff">'+esc(time||"—")+'</span>';
+     const status=live?(st.elapsed!=null?st.elapsed+"′":"زنده"):done?"پایان بازی":statusMap[short]||"شروع نشده";
+     const score=started?Number(goals.home??0).toLocaleString("fa-IR")+' <i>:</i> '+Number(goals.away??0).toLocaleString("fa-IR"):'<span class="live-kickoff">'+esc(time||"—")+'</span>';
      const team=(t,side)=>'<div class="live-team live-team-'+side+'">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="live-team-fallback">'+esc(String(t.name||"?").slice(0,1).toUpperCase())+'</span>')+'<span class="live-team-name">'+esc(toPersianTeam(t.name||"تیم"))+'</span></div>';
      return '<article class="live-match-card'+(live?' is-live':'')+(done?' is-finished':'')+'"><div class="live-match-status '+(live?'status-live':done?'status-finished':'')+'">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span></div><div class="live-match-teams">'+team(home,"home")+'<strong class="live-match-score">'+score+'</strong>'+team(away,"away")+'</div></article>';
     };
@@ -104,19 +104,22 @@
      const league=matches[0].league||{},round=league.round?(String(league.round).match(/\d+/)?.[0]||""):"";
      const mark=league.logo?'<img class="live-league-logo" src="'+esc(league.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':league.flag?'<img class="live-league-logo" src="'+esc(league.flag)+'" alt="" loading="lazy">':'<span class="live-league-ball">⚽</span>';
      const country=league.country?'<small class="live-league-country">'+esc(toPersianCountry(league.country))+'</small>':"";
-     return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title">'+mark+'<div class="live-league-heading-text"><strong>'+esc(toPersianLeague(league.name))+'</strong><div class="live-league-subtitle">'+country+(round?'<small>'+esc(round)+'</small>':"")+'</div></div></div><span class="live-league-count">'+matches.length+' بازی</span></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
+     const roundLabel=round?'<small>هفته '+esc(round)+'</small>':(league.round?'<small>'+esc(league.round)+'</small>':"");
+     return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title">'+mark+'<div class="live-league-heading-text"><strong>'+esc(toPersianLeague(league.name))+'</strong><div class="live-league-subtitle">'+country+roundLabel+'</div></div></div><span class="live-league-count">'+matches.length+' بازی</span></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
     };
     async function loadDayMatches(){
      const serial=++requestSerial,date=dateFor(selectedOffset),list=document.getElementById("dayMatchList");
      if(!list)return;
      list.innerHTML='<div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div>';
-     const label=document.getElementById("fixturesDate");if(label)label.textContent=new Date(date+"T12:00:00").toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
+     const dateObj=new Date(date+"T12:00:00");
+     const label=document.getElementById("fixturesDate");if(label)label.textContent=dateObj.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
      try{
       const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
       const payload=await response.json();
       if(serial!==requestSerial)return;
       if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length))throw new Error("دریافت مسابقات با خطا روبه‌رو شد.");
       const matches=Array.isArray(payload.response)?payload.response:[];
+      const updated=document.getElementById("liveUpdated");if(updated)updated.textContent="آخرین بروزرسانی: "+new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
       if(matches.length){
        const groups=new Map();
        matches.sort((x,y)=>new Date(x.fixture?.date||0)-new Date(y.fixture?.date||0)).forEach(match=>{
@@ -128,7 +131,9 @@
       }else list.innerHTML='<div class="live-empty"><strong>برای این روز مسابقه‌ای در رقابت‌های تحت پوشش ثبت نشده است.</strong></div>';
      }catch(error){if(serial===requestSerial)list.innerHTML='<div class="live-empty"><strong>'+esc(error.message||"دریافت مسابقات ناموفق بود.")+'</strong></div>';}
     }
-    host.querySelectorAll(".match-day-tab").forEach(button=>button.addEventListener("click",()=>{
+    const dayTabs=[...host.querySelectorAll(".match-day-tab")];
+    dayTabs.forEach(button=>{const d=new Date(dateFor(Number(button.dataset.offset))+"T12:00:00");const small=button.querySelector(".tab-date");if(small)small.textContent=d.toLocaleDateString("fa-IR",{day:"numeric",month:"short"});});
+    dayTabs.forEach(button=>button.addEventListener("click",()=>{
      selectedOffset=Number(button.dataset.offset);
      host.querySelectorAll(".match-day-tab").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",active?"true":"false");});
      loadDayMatches();
@@ -144,5 +149,5 @@
  }
  if(document.body.dataset.page==="news")loadPosters();
  load();
- if(document.body.dataset.page==="live")setInterval(load,60000);
+ // Live results refresh themselves without rebuilding the page or duplicating timers.
 })();
