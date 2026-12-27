@@ -92,45 +92,6 @@
   }catch(error){news.innerHTML='<div class="empty-state compact">'+esc(error.message||"دریافت خبرها ناموفق بود.")+'</div>';}
  }
 
- let selectedMatchOffset=0;
- function localDateWithOffset(offset){
-  const d=new Date();d.setDate(d.getDate()+offset);
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
- }
- async function loadHomeMatches(){
-  const host=document.getElementById("homeMatchList");if(!host)return;
-  const date=localDateWithOffset(selectedMatchOffset);
-  host.innerHTML='<div class="empty-state compact"><strong>در حال دریافت مسابقات واقعی…</strong></div>';
-  try{
-   const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-   const payload=await response.json();
-   if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length))throw new Error("دریافت مسابقات با خطا روبه‌رو شد.");
-   const matches=Array.isArray(payload.response)?payload.response:[];
-   const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"],doneCodes=["FT","AET","PEN"];
-   const card=m=>{
-    const st=m.fixture?.status||{},home=m.teams?.home||{},away=m.teams?.away||{},goals=m.goals||{},short=st.short||"";
-    const time=m.fixture?.date?new Date(m.fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):"";
-    const state=liveCodes.includes(short)?"زنده":doneCodes.includes(short)?"پایان‌یافته":short==="NS"?"شروع نشده":st.long||"";
-    const team=t=>'<div class="live-team">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="lazy">':"")+'<span>'+esc(t.name||"تیم")+'</span></div>';
-    return '<article class="live-match-card"><div class="live-match-meta"><span>'+esc(m.league?.name||"مسابقات")+'</span><span>'+esc(state)+'</span></div><div class="live-match-teams">'+team(home)+'<strong class="live-match-score">'+(goals.home??"—")+' : '+(goals.away??"—")+'</strong>'+team(away)+'</div><div class="live-match-time">'+(doneCodes.includes(short)?"":esc(time))+'</div></article>';
-   };
-   host.innerHTML=matches.length?matches.map(card).join(""):'<div class="empty-state compact"><strong>برای این روز مسابقه‌ای در رقابت‌های تحت پوشش ثبت نشده است.</strong></div>';
-  }catch(error){host.innerHTML='<div class="empty-state compact"><strong>'+esc(error.message||"دریافت مسابقات ناموفق بود.")+'</strong></div>';}
- }
- document.addEventListener("click",event=>{
-  const button=event.target.closest(".match-day-tab");
-  if(!button)return;
-  event.preventDefault();
-  const nextOffset=Number(button.getAttribute("data-offset"));
-  if(!Number.isFinite(nextOffset))return;
-  selectedMatchOffset=nextOffset;
-  document.querySelectorAll(".match-day-tab").forEach(tab=>{
-   const active=tab===button;
-   tab.classList.toggle("active",active);
-   tab.setAttribute("aria-selected",active?"true":"false");
-  });
-  loadHomeMatches();
- });
  function setLanguage(next){
   language=next;document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";
   document.querySelectorAll("[data-fa][data-en]").forEach(el=>el.textContent=el.dataset[language]);
@@ -140,5 +101,5 @@
  languageButton?.addEventListener("click",()=>setLanguage(language==="fa"?"en":"fa"));
  themeButton?.addEventListener("click",()=>{const light=document.body.classList.toggle("light");themeButton.textContent=light?"☀":"☾";});
  load();loadVideos();loadHomeMatches();
- if(document.getElementById("homeMatchList"))setInterval(loadHomeMatches,60000);
+
 })();
