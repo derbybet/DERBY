@@ -296,3 +296,14 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
  .match-poster-slider{width:calc(100% - 16px);margin:14px auto 22px}
  .match-poster-slide{height:250px;aspect-ratio:auto;border-radius:15px}
 }
+
+
+/* Match poster: preserve each uploaded image's natural aspect ratio */
+.match-poster-slider{width:min(1120px,calc(100% - 24px));margin:20px auto 28px}
+.match-poster-track{display:flex;align-items:flex-start;width:100%;gap:0;padding:0;overflow-x:auto;overflow-y:hidden}
+.match-poster-slide{flex:0 0 100%;width:100%;height:auto!important;min-height:0;max-height:none;aspect-ratio:auto;overflow:hidden;border:0;border-radius:18px;background:transparent}
+.match-poster-slide img{display:block;width:100%;height:auto!important;max-height:none;object-fit:contain;object-position:center}
+@media(max-width:600px){
+ .match-poster-slider{width:calc(100% - 16px);margin:14px auto 22px}
+ .match-poster-slide{height:auto!important;border-radius:12px}
+}
