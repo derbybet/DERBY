@@ -73,3 +73,22 @@
 .jalali-days.jalali-year-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:230px;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px}
 .jalali-year{padding:10px 3px;border:1px solid rgba(130,160,210,.16);border-radius:9px;background:rgba(255,255,255,.045);color:#f5f7fc;font:inherit;cursor:pointer}
 .jalali-year.is-selected{background:#286bd5;border-color:#5593f5;font-weight:900}
+
+
+/* DERBY profile prediction history */
+.my-predictions-list{display:grid;gap:12px}
+.my-prediction-card{padding:15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(38,91,164,.16),rgba(255,255,255,.025))}
+.my-prediction-top,.my-prediction-result{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.my-prediction-top strong{font-size:12px;font-weight:800;color:#dce8ff}
+.my-prediction-top time{font-size:11px;color:var(--muted);white-space:nowrap}
+.my-prediction-score{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0}
+.my-prediction-score small{font-size:12px;color:var(--muted);font-weight:600}
+.my-prediction-score>strong{font-size:25px;line-height:1.2;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.my-prediction-result{border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--muted)}
+.my-prediction-points{color:#55d69a;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.my-prediction-pending{border-top:1px solid var(--line);padding-top:10px;color:#e3b75b;font-size:11px;font-weight:700}
+.predictions-empty{padding:25px 18px;text-align:center;border:1px dashed var(--line);border-radius:16px;background:var(--surface)}
+.predictions-empty>span{display:block;font-size:32px;margin-bottom:8px}
+.predictions-empty strong{font-size:15px;font-weight:900}
+.predictions-empty p{font-size:12px;color:var(--muted);margin:7px 0 14px}
+.predictions-empty a{display:inline-block;padding:8px 16px;border-radius:10px;background:var(--blue);font-size:12px;font-weight:800}
