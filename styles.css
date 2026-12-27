@@ -855,3 +855,18 @@ body.light .live-league-matches .live-match-status{color:#65748b}
 .live-league-matches .live-team-name{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:520px){.live-updated{font-size:9px}.live-day-tabs .match-day-tab .tab-date{font-size:9px}}
 body.light .live-league-matches .live-match-status:not(.status-live):not(.status-finished){color:#92723a}
+
+/* Stadium details and nuanced match states */
+.live-league-matches .live-match-main{min-width:0;display:flex;flex-direction:column;gap:3px}
+.live-league-matches .live-match-extra{display:flex;align-items:center;justify-content:center;gap:5px;min-height:14px;color:var(--muted);font-size:9px;font-weight:600;line-height:1.35;overflow:hidden}
+.live-league-matches .live-match-extra span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:90%}
+.live-league-matches .live-venue-icon{font-size:12px;color:#c5a15b}
+.live-league-matches .live-penalty-score{display:block;color:#e8c77d;font-size:9px;font-weight:800;line-height:1.2}
+.live-league-matches .live-match-card.is-delayed .live-match-status{color:#e1a95e}
+.live-league-matches .live-match-card.is-delayed{background:linear-gradient(90deg,rgba(225,169,94,.07),transparent)!important}
+@media(max-width:520px){
+ .live-league-matches .live-match-extra{font-size:8px;min-height:12px}
+ .live-league-matches .live-penalty-score{font-size:8px}
+}
+body.light .live-league-matches .live-match-extra{color:#78869a}
+body.light .live-league-matches .live-match-card.is-delayed .live-match-status{color:#9a672b}
