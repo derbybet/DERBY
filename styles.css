@@ -243,3 +243,20 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
 .poster-dots button{width:7px;height:7px;padding:0;border-radius:20px;background:#64748b}
 .poster-dots button.active{width:22px;background:var(--red)}
 @media(max-width:600px){.match-poster-slider{width:calc(100% - 24px);margin:18px auto 24px}.match-poster-slide{flex-basis:86%;height:350px;border-radius:18px}.poster-slider-head strong{font-size:15px}}
+
+
+/* Homepage match posters: wider, shorter landscape cards */
+.match-poster-slider{width:min(1040px,calc(100% - 28px));margin:22px auto 28px}
+.poster-slider-head strong{font-size:19px}
+.poster-slider-head span{font-size:12px}
+.match-poster-slide{flex-basis:min(88%,760px);height:310px;border-radius:22px}
+.match-poster-overlay{padding:48px 28px 22px}
+.match-poster-overlay h2{font-size:clamp(24px,3.8vw,38px)}
+@media(max-width:600px){
+ .match-poster-slider{width:calc(100% - 20px);margin:16px auto 22px}
+ .match-poster-slide{flex-basis:94%;height:265px;border-radius:17px}
+ .poster-slider-head strong{font-size:16px}
+ .poster-slider-head span{font-size:10px}
+ .match-poster-overlay{padding:42px 16px 17px}
+ .match-poster-overlay h2{font-size:clamp(21px,6vw,29px)}
+}
