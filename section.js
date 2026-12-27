@@ -61,6 +61,7 @@
     host.classList.add("live-center");
     host.innerHTML='<div class="live-filter-bar"><span class="live-filter-caption"><i class="live-filter-dot"></i> زنده</span><button type="button" class="live-filter-toggle" id="liveOnlyToggle" role="switch" aria-checked="false" aria-label="زنده"><span></span></button></div><nav class="match-day-tabs live-day-tabs" aria-label="انتخاب روز مسابقات"><button class="match-day-tab" type="button" data-offset="-1"><span class="tab-label">دیروز</span><small class="tab-date"></small></button><button class="match-day-tab active" type="button" data-offset="0" aria-pressed="true"><span class="tab-label">امروز</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="1"><span class="tab-label">فردا</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="2"><span class="tab-label">پس‌فردا</span><small class="tab-date"></small></button></nav><section class="live-panel" id="dayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>مسابقات فوتبال</h2></div><div class="live-date-tools"><span class="live-date-label" id="fixturesDate">امروز</span><small class="live-updated" id="liveUpdated">در انتظار دریافت</small></div></div><div id="dayMatchList" class="live-match-list"><div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div></div></section><p class="match-data-note">Powered by <a href="https://sportscore.com/" target="_blank" rel="noopener">SportScore</a></p>';
     let selectedOffset=0,requestSerial=0,liveOnly=false,cachedMatches=[];
+    try{liveOnly=localStorage.getItem('derby:liveOnly')==='true';}catch(_){}
     const dateFor=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
     const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"],doneCodes=["FT","AET","PEN"];
 
@@ -135,7 +136,19 @@
       if(!groups.has(key))groups.set(key,[]);
       groups.get(key).push(match);
      });
-     list.innerHTML=[...groups.values()].map(renderLeagueGroup).join("");
+     const priorityNames=["uefa champions league","champions league","premier league","english premier league","la liga","serie a","bundesliga","ligue 1","persian gulf pro league","iran pro league","uefa europa league","europa league","uefa conference league","conference league","eredivisie","primeira liga","saudi pro league","championship","fa cup"];
+     const leagueRank=league=>{
+      const name=String(league?.name||"").toLowerCase().trim();
+      const slug=String(league?.id||"").toLowerCase().trim();
+      let index=priorityNames.findIndex(item=>name===item||slug===item||name.includes(item));
+      if(index<0&&/iran|persian gulf/.test(name+" "+slug))index=8;
+      return index<0?priorityNames.length+10:index;
+     };
+     const orderedGroups=[...groups.values()].sort((a,b)=>{
+      const rank=leagueRank(a[0].league)-leagueRank(b[0].league);
+      return rank||String(a[0].league?.name||"").localeCompare(String(b[0].league?.name||""));
+     });
+     list.innerHTML=orderedGroups.map(renderLeagueGroup).join("");
     };
     async function loadDayMatches(){
      const serial=++requestSerial,date=dateFor(selectedOffset),list=document.getElementById("dayMatchList");
@@ -203,12 +216,17 @@
      if(match){try{sessionStorage.setItem("derby:match:"+link.dataset.matchId,JSON.stringify(match));}catch(_){}}
     });
     const liveToggle=document.getElementById("liveOnlyToggle");
-    if(liveToggle)liveToggle.addEventListener("click",()=>{
-     liveOnly=!liveOnly;
+    if(liveToggle){
      liveToggle.classList.toggle("active",liveOnly);
      liveToggle.setAttribute("aria-checked",liveOnly?"true":"false");
-     renderMatches(cachedMatches);
-    });
+     liveToggle.addEventListener("click",()=>{
+      liveOnly=!liveOnly;
+      try{localStorage.setItem("derby:liveOnly",liveOnly?"true":"false");}catch(_){}
+      liveToggle.classList.toggle("active",liveOnly);
+      liveToggle.setAttribute("aria-checked",liveOnly?"true":"false");
+      renderMatches(cachedMatches);
+     });
+    }
     const dayTabs=[...host.querySelectorAll(".match-day-tab")];
     dayTabs.forEach(button=>{const d=new Date(dateFor(Number(button.dataset.offset))+"T12:00:00");const small=button.querySelector(".tab-date");if(small)small.textContent=d.toLocaleDateString("fa-IR",{day:"numeric",month:"short"});});
     dayTabs.forEach(button=>button.addEventListener("click",()=>{
