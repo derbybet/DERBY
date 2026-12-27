@@ -2153,3 +2153,13 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
   color:#d6ad45 !important;
   font-weight:800 !important;
 }
+
+
+/* Force gold typography for fixture date and kickoff only */
+.league-matches-list .league-match-row .league-match-center time.league-match-date,
+.league-matches-list .league-match-row .league-match-center strong.league-match-time{
+  color:#e0b84f !important;
+  -webkit-text-fill-color:#e0b84f !important;
+  font-weight:900 !important;
+  opacity:1 !important;
+}
