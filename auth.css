@@ -92,3 +92,24 @@
 .predictions-empty strong{font-size:15px;font-weight:900}
 .predictions-empty p{font-size:12px;color:var(--muted);margin:7px 0 14px}
 .predictions-empty a{display:inline-block;padding:8px 16px;border-radius:10px;background:var(--blue);font-size:12px;font-weight:800}
+
+
+/* DERBY predictions standalone hub */
+.predictions-hub{margin:18px 0 24px;padding:18px;border:1px solid var(--border-color,rgba(130,150,190,.22));border-radius:18px;background:rgba(255,255,255,.025);scroll-margin-top:16px}
+.predictions-hub[hidden],.predictions-tab-panel[hidden]{display:none}
+.predictions-hub-head{text-align:center;margin-bottom:18px}
+.predictions-hub-head h2{margin:7px 0;font-size:21px;font-weight:900}
+.predictions-hub-head p{margin:0;color:var(--muted-color,#9ba9c3);font-size:12px}
+.predictions-back{display:block;margin:0 0 18px;padding:8px 12px;border:1px solid rgba(130,150,190,.22);border-radius:10px;background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.predictions-main-tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 12px;margin:0 -2px 15px;border-bottom:1px solid rgba(130,150,190,.18);scrollbar-width:thin}
+.predictions-main-tab{flex:0 0 auto;white-space:nowrap;padding:11px 15px;border:1px solid rgba(130,150,190,.2);border-radius:12px;background:rgba(255,255,255,.035);color:var(--muted-color,#9ba9c3);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.predictions-main-tab.is-active{background:rgba(55,119,220,.2);border-color:#5593f5;color:#fff}
+.predictions-tab-panel{min-height:180px}
+.predictions-period-tabs{display:flex;gap:8px;margin:12px 0 16px}
+.predictions-period-tabs button{flex:1;padding:10px 6px;border:1px solid rgba(130,150,190,.2);border-radius:10px;background:rgba(255,255,255,.035);color:var(--muted-color,#9ba9c3);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.predictions-period-tabs button.is-active{background:rgba(55,119,220,.2);border-color:#5593f5;color:#fff}
+.predictions-prize-card{display:grid;justify-items:center;gap:10px;padding:26px 18px;border:1px solid rgba(220,177,76,.25);border-radius:16px;background:linear-gradient(145deg,rgba(220,177,76,.1),rgba(255,255,255,.02));text-align:center}
+.predictions-prize-card>span{font-size:38px}
+.predictions-prize-card strong{font-size:16px;color:#e9c46b}
+.predictions-prize-card p{max-width:420px;margin:0;color:var(--muted-color,#9ba9c3);font-size:12px;line-height:2}
+@media(max-width:480px){.predictions-hub{padding:14px}.predictions-main-tab{padding:10px 12px;font-size:11px}.predictions-hub-head h2{font-size:19px}}
