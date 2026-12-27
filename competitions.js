@@ -29,7 +29,26 @@
     root.innerHTML = '<div class="empty-state"><strong>در حال دریافت فهرست لیگ‌ها…</strong></div>';
     try {
       const payload = await request("competitions");
-      const items = (Array.isArray(payload.response) ? payload.response : []).filter(item => item.code);
+      const apiItems = (Array.isArray(payload.response) ? payload.response : []).filter(item => item.code);
+      // The provider's free tier includes these 12 competitions. Keep them visible
+      // even if its catalogue response omits an item temporarily.
+      const featured = [
+        {code:"PL",name:"Premier League",area:"England"},
+        {code:"CL",name:"UEFA Champions League",area:"Europe"},
+        {code:"BL1",name:"Bundesliga",area:"Germany"},
+        {code:"SA",name:"Serie A",area:"Italy"},
+        {code:"PD",name:"La Liga",area:"Spain"},
+        {code:"FL1",name:"Ligue 1",area:"France"},
+        {code:"DED",name:"Eredivisie",area:"Netherlands"},
+        {code:"PPL",name:"Primeira Liga",area:"Portugal"},
+        {code:"ELC",name:"Championship",area:"England"},
+        {code:"BSA",name:"Campeonato Brasileiro Série A",area:"Brazil"},
+        {code:"WC",name:"FIFA World Cup",area:"World"},
+        {code:"EC",name:"UEFA European Championship",area:"Europe"}
+      ];
+      const byCode = new Map(apiItems.map(item => [item.code,item]));
+      for (const item of featured) if (!byCode.has(item.code)) byCode.set(item.code,item);
+      const items = [...byCode.values()];
       if (!items.length) throw new Error("در حال حاضر رقابتی از سرویس دریافت نشد.");
       items.sort((a,b) => (a.area || "").localeCompare(b.area || "") || (a.name || "").localeCompare(b.name || ""));
       root.innerHTML = '<div class="league-directory-tools"><label for="leagueSearch">جست‌وجوی لیگ یا کشور</label><input id="leagueSearch" type="search" placeholder="مثلاً Premier League یا England" autocomplete="off"><span id="leagueCount"></span></div><div class="league-directory-grid" id="leagueGrid"></div>';
