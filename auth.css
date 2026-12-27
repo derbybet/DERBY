@@ -21,3 +21,21 @@
 .points-empty,.points-rules{color:var(--muted-color,#9ba9c3);font-size:12px;line-height:1.9}
 .points-rules{margin:12px 0 0}
 @media(max-width:420px){.points-summary{gap:5px}.points-summary>div{padding:11px 4px}.points-summary strong{font-size:19px}.points-summary small{font-size:10px}.points-panel-body{padding-inline:10px}}
+
+
+/* DERBY profile dashboard */
+.profile-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 24px}
+.profile-menu-card{display:grid;gap:8px;align-content:start;min-height:122px;padding:17px;text-align:right;border:1px solid rgba(95,145,225,.25);border-radius:16px;background:rgba(48,91,157,.09);color:var(--text-color,#f5f7fc);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.profile-menu-card>span{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:rgba(54,116,220,.18);color:#83b4ff;font-size:21px}
+.profile-menu-card strong{font-size:14px}
+.profile-menu-card small{color:var(--muted-color,#9ba9c3);font-size:11px;line-height:1.7}
+.profile-menu-card.is-active{border-color:#5593f5;background:rgba(55,119,220,.17)}
+.profile-section{margin:18px 0 22px;padding:18px;border:1px solid var(--border-color,rgba(130,150,190,.22));border-radius:16px;background:rgba(255,255,255,.025);scroll-margin-top:20px}
+.profile-section[hidden]{display:none}
+.profile-section-heading h3{margin:0 0 6px;font-size:1.08rem}
+.profile-section-heading p{margin:0 0 18px;font-size:12px}
+.profile-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#personalInfoForm input[name="first_name"],#personalInfoForm input[name="last_name"],#personalInfoForm input[name="favorite_team"]{direction:rtl;text-align:right}
+#personalInfoForm input[type="date"]{direction:ltr;text-align:left;color-scheme:dark}
+#personalInfoForm input:disabled{opacity:.65}
+@media(max-width:480px){.profile-menu-grid{grid-template-columns:1fr 1fr;gap:8px}.profile-menu-card{padding:13px;min-height:118px}.profile-menu-card strong{font-size:12px}.profile-form-row{grid-template-columns:1fr}.profile-section{padding:14px}}
