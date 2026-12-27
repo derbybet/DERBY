@@ -1084,3 +1084,26 @@ body.light .live-league-mark-fallback{color:#89672b}
 .match-lineup-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.match-lineup-players span{padding:7px 10px;background:var(--surface2);border-radius:8px;font-size:12px}
 .match-data-note{text-align:center;margin:20px 0}
 @media(max-width:480px){.match-detail-page{width:calc(100% - 18px);margin-top:16px}.match-scoreboard{padding:20px 10px}.match-scoreboard-teams{gap:5px}.match-detail-section{padding:16px}}
+
+/* Match prediction panel */
+.match-prediction-card{margin:0 0 16px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.prediction-heading,.prediction-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.prediction-heading h2{margin:4px 0 0;font-size:19px}
+.prediction-lock{padding:6px 10px;border-radius:20px;background:var(--surface2);color:var(--muted);font-size:11px;white-space:nowrap}
+.prediction-hint{margin:12px 0;color:var(--muted);font-size:13px}
+.prediction-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.prediction-option{min-height:48px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:.18s}
+.prediction-option:hover:not(:disabled),.prediction-option.selected{border-color:var(--blue);background:#254c8a;color:#fff}
+.prediction-option:disabled{cursor:not-allowed;opacity:.72}
+.prediction-results{display:grid;gap:11px;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.prediction-results-head{font-size:13px}
+.prediction-results-head span{color:var(--muted);font-size:11px}
+.prediction-result-row{display:grid;gap:6px}
+.prediction-result-row>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.prediction-result-row>div:first-child span{color:var(--muted)}
+.prediction-bar{height:8px;overflow:hidden;border-radius:20px;background:var(--surface2)}
+.prediction-bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#2c69c7,#e34d66)}
+.prediction-message{min-height:18px;margin:12px 0 0;color:var(--muted);font-size:12px}
+.prediction-message a{color:#ff7180;font-weight:800}
+.prediction-loading{color:var(--muted);font-size:12px}
+@media(max-width:480px){.match-prediction-card{padding:15px}.prediction-options{gap:6px}.prediction-option{padding:9px 5px;font-size:11px}}
