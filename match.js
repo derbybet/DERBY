@@ -94,7 +94,7 @@
     const midfielders=players.filter(p=>playerPosition(p)===2);
     const forwards=players.filter(p=>playerPosition(p)===3);
     const unknown=players.filter(p=>playerPosition(p)<0);
-    const formation=String(l.formation||"").match(/\\d+/g)?.map(Number)||[];
+    const formation=String(l.formation||"").match(/\d+/g)?.map(Number)||[];
     const groups=[keeper,defenders,midfielders,forwards];
     let remaining=unknown.slice();
     groups.forEach((group,index)=>{const expected=index===0?1:(formation[index-1]||0);while(group.length<expected&&remaining.length)group.push(remaining.shift());});
