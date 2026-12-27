@@ -8,7 +8,7 @@
   const KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const cacheRead = key => { try { const item = JSON.parse(sessionStorage.getItem(key) || "null"); return item && item.expires > Date.now() ? item.value : null; } catch (_) { return null; } };
-  const cacheWrite = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify({value, expires:Date.now()+(key.includes(":standings")?600000:key.includes(":competition:")?3600000:120000)})); } catch (_) {} };
+  const cacheWrite = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify({value, expires:Date.now()+(key.includes("standings")?600000:key.includes(":competition:")?3600000:120000)})); } catch (_) {} };
   async function request(mode) {
     const key = "derby-league:v2:" + code + ":" + season + ":" + mode;
     const cached = cacheRead(key);
