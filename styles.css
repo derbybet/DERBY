@@ -629,3 +629,13 @@ footer .derby-word{font-size:20px}
 }
 body.light .match-day-tab{background:#fff;color:var(--text);border-color:rgba(30,55,95,.18)}
 body.light .match-day-tab.active{background:linear-gradient(145deg,#285eb5,#19345f);color:#fff;border-color:#c89a39}
+
+/* Day selector on the live results page only */
+.live-day-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 16px;padding:8px 2px 14px}
+.live-day-tabs .match-day-tab{min-width:0;min-height:48px;padding:10px 5px;border:1px solid rgba(218,170,75,.3);border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));color:var(--text);font-size:14px;font-weight:800;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.live-day-tabs .match-day-tab.active{background:linear-gradient(145deg,#285eb5,#19345f);border-color:#e5b34f;color:#fff;box-shadow:0 5px 16px rgba(0,0,0,.2)}
+.live-day-tabs .match-day-tab:active{transform:scale(.97)}
+.live-day-tabs .match-day-tab:focus-visible{outline:2px solid #e5b34f;outline-offset:3px}
+@media(max-width:420px){.live-day-tabs{gap:8px}.live-day-tabs .match-day-tab{font-size:12px;min-height:46px;padding:8px 2px}}
+body.light .live-day-tabs .match-day-tab{background:#fff;color:var(--text);border-color:rgba(30,55,95,.18)}
+body.light .live-day-tabs .match-day-tab.active{background:linear-gradient(145deg,#285eb5,#19345f);color:#fff;border-color:#c89a39}
