@@ -60,3 +60,10 @@
 .jalali-day.is-selected{background:#286bd5;color:white;font-weight:900}
 .jalali-picker-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
 .jalali-picker-foot button{font-size:11px}
+
+/* Scrollable Jalali year chooser */
+.jalali-title-button{border:0;background:transparent;color:#f5f7fc;font:inherit;font-weight:800;cursor:pointer;padding:7px 10px;border-radius:9px}
+.jalali-title-button:hover{background:rgba(255,255,255,.08)}
+.jalali-days.jalali-year-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:230px;overflow-y:auto;overscroll-behavior:contain;padding:2px 3px}
+.jalali-year{padding:10px 3px;border:1px solid rgba(130,160,210,.16);border-radius:9px;background:rgba(255,255,255,.045);color:#f5f7fc;font:inherit;cursor:pointer}
+.jalali-year.is-selected{background:#286bd5;border-color:#5593f5;font-weight:900}
