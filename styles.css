@@ -320,3 +320,10 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
 .home-icon-link:hover{background:var(--surface2);color:var(--red)}
 .home-icon-link svg{width:21px;height:21px;display:block}
 .home-icon-link:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+
+/* Minimal back arrow for the news page */
+.news-back-arrow{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;margin:2px 0 18px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--text);text-decoration:none;box-shadow:0 5px 16px rgba(0,0,0,.12);transition:transform .18s ease,background .18s ease,color .18s ease}
+.news-back-arrow svg{width:21px;height:21px;display:block}
+.news-back-arrow:hover{transform:translateX(-3px);background:var(--surface2);color:var(--red)}
+.news-back-arrow:focus-visible{outline:2px solid var(--red);outline-offset:3px}
