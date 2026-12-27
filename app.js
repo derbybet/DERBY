@@ -117,11 +117,20 @@
    host.innerHTML=matches.length?matches.map(card).join(""):'<div class="empty-state compact"><strong>برای این روز مسابقه‌ای در رقابت‌های تحت پوشش ثبت نشده است.</strong></div>';
   }catch(error){host.innerHTML='<div class="empty-state compact"><strong>'+esc(error.message||"دریافت مسابقات ناموفق بود.")+'</strong></div>';}
  }
- document.querySelectorAll(".match-day-tab").forEach(button=>button.addEventListener("click",()=>{
-  selectedMatchOffset=Number(button.dataset.offset||0);
-  document.querySelectorAll(".match-day-tab").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",active?"true":"false");});
+ document.addEventListener("click",event=>{
+  const button=event.target.closest(".match-day-tab");
+  if(!button)return;
+  event.preventDefault();
+  const nextOffset=Number(button.getAttribute("data-offset"));
+  if(!Number.isFinite(nextOffset))return;
+  selectedMatchOffset=nextOffset;
+  document.querySelectorAll(".match-day-tab").forEach(tab=>{
+   const active=tab===button;
+   tab.classList.toggle("active",active);
+   tab.setAttribute("aria-selected",active?"true":"false");
+  });
   loadHomeMatches();
- }));
+ });
  function setLanguage(next){
   language=next;document.documentElement.lang=language;document.documentElement.dir=language==="fa"?"rtl":"ltr";
   document.querySelectorAll("[data-fa][data-en]").forEach(el=>el.textContent=el.dataset[language]);
