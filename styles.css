@@ -284,3 +284,15 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
 .match-poster-slide img{display:block;width:100%;height:100%;object-fit:contain}
 .match-poster-overlay{display:none!important}
 @media(max-width:600px){.match-poster-slide{height:auto;aspect-ratio:16/9;max-height:none;border-radius:15px}}
+
+
+/* Final homepage poster sizing: large full-width image */
+.match-poster-slider{width:min(1120px,calc(100% - 24px));margin:20px auto 28px}
+.match-poster-track{width:100%;padding:0;gap:0}
+.match-poster-slide{flex:0 0 100%;width:100%;height:clamp(240px,34vw,390px);aspect-ratio:auto;max-height:none;border-radius:20px}
+.match-poster-slide img{width:100%;height:100%;object-fit:cover;object-position:center}
+.match-poster-overlay{display:none!important}
+@media(max-width:600px){
+ .match-poster-slider{width:calc(100% - 16px);margin:14px auto 22px}
+ .match-poster-slide{height:250px;aspect-ratio:auto;border-radius:15px}
+}
