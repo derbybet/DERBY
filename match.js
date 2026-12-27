@@ -85,7 +85,7 @@
   const events=Array.isArray(m.events)?m.events:[];
   const eventHtml=events.length?events.map(e=>'<div class="match-event"><span class="match-event-time">'+faNumber(e.time?.elapsed)+(e.time?.extra?'+'+faNumber(e.time.extra):'')+'′</span><div><strong>'+esc(e.player?.name||e.type||"رویداد")+'</strong><small>'+esc([e.type,e.detail,e.team?.name,e.assist?.name].filter(Boolean).join(" · "))+'</small></div></div>').join(""):'<p class="match-detail-muted">رویدادی برای این مسابقه ثبت نشده است.</p>';
   const lineups=Array.isArray(m.lineups)?m.lineups:[];
-  const lineupHtml=lineups.length?lineups.map(l=>'<section class="match-lineup-team"><h3>'+(l.team?.logo?'<img src="'+esc(l.team.logo)+'" alt="">':"") +esc(l.team?.name||"تیم")+' <small>'+esc(l.formation||"")+'</small></h3><div class="match-lineup-players">'+(l.startXI||[]).map(p=>'<span>'+esc(p.player?.number??"")+' · '+esc(p.player?.name||"")+'</span>').join("")+'</div></section>').join(""):'<p class="match-detail-muted">ترکیب تیم‌ها هنوز منتشر نشده است.</p>';
+  const lineupHtml=lineups.length?lineups.map(l=>'<section class="match-lineup-team"><h3>'+(l.team?.logo?'<img src="'+esc(l.team.logo)+'" alt="">':"") +esc(l.team?.name||"تیم")+' <small>'+esc(l.formation||"")+'</small></h3><div class="match-lineup-players">'+(l.startXI||[]).map(p=>'<span>'+esc(p.player?.number??"")+' · '+esc(p.player?.name||"")+'</span>').join("")+'</div>'+(l.substitutes?.length?'<h4>بازیکنان ذخیره</h4><div class="match-lineup-players">'+l.substitutes.map(p=>'<span>'+esc(p.player?.number??"")+' · '+esc(p.player?.name||"")+'</span>').join("")+'</div>':"")+(l.coach?'<p class="match-detail-muted">سرمربی: '+esc(l.coach)+'</p>':"")+'</section>').join(""):'<p class="match-detail-muted">اطلاعات ترکیب رسمی از منبع فعلی برای این مسابقه در دسترس نیست.</p>';
   host.innerHTML='<section class="match-scoreboard"><div class="match-scoreboard-league">'+esc(league.name||"مسابقات فوتبال")+(league.country?' · '+esc(league.country):"")+'</div><div class="match-scoreboard-teams">'+team(h)+score+team(a)+'</div><div class="match-scoreboard-status">'+esc(statusText(s))+(s.elapsed!=null&&["1H","2H","ET"].includes(s.short)?' · '+faNumber(s.elapsed)+'′':"")+'</div><div class="match-scoreboard-date">'+esc(faDate(f.date))+'</div></section><section class="match-info-grid">'+info.map(x=>'<div class="match-info-item"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join("")+'</section><section class="match-detail-section"><h2>رویدادهای مسابقه</h2><div class="match-events-list">'+eventHtml+'</div></section><section class="match-detail-section"><h2>ترکیب تیم‌ها</h2>'+lineupHtml+'</section><section class="match-prediction-card" id="matchPrediction" aria-live="polite"><div class="prediction-loading">در حال آماده‌سازی بخش پیش‌بینی…</div></section><p class="match-data-note">اطلاعات مسابقه با داده‌های دریافتی به‌روزرسانی می‌شود.</p>';
   setupPrediction(m);
  };
@@ -95,14 +95,13 @@
   try{cached=JSON.parse(sessionStorage.getItem("derby:match:"+id)||"null");}catch(_){}
   if(cached)render(cached);
   try{
-   const date=(cached?.fixture?.date||new URLSearchParams(location.search).get("date")||"").slice(0,10);
-   if(!date){if(!cached)render(null);return;}
-   const response=await fetch(API+"?date="+encodeURIComponent(date),{headers:{apikey:KEY}});
-   if(!response.ok)throw new Error("دریافت اطلاعات مسابقه ناموفق بود.");
-   const payload=await response.json();
-   const match=(payload.response||[]).find(item=>String(item.fixture?.id)===String(id));
-   if(match){render(match);try{sessionStorage.setItem("derby:match:"+id,JSON.stringify(match));}catch(_){}}
-   else if(!cached)render(null);
+    const response=await fetch(API+"?mode=match&fixture_id="+encodeURIComponent(id),{headers:{apikey:KEY}});
+    if(!response.ok)throw new Error("دریافت اطلاعات مسابقه ناموفق بود.");
+    const payload=await response.json();
+    if(payload.errors?.provider)throw new Error(payload.errors.provider);
+    const match=payload.response;
+    if(match&&String(match.fixture?.id)===String(id)){render(match);try{sessionStorage.setItem("derby:match:"+id,JSON.stringify(match));}catch(_){}}
+    else if(!cached)render(null);
   }catch(error){if(!cached)host.innerHTML='<div class="live-empty"><strong>'+esc(error.message)+'</strong></div>';}
  }
  init();
