@@ -113,3 +113,5 @@
 .predictions-prize-card strong{font-size:16px;color:#e9c46b}
 .predictions-prize-card p{max-width:420px;margin:0;color:var(--muted-color,#9ba9c3);font-size:12px;line-height:2}
 @media(max-width:480px){.predictions-hub{padding:14px}.predictions-main-tab{padding:10px 12px;font-size:11px}.predictions-hub-head h2{font-size:19px}}
+
+.profile-menu-grid[hidden]{display:none!important}
