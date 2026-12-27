@@ -45,7 +45,7 @@
     }
     root.innerHTML = '<div class="empty-state"><strong>در حال دریافت جدول لیگ برتر ایران…</strong></div>';
     try {
-      const cacheKey = "derby-goalapi-iran-standings:v2";
+      const cacheKey = "derby-goalapi-iran-standings:v3";
       let payload = cacheRead(cacheKey);
       if (!payload) {
         const response = await fetch(API + "?provider=goalapi&mode=standings&league_id=" + encodeURIComponent(leagueId), {
