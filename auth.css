@@ -39,3 +39,6 @@
 #personalInfoForm input[type="date"]{direction:ltr;text-align:left;color-scheme:dark}
 #personalInfoForm input:disabled{opacity:.65}
 @media(max-width:480px){.profile-menu-grid{grid-template-columns:1fr 1fr;gap:8px}.profile-menu-card{padding:13px;min-height:118px}.profile-menu-card strong{font-size:12px}.profile-form-row{grid-template-columns:1fr}.profile-section{padding:14px}}
+
+.profile-date-hint{display:block;color:var(--muted-color,#9ba9c3);font-size:11px;line-height:1.8;margin-top:-10px}
+#personalInfoForm input[name="birth_date_jalali"]{direction:ltr;text-align:left;letter-spacing:.04em}
