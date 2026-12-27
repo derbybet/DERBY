@@ -15,7 +15,7 @@
     if (cached) return cached;
     const query = new URLSearchParams({mode,code});
     if (season) query.set("season",season);
-    const response = await fetch(API + "?" + query.toString(), {headers:{apikey:KEY,Authorization:"Bearer " + KEY}});
+    const response = await fetch(API + "?" + query.toString(), {headers:{apikey:KEY}});
     const payload = await response.json();
     if (!response.ok || (payload.errors && Object.keys(payload.errors).length)) {
       const detail = payload.errors?.provider || payload.errors?.function || payload.errors?.config || "خطا در دریافت اطلاعات.";
