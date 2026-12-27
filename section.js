@@ -5,13 +5,19 @@
  const host=document.getElementById("sectionContent");
  if(!host)return;
  async function rows(table,fields,order){
-  const cacheKey="derby:section:"+table;
-  try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(cached&&cached.expires>Date.now())return cached.value;}catch(_){}
-  const u=SUPABASE_URL+"/rest/v1/"+table+"?select="+encodeURIComponent(fields)+"&status=eq.published&order="+order+".desc&limit=50";
-  const r=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+  const cacheKey="derby:section:v2:"+table;
+  // Video listings must always be fresh: old session cache can show deleted videos.
+  if(table!=="videos"){
+   try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(cached&&cached.expires>Date.now())return cached.value;}catch(_){}
+  }
+  const fresh=table==="videos"?"&_refresh="+Date.now():"";
+  const u=SUPABASE_URL+"/rest/v1/"+table+"?select="+encodeURIComponent(fields)+"&status=eq.published&order="+order+".desc&limit=50"+fresh;
+  const r=await fetch(u,{cache:table==="videos"?"no-store":"default",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
   if(!r.ok)throw new Error("خطای دریافت اطلاعات ("+r.status+")");
   const data=await r.json();
-  try{sessionStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+90000,value:data}));}catch(_){}
+  if(table!=="videos"){
+   try{sessionStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+90000,value:data}));}catch(_){}
+  }
   return data;
  }
  function newsCard(a){
