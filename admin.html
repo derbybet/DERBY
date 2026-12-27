@@ -44,7 +44,7 @@
         </nav>
       </section>
       <section class="news-manager" id="newsManager">
-        <a class="back-to-admin" href="admin.html?section=home">↑ بازگشت به بالای پنل</a>
+        <a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
         <div class="section-head">
           <div><p class="eyebrow">CONTENT STUDIO</p><h2>مدیریت اخبار</h2><p class="muted">خبر را بنویس، پیش‌نویس ذخیره کن یا منتشر کن.</p></div>
           <button class="primary new-article" id="newArticleButton" type="button">＋ خبر جدید</button>
@@ -70,7 +70,7 @@
         <div class="article-list" id="articleList"><p class="muted">برای دریافت خبرها کمی صبر کن…</p></div>
       </section>
 <section class="video-manager" id="videoManager">
-<a class="back-to-admin" href="#adminTop">↑ بازگشت به منوی پنل</a>
+<a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
 <div class="section-head"><div><p class="eyebrow">VIDEO STUDIO</p><h2>مدیریت ویدئو</h2><p class="muted">ویدئو را از گوشی آپلود کن یا لینک مجاز آن را وارد کن.</p></div><button class="secondary" id="refreshVideosButton" type="button">به‌روزرسانی</button></div>
 <form class="video-form" id="videoForm"><div class="form-grid">
 <div><label for="videoTitle">عنوان فارسی *</label><input id="videoTitle" required maxlength="180" placeholder="مثلاً خلاصه بازی"></div>
@@ -83,9 +83,9 @@
 <div class="article-toolbar"><strong>ویدئوهای ثبت‌شده</strong></div><p class="message" id="videosMessage" role="status" aria-live="polite"></p><div class="article-list" id="videoList"><p class="muted">ویدئوها پس از آماده‌سازی فضای ذخیره‌سازی نمایش داده می‌شوند.</p></div>
 </section>
       
-<section class="news-manager" id="posterManager"><a class="back-to-admin" href="#adminTop">↑ بازگشت به بالای پنل</a><div class="section-head"><div><p class="eyebrow">MATCH POSTER STUDIO</p><h2>پوستر بازی‌های هفته</h2><p class="muted">فقط عکس پوستر را از گوشی انتخاب کن یا آدرس مستقیم تصویر را وارد کن.</p></div></div><form id="posterForm"><div class="form-grid"><div class="wide"><label>روش پوستر</label><select id="posterMode"><option value="upload">انتخاب عکس از گالری گوشی</option><option value="url">وارد کردن آدرس عکس از سایت</option></select></div><div class="wide" id="posterUploadBox"><label for="posterImage">انتخاب پوستر از گالری گوشی</label><input id="posterImage" type="file" accept="image/png,image/jpeg,image/webp"><img id="posterPreview" class="image-preview hidden" alt="پیش‌نمایش پوستر"></div><div class="wide hidden" id="posterUrlBox"><label for="posterImageUrl">آدرس مستقیم عکس پوستر از سایت</label><input id="posterImageUrl" type="url" dir="ltr" placeholder="https://example.com/poster.jpg"><small class="muted">لینک مستقیم خودِ تصویر را وارد کن، نه آدرس صفحه سایت.</small><img id="posterUrlPreview" class="image-preview hidden" alt="پیش‌نمایش پوستر از لینک"></div><input id="posterStatus" type="hidden" value="published"><input id="posterOrder" type="hidden" value="0"><p class="muted wide">فقط عکس پوستر را انتخاب کن یا آدرس مستقیم تصویر را وارد کن.</p></div><p class="message" id="posterMessage" role="status"></p><div class="form-actions"><button class="primary" type="submit">ذخیره پوستر</button><button class="secondary" id="refreshPosters" type="button">به‌روزرسانی فهرست</button></div></form><div class="article-toolbar"><strong>پوسترهای ثبت‌شده</strong></div><div id="posterList" class="article-list"></div></section>
+<section class="news-manager" id="posterManager"><a class="back-to-admin" href="admin.html?section=home">↑ بازگشت به بالای پنل</a><div class="section-head"><div><p class="eyebrow">MATCH POSTER STUDIO</p><h2>پوستر بازی‌های هفته</h2><p class="muted">فقط عکس پوستر را از گوشی انتخاب کن یا آدرس مستقیم تصویر را وارد کن.</p></div></div><form id="posterForm"><div class="form-grid"><div class="wide"><label>روش پوستر</label><select id="posterMode"><option value="upload">انتخاب عکس از گالری گوشی</option><option value="url">وارد کردن آدرس عکس از سایت</option></select></div><div class="wide" id="posterUploadBox"><label for="posterImage">انتخاب پوستر از گالری گوشی</label><input id="posterImage" type="file" accept="image/png,image/jpeg,image/webp"><img id="posterPreview" class="image-preview hidden" alt="پیش‌نمایش پوستر"></div><div class="wide hidden" id="posterUrlBox"><label for="posterImageUrl">آدرس مستقیم عکس پوستر از سایت</label><input id="posterImageUrl" type="url" dir="ltr" placeholder="https://example.com/poster.jpg"><small class="muted">لینک مستقیم خودِ تصویر را وارد کن، نه آدرس صفحه سایت.</small><img id="posterUrlPreview" class="image-preview hidden" alt="پیش‌نمایش پوستر از لینک"></div><input id="posterStatus" type="hidden" value="published"><input id="posterOrder" type="hidden" value="0"><p class="muted wide">فقط عکس پوستر را انتخاب کن یا آدرس مستقیم تصویر را وارد کن.</p></div><p class="message" id="posterMessage" role="status"></p><div class="form-actions"><button class="primary" type="submit">ذخیره پوستر</button><button class="secondary" id="refreshPosters" type="button">به‌روزرسانی فهرست</button></div></form><div class="article-toolbar"><strong>پوسترهای ثبت‌شده</strong></div><div id="posterList" class="article-list"></div></section>
 <section class="comments-manager" id="commentsManager">
-        <a class="back-to-admin" href="#adminTop">↑ بازگشت به منوی پنل</a>
+        <a class="back-to-admin" href="admin.html?section=home">↑ بازگشت به منوی پنل</a>
         <div class="section-head"><div><p class="eyebrow">COMMUNITY</p><h2>مدیریت نظرات</h2><p class="muted">نظرهای در انتظار بررسی را تأیید یا رد کن.</p></div><button class="secondary" id="refreshCommentsButton" type="button">به‌روزرسانی</button></div>
         <p class="message" id="commentsAdminMessage" role="status"></p>
         <div id="pendingCommentsList" class="pending-comments-list"><p class="muted">در حال دریافت نظرات…</p></div>
