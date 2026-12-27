@@ -10,7 +10,7 @@
    const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
    if(!response.ok)throw new Error("HTTP "+response.status);
    const data=await response.json();
-   if(!data.length){track.innerHTML='<div class="poster-loading">هنوز پوستری برای نمایش منتشر نشده است.</div>';dots.hidden=true;return;}
+   if(!data.length){track.innerHTML="";dots.hidden=true;return;}
    track.innerHTML=data.map(p=>'<article class="match-poster-slide"><img src="'+esc(p.image_url)+'" alt="'+esc(p.home_team+' مقابل '+p.away_team)+'" loading="lazy"></article>').join("");
    dots.innerHTML=data.map((_,i)=>'<span class="poster-dot'+(i===0?" active":"")+'" aria-hidden="true"></span>').join("");
    const slides=[...track.children],indicators=[...dots.children];
@@ -29,7 +29,7 @@
    track.addEventListener("scroll",()=>{stop();if(!paused){clearTimeout(timer);timer=setTimeout(start,350); }},{passive:true});
    document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else start();});
    start();
-  }catch(error){track.innerHTML='<div class="poster-loading">بارگذاری پوسترها انجام نشد. لطفاً کمی بعد دوباره تلاش کن.</div>'; }
+  }catch(error){track.innerHTML=""; }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();
 })();
