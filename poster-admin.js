@@ -1,6 +1,35 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://mnhrljqoejijuiuhiwni.supabase.co","sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi");
 const $=id=>document.getElementById(id);
+// Convert large raster uploads to efficient WebP while preserving GIFs and unsupported formats.
+async function optimizeImage(file, maxDimension = 1920, quality = 0.82) {
+  if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type) || typeof createImageBitmap !== "function") return file;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d", { alpha: true });
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
+    if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
+    const baseName = file.name.replace(/\\.[^.]+$/, "") || "image";
+    return new File([blob], baseName + ".webp", { type: "image/webp", lastModified: Date.now() });
+  } catch (error) {
+    console.warn("Image optimization skipped:", error);
+    return file;
+  } finally {
+    bitmap?.close?.();
+  }
+}
+function imageExtension(file) {
+  if (file.type === "image/webp") return "webp";
+  return (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+}
+
 const form=$("posterForm"); if(form){
  const mode=$("posterMode"), uploadBox=$("posterUploadBox"), urlBox=$("posterUrlBox"), urlInput=$("posterImageUrl"), urlPreview=$("posterUrlPreview"), file=$("posterImage"), preview=$("posterPreview"), msg=$("posterMessage"), list=$("posterList");
  let selected=null;let editingPosterId=null;
@@ -20,7 +49,7 @@ const form=$("posterForm"); if(form){
   x.fillStyle="#ffcfda";x.font="bold 34px sans-serif";x.fillText(date||"به‌زودی",800,635);
   if(caption){x.fillStyle="#fff";x.font="28px sans-serif";x.fillText(caption.slice(0,65),800,685);}
   x.fillStyle="rgba(255,255,255,.9)";x.font="bold 25px sans-serif";x.fillText("فوتبال، فراتر از ۹۰ دقیقه",800,830);
-  return await new Promise(resolve=>c.toBlob(resolve,"image/png",.92));
+  return await new Promise(resolve=>c.toBlob(resolve,"image/webp",.84));
  }
  async function load(){
   msg.textContent="در حال دریافت پوسترها…";
@@ -34,7 +63,7 @@ const form=$("posterForm"); if(form){
  form.addEventListener("submit",async e=>{
   e.preventDefault();msg.textContent="در حال آماده‌سازی پوستر…";let image_url="";
   if(mode.value==="url"){image_url=urlInput.value.trim();if(!/^https:\/\//i.test(image_url)){msg.textContent="آدرس عکس باید با https:// شروع شود.";return;}}
-  else {if(!selected){msg.textContent="لطفاً یک عکس از گالری انتخاب کن.";return;}const path="match-posters/"+crypto.randomUUID()+"."+((selected.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg");const {error:upErr}=await supabase.storage.from("news-images").upload(path,selected,{cacheControl:"3600",upsert:false,contentType:selected.type||"image/jpeg"});if(upErr){msg.textContent="آپلود پوستر انجام نشد: "+upErr.message;return;}image_url=supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;}
+  else {if(!selected){msg.textContent="لطفاً یک عکس از گالری انتخاب کن.";return;}const optimizedPoster=await optimizeImage(selected,1920,.84);const path="match-posters/"+crypto.randomUUID()+"."+imageExtension(optimizedPoster);const {error:upErr}=await supabase.storage.from("news-images").upload(path,optimizedPoster,{cacheControl:"31536000",upsert:false,contentType:optimizedPoster.type||selected.type||"image/jpeg"});if(upErr){msg.textContent="آپلود پوستر انجام نشد: "+upErr.message;return;}image_url=supabase.storage.from("news-images").getPublicUrl(path).data.publicUrl;}
   const user=(await supabase.auth.getUser()).data.user;
   const payload={image_url,status:"published"};
   const result=editingPosterId?await supabase.from("match_posters").update(payload).eq("id",editingPosterId):await supabase.from("match_posters").insert({home_team:"",away_team:"",...payload,display_order:0,created_by:user?.id});
