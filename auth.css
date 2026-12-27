@@ -42,3 +42,21 @@
 
 .profile-date-hint{display:block;color:var(--muted-color,#9ba9c3);font-size:11px;line-height:1.8;margin-top:-10px}
 #personalInfoForm input[name="birth_date_jalali"]{direction:ltr;text-align:left;letter-spacing:.04em}
+
+/* Persian birth-date calendar */
+#personalInfoForm input[name="birth_date_jalali"]{cursor:pointer;background:rgba(255,255,255,.07)}
+.jalali-picker{margin-top:-8px;padding:13px;border:1px solid rgba(95,145,225,.3);border-radius:14px;background:#14213d;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.jalali-picker[hidden]{display:none}
+.jalali-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.jalali-picker-head strong{font-size:14px;color:#f5f7fc}
+.jalali-picker-head button,.jalali-picker-foot button{border:1px solid rgba(130,160,210,.25);border-radius:9px;padding:6px 12px;background:rgba(255,255,255,.06);color:#eaf1ff;font:inherit;cursor:pointer}
+.jalali-picker-head button{font-size:22px;line-height:1}
+.jalali-weekdays,.jalali-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.jalali-weekdays{margin-bottom:7px;color:#8fb7fa;font-size:12px;font-weight:800}
+.jalali-weekdays span{padding:5px 0}
+.jalali-day,.jalali-day-empty{min-width:0;aspect-ratio:1;border-radius:9px}
+.jalali-day{border:1px solid transparent;background:rgba(255,255,255,.045);color:#f5f7fc;font:inherit;cursor:pointer}
+.jalali-day:hover{border-color:#5593f5;background:rgba(55,119,220,.2)}
+.jalali-day.is-selected{background:#286bd5;color:white;font-weight:900}
+.jalali-picker-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.jalali-picker-foot button{font-size:11px}
