@@ -322,7 +322,7 @@ async function loadVideos(){
  if(error){videosMessage.textContent="دریافت ویدئوها انجام نشد: "+error.message;videoList.innerHTML="";return;}
  videosMessage.textContent=data.length+" ویدئو ثبت شده است.";
  if(!data.length){videoList.innerHTML='<div class="empty-state">هنوز ویدئویی ثبت نشده است.</div>';return;}
- videoList.innerHTML=data.map(v=>'<article class="video-row"><div><strong>'+escapeHtml(v.title_fa)+'</strong><small>'+escapeHtml(v.category||"سایر")+' · '+(v.source_type==="upload"?"فایل آپلودشده":"لینک سایت")+' · '+(v.status==="published"?"منتشرشده":"پیش‌نویس")+'</small></div><div class="article-actions"><button class="secondary delete-video" data-id="'+v.id+'" type="button">حذف</button></div></article>').join("");
+ videoList.innerHTML=data.map(v=>'<article class="video-row">'+(v.cover_url?'<img class="video-admin-thumb" src="'+escapeHtml(v.cover_url)+'" alt="کاور '+escapeHtml(v.title_fa)+'" loading="lazy">':'<div class="video-admin-thumb video-admin-no-thumb">▶</div>')+'<div><strong>'+escapeHtml(v.title_fa)+'</strong><small>'+escapeHtml(v.category||"سایر")+' · '+(v.source_type==="upload"?"فایل آپلودشده":"لینک سایت")+' · '+(v.status==="published"?"منتشرشده":"پیش‌نویس")+(v.cover_url?" · کاور ثبت شده":" · بدون کاور") +'</small></div><div class="article-actions"><button class="secondary delete-video" data-id="'+v.id+'" type="button">حذف</button></div></article>').join("");
  videoList.querySelectorAll(".delete-video").forEach(b=>b.addEventListener("click",()=>deleteVideo(b.dataset.id)));
 }
 async function deleteVideo(id){
