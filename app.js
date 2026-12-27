@@ -61,6 +61,28 @@
     '<h3>'+esc(title)+'</h3>'+(summary?'<p>'+esc(summary)+'</p>':"")+
     '<span class="article-read-more">'+(language==="fa"?"ادامه خبر ←":"Read full story →")+'</span></div></a>';
   }).join("");
+  initHomeNewsRail();
+ }
+
+ function initHomeNewsRail(){
+  if(!news||!news.classList.contains("home-news-rail"))return;
+  const cards=[...news.querySelectorAll(".public-article-card")];
+  if(cards.length<2)return;
+  if(news._derbyRailTimer)clearInterval(news._derbyRailTimer);
+  let active=0,paused=false;
+  const advance=()=>{
+   if(paused||document.hidden)return;
+   active=(active+1)%cards.length;
+   cards[active].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+  };
+  news._derbyRailTimer=setInterval(advance,5000);
+  news.addEventListener("pointerdown",()=>{paused=true;},{passive:true});
+  const resume=()=>{paused=false;};
+  news.addEventListener("pointerup",resume,{passive:true});
+  news.addEventListener("pointercancel",resume,{passive:true});
+  news.addEventListener("mouseleave",resume,{passive:true});
+  news.addEventListener("mouseenter",()=>{paused=true;},{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)paused=false;});
  }
 
  function videoEmbed(url){
