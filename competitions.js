@@ -7,7 +7,7 @@
   const cacheRead = key => { try { const item = JSON.parse(sessionStorage.getItem(key) || "null"); return item && item.expires > Date.now() ? item.value : null; } catch (_) { return null; } };
   const cacheWrite = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify({value, expires:Date.now()+120000})); } catch (_) {} };
   async function request(mode) {
-    const key = "derby-football-data:" + mode;
+    const key = "derby-football-data:v2:" + mode;
     const cached = cacheRead(key);
     if (cached) return cached;
     const response = await fetch(API + "?mode=" + encodeURIComponent(mode), {headers:{apikey:KEY}});
@@ -30,25 +30,10 @@
     try {
       const payload = await request("competitions");
       const apiItems = (Array.isArray(payload.response) ? payload.response : []).filter(item => item.code);
-      // The provider's free tier includes these 12 competitions. Keep them visible
-      // even if its catalogue response omits an item temporarily.
-      const featured = [
-        {code:"PL",name:"Premier League",area:"England"},
-        {code:"CL",name:"UEFA Champions League",area:"Europe"},
-        {code:"BL1",name:"Bundesliga",area:"Germany"},
-        {code:"SA",name:"Serie A",area:"Italy"},
-        {code:"PD",name:"La Liga",area:"Spain"},
-        {code:"FL1",name:"Ligue 1",area:"France"},
-        {code:"DED",name:"Eredivisie",area:"Netherlands"},
-        {code:"PPL",name:"Primeira Liga",area:"Portugal"},
-        {code:"ELC",name:"Championship",area:"England"},
-        {code:"BSA",name:"Campeonato Brasileiro Série A",area:"Brazil"},
-        {code:"WC",name:"FIFA World Cup",area:"World"},
-        {code:"EC",name:"UEFA European Championship",area:"Europe"}
-      ];
+      // Only show competitions actually returned by Football-Data.
+      // Keep Iran as a separate SportScore competition because it is not in this catalogue.
       const byCode = new Map(apiItems.map(item => [item.code,item]));
       byCode.set("SPORTSCORE_IRAN",{provider:"sportscore",slug:"iran-pro-league",name:"Iran Pro League",area:"ایران",emblem:"https://img.thesports.com/football/competition/613992f25f20f204d13e4b690e25d840.png"});
-      for (const item of featured) if (!byCode.has(item.code)) byCode.set(item.code,item);
       const items = [...byCode.values()];
       if (!items.length) throw new Error("در حال حاضر رقابتی از سرویس دریافت نشد.");
       items.sort((a,b) => (a.area || "").localeCompare(b.area || "") || (a.name || "").localeCompare(b.name || ""));

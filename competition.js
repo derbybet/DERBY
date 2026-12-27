@@ -10,7 +10,7 @@
   const cacheRead = key => { try { const item = JSON.parse(sessionStorage.getItem(key) || "null"); return item && item.expires > Date.now() ? item.value : null; } catch (_) { return null; } };
   const cacheWrite = (key, value) => { try { sessionStorage.setItem(key, JSON.stringify({value, expires:Date.now()+120000})); } catch (_) {} };
   async function request(mode) {
-    const key = "derby-league:" + code + ":" + season + ":" + mode;
+    const key = "derby-league:v2:" + code + ":" + season + ":" + mode;
     const cached = cacheRead(key);
     if (cached) return cached;
     const query = new URLSearchParams({mode,code});
@@ -56,15 +56,33 @@
   }
   if(params.get("provider")==="sportscore"){loadSportScore();return;}
 
+  function renderForm(value) {
+    const forms = String(value || "").split(/[,s]+/).filter(Boolean).slice(0,5);
+    if (!forms.length) return '<span class="league-form-empty">—</span>';
+    return '<span class="league-form">' + forms.map(item => {
+      const result = item.toUpperCase();
+      const label = result === "W" ? "ب" : result === "D" ? "م" : result === "L" ? "ش" : result;
+      const cls = result === "W" ? "win" : result === "D" ? "draw" : result === "L" ? "loss" : "other";
+      return '<i class="' + cls + '" title="' + (result==="W"?"برد":result==="D"?"مساوی":result==="L"?"باخت":esc(result)) + '">' + label + '</i>';
+    }).join("") + '</span>';
+  }
   function renderStandings(payload) {
-    const tables = Array.isArray(payload?.response) ? payload.response : [];
+    const allTables = Array.isArray(payload?.response) ? payload.response : [];
+    // Football-Data returns TOTAL, HOME and AWAY variants. The default table
+    // should be the official overall ranking, not three duplicate-looking tables.
+    const overall = allTables.filter(group => String(group.type || "").toUpperCase() === "TOTAL");
+    const tables = overall.length ? overall : allTables.filter(group => !["HOME","AWAY"].includes(String(group.type || "").toUpperCase()));
     if (!tables.length) return '<div class="league-empty-note">جدول رده‌بندی برای این رقابت یا فصل در دسترس نیست.</div>';
     return tables.map((group,index) => {
-      const rows = Array.isArray(group.table) ? group.table : [];
-      return (group.group ? '<h3 class="league-subheading">' + esc(group.group) + '</h3>' : (tables.length > 1 ? '<h3 class="league-subheading">' + esc(group.type || ("جدول " + (index+1))) + '</h3>' : '')) +
-      '<div class="league-table-wrap"><table class="league-standings"><thead><tr><th>#</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>تفاضل</th><th>امتیاز</th></tr></thead><tbody>' +
-      rows.map(row => '<tr><td>' + esc(row.position) + '</td><td><span class="league-team-cell">' + (row.team?.crest ? '<img src="' + esc(row.team.crest) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(row.team)) + '</strong></span></td><td>' + esc(row.playedGames) + '</td><td>' + esc(row.won) + '</td><td>' + esc(row.draw) + '</td><td>' + esc(row.lost) + '</td><td>' + esc(row.goalDifference) + '</td><td><strong>' + esc(row.points) + '</strong></td></tr>').join("") +
-      '</tbody></table></div>';
+      const rows = Array.isArray(group.table) ? [...group.table] : [];
+      rows.sort((x,y) => Number(x.position || 999) - Number(y.position || 999));
+      const heading = group.group ? '<h3 class="league-subheading">' + esc(group.group) + '</h3>' : (tables.length > 1 ? '<h3 class="league-subheading">' + esc(group.type || ("جدول " + (index+1))) + '</h3>' : '');
+      const body = rows.map(row => {
+        const pos = Number(row.position || 0);
+        const rowClass = pos === 1 ? "league-rank-first" : pos > 0 && pos <= 4 ? "league-rank-top" : "";
+        return '<tr class="' + rowClass + '"><td><span class="league-rank">' + esc(row.position ?? "—") + '</span></td><td><span class="league-team-cell">' + (row.team?.crest ? '<img src="' + esc(row.team.crest) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(row.team)) + '</strong></span></td><td>' + esc(row.playedGames ?? "—") + '</td><td>' + esc(row.won ?? "—") + '</td><td>' + esc(row.draw ?? "—") + '</td><td>' + esc(row.lost ?? "—") + '</td><td>' + esc(row.goalsFor ?? "—") + '</td><td>' + esc(row.goalsAgainst ?? "—") + '</td><td>' + esc(row.goalDifference ?? "—") + '</td><td><strong class="league-points">' + esc(row.points ?? "—") + '</strong></td><td>' + renderForm(row.form) + '</td></tr>';
+      }).join("");
+      return heading + '<div class="league-table-wrap"><table class="league-standings"><thead><tr><th>رتبه</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>گل زده</th><th>گل خورده</th><th>تفاضل</th><th>امتیاز</th><th>فرم</th></tr></thead><tbody>' + (body || '<tr><td colspan="11">اطلاعات جدول موجود نیست.</td></tr>') + '</tbody></table></div>';
     }).join("");
   }
   const statusFa = status => ({FINISHED:"پایان‌یافته",FT:"پایان‌یافته",IN_PLAY:"در جریان",LIVE:"زنده",PAUSED:"بین دو نیمه",HT:"بین دو نیمه",SCHEDULED:"برگزارنشده",NS:"برگزارنشده",TIMED:"زمان‌بندی‌شده",POSTPONED:"به تعویق افتاده",PST:"به تعویق افتاده",CANCELLED:"لغوشده",CANC:"لغوشده",SUSPENDED:"معلق",SUSP:"معلق",AWARDED:"رأی انضباطی"}[status] || status || "—");

@@ -1917,3 +1917,25 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
  .derby-event-copy small{font-size:9px}
  .derby-event-minute{font-size:10px}
 }
+
+
+/* DERBY standings table improvements */
+.league-table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:13px}
+.league-standings{min-width:900px;font-variant-numeric:tabular-nums}
+.league-standings th{position:sticky;top:0;z-index:1}
+.league-standings tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+.league-standings tbody tr:hover{background:rgba(70,140,230,.09)}
+.league-standings td:first-child{width:48px}
+.league-rank{display:inline-grid;place-items:center;min-width:25px;height:25px;border-radius:8px;background:var(--surface2);font-weight:800}
+.league-rank-first .league-rank{background:rgba(245,190,65,.18);color:#f5c65d}
+.league-rank-top .league-rank{background:rgba(64,145,235,.16);color:#72b5ff}
+.league-team-cell{min-width:175px}
+.league-team-cell strong{font-size:12px}
+.league-points{color:#f5c65d;font-size:13px}
+.league-form{display:inline-flex;direction:ltr;gap:3px}
+.league-form i{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:10px;font-style:normal;font-weight:900}
+.league-form i.win{background:rgba(45,180,112,.18);color:#52d69a}
+.league-form i.draw{background:rgba(150,160,180,.18);color:#c3cad6}
+.league-form i.loss{background:rgba(235,75,85,.18);color:#ff858d}
+.league-form-empty{color:var(--muted)}
+.league-table-hint{margin:8px 2px 0;color:var(--muted);font-size:10px}
