@@ -50,8 +50,8 @@
     host.innerHTML=data.length?data.map(v=>'<a class="public-video-card" href="video.html?id='+encodeURIComponent(v.id)+'">' +(v.cover_url?'<img class="public-video-cover" src="'+esc(v.cover_url)+'" alt="" loading="lazy">':'<div class="public-video-cover video-cover-placeholder" aria-hidden="true">▶</div>')+'<div class="public-video-copy"><span class="public-article-meta">'+esc(v.category||"ویدئو") +'</span><h2>'+esc(v.title_fa||"ویدئو") +'</h2>'+(v.description_fa?'<p>'+esc(v.description_fa)+'</p>':"")+'<span class="article-read-more">تماشای ویدئو ←</span></div></a>').join(""):'<div class="empty-state"><strong>هنوز ویدئویی منتشر نشده است.</strong></div>';
    }else if(page==="live"){
     host.classList.add("live-center");
-    host.innerHTML='<nav class="match-day-tabs live-day-tabs" aria-label="انتخاب روز مسابقات"><button class="match-day-tab" type="button" data-offset="-1"><span class="tab-label">دیروز</span><small class="tab-date"></small></button><button class="match-day-tab active" type="button" data-offset="0" aria-pressed="true"><span class="tab-label">امروز</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="1"><span class="tab-label">فردا</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="2"><span class="tab-label">پس‌فردا</span><small class="tab-date"></small></button></nav><section class="live-panel" id="dayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>مسابقات فوتبال</h2></div><div class="live-date-tools"><span class="live-date-label" id="fixturesDate">امروز</span><small class="live-updated" id="liveUpdated">در انتظار دریافت</small></div></div><div id="dayMatchList" class="live-match-list"><div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div></div></section>';
-    let selectedOffset=0,requestSerial=0;
+    host.innerHTML='<div class="live-filter-bar"><span class="live-filter-caption"><i class="live-filter-dot"></i> فقط بازی‌های زنده</span><button type="button" class="live-filter-toggle" id="liveOnlyToggle" role="switch" aria-checked="false" aria-label="نمایش فقط بازی‌های زنده"><span></span></button></div><nav class="match-day-tabs live-day-tabs" aria-label="انتخاب روز مسابقات"><button class="match-day-tab" type="button" data-offset="-1"><span class="tab-label">دیروز</span><small class="tab-date"></small></button><button class="match-day-tab active" type="button" data-offset="0" aria-pressed="true"><span class="tab-label">امروز</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="1"><span class="tab-label">فردا</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="2"><span class="tab-label">پس‌فردا</span><small class="tab-date"></small></button></nav><section class="live-panel" id="dayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>مسابقات فوتبال</h2></div><div class="live-date-tools"><span class="live-date-label" id="fixturesDate">امروز</span><small class="live-updated" id="liveUpdated">در انتظار دریافت</small></div></div><div id="dayMatchList" class="live-match-list"><div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div></div></section>';
+    let selectedOffset=0,requestSerial=0,liveOnly=false,cachedMatches=[];
     const dateFor=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
     const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"],doneCodes=["FT","AET","PEN"];
 
@@ -114,6 +114,22 @@
      const roundLabel=round?'<small>هفته '+esc(round)+'</small>':(league.round?'<small>'+esc(league.round)+'</small>':"");
      return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title">'+mark+'<div class="live-league-heading-text"><strong>'+esc(toPersianLeague(league.name))+'</strong><div class="live-league-subtitle">'+country+roundLabel+'</div></div></div><span class="live-league-count">'+matches.length+' بازی</span></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
     };
+    const renderMatches=matches=>{
+     const visible=liveOnly?matches.filter(match=>liveCodes.includes(match.fixture?.status?.short||"")):matches;
+     const list=document.getElementById("dayMatchList");
+     if(!list)return;
+     if(!visible.length){
+      list.innerHTML=liveOnly?'<div class="live-empty"><strong>در حال حاضر بازی زنده‌ای برای این روز وجود ندارد.</strong></div>':'<div class="live-empty"><strong>برای این روز مسابقه‌ای در رقابت‌های تحت پوشش ثبت نشده است.</strong></div>';
+      return;
+     }
+     const groups=new Map();
+     visible.sort((x,y)=>new Date(x.fixture?.date||0)-new Date(y.fixture?.date||0)).forEach(match=>{
+      const key=String(match.league?.id||match.league?.name||"other");
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(match);
+     });
+     list.innerHTML=[...groups.values()].map(renderLeagueGroup).join("");
+    };
     async function loadDayMatches(){
      const serial=++requestSerial,date=dateFor(selectedOffset),list=document.getElementById("dayMatchList");
      if(!list)return;
@@ -127,17 +143,17 @@
       if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length))throw new Error("دریافت مسابقات با خطا روبه‌رو شد.");
       const matches=Array.isArray(payload.response)?payload.response:[];
       const updated=document.getElementById("liveUpdated");if(updated)updated.textContent="آخرین بروزرسانی: "+new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
-      if(matches.length){
-       const groups=new Map();
-       matches.sort((x,y)=>new Date(x.fixture?.date||0)-new Date(y.fixture?.date||0)).forEach(match=>{
-        const key=String(match.league?.id||match.league?.name||"other");
-        if(!groups.has(key))groups.set(key,[]);
-        groups.get(key).push(match);
-       });
-       list.innerHTML=[...groups.values()].map(renderLeagueGroup).join("");
-      }else list.innerHTML='<div class="live-empty"><strong>برای این روز مسابقه‌ای در رقابت‌های تحت پوشش ثبت نشده است.</strong></div>';
+      cachedMatches=matches;
+      renderMatches(cachedMatches);
      }catch(error){if(serial===requestSerial)list.innerHTML='<div class="live-empty"><strong>'+esc(error.message||"دریافت مسابقات ناموفق بود.")+'</strong></div>';}
     }
+    const liveToggle=document.getElementById("liveOnlyToggle");
+    if(liveToggle)liveToggle.addEventListener("click",()=>{
+     liveOnly=!liveOnly;
+     liveToggle.classList.toggle("active",liveOnly);
+     liveToggle.setAttribute("aria-checked",liveOnly?"true":"false");
+     renderMatches(cachedMatches);
+    });
     const dayTabs=[...host.querySelectorAll(".match-day-tab")];
     dayTabs.forEach(button=>{const d=new Date(dateFor(Number(button.dataset.offset))+"T12:00:00");const small=button.querySelector(".tab-date");if(small)small.textContent=d.toLocaleDateString("fa-IR",{day:"numeric",month:"short"});});
     dayTabs.forEach(button=>button.addEventListener("click",()=>{
