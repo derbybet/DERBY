@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff626d"/><stop offset="1" stop-color="#bd1738"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5ab5ff"/><stop offset="1" stop-color="#1450ad"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0b0"/><stop offset="1" stop-color="#d69a35"/></linearGradient>
+</defs>
+<path d="M25 49 18 19 43 32 64 10 85 32 110 19 103 49" fill="url(#red)" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>
+<path d="M25 49h78v17c0 25-17 43-39 51C42 109 25 91 25 66z" fill="#101b35" stroke="url(#gold)" stroke-width="5"/>
+<path d="M64 34c-19 0-34 15-34 34s15 34 34 34" fill="none" stroke="url(#blue)" stroke-width="9" stroke-linecap="round"/>
+<path d="M64 34c19 0 34 15 34 34s-15 34-34 34" fill="none" stroke="url(#red)" stroke-width="9" stroke-linecap="round"/>
+<circle cx="64" cy="68" r="23" fill="#f3f5fa" stroke="url(#gold)" stroke-width="3"/>
+<path d="m64 53 9 7-3 11H58l-3-11zm-23 13 10-6 7 6-4 12-10 1zm46 0-10-6-7 6 4 12 10 1zM58 83h12l7 9-13 7-13-7z" fill="#172642" stroke="#172642" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="m64 53 9 7-3 11H58l-3-11z" fill="#172642"/>
+</svg>
