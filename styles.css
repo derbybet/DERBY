@@ -583,3 +583,10 @@ footer .derby-word{font-size:20px}
 .home-live-match-list{display:grid;gap:10px;margin:12px 0 16px}
 .home-live-match-list .live-match-card{background:var(--surface)}
 #matches>.article-read-more{display:inline-block;margin-top:8px}
+
+/* Homepage match-day selector */
+.match-day-tabs{display:flex;gap:9px;overflow-x:auto;padding:3px 0 14px;scrollbar-width:none}
+.match-day-tabs::-webkit-scrollbar{display:none}
+.match-day-tab{flex:1 0 auto;min-width:76px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:800}
+.match-day-tab.active{background:#1b3764;border-color:#4779c7;color:#fff;box-shadow:0 5px 16px rgba(39,100,232,.18)}
+#matches{margin-top:24px}
