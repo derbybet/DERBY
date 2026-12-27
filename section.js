@@ -55,16 +55,45 @@
     const dateFor=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
     const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"],doneCodes=["FT","AET","PEN"];
 
+    // Curated Persian club names: strip non-distinctive suffixes, then use known spellings.
     const teamFa={
-     "manchester united":"منچستریونایتد","manchester utd":"منچستریونایتد","manchester city":"منچسترسیتی","man city":"منچسترسیتی","liverpool":"لیورپول","arsenal":"آرسنال","chelsea":"چلسی","tottenham":"تاتنهام","newcastle":"نیوکاسل","real madrid":"رئال مادرید","barcelona":"بارسلونا","atletico madrid":"اتلتیکو مادرید","athletic bilbao":"اتلتیک بیلبائو","bayern munich":"بایرن مونیخ","borussia dortmund":"بوروسیا دورتموند","bayer leverkusen":"بایر لورکوزن","rb leipzig":"لایپزیگ","inter":"اینتر","internazionale":"اینتر","ac milan":"آث میلان","milan":"میلان","juventus":"یوونتوس","napoli":"ناپولی","roma":"رم","lazio":"لاتزیو","paris saint germain":"پاری سن ژرمن","psg":"پاری سن ژرمن","marseille":"مارسی","ajax":"آژاکس","psv":"پی‌اس‌وی","benfica":"بنفیکا","porto":"پورتو","sporting cp":"اسپورتینگ","al nassr":"النصر","al hilal":"الهلال","al ittihad":"الاتحاد","persepolis":"پرسپولیس","esteghlal":"استقلال","sepahan":"سپاهان","tractor":"تراکتور","foolad":"فولاد","west ham":"وستهم","aston villa":"استون ویلا","brighton":"برایتون","crystal palace":"کریستال پالاس","nottingham forest":"ناتینگهام فارست","wolves":"ولورهمپتون","wolverhampton wanderers":"ولورهمپتون","everton":"اورتون","fulham":"فولام","brentford":"برنتفورد","bournemouth":"بورنموث","burnley":"برنلی","sunderland":"ساندرلند","leeds united":"لیدز یونایتد","girona":"ژیرونا","villarreal":"ویارئال","valencia":"والنسیا","real sociedad":"رئال سوسیداد","sevilla":"سویا","athletic club":"اتلتیک بیلبائو","monaco":"موناکو","lyon":"لیون","lille":"لیل","nice":"نیس","fenerbahce":"فنرباغچه","galatasaray":"گالاتاسرای","besiktas":"بشیکتاش","celtic":"سلتیک","rangers":"رنجرز","shakhtar donetsk":"شاختار دونتسک","olympiacos":"المپیاکوس","flamengo":"فلامنگو","boca juniors":"بوکاجونیورز","river plate":"ریورپلاته","iran":"ایران"
+     "manchester united":"منچستریونایتد","manchester utd":"منچستریونایتد","manchester city":"منچسترسیتی","man city":"منچسترسیتی",
+     "liverpool":"لیورپول","arsenal":"آرسنال","chelsea":"چلسی","tottenham":"تاتنهام","newcastle":"نیوکاسل",
+     "real madrid":"رئال مادرید","barcelona":"بارسلونا","atletico madrid":"اتلتیکو مادرید","athletic bilbao":"اتلتیک بیلبائو",
+     "bayern munich":"بایرن مونیخ","borussia dortmund":"دورتموند","bayer leverkusen":"بایر لورکوزن","rb leipzig":"لایپزیگ",
+     "inter":"اینتر","internazionale":"اینتر","ac milan":"میلان","milan":"میلان","juventus":"یوونتوس","napoli":"ناپولی","roma":"رم","lazio":"لاتزیو",
+     "paris saint germain":"پاری سن ژرمن","psg":"پاری سن ژرمن","marseille":"مارسی","ajax":"آژاکس","psv":"پی‌اس‌وی",
+     "benfica":"بنفیکا","porto":"پورتو","sporting cp":"اسپورتینگ","al nassr":"النصر","al hilal":"الهلال","al ittihad":"الاتحاد",
+     "persepolis":"پرسپولیس","esteghlal":"استقلال","sepahan":"سپاهان","tractor":"تراکتور","foolad":"فولاد",
+     "west ham":"وستهم","aston villa":"استون ویلا","brighton":"برایتون","crystal palace":"کریستال پالاس",
+     "nottingham forest":"ناتینگهام فارست","wolves":"ولورهمپتون","wolverhampton":"ولورهمپتون","everton":"اورتون",
+     "fulham":"فولام","brentford":"برنتفورد","bournemouth":"بورنموث","burnley":"برنلی","sunderland":"ساندرلند","leeds":"لیدز",
+     "girona":"ژیرونا","villarreal":"ویارئال","valencia":"والنسیا","real sociedad":"رئال سوسیداد","sevilla":"سویا",
+     "monaco":"موناکو","lyon":"لیون","lille":"لیل","nice":"نیس","fenerbahce":"فنرباغچه","galatasaray":"گالاتاسرای",
+     "besiktas":"بشیکتاش","celtic":"سلتیک","rangers":"رنجرز","shakhtar donetsk":"شاختار دونتسک","olympiacos":"المپیاکوس",
+     "flamengo":"فلامنگو","boca juniors":"بوکاجونیورز","river plate":"ریورپلاته","iran":"ایران",
+     "manchester":"منچستر","real":"رئال","atletico":"اتلتیکو","athletic":"اتلتیک","bayern":"بایرن","dortmund":"دورتموند",
+     "leverkusen":"لورکوزن","leipzig":"لایپزیگ","paris":"پاری","saint":"سن","germain":"ژرمن","marseille":"مارسی",
+     "west ham united":"وستهم","brighton and hove albion":"برایتون","queens park rangers":"کوئینز پارک رنجرز",
+     "ipswich":"ایپسویچ","southampton":"ساوتهمپتون","leicester":"لسترسیتی","sao paulo":"سائوپائولو",
+     "athletico paranaense":"اتلتیکو پارانائنزه","club brugge":"کلوب بروژ","anderlecht":"اندرلخت",
+     "red star belgrade":"ستاره سرخ","crvena zvezda":"ستاره سرخ","copenhagen":"کپنهاگ","feyenoord":"فاینورد",
+     "galatasaray":"گالاتاسرای","fenerbahce":"فنرباغچه","al ahli":"الاهلی","al ain":"العین"
     };
-    const teamWords={"united":"یونایتد","city":"سیتی","real":"رئال","athletic":"اتلتیک","club":"کلوب","sporting":"اسپورتینگ","borussia":"بوروسیا","bayern":"بایرن","munich":"مونیخ","madrid":"مادرید","barcelona":"بارسلونا","paris":"پاری","saint":"سن","germain":"ژرمن","manchester":"منچستر","newcastle":"نیوکاسل","liverpool":"لیورپول","arsenal":"آرسنال","chelsea":"چلسی","tottenham":"تاتنهام","west":"وست","ham":"هم","aston":"استون","villa":"ویلا","brighton":"برایتون","crystal":"کریستال","palace":"پالاس","nottingham":"ناتینگهام","forest":"فارست","wanderers":"واندررز","wolves":"ولوز","everton":"اورتون","fulham":"فولام","brentford":"برنتفورد","bournemouth":"بورنموث","burnley":"برنلی","sunderland":"ساندرلند","leeds":"لیدز","inter":"اینتر","milan":"میلان","juventus":"یوونتوس","napoli":"ناپولی","roma":"رم","lazio":"لاتزیو","ajax":"آژاکس","benfica":"بنفیکا","porto":"پورتو","al":"آل","nassr":"نصر","hilal":"هلال","ittihad":"اتحاد","fc":"","cf":"","afc":"","sc":"","ac":""};
-    const phonetic={"a":"ا","b":"ب","c":"ک","d":"د","e":"ی","f":"ف","g":"گ","h":"ه","i":"ی","j":"ج","k":"ک","l":"ل","m":"م","n":"ن","o":"و","p":"پ","q":"ق","r":"ر","s":"س","t":"ت","u":"و","v":"و","w":"و","x":"کس","y":"ی","z":"ز"};
-    const transliterateWord=w=>{let x=w.toLowerCase();const digraphs=[["sh","ش"],["ch","چ"],["zh","ژ"],["ph","ف"],["th","ث"],["kh","خ"],["oo","و"],["ou","او"],["ee","ی"],["ai","ای"],["ei","ی"]];for(const [a,b] of digraphs)x=x.replaceAll(a,b);return [...x].map(c=>phonetic[c]||c).join("");};
+    const removableSuffixes=new Set(["fc","cf","afc","sc","ac","football","club","hotspur","the"]);
     const toPersianTeam=name=>{
-     const clean=String(name||"تیم").toLowerCase().replace(/[.,]/g," ").split(" ").filter(Boolean).filter(w=>!["fc","cf","afc","sc","ac"].includes(w)).join(" ");
-     if(teamFa[clean])return teamFa[clean];
-     return clean.split(" ").filter(Boolean).map(w=>teamWords[w]!==undefined?teamWords[w]:transliterateWord(w)).join(" ");
+     const words=String(name||"تیم").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
+      .replace(/[^a-z0-9 ]/g," ").split(/\\s+/).filter(Boolean);
+     while(words.length && removableSuffixes.has(words[words.length-1])) words.pop();
+     // Remove generic club labels wherever data providers append them.
+     const clean=words.filter(w=>!["fc","cf","afc","sc","ac","football"].includes(w)).join(" ");
+     if(teamFa[clean]) return teamFa[clean];
+     // Known multi-word names are handled above. For unknown teams, keep a concise
+     // Persian-script rendering without adding long generic suffixes.
+     const wordFa={"united":"یونایتد","city":"سیتی","real":"رئال","athletic":"اتلتیک","sporting":"اسپورتینگ","borussia":"بوروسیا","bayern":"بایرن","munich":"مونیخ","madrid":"مادرید","barcelona":"بارسلونا","paris":"پاری","saint":"سن","germain":"ژرمن","manchester":"منچستر","newcastle":"نیوکاسل","liverpool":"لیورپول","arsenal":"آرسنال","chelsea":"چلسی","tottenham":"تاتنهام","west":"وست","ham":"هم","aston":"استون","villa":"ویلا","brighton":"برایتون","crystal":"کریستال","palace":"پالاس","nottingham":"ناتینگهام","forest":"فارست","wolves":"ولوز","everton":"اورتون","fulham":"فولام","brentford":"برنتفورد","bournemouth":"بورنموث","burnley":"برنلی","sunderland":"ساندرلند","leeds":"لیدز","inter":"اینتر","milan":"میلان","juventus":"یوونتوس","napoli":"ناپولی","roma":"رم","lazio":"لاتزیو","ajax":"آژاکس","benfica":"بنفیکا","porto":"پورتو","al":"ال","nassr":"نصر","hilal":"هلال","ittihad":"اتحاد"};
+     const phonetic={"a":"ا","b":"ب","c":"ک","d":"د","e":"ی","f":"ف","g":"گ","h":"ه","i":"ی","j":"ج","k":"ک","l":"ل","m":"م","n":"ن","o":"و","p":"پ","q":"ق","r":"ر","s":"س","t":"ت","u":"و","v":"و","w":"و","x":"کس","y":"ی","z":"ز"};
+     const transliterate=w=>{let x=w;for(const [a,b] of [["sh","ش"],["ch","چ"],["zh","ژ"],["ph","ف"],["kh","خ"],["oo","و"],["ou","او"],["ee","ی"],["ai","ای"]])x=x.replaceAll(a,b);return [...x].map(c=>phonetic[c]||c).join("");};
+     return clean.split(" ").filter(Boolean).map(w=>wordFa[w]||transliterate(w)).join(" ");
     };
     const renderCard=m=>{
      const st=m.fixture?.status||{},home=m.teams?.home||{},away=m.teams?.away||{},goals=m.goals||{},short=st.short||"";
