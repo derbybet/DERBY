@@ -7,13 +7,18 @@ const form=$("posterForm"); if(form){
  mode.addEventListener("change",()=>{uploadBox.classList.toggle("hidden",mode.value!=="upload");});
  file.addEventListener("change",()=>{selected=file.files?.[0]||null;if(!selected){preview.classList.add("hidden");return;}if(!selected.type.startsWith("image/")||selected.size>5*1024*1024){msg.textContent="تصویر باید حداکثر ۵ مگابایت باشد.";selected=null;file.value="";return;}preview.src=URL.createObjectURL(selected);preview.classList.remove("hidden");});
  async function makePoster(home,away,competition,date,caption){
-  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
-  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#101b35");g.addColorStop(.55,"#1b3970");g.addColorStop(1,"#a51f42");x.fillStyle=g;x.fillRect(0,0,1080,1350);
-  x.fillStyle="rgba(255,255,255,.07)";for(let i=0;i<8;i++){x.beginPath();x.arc(100+i*160,170+i*80,110+i*8,0,Math.PI*2);x.fill();}
-  x.fillStyle="#ff6578";x.font="bold 44px sans-serif";x.textAlign="center";x.fillText("DERBY  •  MATCHWEEK",540,145);
-  x.fillStyle="#fff";x.font="bold 82px sans-serif";x.fillText(home,540,505);x.font="bold 64px sans-serif";x.fillStyle="#ff6476";x.fillText("VS",540,650);x.fillStyle="#fff";x.font="bold 82px sans-serif";x.fillText(away,540,800);
-  x.fillStyle="rgba(5,12,28,.62)";x.fillRect(90,900,900,250);x.fillStyle="#fff";x.font="bold 42px sans-serif";x.fillText(competition||"مسابقه فوتبال",540,980);x.font="bold 48px sans-serif";x.fillStyle="#ffcfda";x.fillText(date||"به‌زودی",540,1060);if(caption){x.font="32px sans-serif";x.fillStyle="#fff";x.fillText(caption.slice(0,42),540,1120);}
-  x.fillStyle="#fff";x.font="bold 34px sans-serif";x.fillText("همه فوتبال، یک‌جا",540,1270);
+  const c=document.createElement("canvas");c.width=1600;c.height=900;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,1600,900);g.addColorStop(0,"#0b1530");g.addColorStop(.52,"#183c78");g.addColorStop(1,"#a51f42");x.fillStyle=g;x.fillRect(0,0,1600,900);
+  x.fillStyle="rgba(255,255,255,.07)";for(let i=0;i<10;i++){x.beginPath();x.arc(120+i*170,120+(i%3)*95,95+(i%2)*30,0,Math.PI*2);x.fill();}
+  x.textAlign="center";x.fillStyle="#ff9aaa";x.font="bold 34px sans-serif";x.fillText("DERBY  •  BIG MATCH",800,105);
+  x.fillStyle="#fff";x.font="bold 76px sans-serif";x.fillText(home,480,390);
+  x.fillStyle="#ff6578";x.font="bold 52px sans-serif";x.fillText("VS",800,390);
+  x.fillStyle="#fff";x.font="bold 76px sans-serif";x.fillText(away,1120,390);
+  x.fillStyle="rgba(5,12,28,.62)";x.fillRect(250,510,1100,210);
+  x.fillStyle="#fff";x.font="bold 38px sans-serif";x.fillText(competition||"مسابقه فوتبال",800,580);
+  x.fillStyle="#ffcfda";x.font="bold 34px sans-serif";x.fillText(date||"به‌زودی",800,635);
+  if(caption){x.fillStyle="#fff";x.font="28px sans-serif";x.fillText(caption.slice(0,65),800,685);}
+  x.fillStyle="rgba(255,255,255,.9)";x.font="bold 25px sans-serif";x.fillText("فوتبال، فراتر از ۹۰ دقیقه",800,830);
   return await new Promise(resolve=>c.toBlob(resolve,"image/png",.92));
  }
  async function load(){
