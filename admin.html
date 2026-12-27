@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
   <link rel="stylesheet" href="admin.css">
-  <script type="module" src="admin.js?v=video-manager-2"></script><script type="module" src="poster-admin.js?v=image-only-2"></script>
+  <script type="module" src="admin.js?v=separate-admin-pages-1"></script><script type="module" src="poster-admin.js?v=image-only-2"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -31,20 +31,20 @@
       </div>
       <div class="status"><span class="status-dot"></span><span>ورود تأیید شد؛ سطح دسترسی از پایگاه داده بررسی شده است.</span></div>
 
-      <section class="admin-menu" aria-label="بخش‌های مدیریت">
+      <section class="admin-menu" id="adminHome" aria-label="بخش‌های مدیریت">
         <div class="section-head"><div><p class="eyebrow">MANAGEMENT MENU</p><h2>بخش‌های پنل مدیریت</h2><p class="muted">برای ورود به هر بخش، کادر مربوط را انتخاب کن.</p></div></div>
         <nav class="admin-home-grid">
-          <a class="admin-nav-card" href="#newsManager"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
-          <a class="admin-nav-card" href="#videoManager"><span>🎬</span><strong>مدیریت ویدئو</strong><small>آپلود از گوشی یا افزودن لینک سایت</small></a>
-          <a class="admin-nav-card" href="#posterManager"><span>🖼️</span><strong>پوستر بازی‌ها</strong><small>فقط آپلود عکس پوستر</small></a>
+          <a class="admin-nav-card" href="admin.html?section=news"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
+          <a class="admin-nav-card" href="admin.html?section=videos"><span>🎬</span><strong>مدیریت ویدئو</strong><small>آپلود از گوشی یا افزودن لینک سایت</small></a>
+          <a class="admin-nav-card" href="admin.html?section=posters"><span>🖼️</span><strong>پوستر بازی‌ها</strong><small>فقط آپلود عکس پوستر</small></a>
           <div class="admin-nav-card is-coming"><span>👥</span><strong>مدیریت کاربران</strong><small>به‌زودی</small></div>
           <div class="admin-nav-card is-coming"><span>📊</span><strong>آمار و گزارش‌ها</strong><small>به‌زودی</small></div>
           <div class="admin-nav-card is-coming"><span>🏆</span><strong>پیش‌بینی‌ها و جوایز</strong><small>به‌زودی</small></div>
-          <a class="admin-nav-card" href="#commentsManager"><span>💬</span><strong>مدیریت نظرات</strong><small>بررسی، تأیید و رد نظرات</small></a>
+          <a class="admin-nav-card" href="admin.html?section=comments"><span>💬</span><strong>مدیریت نظرات</strong><small>بررسی، تأیید و رد نظرات</small></a>
         </nav>
       </section>
       <section class="news-manager" id="newsManager">
-        <a class="back-to-admin" href="#adminTop">↑ بازگشت به بالای پنل</a>
+        <a class="back-to-admin" href="admin.html?section=home">↑ بازگشت به بالای پنل</a>
         <div class="section-head">
           <div><p class="eyebrow">CONTENT STUDIO</p><h2>مدیریت اخبار</h2><p class="muted">خبر را بنویس، پیش‌نویس ذخیره کن یا منتشر کن.</p></div>
           <button class="primary new-article" id="newArticleButton" type="button">＋ خبر جدید</button>
