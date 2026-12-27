@@ -1107,3 +1107,56 @@ body.light .live-league-mark-fallback{color:#89672b}
 .prediction-message a{color:#ff7180;font-weight:800}
 .prediction-loading{color:var(--muted);font-size:12px}
 @media(max-width:480px){.match-prediction-card{padding:15px}.prediction-options{gap:6px}.prediction-option{padding:9px 5px;font-size:11px}}
+
+
+/* DERBY poster display fix: preserve the complete uploaded artwork */
+.home-match-poster .match-poster-track{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  width:100%;
+  height:auto;
+  min-height:0;
+  gap:0;
+  padding:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+}
+.home-match-poster .match-poster-slide{
+  flex:0 0 100%;
+  width:100%;
+  height:auto!important;
+  min-height:0;
+  max-height:none;
+  aspect-ratio:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border:0;
+  border-radius:18px;
+  background:transparent;
+  scroll-snap-align:center;
+}
+.home-match-poster .match-poster-slide img{
+  display:block;
+  width:auto!important;
+  height:auto!important;
+  max-width:100%;
+  max-height:min(72vh,680px);
+  object-fit:contain!important;
+  object-position:center;
+  margin:0 auto;
+  border-radius:18px;
+}
+.home-match-poster .poster-dots{margin-top:12px}
+@media(max-width:600px){
+  .home-match-poster{width:calc(100% - 16px);margin:14px auto 22px}
+  .home-match-poster .match-poster-slide{border-radius:12px}
+  .home-match-poster .match-poster-slide img{
+    max-width:100%;
+    max-height:68vh;
+    border-radius:12px;
+  }
+}
