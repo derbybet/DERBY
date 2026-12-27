@@ -327,3 +327,28 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
 .news-back-arrow svg{width:21px;height:21px;display:block}
 .news-back-arrow:hover{transform:translateX(-3px);background:var(--surface2);color:var(--red)}
 .news-back-arrow:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* DERBY masthead uses the full dark stadium artwork */
+.topbar{
+  height:126px;
+  min-height:126px;
+  background-color:#05080f;
+  background-image:url("derby-header.svg");
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:cover;
+  border-bottom:2px solid rgba(218,170,75,.72);
+  backdrop-filter:none;
+}
+.topbar .brand{display:none!important}
+.topbar .top-actions{position:relative;z-index:2}
+@media(max-width:700px){
+  .topbar{
+    height:96px;
+    min-height:96px;
+    padding-left:12px;
+    padding-right:12px;
+    background-position:right center;
+  }
+  .topbar .top-actions{gap:7px}
+}
