@@ -352,3 +352,49 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
   }
   .topbar .top-actions{gap:7px}
 }
+
+/* Clean alignment for the illustrated masthead */
+.topbar{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  height:130px;
+  min-height:130px;
+  padding:0 24px;
+  background-color:#05080f;
+  background-image:url("derby-header.svg");
+  background-repeat:no-repeat;
+  background-position:center center;
+  background-size:100% 100%;
+  overflow:hidden;
+}
+.topbar .brand{display:none!important}
+.topbar .top-actions{
+  position:absolute;
+  left:24px;
+  right:auto;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  z-index:3;
+}
+.topbar .top-actions>*{flex:0 0 auto}
+@media(max-width:700px){
+  .topbar{
+    height:96px;
+    min-height:96px;
+    padding:0 10px;
+    background-size:100% 100%;
+    background-position:center center;
+  }
+  .topbar .top-actions{
+    left:10px;
+    gap:5px;
+  }
+  .topbar .top-actions .login-link{padding:6px 9px;font-size:12px}
+  .topbar .top-actions .ghost-button,
+  .topbar .top-actions .icon-button{padding:6px 8px;font-size:12px}
+}
