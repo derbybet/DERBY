@@ -135,7 +135,7 @@
      const dateObj=new Date(date+"T12:00:00");
      const label=document.getElementById("fixturesDate");if(label)label.textContent=dateObj.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
      try{
-      const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+      const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY}});
       const payload=await response.json();
       if(serial!==requestSerial)return;
       if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length))throw new Error("دریافت مسابقات با خطا روبه‌رو شد.");
