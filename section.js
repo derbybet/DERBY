@@ -173,7 +173,7 @@
    }else if(page==="competitions"){
     host.innerHTML='<div class="competition-grid"><article class="competition-card"><span>🌍</span><h2>فوتبال جهان</h2><p>لیگ‌ها و تورنمنت‌های بین‌المللی</p></article><article class="competition-card"><span>🇮🇷</span><h2>دربی ایران</h2><p>لیگ‌ها، جام‌ها و تیم‌های ملی ایران</p></article><article class="competition-card"><span>🏆</span><h2>مسابقات ملی</h2><p>جام جهانی و رقابت‌های قاره‌ای</p></article></div>';
    }else if(page==="profile"){
-    host.innerHTML='<div class="empty-state"><span class="empty-icon">♙</span><strong>پروفایل کاربری در حال آماده‌سازی است.</strong><p>در این بخش حساب کاربری، تیم‌های محبوب، پیش‌بینی‌ها و تنظیمات شخصی قرار می‌گیرند.</p></div>';
+    // Authentication UI is initialized by auth.js on profile.html.
    }
   }catch(e){host.innerHTML='<div class="empty-state"><strong>'+esc(e.message||"دریافت اطلاعات ناموفق بود.")+'</strong></div>';}
  }
