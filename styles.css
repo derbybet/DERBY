@@ -837,3 +837,21 @@ body.light .live-league-heading{background:linear-gradient(90deg,#f3f6fb,#fff)!i
 body.light .live-league-matches .live-match-card+.live-match-card{border-top-color:rgba(30,55,95,.09)!important}
 body.light .live-league-matches .live-match-score{color:#172944}
 body.light .live-league-matches .live-match-status{color:#65748b}
+
+/* Match-center finishing details: date tabs, update timestamp and clearer fixture states */
+.live-date-tools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
+.live-updated{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+.live-day-tabs .match-day-tab{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;line-height:1.35!important}
+.live-day-tabs .match-day-tab .tab-label{font-size:inherit;font-weight:900}
+.live-day-tabs .match-day-tab .tab-date{font-size:10px;font-weight:700;opacity:.72}
+.live-day-tabs .match-day-tab.active .tab-date{opacity:1;color:#f5d58d}
+.live-league-subtitle{min-height:14px}
+.live-league-subtitle small{display:inline-flex;align-items:center;gap:3px}
+.live-league-matches .live-match-status:not(.status-live):not(.status-finished){color:#c3a86d}
+.live-league-matches .live-match-card.is-live{background:linear-gradient(90deg,rgba(218,65,83,.075),transparent)!important}
+.live-league-matches .live-match-card.is-finished .live-match-status{color:#8e9bb0}
+.live-league-matches .live-match-card.is-finished .live-match-score{font-variant-numeric:tabular-nums}
+.live-league-matches .live-kickoff{font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.live-league-matches .live-team-name{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.live-updated{font-size:9px}.live-day-tabs .match-day-tab .tab-date{font-size:9px}}
+body.light .live-league-matches .live-match-status:not(.status-live):not(.status-finished){color:#92723a}
