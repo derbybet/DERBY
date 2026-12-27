@@ -62,7 +62,7 @@
     const phonetic={"a":"ا","b":"ب","c":"ک","d":"د","e":"ی","f":"ف","g":"گ","h":"ه","i":"ی","j":"ج","k":"ک","l":"ل","m":"م","n":"ن","o":"و","p":"پ","q":"ق","r":"ر","s":"س","t":"ت","u":"و","v":"و","w":"و","x":"کس","y":"ی","z":"ز"};
     const transliterateWord=w=>{let x=w.toLowerCase();const digraphs=[["sh","ش"],["ch","چ"],["zh","ژ"],["ph","ف"],["th","ث"],["kh","خ"],["oo","و"],["ou","او"],["ee","ی"],["ai","ای"],["ei","ی"]];for(const [a,b] of digraphs)x=x.replaceAll(a,b);return [...x].map(c=>phonetic[c]||c).join("");};
     const toPersianTeam=name=>{
-     const clean=String(name||"تیم").toLowerCase().replace(/\b(fc|cf|afc|sc|ac)\b/g,"").replace(/[.,]/g," ").replace(/\s+/g," ").trim();
+     const clean=String(name||"تیم").toLowerCase().replace(/[.,]/g," ").split(" ").filter(Boolean).filter(w=>!["fc","cf","afc","sc","ac"].includes(w)).join(" ");
      if(teamFa[clean])return teamFa[clean];
      return clean.split(" ").filter(Boolean).map(w=>teamWords[w]!==undefined?teamWords[w]:transliterateWord(w)).join(" ");
     };
