@@ -152,7 +152,7 @@
       const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?provider=sportscore&mode="+mode+"&date="+encodeURIComponent(date),{headers:{apikey:SUPABASE_KEY}});
       const payload=await response.json();
       if(serial!==requestSerial)return;
-      if(!response.ok||payload.errors)throw new Error(payload.errors?.provider||"دریافت مسابقات SportScore با خطا روبه‌رو شد.");
+      if(!response.ok||payload.errors)throw new Error(payload.errors?.provider||payload.errors?.function||payload.errors?.auth||"دریافت مسابقات SportScore با خطا روبه‌رو شد.");
       const rawMatches=Array.isArray(payload.matches)?payload.matches:[];
       const matches=rawMatches.map(item=>{
        const matchId=String(item.url||"").split("/").filter(Boolean).pop()||"";
