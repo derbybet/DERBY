@@ -4,7 +4,7 @@
  const host=document.getElementById("matchDetail");
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const id=new URLSearchParams(location.search).get("id");
- const faDate=value=>{if(!value)return "زمان نامشخص";const d=new Date(value);if(Number.isNaN(d.getTime()))return "زمان نامشخص";const date=d.toLocaleDateString("fa-IR",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tehran"});const weekday=d.toLocaleDateString("fa-IR",{weekday:"long",timeZone:"Asia/Tehran"});return date+"، "+weekday;};
+ const faDate=value=>{if(!value)return "زمان نامشخص";const d=new Date(value);if(Number.isNaN(d.getTime()))return "زمان نامشخص";const date=d.toLocaleDateString("fa-IR",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Tehran"});return date;};
  const faNumber=value=>value==null?"—":Number(value).toLocaleString("fa-IR");
  const toPersianTeam=name=>window.DERBY_TEAM_NAMES?.toPersian(name)||String(name||"تیم");
  const leagueCodes=[
