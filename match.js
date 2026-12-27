@@ -20,7 +20,7 @@
   const status=match.fixture?.status?.short||"";
   const closed=match.fixture?.status?.elapsed!=null||["1H","2H","HT","ET","BT","P","LIVE","FT","AET","PEN"].includes(status);
   const choices=[["home","برد "+home],["draw","مساوی"],["away","برد "+away]];
-  if(closed){fetch(API+"?mode=score&fixture_id="+encodeURIComponent(fixtureId),{headers:{apikey:KEY}}).catch(()=>{});}
+  if(["FT","AET","PEN"].includes(status)){fetch(API+"?mode=score&fixture_id="+encodeURIComponent(fixtureId),{headers:{apikey:KEY}}).catch(()=>{});}
 
   section.innerHTML='<div class="prediction-heading"><div><span class="eyebrow">YOUR MATCH PICK</span><h2>پیش‌بینی نتیجه</h2></div><span class="prediction-lock">'+(closed?"پیش‌بینی بسته است":"قبل از شروع بازی رأی بده")+'</span></div><p class="prediction-hint">نتیجه این مسابقه را پیش‌بینی کن و نظر کاربران را ببین.</p><div class="prediction-options" id="predictionOptions">'+choices.map(([value,label])=>'<button type="button" class="prediction-option" data-prediction="'+value+'" '+(closed?"disabled":"")+'>'+esc(label)+'</button>').join("")+'</div><div class="prediction-results" id="predictionResults"><span class="prediction-loading">در حال دریافت آمار پیش‌بینی‌ها…</span></div><p class="prediction-message" id="predictionMessage" role="status"></p>';
   const client=getPredictionClient();
