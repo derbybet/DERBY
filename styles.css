@@ -1160,3 +1160,28 @@ body.light .live-league-mark-fallback{color:#89672b}
     border-radius:12px;
   }
 }
+
+
+/* DERBY FIX: never crop the bottom of uploaded homepage posters */
+.home-match-poster .match-poster-track{
+  height:auto!important;
+  min-height:0!important;
+  align-items:flex-start!important;
+  overflow-y:visible!important;
+}
+.home-match-poster .match-poster-slide{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  align-self:flex-start!important;
+}
+.home-match-poster .match-poster-slide img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center top!important;
+}
