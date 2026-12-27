@@ -11,7 +11,7 @@
    if(!response.ok)throw new Error("HTTP "+response.status);
    const data=await response.json();
    if(!data.length){track.innerHTML='<div class="poster-loading">هنوز پوستری برای نمایش منتشر نشده است.</div>';dots.hidden=true;return;}
-   track.innerHTML=data.map(p=>'<article class="match-poster-slide"><img src="'+esc(p.image_url)+'" alt="'+esc(p.home_team+' مقابل '+p.away_team)+'" loading="lazy"><div class="match-poster-overlay"><span>'+esc(p.competition||"مسابقات فوتبال")+'</span><h2>'+esc(p.home_team)+' <i>VS</i> '+esc(p.away_team)+'</h2><strong>'+esc(p.match_date||"")+'</strong>'+(p.caption?'<p>'+esc(p.caption)+'</p>':"")+'</div></article>').join("");
+   track.innerHTML=data.map(p=>'<article class="match-poster-slide"><img src="'+esc(p.image_url)+'" alt="'+esc(p.home_team+' مقابل '+p.away_team)+'" loading="lazy"></article>').join("");
    dots.innerHTML=data.map((_,i)=>'<span class="poster-dot'+(i===0?" active":"")+'" aria-hidden="true"></span>').join("");
    const slides=[...track.children],indicators=[...dots.children];
    let active=0,timer=null,paused=false;
