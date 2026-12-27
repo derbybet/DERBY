@@ -151,11 +151,27 @@
       let response=null,payload=null,directNote="";
       // Fetch each selected date directly in the browser; never reuse today's response for other tabs.
       try{
-       const directResponse=await fetch("https://sportscore.com/api/v1/fixtures/?sport=football&date="+encodeURIComponent(date));
-       if(!directResponse.ok)throw new Error("HTTP "+directResponse.status);
-       const directPayload=await directResponse.json();
-       if(!Array.isArray(directPayload.matches))throw new Error("پاسخ مستقیم ساختار مسابقات ندارد");
-       payload={matches:directPayload.matches};
+       const base="https://sportscore.com/api/v1/fixtures/?sport=football&date="+encodeURIComponent(date);
+       // The all-competitions endpoint is capped; fetch the English Premier League separately
+       // so its fixtures cannot be pushed out by the global 100-match limit.
+       const [allResponse,premierResponse]=await Promise.all([
+        fetch(base),
+        fetch(base+"&competition=english-premier-league").catch(()=>null)
+       ]);
+       if(!allResponse.ok)throw new Error("HTTP "+allResponse.status);
+       const allPayload=await allResponse.json();
+       if(!Array.isArray(allPayload.matches))throw new Error("پاسخ مستقیم ساختار مسابقات ندارد");
+       let combined=allPayload.matches;
+       if(premierResponse?.ok){
+        const premierPayload=await premierResponse.json().catch(()=>null);
+        if(Array.isArray(premierPayload?.matches))combined=combined.concat(premierPayload.matches);
+       }
+       const unique=new Map();
+       combined.forEach(item=>{
+        const key=String(item.url||item.id||[item.time,item.home,item.away].join("|"));
+        if(!unique.has(key))unique.set(key,item);
+       });
+       payload={matches:[...unique.values()]};
       }catch(directError){
        directNote=" | تست مستقیم مرورگر ناموفق: "+(directError.message||"خطای شبکه/CORS");
       }
