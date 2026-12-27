@@ -67,24 +67,53 @@
  function initHomeNewsRail(){
   if(!news||!news.classList.contains("home-news-rail"))return;
   const cards=[...news.querySelectorAll(".public-article-card")];
-  if(cards.length<2)return;
-  if(news._derbyRailTimer)clearInterval(news._derbyRailTimer);
-  let active=0,paused=false;
+  if(news._derbyRailTimer){clearInterval(news._derbyRailTimer);news._derbyRailTimer=null;}
+  if(news._derbyRailObserver)news._derbyRailObserver.disconnect();
+  if(!cards.length)return;
+  news._derbyRailActive=0;
+  const updateActive=index=>{
+   if(index<0||index>=cards.length)return;
+   news._derbyRailActive=index;
+  };
+  if("IntersectionObserver" in window){
+   news._derbyRailObserver=new IntersectionObserver(entries=>{
+    let best=null;
+    entries.forEach(entry=>{
+     if(entry.isIntersecting&&(!best||entry.intersectionRatio>best.intersectionRatio))best=entry;
+    });
+    if(best)updateActive(cards.indexOf(best.target));
+   },{root:news,threshold:[.45,.65,.8]});
+   cards.forEach(card=>news._derbyRailObserver.observe(card));
+  }
   const advance=()=>{
-   if(paused||document.hidden)return;
-   active=(active+1)%cards.length;
-   cards[active].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+   if(news._derbyRailPaused||document.hidden||cards.length<2)return;
+   const next=(news._derbyRailActive+1)%cards.length;
+   cards[next].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+   updateActive(next);
   };
   news._derbyRailTimer=setInterval(advance,10000);
-  news.addEventListener("pointerdown",()=>{paused=true;},{passive:true});
-  const resume=()=>{paused=false;};
+  if(news.dataset.derbyRailBound==="1")return;
+  news.dataset.derbyRailBound="1";
+  const pause=()=>{
+   news._derbyRailPaused=true;
+   if(news._derbyRailTimer){clearInterval(news._derbyRailTimer);news._derbyRailTimer=null;}
+  };
+  const resume=()=>{
+   if(!news._derbyRailPaused)return;
+   news._derbyRailPaused=false;
+   if(news._derbyRailTimer)clearInterval(news._derbyRailTimer);
+   news._derbyRailTimer=setInterval(advance,10000);
+  };
+  news.addEventListener("pointerdown",pause,{passive:true});
   news.addEventListener("pointerup",resume,{passive:true});
   news.addEventListener("pointercancel",resume,{passive:true});
   news.addEventListener("mouseleave",resume,{passive:true});
-  news.addEventListener("mouseenter",()=>{paused=true;},{passive:true});
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)paused=false;});
+  news.addEventListener("mouseenter",pause,{passive:true});
+  document.addEventListener("visibilitychange",()=>{
+   if(document.hidden)pause();
+   else resume();
+  });
  }
-
  function videoEmbed(url){
   try{
    const u=new URL(url);
