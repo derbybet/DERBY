@@ -542,6 +542,10 @@
 
     loadPredictionPoints(user.id);
     loadMyPredictions(user.id);
+    if (new URLSearchParams(window.location.search).get("view") === "predictions") {
+      const predictionsButton = host.querySelector('[data-profile-section="predictions"]');
+      if (predictionsButton) setTimeout(() => predictionsButton.click(), 0);
+    }
     host.querySelector(".auth-signout").addEventListener("click", async event => {
       const button = event.currentTarget; button.disabled = true; button.textContent = "در حال خروج…";
       const { error: signoutError } = await client.auth.signOut();
