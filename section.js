@@ -68,7 +68,7 @@
      return '<article class="live-match-card"><div class="live-match-meta"><span>'+esc(league.name||"مسابقات")+'</span><span>'+esc(state||time)+'</span></div><div class="live-match-teams">'+team(home)+'<strong class="live-match-score">'+(goals.home??"-")+' : '+(goals.away??"-")+'</strong>'+team(away)+'</div><div class="live-match-time">'+(doneCodes.includes(short)?"":esc(time))+'</div></article>';
     };
     try{
-     const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY}});
+     const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
      const payload=await response.json();
      if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length)){
       let detail="";
@@ -100,4 +100,5 @@
  }
  if(document.body.dataset.page==="news")loadPosters();
  load();
+ if(document.body.dataset.page==="live")setInterval(load,60000);
 })();
