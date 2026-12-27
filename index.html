@@ -21,9 +21,16 @@
   </header>
 
   <main>
-    <section class="match-poster-slider home-match-poster" aria-label="پوستر بازی‌های هفته">
-      <div id="matchPosterTrack" class="match-poster-track"></div>
-      <div id="posterDots" class="poster-dots" hidden></div>
+    <section class="section" id="matches">
+      <div class="section-heading"><div><p class="eyebrow" data-fa="مسابقات فوتبال" data-en="FOOTBALL FIXTURES">مسابقات فوتبال</p><h2 data-fa="مسابقات" data-en="Matches">مسابقات</h2></div><span class="live-note"><i></i><span data-fa="به‌روزرسانی خودکار هر دقیقه" data-en="Auto-refresh every minute">به‌روزرسانی خودکار هر دقیقه</span></span></div>
+      <div class="match-day-tabs" role="tablist" aria-label="انتخاب روز مسابقات">
+        <button class="match-day-tab" type="button" data-offset="-1">دیروز</button>
+        <button class="match-day-tab active" type="button" data-offset="0" aria-selected="true">امروز</button>
+        <button class="match-day-tab" type="button" data-offset="1">فردا</button>
+        <button class="match-day-tab" type="button" data-offset="2">پس‌فردا</button>
+      </div>
+      <div id="homeMatchList" class="home-live-match-list" aria-live="polite"><div class="empty-state compact"><strong>در حال دریافت مسابقات واقعی…</strong></div></div>
+      <a class="article-read-more" href="live.html">مشاهده همه مسابقات ←</a>
     </section>
 
     <section class="section" id="competitions">
