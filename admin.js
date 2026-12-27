@@ -169,7 +169,41 @@ function showLogin(message = "") {
   dashboardPanel.classList.add("hidden");
   loginMessage.textContent = message;
 }
-function showDashboard(email, role) {
+
+let analyticsPeriod = "7";
+const faNumber = value => Number(value || 0).toLocaleString("fa-IR");
+async function loadAnalytics() {
+  const message = $("analyticsMessage");
+  if (!message) return;
+  message.textContent = "در حال دریافت آمار…";
+  const from = analyticsPeriod === "all" ? "2000-01-01T00:00:00.000Z" : new Date(Date.now() - Number(analyticsPeriod) * 86400000).toISOString();
+  const { data, error } = await supabase.rpc("get_admin_analytics", { p_from: from });
+  if (error || !data) {
+    message.textContent = "دریافت آمار انجام نشد: " + (error?.message || "خطای نامشخص");
+    return;
+  }
+  $("analyticsUsers").textContent = faNumber(data.total_users);
+  $("analyticsMembers").textContent = faNumber(data.member_users);
+  $("analyticsNewUsers").textContent = faNumber(data.new_users_period) + " ثبت‌نام در این بازه";
+  $("analyticsViews").textContent = faNumber(data.page_views_period);
+  $("analyticsToday").textContent = faNumber(data.today_views) + " بازدید امروز";
+  $("analyticsVisitors").textContent = faNumber(data.unique_visitors_period);
+  $("analyticsSessions").textContent = faNumber(data.sessions_period) + " نشست";
+  $("analyticsWebViews").textContent = faNumber(data.web_views_period);
+  $("analyticsAppViews").textContent = faNumber(data.app_views_period);
+  const daily = Array.isArray(data.daily_views) ? data.daily_views : [];
+  const max = Math.max(1, ...daily.map(x => Number(x.views || 0)));
+  $("analyticsDaily").innerHTML = daily.length ? daily.slice(-14).map(x => {
+    const height = Math.max(5, Math.round(Number(x.views || 0) / max * 100));
+    const label = new Date(x.day + "T12:00:00").toLocaleDateString("fa-IR", { day: "numeric", month: "short" });
+    return '<div class="analytics-day"><div class="analytics-bar-wrap"><span class="analytics-bar" style="height:' + height + '%" title="' + faNumber(x.views) + ' بازدید"></span></div><small>' + label + '</small><b>' + faNumber(x.views) + '</b></div>';
+  }).join("") : '<span class="muted">هنوز بازدیدی در این بازه ثبت نشده است.</span>';
+  const pages = Array.isArray(data.top_pages) ? data.top_pages : [];
+  const pageNames = { "index.html":"خانه", "news.html":"اخبار", "videos.html":"ویدئوها", "live.html":"نتایج زنده", "competitions.html":"رقابت‌ها", "competition.html":"جدول لیگ", "match.html":"صفحه مسابقه", "article.html":"جزئیات خبر", "video.html":"پخش ویدئو", "profile.html":"پروفایل" };
+  $("analyticsTopPages").innerHTML = pages.length ? pages.map(x => '<div class="analytics-page-row"><span>' + (pageNames[x.page] || escapeHtml(x.page)) + '</span><strong>' + faNumber(x.views) + '</strong></div>').join("") : '<span class="muted">هنوز داده‌ای ثبت نشده است.</span>';
+  message.textContent = "آمار با موفقیت به‌روزرسانی شد.";
+}
+\nfunction showDashboard(email, role) {
   loginPanel.classList.add("hidden");
   dashboardPanel.classList.remove("hidden");
   adminIdentity.textContent = email + " · " + (role === "super_admin" ? "مدیر اصلی" : "مدیر");
@@ -186,12 +220,12 @@ function applyAdminPage() {
     news: $("newsManager"),
     videos: $("videoManager"),
     posters: $("posterManager"),
-    comments: $("commentsManager")
+    comments: $("commentsManager"),\n    analytics: $("analyticsManager")
   };
   Object.entries(sections).forEach(([name, element]) => {
     if (element) element.classList.toggle("hidden", name !== section);
   });
-  if (!sections[section]) {
+  if (section === "analytics") loadAnalytics();\n  if (!sections[section]) {
     sections.home?.classList.remove("hidden");
     ["news","videos","posters","comments"].forEach(name => sections[name]?.classList.add("hidden"));
   }
@@ -391,7 +425,7 @@ async function deleteComment(id){
 }
 $("refreshCommentsButton").addEventListener("click",loadPendingComments);
 
-loginForm.addEventListener("submit", async (event) => {
+$("refreshAnalyticsButton")?.addEventListener("click", loadAnalytics);\ndocument.querySelectorAll("[data-analytics-period]").forEach(button => button.addEventListener("click", () => {\n  analyticsPeriod = button.dataset.analyticsPeriod;\n  document.querySelectorAll("[data-analytics-period]").forEach(item => item.classList.toggle("is-active", item === button));\n  loadAnalytics();\n}));\n\nloginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   loginMessage.textContent = "در حال بررسی حساب…";
   const { data, error } = await supabase.auth.signInWithPassword({
