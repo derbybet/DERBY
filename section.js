@@ -50,11 +50,40 @@
     host.innerHTML=data.length?data.map(v=>'<a class="public-video-card" href="video.html?id='+encodeURIComponent(v.id)+'">' +(v.cover_url?'<img class="public-video-cover" src="'+esc(v.cover_url)+'" alt="" loading="lazy">':'<div class="public-video-cover video-cover-placeholder" aria-hidden="true">▶</div>')+'<div class="public-video-copy"><span class="public-article-meta">'+esc(v.category||"ویدئو") +'</span><h2>'+esc(v.title_fa||"ویدئو") +'</h2>'+(v.description_fa?'<p>'+esc(v.description_fa)+'</p>':"")+'<span class="article-read-more">تماشای ویدئو ←</span></div></a>').join(""):'<div class="empty-state"><strong>هنوز ویدئویی منتشر نشده است.</strong></div>';
    }else if(page==="live"){
     host.classList.add("live-center");
-    host.innerHTML='<nav class="live-tabs" aria-label="بخش مسابقات"><a class="live-tab active" href="#todayMatches">امروز</a><a class="live-tab" href="#liveMatches">در حال بازی</a><a class="live-tab" href="#recentResults">نتایج</a><a class="live-tab" href="competitions.html">جدول لیگ‌ها</a></nav>'+
-     '<section class="live-panel" id="todayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>بازی‌های امروز</h2></div><span class="live-date-label">امروز</span></div><div class="live-empty"><span>⚽</span><strong>هنوز مسابقه‌ای برای نمایش دریافت نشده</strong><p>با اتصال منبع معتبر، برنامه بازی‌های امروز به‌صورت خودکار اینجا قرار می‌گیرد.</p></div></section>'+
-     '<section class="live-panel" id="liveMatches"><div class="live-panel-heading"><div><span class="eyebrow">LIVE NOW</span><h2>مسابقات در حال برگزاری</h2></div><span class="live-status"><i></i> زنده</span></div><div class="live-empty compact-live"><strong>داده زنده هنوز متصل نیست</strong><p>هیچ نتیجه یا دقیقه‌ای به‌صورت آزمایشی نمایش داده نمی‌شود.</p></div></section>'+
-     '<section class="live-panel" id="recentResults"><div class="live-panel-heading"><div><span class="eyebrow">LATEST SCORES</span><h2>آخرین نتایج</h2></div></div><div class="live-empty compact-live"><strong>نتایج پس از اتصال منبع داده نمایش داده می‌شوند</strong></div></section>'+
-     '<div class="live-provider-note"><strong>مرحله بعد: اتصال منبع رسمی اطلاعات فوتبال</strong><p>برای نمایش برنامه مسابقات، نتایج، وضعیت زنده و جدول لیگ‌ها باید سرویس داده معتبر و کلید دسترسی آن تنظیم شود.</p></div>';
+    host.innerHTML='<nav class="live-tabs" aria-label="بخش مسابقات"><a class="live-tab active" href="#todayMatches">امروز</a><a class="live-tab" href="#liveMatches">در حال بازی</a><a class="live-tab" href="#recentResults">نتایج امروز</a><a class="live-tab" href="competitions.html">جدول لیگ‌ها</a></nav>'+
+     '<section class="live-panel" id="todayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>بازی‌های امروز</h2></div><span class="live-date-label" id="fixturesDate">امروز</span></div><div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div></section>'+
+     '<section class="live-panel" id="liveMatches"><div class="live-panel-heading"><div><span class="eyebrow">LIVE NOW</span><h2>مسابقات در حال برگزاری</h2></div><span class="live-status"><i></i> زنده</span></div><div class="live-empty compact-live"><strong>در حال بررسی مسابقات زنده…</strong></div></section>'+
+     '<section class="live-panel" id="recentResults"><div class="live-panel-heading"><div><span class="eyebrow">LATEST SCORES</span><h2>نتایج امروز</h2></div></div><div class="live-empty compact-live"><strong>در حال دریافت نتایج…</strong></div></section>';
+    const now=new Date();
+    const date=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"];
+    const doneCodes=["FT","AET","PEN"];
+    const empty='<div class="live-empty compact-live"><strong>برای این بخش مسابقه‌ای ثبت نشده است.</strong></div>';
+    const card=m=>{
+     const st=m.fixture?.status||{},home=m.teams?.home||{},away=m.teams?.away||{},goals=m.goals||{},league=m.league||{};
+     const short=st.short||"";
+     const time=m.fixture?.date?new Date(m.fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):"";
+     const state=liveCodes.includes(short)?(st.elapsed!=null?st.elapsed+"′":"زنده"):doneCodes.includes(short)?"پایان‌یافته":short==="NS"?"شروع نشده":st.long||"";
+     const team=t=>'<div class="live-team">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="lazy">':"")+'<span>'+esc(t.name||"تیم")+'</span></div>';
+     return '<article class="live-match-card"><div class="live-match-meta"><span>'+esc(league.name||"مسابقات")+'</span><span>'+esc(state||time)+'</span></div><div class="live-match-teams">'+team(home)+'<strong class="live-match-score">'+(goals.home??"-")+' : '+(goals.away??"-")+'</strong>'+team(away)+'</div><div class="live-match-time">'+(doneCodes.includes(short)?"":esc(time))+'</div></article>';
+    };
+    try{
+     const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY}});
+     const payload=await response.json();
+     if(!response.ok||payload.errors&&Object.keys(payload.errors).length)throw new Error("دریافت اطلاعات مسابقات ناموفق بود. وضعیت: "+response.status);
+     const matches=Array.isArray(payload.response)?payload.response:[];
+     const live=matches.filter(m=>liveCodes.includes(m.fixture?.status?.short));
+     const finished=matches.filter(m=>doneCodes.includes(m.fixture?.status?.short));
+     const today=document.querySelector("#todayMatches .live-empty");
+     const liveHost=document.querySelector("#liveMatches .live-empty");
+     const resultsHost=document.querySelector("#recentResults .live-empty");
+     if(today)today.outerHTML=matches.length?'<div class="live-match-list">'+matches.map(card).join("")+'</div>':empty;
+     if(liveHost)liveHost.outerHTML=live.length?'<div class="live-match-list">'+live.map(card).join("")+'</div>':empty;
+     if(resultsHost)resultsHost.outerHTML=finished.length?'<div class="live-match-list">'+finished.map(card).join("")+'</div>':empty;
+     const dateLabel=document.getElementById("fixturesDate");if(dateLabel)dateLabel.textContent=now.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
+    }catch(error){
+     ["todayMatches","liveMatches","recentResults"].forEach(id=>{const el=document.querySelector("#"+id+" .live-empty");if(el)el.innerHTML='<strong>'+esc(error.message||"اتصال به سرویس مسابقات برقرار نشد.")+'</strong><p>لطفاً کمی بعد دوباره صفحه را باز کن.</p>';});
+    }
    }else if(page==="competitions"){
     host.innerHTML='<div class="competition-grid"><article class="competition-card"><span>🌍</span><h2>فوتبال جهان</h2><p>لیگ‌ها و تورنمنت‌های بین‌المللی</p></article><article class="competition-card"><span>🇮🇷</span><h2>دربی ایران</h2><p>لیگ‌ها، جام‌ها و تیم‌های ملی ایران</p></article><article class="competition-card"><span>🏆</span><h2>مسابقات ملی</h2><p>جام جهانی و رقابت‌های قاره‌ای</p></article></div>';
    }else if(page==="profile"){
