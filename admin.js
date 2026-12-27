@@ -215,7 +215,13 @@ function showDashboard(email, role) {
   applyAdminPage();
 }
 function applyAdminPage() {
-  const section = new URLSearchParams(window.location.search).get("section") || "home";
+  const params = new URLSearchParams(window.location.search);
+  const requestedSection = params.get("section");
+  const savedSection = (() => { try { return sessionStorage.getItem("derby_admin_section"); } catch { return null; } })();
+  const allowedSections = ["home", "news", "videos", "posters", "comments", "analytics"];
+  const section = allowedSections.includes(requestedSection) ? requestedSection
+    : (allowedSections.includes(savedSection) ? savedSection : "home");
+  try { sessionStorage.setItem("derby_admin_section", section); } catch {}
   const sections = {
     home: $("adminHome"),
     news: $("newsManager"),
@@ -434,6 +440,16 @@ document.querySelectorAll("[data-analytics-period]").forEach(button => button.ad
   document.querySelectorAll("[data-analytics-period]").forEach(item => item.classList.toggle("is-active", item === button));
   loadAnalytics();
 }));
+
+// Keep the selected admin section when the page reloads or auth state is rechecked.
+document.querySelectorAll('a[href*="section="]').forEach(link => {
+  link.addEventListener("click", () => {
+    try {
+      const next = new URL(link.href, window.location.href).searchParams.get("section");
+      if (next) sessionStorage.setItem("derby_admin_section", next);
+    } catch {}
+  });
+});
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
