@@ -437,3 +437,39 @@ html[dir="ltr"] #publicArticles .public-article-card .public-article-copy {
   .topbar .top-actions .ghost-button,
   .topbar .top-actions .icon-button{padding:5px 7px!important;font-size:11px!important}
 }
+
+
+/* Text-only DERBY header on every public page */
+.topbar{
+  height:72px!important;
+  min-height:72px!important;
+  background-color:rgba(11,18,36,.97)!important;
+  background-image:none!important;
+  background-size:auto!important;
+  border-bottom:1px solid var(--line)!important;
+  padding:0 24px!important;
+}
+.topbar .brand{
+  display:flex!important;
+  align-items:center!important;
+  gap:0!important;
+  color:var(--text)!important;
+  font-size:23px!important;
+  font-weight:900!important;
+  letter-spacing:2px!important;
+}
+.topbar .brand .brand-logo,
+.topbar .brand .brand-mark{display:none!important}
+.topbar .top-actions{
+  position:static!important;
+  transform:none!important;
+  margin-inline-start:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+}
+@media(max-width:700px){
+  .topbar{height:62px!important;min-height:62px!important;padding:0 14px!important}
+  .topbar .brand{font-size:20px!important}
+  .topbar .top-actions{gap:6px!important}
+}
