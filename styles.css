@@ -985,3 +985,19 @@ body.light .live-league-mark-fallback{color:#89672b}
 .live-league-mark [hidden]{display:none!important}
 .live-league-mark.is-fallback .live-league-mark-fallback{font-size:17px;font-weight:950;text-shadow:0 1px 5px rgba(218,170,75,.22)}
 @media(max-width:520px){.live-league-mark.is-fallback .live-league-mark-fallback{font-size:14px}}
+
+
+/* سربرگ ساده لیگ‌ها: فقط نام لیگ */
+.live-league-heading{
+  min-height:0!important;
+  padding:10px 14px!important;
+  background:transparent!important;
+  border-bottom:1px solid rgba(218,170,75,.16)!important;
+}
+.live-league-title{gap:0!important}
+.live-league-heading-text{gap:0!important}
+.live-league-heading-text strong{font-size:14px!important;font-weight:900!important}
+@media(max-width:520px){
+  .live-league-heading{padding:9px 11px!important}
+  .live-league-heading-text strong{font-size:13px!important}
+}
