@@ -168,7 +168,8 @@
      loadDayMatches();
     }));
     loadDayMatches();
-    setInterval(loadDayMatches,60000);
+    setInterval(()=>{if(document.visibilityState==="visible"&&selectedOffset===0)loadDayMatches();},60000);
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&selectedOffset===0)loadDayMatches();});
    }else if(page==="competitions"){
     host.innerHTML='<div class="competition-grid"><article class="competition-card"><span>🌍</span><h2>فوتبال جهان</h2><p>لیگ‌ها و تورنمنت‌های بین‌المللی</p></article><article class="competition-card"><span>🇮🇷</span><h2>دربی ایران</h2><p>لیگ‌ها، جام‌ها و تیم‌های ملی ایران</p></article><article class="competition-card"><span>🏆</span><h2>مسابقات ملی</h2><p>جام جهانی و رقابت‌های قاره‌ای</p></article></div>';
    }else if(page==="profile"){
