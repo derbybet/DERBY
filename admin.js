@@ -33,18 +33,24 @@ function showDashboard(email, role) {
   loadArticles();
   loadPendingComments();
   loadVideos();
+  applyAdminPage();
 }
 function applyAdminPage() {
-  const section = new URLSearchParams(window.location.search).get("section");
-  const home = $("adminHome");
-  const news = $("newsManager");
-  const comments = $("commentsManager");
-  if (!home || !news || !comments) return;
-  home.classList.toggle("hidden", section === "news" || section === "comments");
-  news.classList.toggle("hidden", section !== "news");
-  comments.classList.toggle("hidden", section !== "comments");
-  if (section === "news") loadArticles();
-  if (section === "comments") loadPendingComments();
+  const section = new URLSearchParams(window.location.search).get("section") || "home";
+  const sections = {
+    home: $("adminHome"),
+    news: $("newsManager"),
+    videos: $("videoManager"),
+    posters: $("posterManager"),
+    comments: $("commentsManager")
+  };
+  Object.entries(sections).forEach(([name, element]) => {
+    if (element) element.classList.toggle("hidden", name !== section);
+  });
+  if (!sections[section]) {
+    sections.home?.classList.remove("hidden");
+    ["news","videos","posters","comments"].forEach(name => sections[name]?.classList.add("hidden"));
+  }
 }
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
