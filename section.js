@@ -60,7 +60,7 @@
    }else if(page==="live"){
     host.classList.add("live-center");
     host.innerHTML='<div class="live-filter-bar"><span class="live-filter-caption"><i class="live-filter-dot"></i> زنده</span><button type="button" class="live-filter-toggle" id="liveOnlyToggle" role="switch" aria-checked="false" aria-label="زنده"><span></span></button></div><nav class="match-day-tabs live-day-tabs" aria-label="انتخاب روز مسابقات"><button class="match-day-tab" type="button" data-offset="-1"><span class="tab-label">دیروز</span><small class="tab-date"></small></button><button class="match-day-tab active" type="button" data-offset="0" aria-pressed="true"><span class="tab-label">امروز</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="1"><span class="tab-label">فردا</span><small class="tab-date"></small></button><button class="match-day-tab" type="button" data-offset="2"><span class="tab-label">پس‌فردا</span><small class="tab-date"></small></button></nav><section class="live-panel" id="dayMatches"><div class="live-panel-heading"><div><span class="eyebrow">MATCH CENTER</span><h2>مسابقات فوتبال</h2></div><div class="live-date-tools"><span class="live-date-label" id="fixturesDate">امروز</span><small class="live-updated" id="liveUpdated">در انتظار دریافت</small></div></div><div id="dayMatchList" class="live-match-list"><div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div></div></section><p class="match-data-note">Powered by <a href="https://sportscore.com/" target="_blank" rel="noopener">SportScore</a></p>';
-    let selectedOffset=0,requestSerial=0,liveOnly=false,cachedMatches=[];
+    let selectedOffset=0,requestSerial=0,liveOnly=false,cachedMatches=[],directBrowserTested=false;
     const dateFor=offset=>{const d=new Date();d.setDate(d.getDate()+offset);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
     const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"],doneCodes=["FT","AET","PEN"];
 
@@ -148,11 +148,26 @@
      const dateObj=new Date(date+"T12:00:00");
      const label=document.getElementById("fixturesDate");if(label)label.textContent=dateObj.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
      try{
-      const mode="fixtures";
-      const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?provider=sportscore&mode="+mode+"&date="+encodeURIComponent(date),{headers:{apikey:SUPABASE_KEY}});
-      const payload=await response.json();
+      let response=null,payload=null,directNote="";
+      if(!directBrowserTested){
+       directBrowserTested=true;
+       try{
+        const directResponse=await fetch("https://sportscore.com/api/v1/fixtures/?sport=football&date="+encodeURIComponent(date));
+        if(!directResponse.ok)throw new Error("HTTP "+directResponse.status);
+        const directPayload=await directResponse.json();
+        if(!Array.isArray(directPayload.matches))throw new Error("پاسخ مستقیم ساختار مسابقات ندارد");
+        payload={matches:directPayload.matches};
+        directNote=" | تست مستقیم مرورگر موفق";
+       }catch(directError){
+        directNote=" | تست مستقیم مرورگر ناموفق: "+(directError.message||"خطای شبکه/CORS");
+       }
+      }
+      if(!payload){
+       response=await fetch(SUPABASE_URL+"/functions/v1/football-data?provider=sportscore&mode=fixtures&date="+encodeURIComponent(date),{headers:{apikey:SUPABASE_KEY}});
+       payload=await response.json();
+      }
       if(serial!==requestSerial)return;
-      if(!response.ok||payload.errors)throw new Error(payload.errors?.provider||payload.errors?.function||payload.errors?.auth||"دریافت مسابقات SportScore با خطا روبه‌رو شد.");
+      if((response&&!response.ok)||payload.errors)throw new Error((payload.errors?.provider||payload.errors?.function||payload.errors?.auth||"دریافت مسابقات SportScore با خطا روبه‌رو شد.")+directNote);
       const rawMatches=Array.isArray(payload.matches)?payload.matches:[];
       const matches=rawMatches.map(item=>{
        const matchId=String(item.url||"").split("/").filter(Boolean).pop()||"";
