@@ -109,7 +109,7 @@
     };
         const renderLeagueGroup=matches=>{
      const league=matches[0].league||{},round=league.round?(String(league.round).match(/\d+/)?.[0]||""):"";
-     const apiLeagueLogo=league.id&&/^\\d+$/.test(String(league.id))?"https://media.api-sports.io/football/leagues/"+encodeURIComponent(league.id)+".png":"";
+     const apiLeagueLogo=league.id&&/^\d+$/.test(String(league.id))?"https://media.api-sports.io/football/leagues/"+encodeURIComponent(league.id)+".png":"";
      const leagueLogo=league.logo||apiLeagueLogo||(league.flag||"");
      const leagueFallback=apiLeagueLogo&&apiLeagueLogo!==leagueLogo?apiLeagueLogo:(league.flag||"");
      const leagueInitial=String(toPersianLeague(league.name||"مسابقات")).trim().slice(0,1)||"⚽";
