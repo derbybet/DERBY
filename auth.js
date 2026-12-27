@@ -141,13 +141,15 @@
     const board = host.querySelector("#pointsLeaderboard");
     if (!summary || !board) return;
     try {
-      const [mine, ranking] = await Promise.all([
+      const [classicScores, sportScoreScores, ranking] = await Promise.all([
         client.from("match_prediction_scores").select("points,is_correct").eq("user_id", userId),
+        client.from("sportscore_match_prediction_scores").select("points,is_correct").eq("user_id", userId),
         client.rpc("get_prediction_leaderboard")
       ]);
-      if (mine.error) throw mine.error;
+      if (classicScores.error) throw classicScores.error;
+      if (sportScoreScores.error) throw sportScoreScores.error;
       if (ranking.error) throw ranking.error;
-      const scores = mine.data || [];
+      const scores = [...(classicScores.data || []), ...(sportScoreScores.data || [])];
       const points = scores.reduce((sum, item) => sum + Number(item.points || 0), 0);
       const correct = scores.filter(item => item.is_correct).length;
       const incorrect = scores.length - correct;
