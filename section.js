@@ -91,16 +91,23 @@
     const countryFa={"england":"انگلیس","spain":"اسپانیا","italy":"ایتالیا","germany":"آلمان","france":"فرانسه","portugal":"پرتغال","netherlands":"هلند","turkey":"ترکیه","saudi arabia":"عربستان","iran":"ایران","belgium":"بلژیک","scotland":"اسکاتلند","qatar":"قطر","iraq":"عراق","australia":"استرالیا","europe":"اروپا","world":"جهانی"};
     const toPersianCountry=name=>countryFa[String(name||"").toLowerCase()]||String(name||"");
     const renderCard=m=>{
-     const st=m.fixture?.status||{},home=m.teams?.home||{},away=m.teams?.away||{},goals=m.goals||{},short=st.short||"";
+     const fixture=m.fixture||{},st=fixture.status||{},home=m.teams?.home||{},away=m.teams?.away||{},goals=m.goals||{},short=st.short||"";
      const live=liveCodes.includes(short),done=doneCodes.includes(short),started=live||done||["HT","AET","PEN"].includes(short);
-     const time=m.fixture?.date?new Date(m.fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):"";
-     const statusMap={HT:"بین دو نیمه",BT:"وقت اضافه",AET:"وقت اضافه",PEN:"ضربات پنالتی",PST:"به تعویق افتاد",CANC:"لغو شد",ABD:"متوقف شد",SUSP:"معلق"};
-     const status=live?(st.elapsed!=null?st.elapsed+"′":"زنده"):done?"پایان بازی":statusMap[short]||"شروع نشده";
+     const time=fixture.date?new Date(fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):"";
+     const statusMap={HT:"بین دو نیمه",BT:"استراحت وقت اضافه",ET:"وقت اضافه",AET:"پایان وقت اضافه",PEN:"ضربات پنالتی",PST:"به تعویق افتاد",CANC:"لغو شد",ABD:"متوقف شد",SUSP:"معلق",INT:"متوقف موقت",WO:"برد انضباطی",AWD:"نتیجه انضباطی",TBD:"زمان نامشخص"};
+     const elapsed=st.elapsed!=null?Number(st.elapsed).toLocaleString("fa-IR"):"";
+     const extra=st.extra!=null?Number(st.extra).toLocaleString("fa-IR"):"";
+     const minute=elapsed?(extra?elapsed+"+"+extra+"′":elapsed+"′"):"زنده";
+     const status=live?minute:done?"پایان بازی":statusMap[short]||"شروع نشده";
      const score=started?Number(goals.home??0).toLocaleString("fa-IR")+' <i>:</i> '+Number(goals.away??0).toLocaleString("fa-IR"):'<span class="live-kickoff">'+esc(time||"—")+'</span>';
+     const penalty=m.score?.penalty;
+     const penaltyLine=short==="PEN"&&penalty&&penalty.home!=null&&penalty.away!=null?'<small class="live-penalty-score">پنالتی '+Number(penalty.home).toLocaleString("fa-IR")+' - '+Number(penalty.away).toLocaleString("fa-IR")+'</small>':"";
+     const venue=fixture.venue||{},venueText=[venue.name,venue.city].filter(Boolean).join("، ");
+     const meta=venueText?'<div class="live-match-extra"><span class="live-venue-icon">⌖</span><span>'+esc(venueText)+'</span></div>':"";
      const team=(t,side)=>'<div class="live-team live-team-'+side+'">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="live-team-fallback">'+esc(String(t.name||"?").slice(0,1).toUpperCase())+'</span>')+'<span class="live-team-name">'+esc(toPersianTeam(t.name||"تیم"))+'</span></div>';
-     return '<article class="live-match-card'+(live?' is-live':'')+(done?' is-finished':'')+'"><div class="live-match-status '+(live?'status-live':done?'status-finished':'')+'">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span></div><div class="live-match-teams">'+team(home,"home")+'<strong class="live-match-score">'+score+'</strong>'+team(away,"away")+'</div></article>';
+     return '<article class="live-match-card'+(live?' is-live':'')+(done?' is-finished':'')+(short==="PST"||short==="CANC"?' is-delayed':'')+'"><div class="live-match-status '+(live?'status-live':done?'status-finished':'')+'">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span>'+penaltyLine+'</div><div class="live-match-main"><div class="live-match-teams">'+team(home,"home")+'<strong class="live-match-score">'+score+'</strong>'+team(away,"away")+'</div>'+meta+'</div></article>';
     };
-    const renderLeagueGroup=matches=>{
+        const renderLeagueGroup=matches=>{
      const league=matches[0].league||{},round=league.round?(String(league.round).match(/\d+/)?.[0]||""):"";
      const mark=league.logo?'<img class="live-league-logo" src="'+esc(league.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':league.flag?'<img class="live-league-logo" src="'+esc(league.flag)+'" alt="" loading="lazy">':'<span class="live-league-ball">⚽</span>';
      const country=league.country?'<small class="live-league-country">'+esc(toPersianCountry(league.country))+'</small>':"";
