@@ -379,9 +379,10 @@
 
     const profileMenu = host.querySelector(".profile-menu-grid");
     const predictionsHub = host.querySelector("#profilePredictions");
-    host.querySelectorAll("[data-profile-section]").forEach(button => {
-      button.addEventListener("click", () => {
-        const key = button.dataset.profileSection;
+    const openProfileSection = key => {
+        const button = host.querySelector('[data-profile-section="' + key + '"]');
+        if (!button) return;
+        
         host.querySelectorAll(".profile-section").forEach(section => section.hidden = true);
         host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
         if (key === "predictions") {
@@ -396,7 +397,9 @@
         predictionsHub.hidden = true;
         const target = host.querySelector("#profile" + key.charAt(0).toUpperCase() + key.slice(1));
         if (target) { target.hidden = false; target.scrollIntoView({ behavior: "smooth", block: "start" }); }
-      });
+    };
+    host.querySelectorAll("[data-profile-section]").forEach(button => {
+      button.addEventListener("click", () => openProfileSection(button.dataset.profileSection));
     });
     predictionsHub.querySelector("[data-predictions-back]").addEventListener("click", () => {
       predictionsHub.hidden = true;
@@ -543,8 +546,7 @@
     loadPredictionPoints(user.id);
     loadMyPredictions(user.id);
     if (new URLSearchParams(window.location.search).get("view") === "predictions") {
-      const predictionsButton = host.querySelector('[data-profile-section="predictions"]');
-      if (predictionsButton) setTimeout(() => predictionsButton.click(), 120);
+      requestAnimationFrame(() => openProfileSection("predictions"));
     }
     host.querySelector(".auth-signout").addEventListener("click", async event => {
       const button = event.currentTarget; button.disabled = true; button.textContent = "در حال خروج…";
