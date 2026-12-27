@@ -109,8 +109,8 @@
     };
         const renderLeagueGroup=matches=>{
      const league=matches[0].league||{},round=league.round?(String(league.round).match(/\d+/)?.[0]||""):"";
-     const leagueLogo=league.logo||(league.id?("https://media.api-sports.io/football/leagues/"+encodeURIComponent(league.id)+".png"):"");
-     const mark=leagueLogo?'<img class="live-league-logo" src="'+esc(leagueLogo)+'" alt="" loading="lazy" onerror="this.onerror=null;this.outerHTML=\'<span class="live-league-ball">⚽</span>\'">':league.flag?'<img class="live-league-logo" src="'+esc(league.flag)+'" alt="" loading="lazy">':'<span class="live-league-ball">⚽</span>';
+     const leagueLogo=league.logo||(league.id?("https://media.api-sports.io/football/leagues/"+encodeURIComponent(league.id)+".png"):(league.flag||""));
+     const mark='<span class="live-league-mark'+(leagueLogo?'':' is-fallback')+'">'+(leagueLogo?'<img class="live-league-logo" src="'+esc(leagueLogo)+'" data-fallback="'+esc(league.flag||"")+'" alt="" loading="lazy" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\';}else{this.hidden=true;this.parentNode.classList.add(\'is-fallback\');}">':'')+'<span class="live-league-mark-fallback"'+(leagueLogo?' hidden':'')+'>لیگ</span></span>';
      const country=league.country?'<small class="live-league-country">'+esc(toPersianCountry(league.country))+'</small>':"";
      const roundLabel=round?'<small>هفته '+esc(round)+'</small>':(league.round?'<small>'+esc(league.round)+'</small>':"");
      return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title">'+mark+'<div class="live-league-heading-text"><strong>'+esc(toPersianLeague(league.name))+'</strong><div class="live-league-subtitle">'+country+roundLabel+'</div></div></div><span class="live-league-count">'+matches.length+' بازی</span></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
