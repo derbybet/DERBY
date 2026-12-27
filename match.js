@@ -26,7 +26,7 @@
   try{cached=JSON.parse(sessionStorage.getItem("derby:match:"+id)||"null");}catch(_){}
   if(cached)render(cached);
   try{
-   const date=(cached?.fixture?.date||"").slice(0,10);
+   const date=(cached?.fixture?.date||new URLSearchParams(location.search).get("date")||"").slice(0,10);
    if(!date){if(!cached)render(null);return;}
    const response=await fetch(API+"?date="+encodeURIComponent(date),{headers:{apikey:KEY}});
    if(!response.ok)throw new Error("دریافت اطلاعات مسابقه ناموفق بود.");
