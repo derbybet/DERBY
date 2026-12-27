@@ -109,7 +109,8 @@
      const venue=fixture.venue||{},venueText=[venue.name,venue.city].filter(Boolean).join("، ");
      const meta=venueText?'<div class="live-match-extra"><span class="live-venue-icon">⌖</span><span>'+esc(venueText)+'</span></div>':"";
      const team=(t,side)=>'<div class="live-team live-team-'+side+'">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="live-team-fallback">'+esc(String(t.name||"?").slice(0,1).toUpperCase())+'</span>')+'<span class="live-team-name">'+esc(toPersianTeam(t.name||"تیم"))+'</span></div>';
-     return '<article class="live-match-card'+(live?' is-live':'')+(done?' is-finished':'')+(short==="PST"||short==="CANC"?' is-delayed':'')+'"><div class="live-match-status '+(live?'status-live':done?'status-finished':'')+'">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span>'+penaltyLine+'</div><div class="live-match-main"><div class="live-match-teams">'+team(home,"home")+'<strong class="live-match-score">'+score+'</strong>'+team(away,"away")+'</div>'+meta+'</div></article>';
+     const matchId=fixture.id;
+     return '<a class="live-match-link" href="match.html?id='+encodeURIComponent(matchId||"")+'" data-match-id="'+esc(matchId||"")+'" aria-label="جزئیات بازی '+esc(toPersianTeam(home.name||"تیم"))+' و '+esc(toPersianTeam(away.name||"تیم"))+'"><article class="live-match-card'+(live?' is-live':'')+(done?' is-finished':'')+(short==="PST"||short==="CANC"?' is-delayed':'')+'"><div class="live-match-status '+(live?'status-live':done?'status-finished':'')+'">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span>'+penaltyLine+'</div><div class="live-match-main"><div class="live-match-teams">'+team(home,"home")+'<strong class="live-match-score">'+score+'</strong>'+team(away,"away")+'</div>'+meta+'</div></article></a>';
     };
         const renderLeagueGroup=matches=>{
      const league=matches[0].league||{};
@@ -153,6 +154,13 @@
       renderMatches(cachedMatches);
      }catch(error){if(serial===requestSerial)list.innerHTML='<div class="live-empty"><strong>'+esc(error.message||"دریافت مسابقات ناموفق بود.")+'</strong></div>';}
     }
+    const matchList=document.getElementById("dayMatchList");
+    if(matchList)matchList.addEventListener("click",event=>{
+     const link=event.target.closest(".live-match-link");
+     if(!link)return;
+     const match=cachedMatches.find(item=>String(item.fixture?.id)===String(link.dataset.matchId));
+     if(match){try{sessionStorage.setItem("derby:match:"+link.dataset.matchId,JSON.stringify(match));}catch(_){}}
+    });
     const liveToggle=document.getElementById("liveOnlyToggle");
     if(liveToggle)liveToggle.addEventListener("click",()=>{
      liveOnly=!liveOnly;
