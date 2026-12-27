@@ -10,8 +10,7 @@
   if(table!=="videos"){
    try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(cached&&cached.expires>Date.now())return cached.value;}catch(_){}
   }
-  const fresh=table==="videos"?"&_refresh="+Date.now():"";
-  const u=SUPABASE_URL+"/rest/v1/"+table+"?select="+encodeURIComponent(fields)+"&status=eq.published&order="+order+".desc&limit=50"+fresh;
+  const u=SUPABASE_URL+"/rest/v1/"+table+"?select="+encodeURIComponent(fields)+"&status=eq.published&order="+order+".desc&limit=50";
   const r=await fetch(u,{cache:table==="videos"?"no-store":"default",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
   if(!r.ok)throw new Error("خطای دریافت اطلاعات ("+r.status+")");
   const data=await r.json();
