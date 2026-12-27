@@ -74,8 +74,8 @@
      "celtic":"سلتیک","rangers":"رنجرز","shakhtar donetsk":"شاختار دونتسک","olympiacos":"المپیاکوس",
      "flamengo":"فلامنگو","boca juniors":"بوکاجونیورز","river plate":"ریورپلاته","iran":"ایران"
     };
-    const normalizeTeamName=name=>String(name||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
-     .replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
+    const normalizeTeamName=name=>String(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+     .replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
     const toPersianTeam=name=>{
      const raw=String(name||"تیم").trim();
      const normalized=normalizeTeamName(raw);
@@ -101,7 +101,7 @@
      return '<article class="live-match-card'+(live?' is-live':'')+(done?' is-finished':'')+'"><div class="live-match-status '+(live?'status-live':done?'status-finished':'')+'">'+(live?'<span class="live-status-dot"></span>':"")+'<span>'+esc(status)+'</span></div><div class="live-match-teams">'+team(home,"home")+'<strong class="live-match-score">'+score+'</strong>'+team(away,"away")+'</div></article>';
     };
     const renderLeagueGroup=matches=>{
-     const league=matches[0].league||{},round=league.round?(String(league.round).match(/\\d+/)?.[0]||""):"";
+     const league=matches[0].league||{},round=league.round?(String(league.round).match(/\d+/)?.[0]||""):"";
      const mark=league.logo?'<img class="live-league-logo" src="'+esc(league.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':league.flag?'<img class="live-league-logo" src="'+esc(league.flag)+'" alt="" loading="lazy">':'<span class="live-league-ball">⚽</span>';
      const country=league.country?'<small class="live-league-country">'+esc(toPersianCountry(league.country))+'</small>':"";
      return '<section class="live-league-group"><header class="live-league-heading"><div class="live-league-title">'+mark+'<div class="live-league-heading-text"><strong>'+esc(toPersianLeague(league.name))+'</strong><div class="live-league-subtitle">'+country+(round?'<small>'+esc(round)+'</small>':"")+'</div></div></div><span class="live-league-count">'+matches.length+' بازی</span></header><div class="live-league-matches">'+matches.map(renderCard).join("")+'</div></section>';
