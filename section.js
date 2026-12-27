@@ -5,10 +5,14 @@
  const host=document.getElementById("sectionContent");
  if(!host)return;
  async function rows(table,fields,order){
+  const cacheKey="derby:section:"+table;
+  try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(cached&&cached.expires>Date.now())return cached.value;}catch(_){}
   const u=SUPABASE_URL+"/rest/v1/"+table+"?select="+encodeURIComponent(fields)+"&status=eq.published&order="+order+".desc&limit=50";
   const r=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
   if(!r.ok)throw new Error("خطای دریافت اطلاعات ("+r.status+")");
-  return r.json();
+  const data=await r.json();
+  try{sessionStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+90000,value:data}));}catch(_){}
+  return data;
  }
  function newsCard(a){
   const title=a.title_fa||"بدون عنوان", summary=a.summary_fa||"";
@@ -130,8 +134,11 @@
     async function loadDayMatches(){
      const serial=++requestSerial,date=dateFor(selectedOffset),list=document.getElementById("dayMatchList");
      if(!list)return;
-     cachedMatches=[];
-     list.innerHTML='<div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div>';
+     const cacheKey="derby:live:"+date;
+     let hasCached=false;
+     try{const cached=JSON.parse(sessionStorage.getItem(cacheKey)||"null");if(cached&&cached.expires>Date.now()&&Array.isArray(cached.value)){cachedMatches=cached.value;hasCached=true;}}catch(_){}
+     if(hasCached)renderMatches(cachedMatches);
+     else{cachedMatches=[];list.innerHTML='<div class="live-empty"><strong>در حال دریافت مسابقات واقعی…</strong></div>';}
      const dateObj=new Date(date+"T12:00:00");
      const label=document.getElementById("fixturesDate");if(label)label.textContent=dateObj.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
      try{
@@ -142,6 +149,7 @@
       const matches=Array.isArray(payload.response)?payload.response:[];
       const updated=document.getElementById("liveUpdated");if(updated)updated.textContent="آخرین بروزرسانی: "+new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
       cachedMatches=matches;
+      try{sessionStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+50000,value:matches}));}catch(_){}
       renderMatches(cachedMatches);
      }catch(error){if(serial===requestSerial)list.innerHTML='<div class="live-empty"><strong>'+esc(error.message||"دریافت مسابقات ناموفق بود.")+'</strong></div>';}
     }
