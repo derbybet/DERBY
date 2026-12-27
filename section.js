@@ -148,11 +148,19 @@
      const dateObj=new Date(date+"T12:00:00");
      const label=document.getElementById("fixturesDate");if(label)label.textContent=dateObj.toLocaleDateString("fa-IR",{weekday:"long",day:"numeric",month:"long"});
      try{
-      const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY}});
+      const mode=selectedOffset===0?"live":"fixtures";
+      const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?provider=sportscore&mode="+mode+"&date="+encodeURIComponent(date),{headers:{apikey:SUPABASE_KEY}});
       const payload=await response.json();
       if(serial!==requestSerial)return;
-      if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length))throw new Error("دریافت مسابقات با خطا روبه‌رو شد.");
-      const matches=Array.isArray(payload.response)?payload.response:[];
+      if(!response.ok||payload.errors)throw new Error(payload.errors?.provider||"دریافت مسابقات SportScore با خطا روبه‌رو شد.");
+      const rawMatches=Array.isArray(payload.matches)?payload.matches:[];
+      const matches=rawMatches.map(item=>{
+       const matchId=String(item.url||"").split("/").filter(Boolean).pop()||"";
+       const rawStatus=String(item.status||"").toLowerCase(),label=String(item.status_text||"").toLowerCase();
+       const short=rawStatus==="live"?(label.includes("half time")?"HT":label.includes("1st")?"1H":"2H"):rawStatus==="finished"?"FT":rawStatus==="postponed"?"PST":"NS";
+       const minute=String(item.live_minute||"").replace("+","");
+       return {fixture:{id:matchId,date:item.time,status:{short,long:item.status_text||item.status,elapsed:/^\\d+$/.test(minute)?Number(minute):null,extra:String(item.live_minute||"").endsWith("+")?1:null}},league:{id:item.competition_slug,name:item.competition||"Football",country:item.country,emblem:item.competition_logo},teams:{home:{name:item.home,logo:item.home_logo},away:{name:item.away,logo:item.away_logo}},goals:{home:item.home_score==null?null:Number(item.home_score),away:item.away_score==null?null:Number(item.away_score)},score:{},sportscore:true};
+      }).filter(item=>item.fixture.id);
       const updated=document.getElementById("liveUpdated");if(updated)updated.textContent="آخرین بروزرسانی: "+new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
       cachedMatches=matches;
       try{sessionStorage.setItem(cacheKey,JSON.stringify({expires:Date.now()+50000,value:matches}));}catch(_){}
