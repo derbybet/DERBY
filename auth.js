@@ -175,6 +175,48 @@
     }
   }
 
+  const predictionApi = "https://mnhrljqoejijuiuhiwni.supabase.co/functions/v1/football-data";
+  const predictionApiKey = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
+  const persianTeamName = name => window.DERBY_TEAM_NAMES?.toPersian(name) || String(name || "تیم");
+  async function fetchPredictionMatch(item) {
+    const id = item.provider === "sport" ? item.match_id : item.fixture_id;
+    const cacheKey = "derby:prediction-cover:" + item.provider + ":" + id;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) return JSON.parse(cached);
+    } catch (_) {}
+    const endpoint = item.provider === "sport"
+      ? predictionApi + "?provider=sportscore&mode=match&match_id=" + encodeURIComponent(id)
+      : predictionApi + "?mode=match&fixture_id=" + encodeURIComponent(id);
+    let payload = null;
+    if (item.provider === "sport") {
+      try {
+        const direct = await fetch("https://sportscore.com/api/v1/match/?sport=football&id=" + encodeURIComponent(id), {headers:{Accept:"application/json"}});
+        payload = await direct.json();
+        if (!direct.ok || !payload?.match) throw new Error("SportScore unavailable");
+      } catch (_) {
+        const response = await fetch(endpoint, {headers:{apikey:predictionApiKey}});
+        payload = await response.json();
+        if (!response.ok) throw new Error("Match details unavailable");
+      }
+    } else {
+      const response = await fetch(endpoint, {headers:{apikey:predictionApiKey}});
+      payload = await response.json();
+      if (!response.ok) throw new Error("Match details unavailable");
+    }
+    let m = payload?.response;
+    if (item.provider === "sport" && payload?.match) {
+      const x = payload.match;
+      m = {fixture:{id:x.id,date:x.time,status:{short:String(x.status||"").toLowerCase()==="finished"?"FT":String(x.status||"").toLowerCase()==="live"?"LIVE":"NS",long:x.status_text||x.status}},
+        league:{name:x.competition,country:x.country},
+        teams:{home:{name:x.home,logo:x.home_logo},away:{name:x.away,logo:x.away_logo}},
+        goals:{home:x.home_score,away:x.away_score}};
+    }
+    if (!m?.teams?.home || !m?.teams?.away) throw new Error("No match teams");
+    try { sessionStorage.setItem(cacheKey, JSON.stringify(m)); } catch (_) {}
+    return m;
+  }
+
   async function loadMyPredictions(userId) {
     const box = host.querySelector("#myPredictionsList");
     if (!box) return;
@@ -193,20 +235,51 @@
       (classicScores.data||[]).forEach(item=>scores.set("classic:"+item.fixture_id,item));
       (sportScores.data||[]).forEach(item=>scores.set("sport:"+item.match_id,item));
       const rows = [
-        ...(classic.data||[]).map(item=>({...item,provider:"classic",key:"classic:"+item.fixture_id,matchLabel:"شناسه مسابقه "+item.fixture_id})),
-        ...(sport.data||[]).map(item=>({...item,provider:"sport",key:"sport:"+item.match_id,matchLabel:"شناسه مسابقه "+item.match_id}))
+        ...(classic.data||[]).map(item=>({...item,provider:"classic",key:"classic:"+item.fixture_id})),
+        ...(sport.data||[]).map(item=>({...item,provider:"sport",key:"sport:"+item.match_id}))
       ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
       if (!rows.length) {
         box.innerHTML='<div class="predictions-empty"><span>⚽</span><strong>هنوز پیش‌بینی ثبت نکرده‌ای</strong><p>به صفحه مسابقات برو، نتیجه دقیق بازی‌ها را پیش‌بینی کن و امتیاز بگیر.</p><a href="competitions.html">مشاهده مسابقات</a></div>';
         return;
       }
-      box.innerHTML=rows.map(item=>{
-        const score=scores.get(item.key);
-        const exact=item.predicted_home_goals!=null&&item.predicted_away_goals!=null;
-        const prediction=exact?fa(item.predicted_home_goals)+" - "+fa(item.predicted_away_goals):outcomeText(item.prediction);
-        const result=score?'<div class="my-prediction-result"><span>نتیجه واقعی: '+outcomeText(score.actual_outcome)+'</span><strong class="my-prediction-points">+'+fa(score.points)+' امتیاز</strong></div>':'<div class="my-prediction-pending">در انتظار ثبت نتیجه و محاسبه امتیاز</div>';
-        return '<article class="my-prediction-card"><div class="my-prediction-top"><strong>'+item.matchLabel+'</strong><time>'+dateText(item.created_at)+'</time></div><div class="my-prediction-score"><small>پیش‌بینی شما</small><strong>'+prediction+'</strong></div>'+result+'</article>';
-      }).join("");
+      box.innerHTML = rows.map((item,index) => '<article class="my-prediction-card prediction-cover-card" data-prediction-key="'+esc(item.key)+'"><div class="prediction-cover-skeleton"><span>⚽</span><small>در حال دریافت کاور مسابقه…</small></div></article>').join("");
+      const visibleRows = rows.slice(0,40);
+      await Promise.allSettled(visibleRows.map(async (item,index) => {
+        const card = box.querySelector('[data-prediction-key="'+CSS.escape(item.key)+'"]');
+        if (!card) return;
+        const score = scores.get(item.key);
+        const exact = item.predicted_home_goals != null && item.predicted_away_goals != null;
+        const prediction = exact ? fa(item.predicted_home_goals)+" : "+fa(item.predicted_away_goals) : outcomeText(item.prediction);
+        const result = score
+          ? '<div class="my-prediction-result"><span>نتیجه واقعی: '+outcomeText(score.actual_outcome)+'</span><strong class="my-prediction-points">+'+fa(score.points)+' امتیاز</strong></div>'
+          : '<div class="my-prediction-pending">در انتظار ثبت نتیجه و محاسبه امتیاز</div>';
+        try {
+          const match = await fetchPredictionMatch(item);
+          const home = match.teams.home, away = match.teams.away;
+          const status = match.fixture?.status?.short || "";
+          const statusLabel = ["FT","AET","PEN"].includes(status) ? "پایان بازی" : ["LIVE","1H","2H","HT"].includes(status) ? "زنده" : "شروع نشده";
+          const goals = match.goals || {};
+          const scoreLine = goals.home != null && goals.away != null ? fa(goals.home)+" : "+fa(goals.away) : "VS";
+          const league = match.league?.name || "مسابقه فوتبال";
+          const matchDate = match.fixture?.date ? dateText(match.fixture.date) : dateText(item.created_at);
+          const provider = item.provider === "sport" ? "sportscore" : "classic";
+          card.innerHTML =
+            '<a class="prediction-match-cover" href="match.html?id='+encodeURIComponent(item.provider==="sport"?item.match_id:item.fixture_id)+'&provider='+provider+'" aria-label="مشاهده جزئیات مسابقه">'+
+              '<div class="prediction-cover-league"><span>'+esc(league)+'</span><small>'+esc(statusLabel)+'</small></div>'+
+              '<div class="prediction-cover-teams">'+
+                '<div class="prediction-cover-team">'+(home.logo?'<img src="'+esc(home.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="prediction-team-fallback">⚽</span>')+'<strong>'+esc(persianTeamName(home.name))+'</strong></div>'+
+                '<div class="prediction-cover-center"><strong>'+scoreLine+'</strong><small>'+esc(matchDate)+'</small></div>'+
+                '<div class="prediction-cover-team">'+(away.logo?'<img src="'+esc(away.logo)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="prediction-team-fallback">⚽</span>')+'<strong>'+esc(persianTeamName(away.name))+'</strong></div>'+
+              '</div>'+
+            '</a><div class="prediction-cover-details"><div class="prediction-cover-userpick"><small>پیش‌بینی شما</small><strong>'+prediction+'</strong></div>'+result+'<small class="prediction-created-date">ثبت پیش‌بینی: '+matchDate+'</small></div>';
+        } catch (error) {
+          card.innerHTML = '<div class="prediction-cover-fallback"><strong>مسابقه شماره '+fa(item.provider==="sport"?item.match_id:item.fixture_id)+'</strong><span>جزئیات و کاور مسابقه در دسترس نیست.</span><div class="prediction-cover-userpick"><small>پیش‌بینی شما</small><strong>'+prediction+'</strong></div>'+result+'</div>';
+          console.warn("DERBY prediction match cover:",error);
+        }
+      }));
+      if (rows.length > visibleRows.length) {
+        box.insertAdjacentHTML("beforeend",'<p class="points-empty">برای نمایش سریع، ۴۰ پیش‌بینی اخیر نمایش داده شده‌اند.</p>');
+      }
     } catch(error) {
       box.innerHTML='<p class="points-empty">دریافت پیش‌بینی‌ها ناموفق بود. لطفاً صفحه را تازه‌سازی کن.</p>';
       console.warn("DERBY prediction history:",error);
