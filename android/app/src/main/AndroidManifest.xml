@@ -4,6 +4,8 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:label="DERBY"
+        android:icon="@drawable/derby_icon"
+        android:roundIcon="@drawable/derby_icon"
         android:theme="@style/AppTheme"
         android:supportsRtl="true">
         <activity
