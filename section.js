@@ -66,37 +66,8 @@
     const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"],doneCodes=["FT","AET","PEN"];
 
     // Exact, curated Persian names only. Never invent spellings by letter transliteration.
-    const teamAliases={
-     "manchester united":"منچستریونایتد","manchester utd":"منچستریونایتد","man united":"منچستریونایتد","manchester city":"منچسترسیتی","man city":"منچسترسیتی",
-     "tottenham":"تاتنهام","ipswich":"ایپسویچ","hull city":"هال سیتی","coventry":"کاونتری","southampton":"ساوتهمپتون","leicester city":"لسترسیتی","norwich":"نوریچ","swansea":"سوانسی","birmingham":"بیرمنگام","blackburn":"بلکبرن","middlesbrough":"میدلزبورو","sheffield united":"شفیلد یونایتد","sheffield wednesday":"شفیلد ونزدی","watford":"واتفورد","portsmouth":"پورتموث","preston":"پرستون","derby county":"دربی کانتی","millwall":"میلوال","bristol city":"بریستول سیتی","stoke city":"استوک سیتی","wrexham":"رکسهام","west brom":"وست برومویچ","west bromwich albion":"وست برومویچ","cardiff":"کاردیف","charlton":"چارلتون","charlton athletic":"چارلتون اتلتیک","blackpool":"بلکپول","oxford united":"آکسفورد یونایتد","plymouth":"پلیموث","reading":"ردینگ","barnsley":"بارنزلی","cambridge united":"کمبریج یونایتد","luton":"لوتون","bristol rovers":"بریستول راورز","portsmouth":"پورتموث","bologna":"بولونیا","fiorentina":"فیورنتینا","atalanta":"آتالانتا","torino":"تورینو","udinese":"اودینزه","genoa":"جنوا","lecce":"لچه","cagliari":"کالیاری","parma":"پارما","como":"کومو","pisa":"پیزا","sampdoria":"سمپدوریا","verona":"هلاس ورونا","frosinone":"فروزینونه","spezia":"اسپتزیا","sassuolo":"ساسولو","empoli":"امپولی","modena":"مودنا","palermo":"پالرمو","spezia":"اسپتزیا","feyenoord":"فاینورد","club brugge":"کلوب بروژ","anderlecht":"اندرلخت","genk":"خنک","gent":"خنت","antwerp":"آنتورپ","standard liege":"استاندارد لیژ","charleroi":"شارلروا","copenhagen":"کپنهاگ","famalicao":"فامالیکائو","santa clara":"سانتا کلارا","estrelа":"استرلا","tottenham hotspur":"تاتنهام","arsenal":"آرسنال","chelsea":"چلسی","liverpool":"لیورپول","newcastle":"نیوکاسل",
-     "wolverhampton":"ولورهمپتون","wolverhampton wanderers":"ولورهمپتون","wolves":"ولورهمپتون","west ham":"وستهم","west ham united":"وستهم",
-     "aston villa":"استون ویلا","brighton":"برایتون","brighton and hove albion":"برایتون","crystal palace":"کریستال پالاس","nottingham forest":"ناتینگهام فارست",
-     "everton":"اورتون","fulham":"فولام","brentford":"برنتفورد","bournemouth":"بورنموث","burnley":"برنلی","sunderland":"ساندرلند","leeds":"لیدز","leeds united":"لیدز",
-     "real madrid":"رئال مادرید","barcelona":"بارسلونا","atletico madrid":"اتلتیکو مادرید","athletic bilbao":"اتلتیک بیلبائو","athletic club":"اتلتیک بیلبائو",
-     "bayern munich":"بایرن مونیخ","bayern":"بایرن مونیخ","borussia dortmund":"دورتموند","dortmund":"دورتموند","bayer leverkusen":"بایر لورکوزن","rb leipzig":"لایپزیگ",
-     "inter":"اینتر","internazionale":"اینتر","inter milan":"اینتر","ac milan":"میلان","milan":"میلان","juventus":"یوونتوس","napoli":"ناپولی","roma":"رم","lazio":"لاتزیو",
-     "paris saint germain":"پاری سن ژرمن","paris saint-germain":"پاری سن ژرمن","psg":"پاری سن ژرمن","marseille":"مارسی","ajax":"آژاکس","psv":"پی‌اس‌وی",
-     "benfica":"بنفیکا","porto":"پورتو","sporting cp":"اسپورتینگ","sporting lisbon":"اسپورتینگ",
-     "al nassr":"النصر","al hilal":"الهلال","al ittihad":"الاتحاد","al ahli":"الاهلی",
-     "persepolis":"پرسپولیس","esteghlal":"استقلال","sepahan":"سپاهان","tractor":"تراکتور","foolad":"فولاد",
-     "girona":"ژیرونا","villarreal":"ویارئال","valencia":"والنسیا","real sociedad":"رئال سوسیداد","sevilla":"سویا",
-     "monaco":"موناکو","lyon":"لیون","lille":"لیل","nice":"نیس","fenerbahce":"فنرباغچه","galatasaray":"گالاتاسرای","besiktas":"بشیکتاش",
-     "celtic":"سلتیک","rangers":"رنجرز","shakhtar donetsk":"شاختار دونتسک","olympiacos":"المپیاکوس",
-     "flamengo":"فلامنگو","boca juniors":"بوکاجونیورز","river plate":"ریورپلاته","iran":"ایران"
-    };
-    const normalizeTeamName=name=>String(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-     .replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
-    const toPersianTeam=name=>{
-     const raw=String(name||"تیم").trim();
-     const normalized=normalizeTeamName(raw);
-     if(teamAliases[normalized]) return teamAliases[normalized];
-     // Remove only generic competition/provider suffixes; retain meaningful words.
-     const shortened=normalized.replace(/\b(fc|cf|afc|sc|ac|football club|hotspur|wanderers|rovers)\b/g,"").replace(/\s+/g," ").trim();
-     if(teamAliases[shortened]) return teamAliases[shortened];
-     // Unknown names stay intact rather than being rendered with incorrect Persian spelling.
-     return raw.replace(/\b(FC|CF|AFC|SC|AC|Football Club|Hotspur|Wanderers|Rovers)\b/gi,"").replace(/\s+/g," ").trim()||raw;
-    };
-    const leagueFa={"premier league":"لیگ برتر انگلیس","championship":"چمپیونشیپ انگلیس","league one":"لیگ یک انگلیس","league two":"لیگ دو انگلیس","scottish premiership":"پریمیرشیپ اسکاتلند","jupiler pro league":"ژوپیر لیگ بلژیک","qatar stars league":"لیگ ستارگان قطر","saudi pro league":"لیگ حرفه‌ای عربستان","uefa europa league":"لیگ اروپا","uefa conference league":"لیگ کنفرانس اروپا","afc champions league":"لیگ قهرمانان آسیا","afc champions league elite":"لیگ نخبگان آسیا","la liga":"لالیگا","serie a":"سری آ ایتالیا","serie b":"سری بی ایتالیا","bundesliga":"بوندسلیگا","ligue 1":"لیگ یک فرانسه","eredivisie":"اردویژه هلند","primeira liga":"لیگ برتر پرتغال","champions league":"لیگ قهرمانان اروپا","europa league":"لیگ اروپا","fa cup":"جام حذفی انگلیس","persian gulf pro league":"لیگ برتر ایران"};
+    const toPersianTeam=window.DERBY_TEAM_NAMES?.toPersian || (name=>String(name||"تیم"));
+        const leagueFa={"premier league":"لیگ برتر انگلیس","championship":"چمپیونشیپ انگلیس","league one":"لیگ یک انگلیس","league two":"لیگ دو انگلیس","scottish premiership":"پریمیرشیپ اسکاتلند","jupiler pro league":"ژوپیر لیگ بلژیک","qatar stars league":"لیگ ستارگان قطر","saudi pro league":"لیگ حرفه‌ای عربستان","uefa europa league":"لیگ اروپا","uefa conference league":"لیگ کنفرانس اروپا","afc champions league":"لیگ قهرمانان آسیا","afc champions league elite":"لیگ نخبگان آسیا","la liga":"لالیگا","serie a":"سری آ ایتالیا","serie b":"سری بی ایتالیا","bundesliga":"بوندسلیگا","ligue 1":"لیگ یک فرانسه","eredivisie":"اردویژه هلند","primeira liga":"لیگ برتر پرتغال","champions league":"لیگ قهرمانان اروپا","europa league":"لیگ اروپا","fa cup":"جام حذفی انگلیس","persian gulf pro league":"لیگ برتر ایران"};
     const toPersianLeague=name=>leagueFa[String(name||"").toLowerCase()]||String(name||"مسابقات فوتبال");
     const countryFa={"england":"انگلیس","spain":"اسپانیا","italy":"ایتالیا","germany":"آلمان","france":"فرانسه","portugal":"پرتغال","netherlands":"هلند","turkey":"ترکیه","saudi arabia":"عربستان","iran":"ایران","belgium":"بلژیک","scotland":"اسکاتلند","qatar":"قطر","iraq":"عراق","australia":"استرالیا","europe":"اروپا","world":"جهانی"};
     const toPersianCountry=name=>countryFa[String(name||"").toLowerCase()]||String(name||"");
@@ -212,7 +183,7 @@
       const matches=rawMatches.map(item=>{
        const matchId=String(item.url||"").split("/").filter(Boolean).pop()||"";
        const rawStatus=String(item.status||"").toLowerCase(),label=String(item.status_text||"").toLowerCase();
-       const short=rawStatus==="live"?(label.includes("half time")?"HT":label.includes("1st")?"1H":"2H"):rawStatus==="finished"?"FT":rawStatus==="postponed"?"PST":"NS";
+       const isLive=/live|in[ _-]?play|in progress|playing/.test(rawStatus)||/live|1st half|2nd half|first half|second half|half time|in play/.test(label);const short=isLive?( /half time|half-time|halftime/.test(label)?"HT":/1st half|first half/.test(label)?"1H":/2nd half|second half/.test(label)?"2H":"2H"):rawStatus==="finished"?"FT":rawStatus==="postponed"?"PST":rawStatus==="cancelled"?"CANC":"NS";
        const minute=String(item.live_minute||"").replace("+","");
        return {fixture:{id:matchId,date:item.time,status:{short,long:item.status_text||item.status,elapsed:/^\d+$/.test(minute)?Number(minute):null,extra:String(item.live_minute||"").endsWith("+")?1:null}},league:{id:item.competition_slug,name:item.competition||"Football",country:item.country,emblem:item.competition_logo},teams:{home:{name:item.home,logo:item.home_logo},away:{name:item.away,logo:item.away_logo}},goals:{home:item.home_score==null?null:Number(item.home_score),away:item.away_score==null?null:Number(item.away_score)},score:{},sportscore:true};
       }).filter(item=>item.fixture.id);
@@ -249,7 +220,7 @@
      loadDayMatches();
     }));
     loadDayMatches();
-    setInterval(()=>{if(document.visibilityState==="visible"&&selectedOffset===0)loadDayMatches();},60000);
+    setInterval(()=>{if(document.visibilityState==="visible"&&selectedOffset===0)loadDayMatches();},30000);
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&selectedOffset===0)loadDayMatches();});
    }else if(page==="competitions"){
     host.innerHTML='<div class="competition-grid"><article class="competition-card"><span>🌍</span><h2>فوتبال جهان</h2><p>لیگ‌ها و تورنمنت‌های بین‌المللی</p></article><article class="competition-card"><span>🇮🇷</span><h2>دربی ایران</h2><p>لیگ‌ها، جام‌ها و تیم‌های ملی ایران</p></article><article class="competition-card"><span>🏆</span><h2>مسابقات ملی</h2><p>جام جهانی و رقابت‌های قاره‌ای</p></article></div>';
