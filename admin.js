@@ -7,7 +7,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
 // Convert large raster uploads to efficient WebP while preserving GIFs and unsupported formats.
 async function optimizeImage(file, maxDimension = 1920, quality = 0.82) {
-  if (!file || !/^image\\/(jpeg|png|webp)$/i.test(file.type) || typeof createImageBitmap !== "function") return file;
+  if (!file || !(file.type === "image/jpeg" || file.type === "image/png" || file.type === "image/webp") || typeof createImageBitmap !== "function") return file;
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
@@ -20,7 +20,8 @@ async function optimizeImage(file, maxDimension = 1920, quality = 0.82) {
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
     if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
-    const baseName = file.name.replace(/\\.[^.]+$/, "") || "image";
+    const dot = file.name.lastIndexOf(".");
+    const baseName = (dot > 0 ? file.name.slice(0, dot) : file.name) || "image";
     return new File([blob], baseName + ".webp", { type: "image/webp", lastModified: Date.now() });
   } catch (error) {
     console.warn("Image optimization skipped:", error);
