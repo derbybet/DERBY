@@ -49,6 +49,23 @@
      headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}
     }).catch(()=>{});
    }
+   // The trusted admin session records the final provider score; a database trigger
+   // then scores every user's prediction exactly once.
+   if(session?.user&&closed&&match.goals?.home!=null&&match.goals?.away!=null){
+    try{
+     const profileResult=await client.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+     if(!profileResult.error&&["admin","super_admin"].includes(profileResult.data?.role)){
+      const {error:scoreError}=await client.rpc("record_prediction_match_result",{
+       p_provider:isSportScore?"sportscore":"classic",
+       p_match_id:isSportScore?matchId:null,
+       p_fixture_id:isSportScore?null:fixtureId,
+       p_home_goals:Number(match.goals.home),
+       p_away_goals:Number(match.goals.away)
+      });
+      if(scoreError)console.warn("DERBY prediction scoring:",scoreError.message);
+     }
+    }catch(scoreError){console.warn("DERBY prediction scoring:",scoreError);}
+   }
    if(run!==predictionRun||!host.querySelector("#matchPrediction"))return;
    let selected=null;
    if(session?.user){
