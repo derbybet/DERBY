@@ -303,6 +303,7 @@ const cancelVideoEditButton=$("cancelVideoEditButton");
 videoFile.addEventListener("change",()=>{
  selectedVideoFile=videoFile.files?.[0]||null;
  if(!selectedVideoFile)return;
+ if(editingVideo)$("videoUrl").value="";
  if(!selectedVideoFile.type.startsWith("video/")||selectedVideoFile.size>50*1024*1024){
   videoMessage.textContent="فایل باید ویدئو و حداکثر ۵۰ مگابایت باشد.";
   selectedVideoFile=null;videoFile.value="";
