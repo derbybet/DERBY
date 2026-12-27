@@ -100,11 +100,22 @@
   try{cached=JSON.parse(sessionStorage.getItem("derby:match:"+id)||"null");}catch(_){}
   if(cached)render(cached);
   try{
-    const response=await fetch(API+"?mode=match&fixture_id="+encodeURIComponent(id),{headers:{apikey:KEY}});
+    const sportScore=new URLSearchParams(location.search).get("provider")==="sportscore";
+    const endpoint=sportScore
+      ? API+"?provider=sportscore&mode=match&match_id="+encodeURIComponent(id)
+      : API+"?mode=match&fixture_id="+encodeURIComponent(id);
+    const response=await fetch(endpoint,{headers:{apikey:KEY}});
     if(!response.ok)throw new Error("دریافت اطلاعات مسابقه ناموفق بود.");
     const payload=await response.json();
     if(payload.errors?.provider)throw new Error(payload.errors.provider);
-    const match=payload.response;
+    let match=payload.response;
+    if(sportScore&&payload.match){
+      const x=payload.match, status=String(x.status||"").toLowerCase(),label=String(x.status_text||"").toLowerCase();
+      const short=status==="live"?(label.includes("half time")?"HT":label.includes("1st")?"1H":"2H"):status==="finished"?"FT":"NS";
+      const lineup=(side)=>({team:{name:side==="home"?x.home:x.away,logo:side==="home"?x.home_logo:x.away_logo},formation:x.lineups?.[side+"_formation"]||"",startXI:(x.lineups?.[side+"_xi"]||[]).map(p=>({player:{name:p.name,number:p.number},position:p.position})),substitutes:(x.lineups?.[side+"_subs"]||[]).map(p=>({player:{name:p.name,number:p.number},position:p.position}))});
+      const events=(x.incidents||[]).map(e=>({time:{elapsed:e.time},player:{name:e.player||e.player_in||""},type:e.type,detail:e.is_sub?("ورود: "+(e.player_in||"")+" · خروج: "+(e.player_out||"")):e.type,team:{name:e.side==="home"?x.home:x.away}}));
+      match={fixture:{id:x.id,date:x.time,status:{short,long:x.status_text||x.status,elapsed:/^\\d+$/.test(String(x.live_minute||""))?Number(x.live_minute):null},venue:null,referee:x.referee},league:{name:x.competition,country:x.country,round:x.round},teams:{home:{name:x.home,logo:x.home_logo},away:{name:x.away,logo:x.away_logo}},goals:{home:x.home_score==null?null:Number(x.home_score),away:x.away_score==null?null:Number(x.away_score)},events,lineups:[lineup("home"),lineup("away")],sportscoreStats:x.stats||[],sportscore:true};
+    }
     if(match&&String(match.fixture?.id)===String(id)){render(match);try{sessionStorage.setItem("derby:match:"+id,JSON.stringify(match));}catch(_){}}
     else if(!cached)render(null);
   }catch(error){if(!cached)host.innerHTML='<div class="live-empty"><strong>'+esc(error.message)+'</strong></div>';}
