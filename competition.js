@@ -142,8 +142,8 @@
         : "زمان مسابقه نامشخص";
       const centerValue = hasScore
         ? '<strong class="league-match-score">' + esc(match.goals.home) + ' - ' + esc(match.goals.away) + '</strong>'
-        : '<strong class="league-match-time">' + esc(kickoff ? kickoff.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}) : "—") + '</strong>';
-      return '<article class="league-match-row"><span class="league-match-team home">' + (home.logo ? '<img src="' + esc(home.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(home)) + '</strong></span><span class="league-match-center"><time class="league-match-date">' + esc(dateLabel) + '</time>' + centerValue + '</span><span class="league-match-team away">' + (away.logo ? '<img src="' + esc(away.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(away)) + '</strong></span><small class="league-match-status">' + (played ? 'تمام' : esc(statusFa(status.long))) + '</small></article>';
+        : '<strong class="league-match-time" style="color:#e0b84f !important;-webkit-text-fill-color:#e0b84f !important;font-weight:900">' + esc(kickoff ? kickoff.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}) : "—") + '</strong>';
+      return '<article class="league-match-row"><span class="league-match-team home">' + (home.logo ? '<img src="' + esc(home.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(home)) + '</strong></span><span class="league-match-center"><time class="league-match-date" style="color:#e0b84f !important;-webkit-text-fill-color:#e0b84f !important;font-weight:900">' + esc(dateLabel) + '</time>' + centerValue + '</span><span class="league-match-team away">' + (away.logo ? '<img src="' + esc(away.logo) + '" alt="" loading="lazy">' : '') + '<strong>' + esc(teamName(away)) + '</strong></span><small class="league-match-status">' + (played ? 'تمام' : esc(statusFa(status.long))) + '</small></article>';
     }).join("") + '</div>';
   }
   function renderScorers(payload) {
