@@ -7,6 +7,69 @@
  const faDate=value=>value?new Date(value).toLocaleString("fa-IR",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit"}):"زمان نامشخص";
  const faNumber=value=>value==null?"—":Number(value).toLocaleString("fa-IR");
  const statusText=(s)=>{const code=s?.short||"";if(["1H","2H","HT","ET","BT","P","LIVE"].includes(code))return s.elapsed!=null?faNumber(s.elapsed)+" دقیقه":"در جریان";if(["FT","AET","PEN"].includes(code))return "پایان مسابقه";return ({NS:"شروع نشده",PST:"به تعویق افتاده",CANC:"لغو شده",ABD:"متوقف شده",SUSP:"معلق",HT:"بین دو نیمه",TBD:"زمان نامشخص"})[code]||s?.long||"وضعیت نامشخص";};
+
+ let predictionClient=null,predictionRun=0;
+ function getPredictionClient(){
+  if(!predictionClient&&window.supabase?.createClient)predictionClient=window.supabase.createClient("https://mnhrljqoejijuiuhiwni.supabase.co",KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  return predictionClient;
+ }
+ async function setupPrediction(match){
+  const run=++predictionRun,section=host.querySelector("#matchPrediction");
+  if(!section)return;
+  const fixtureId=Number(match.fixture?.id),home=match.teams?.home?.name||"میزبان",away=match.teams?.away?.name||"میهمان";
+  const status=match.fixture?.status?.short||"";
+  const closed=match.fixture?.status?.elapsed!=null||["1H","2H","HT","ET","BT","P","LIVE","FT","AET","PEN"].includes(status);
+  const choices=[["home","برد "+home],["draw","مساوی"],["away","برد "+away]];
+  section.innerHTML='<div class="prediction-heading"><div><span class="eyebrow">YOUR MATCH PICK</span><h2>پیش‌بینی نتیجه</h2></div><span class="prediction-lock">'+(closed?"پیش‌بینی بسته است":"قبل از شروع بازی رأی بده")+'</span></div><p class="prediction-hint">نتیجه این مسابقه را پیش‌بینی کن و نظر کاربران را ببین.</p><div class="prediction-options" id="predictionOptions">'+choices.map(([value,label])=>'<button type="button" class="prediction-option" data-prediction="'+value+'" '+(closed?"disabled":"")+'>'+esc(label)+'</button>').join("")+'</div><div class="prediction-results" id="predictionResults"><span class="prediction-loading">در حال دریافت آمار پیش‌بینی‌ها…</span></div><p class="prediction-message" id="predictionMessage" role="status"></p>';
+  const client=getPredictionClient();
+  if(!client){section.querySelector("#predictionMessage").textContent="سرویس پیش‌بینی بارگذاری نشد.";return;}
+  let session=null;
+  try{
+   const auth=await client.auth.getSession();session=auth.data?.session||null;
+   if(run!==predictionRun||!host.querySelector("#matchPrediction"))return;
+   let selected=null;
+   if(session?.user){
+    const own=await client.from("match_predictions").select("prediction").eq("fixture_id",fixtureId).maybeSingle();
+    if(own.error)throw own.error;
+    selected=own.data?.prediction||null;
+   }
+   const statsResult=await client.rpc("get_match_prediction_stats",{p_fixture_id:fixtureId});
+   if(statsResult.error)throw statsResult.error;
+   if(run!==predictionRun||!host.querySelector("#matchPrediction"))return;
+   const stats=Array.isArray(statsResult.data)?statsResult.data[0]:statsResult.data||{};
+   const total=Number(stats.total_count||0);
+   const counts={home:Number(stats.home_count||0),draw:Number(stats.draw_count||0),away:Number(stats.away_count||0)};
+   const optionButtons=[...section.querySelectorAll("[data-prediction]")];
+   optionButtons.forEach(button=>{
+    button.classList.toggle("selected",button.dataset.prediction===selected);
+    button.addEventListener("click",async()=>{
+     if(!session?.user){section.querySelector("#predictionMessage").innerHTML='برای ثبت پیش‌بینی ابتدا <a href="profile.html">وارد حساب کاربری</a> شو.';return;}
+     if(closed)return;
+     optionButtons.forEach(b=>b.disabled=true);
+     section.querySelector("#predictionMessage").textContent="در حال ثبت پیش‌بینی…";
+     const {error}=await client.from("match_predictions").upsert({fixture_id:fixtureId,user_id:session.user.id,prediction:button.dataset.prediction},{onConflict:"fixture_id,user_id"});
+     if(error){section.querySelector("#predictionMessage").textContent="ثبت پیش‌بینی انجام نشد: "+error.message;optionButtons.forEach(b=>b.disabled=false);return;}
+     selected=button.dataset.prediction;
+     optionButtons.forEach(b=>{b.disabled=closed;b.classList.toggle("selected",b.dataset.prediction===selected);});
+     section.querySelector("#predictionMessage").textContent="پیش‌بینی شما ثبت شد.";
+     await refreshStats();
+    });
+   });
+   if(!session?.user)section.querySelector("#predictionMessage").innerHTML='برای ثبت رأی، <a href="profile.html">وارد حساب کاربری</a> شو.';
+   function renderStats(data){
+    const sum=Number(data.total_count||0),c={home:Number(data.home_count||0),draw:Number(data.draw_count||0),away:Number(data.away_count||0)};
+    const names={home:"برد میزبان",draw:"مساوی",away:"برد میهمان"};
+    section.querySelector("#predictionResults").innerHTML='<div class="prediction-results-head"><strong>نظر کاربران</strong><span>'+faNumber(sum)+' رأی</span></div>'+["home","draw","away"].map(key=>{const pct=sum?Math.round(c[key]*100/sum):0;return '<div class="prediction-result-row"><div><span>'+names[key]+'</span><strong>'+faNumber(pct)+'٪</strong></div><div class="prediction-bar"><i style="width:'+pct+'%"></i></div></div>';}).join("");
+   }
+   async function refreshStats(){
+    const result=await client.rpc("get_match_prediction_stats",{p_fixture_id:fixtureId});
+    if(!result.error&&run===predictionRun){const data=Array.isArray(result.data)?result.data[0]:result.data||{};renderStats(data);}
+   }
+   renderStats(stats);
+  }catch(error){
+   if(run===predictionRun){const message=section.querySelector("#predictionMessage");if(message)message.textContent="دریافت اطلاعات پیش‌بینی ناموفق بود. صفحه را تازه‌سازی کن.";}
+  }
+ }
  const team=(t)=>'<div class="match-detail-team">'+(t?.logo?'<img src="'+esc(t.logo)+'" alt="" onerror="this.style.display=\'none\'">':'<span class="match-team-placeholder">⚽</span>')+'<strong>'+esc(t?.name||"تیم")+'</strong></div>';
  const render=m=>{
   if(!m){host.innerHTML='<div class="live-empty"><strong>اطلاعات این مسابقه پیدا نشد.</strong><p>از صفحه نتایج زنده دوباره بازی را انتخاب کنید.</p></div>';return;}
@@ -18,7 +81,8 @@
   const eventHtml=events.length?events.map(e=>'<div class="match-event"><span class="match-event-time">'+faNumber(e.time?.elapsed)+(e.time?.extra?'+'+faNumber(e.time.extra):'')+'′</span><div><strong>'+esc(e.player?.name||e.type||"رویداد")+'</strong><small>'+esc([e.type,e.detail,e.team?.name,e.assist?.name].filter(Boolean).join(" · "))+'</small></div></div>').join(""):'<p class="match-detail-muted">رویدادی برای این مسابقه ثبت نشده است.</p>';
   const lineups=Array.isArray(m.lineups)?m.lineups:[];
   const lineupHtml=lineups.length?lineups.map(l=>'<section class="match-lineup-team"><h3>'+(l.team?.logo?'<img src="'+esc(l.team.logo)+'" alt="">':"") +esc(l.team?.name||"تیم")+' <small>'+esc(l.formation||"")+'</small></h3><div class="match-lineup-players">'+(l.startXI||[]).map(p=>'<span>'+esc(p.player?.number??"")+' · '+esc(p.player?.name||"")+'</span>').join("")+'</div></section>').join(""):'<p class="match-detail-muted">ترکیب تیم‌ها هنوز منتشر نشده است.</p>';
-  host.innerHTML='<section class="match-scoreboard"><div class="match-scoreboard-league">'+esc(league.name||"مسابقات فوتبال")+(league.country?' · '+esc(league.country):"")+'</div><div class="match-scoreboard-teams">'+team(h)+score+team(a)+'</div><div class="match-scoreboard-status">'+esc(statusText(s))+(s.elapsed!=null&&["1H","2H","ET"].includes(s.short)?' · '+faNumber(s.elapsed)+'′':"")+'</div><div class="match-scoreboard-date">'+esc(faDate(f.date))+'</div></section><section class="match-info-grid">'+info.map(x=>'<div class="match-info-item"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join("")+'</section><section class="match-detail-section"><h2>رویدادهای مسابقه</h2><div class="match-events-list">'+eventHtml+'</div></section><section class="match-detail-section"><h2>ترکیب تیم‌ها</h2>'+lineupHtml+'</section><p class="match-data-note">اطلاعات مسابقه با داده‌های دریافتی به‌روزرسانی می‌شود.</p>';
+  host.innerHTML='<section class="match-scoreboard"><div class="match-scoreboard-league">'+esc(league.name||"مسابقات فوتبال")+(league.country?' · '+esc(league.country):"")+'</div><div class="match-scoreboard-teams">'+team(h)+score+team(a)+'</div><div class="match-scoreboard-status">'+esc(statusText(s))+(s.elapsed!=null&&["1H","2H","ET"].includes(s.short)?' · '+faNumber(s.elapsed)+'′':"")+'</div><div class="match-scoreboard-date">'+esc(faDate(f.date))+'</div></section><section class="match-info-grid">'+info.map(x=>'<div class="match-info-item"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join("")+'</section><section class="match-detail-section"><h2>رویدادهای مسابقه</h2><div class="match-events-list">'+eventHtml+'</div></section><section class="match-detail-section"><h2>ترکیب تیم‌ها</h2>'+lineupHtml+'</section><section class="match-prediction-card" id="matchPrediction" aria-live="polite"><div class="prediction-loading">در حال آماده‌سازی بخش پیش‌بینی…</div></section><p class="match-data-note">اطلاعات مسابقه با داده‌های دریافتی به‌روزرسانی می‌شود.</p>';
+  setupPrediction(m);
  };
  async function init(){
   if(!id){render(null);return;}
