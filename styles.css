@@ -951,3 +951,31 @@ body.light .live-league-matches .live-match-card.is-delayed .live-match-status{c
 }
 body.light .live-filter-toggle{background:#c5ccd7;border-color:#b3bdcc}
 body.light .live-filter-toggle.active{background:#d94355;border-color:#d94355}
+
+
+/* Premium competition identity: framed crests, graceful flag fallback, consistent sizing */
+.live-league-mark{
+ position:relative;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;
+ overflow:hidden;border:1px solid rgba(220,184,111,.24);border-radius:12px;
+ background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 9px rgba(0,0,0,.12);
+}
+.live-league-logo{display:block;width:31px!important;height:31px!important;max-width:calc(100% - 8px);max-height:calc(100% - 8px);object-fit:contain!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+.live-league-mark-fallback{display:grid;place-items:center;width:100%;height:100%;color:#e8c77d;font-size:10px;font-weight:900;letter-spacing:.2px}
+.live-league-mark.is-fallback{background:linear-gradient(145deg,rgba(218,170,75,.18),rgba(218,170,75,.06));border-color:rgba(218,170,75,.28)}
+.live-league-heading{gap:12px!important}
+.live-league-title{gap:12px!important}
+.live-league-heading-text{gap:4px!important}
+.live-league-heading-text strong{letter-spacing:-.15px}
+.live-league-subtitle{gap:7px!important}
+.live-league-subtitle small+small:before{content:"·";margin-inline-end:7px;color:rgba(218,170,75,.6)}
+.live-league-count{border:1px solid rgba(255,255,255,.07);font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+ .live-league-mark{width:35px;height:35px;flex-basis:35px;border-radius:10px}
+ .live-league-logo{width:26px!important;height:26px!important}
+ .live-league-heading{gap:8px!important}
+ .live-league-title{gap:9px!important}
+ .live-league-mark-fallback{font-size:9px}
+}
+body.light .live-league-mark{background:linear-gradient(145deg,#fff,#f1f4f9);border-color:rgba(30,55,95,.13);box-shadow:inset 0 1px 0 #fff,0 2px 7px rgba(30,55,95,.08)}
+body.light .live-league-mark-fallback{color:#89672b}
