@@ -919,3 +919,35 @@ body.light .live-league-matches .live-match-card.is-delayed .live-match-status{c
   .live-league-matches .live-match-score{width:62px!important;min-width:62px!important}
   .live-league-matches .live-team-name{font-size:10px!important}
 }
+
+
+/* Live-only switch and compact top navigation on the live page */
+.live-filter-bar{
+ display:flex;align-items:center;justify-content:flex-start;gap:12px;
+ margin:0 2px 3px;padding:2px 4px 0;min-height:34px;
+}
+.live-filter-caption{display:inline-flex;align-items:center;gap:7px;color:var(--text);font-size:12px;font-weight:800}
+.live-filter-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e34f5f;box-shadow:0 0 0 3px rgba(227,79,95,.12)}
+.live-filter-toggle{
+ position:relative;width:43px;height:24px;padding:0;border:1px solid rgba(255,255,255,.2);
+ border-radius:20px;background:#45536a;cursor:pointer;transition:background .2s,border-color .2s;
+}
+.live-filter-toggle span{position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.live-filter-toggle.active{background:#d94355;border-color:#ef6875}
+.live-filter-toggle.active span{transform:translateX(-19px)}
+.live-filter-toggle:focus-visible{outline:2px solid #e5b34f;outline-offset:3px}
+.live-day-tabs{margin-top:0!important;padding-top:3px!important}
+.news-back-arrow{width:30px!important;height:30px!important;min-width:30px!important;margin:2px 0 3px!important}
+.news-back-arrow svg{width:15px!important;height:15px!important}
+@media(max-width:520px){
+ .live-filter-bar{min-height:29px;margin-bottom:0;padding-inline:3px}
+ .live-filter-caption{font-size:11px}
+ .live-filter-toggle{width:39px;height:22px}
+ .live-filter-toggle span{width:14px;height:14px}
+ .live-filter-toggle.active span{transform:translateX(-17px)}
+ .live-day-tabs{padding-bottom:10px!important}
+ .news-back-arrow{width:26px!important;height:26px!important;min-width:26px!important}
+ .news-back-arrow svg{width:13px!important;height:13px!important}
+}
+body.light .live-filter-toggle{background:#c5ccd7;border-color:#b3bdcc}
+body.light .live-filter-toggle.active{background:#d94355;border-color:#d94355}
