@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
-  <link rel="stylesheet" href="admin.css?v=analytics-cards-3">
-  <script type="module" src="admin.js?v=member-directory-2"></script><script type="module" src="poster-admin.js?v=image-opt-3"></script>
+  <link rel="stylesheet" href="admin.css?v=admin-activity-1">
+  <script type="module" src="admin.js?v=admin-activity-1"></script><script type="module" src="poster-admin.js?v=image-opt-3"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -44,6 +44,7 @@
           <a class="admin-nav-card" href="admin.html?section=posters"><span>🖼️</span><strong>پوستر بازی‌ها</strong><small>فقط آپلود عکس پوستر</small></a>
           <a class="admin-nav-card" href="admin.html?section=users"><span>👥</span><strong>مدیریت کاربران</strong><small>شناسه، مشخصات و زمان ثبت‌نام اعضا</small></a>
           <a class="admin-nav-card" href="admin.html?section=analytics"><span>📊</span><strong>آمار و گزارش‌ها</strong><small>ثبت‌نام، بازدید سایت و اپلیکیشن</small></a>
+          <a class="admin-nav-card" href="admin.html?section=activity"><span>🧾</span><strong>گزارش فعالیت مدیران</strong><small>ورودها و رویدادهای ثبت‌شده در پنل</small></a>
           <div class="admin-nav-card is-coming"><span>🏆</span><strong>پیش‌بینی‌ها و جوایز</strong><small>به‌زودی</small></div>
           <a class="admin-nav-card" href="admin.html?section=comments"><span>💬</span><strong>مدیریت نظرات</strong><small>بررسی، تأیید و رد نظرات</small></a>
         </nav>
@@ -56,6 +57,14 @@
   <p class="message" id="usersMessage" role="status" aria-live="polite">در حال دریافت کاربران…</p>
   <div class="article-list" id="usersList"></div>
   <p class="analytics-note">اطلاعات شخصی کاربران محرمانه است؛ فقط برای مدیریت حساب‌ها و پشتیبانی استفاده شود.</p>
+</section>
+
+<section class="analytics-manager hidden" id="activityManager">
+  <a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
+  <div class="section-head"><div><p class="eyebrow">ADMIN AUDIT LOG</p><h2>گزارش فعالیت مدیران</h2><p class="muted">ورودها و رویدادهای مدیریتی ثبت‌شده، همراه با تاریخ و زمان.</p></div><button class="secondary" id="refreshAdminActivityButton" type="button">به‌روزرسانی</button></div>
+  <p class="message" id="adminActivityMessage" role="status" aria-live="polite">در حال دریافت گزارش‌ها…</p>
+  <div class="article-list" id="adminActivityList"></div>
+  <p class="analytics-note">این گزارش برای شفافیت و پیگیری فعالیت‌های پنل مدیریت نگهداری می‌شود.</p>
 </section>
 
 <section class="analytics-manager hidden" id="analyticsManager">
