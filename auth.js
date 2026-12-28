@@ -384,7 +384,7 @@
       '</section>' +
       '<section class="profile-section" id="profileNotifications" hidden><div class="profile-section-heading"><h3>تنظیمات اعلان</h3><p>انتخاب کن چه اعلان‌های آزمایشی از دربی دریافت کنی.</p></div><label class="account-toggle-row"><span>اعلان‌های مسابقات و نتایج</span><input type="checkbox" id="notifyMatches"></label><label class="account-toggle-row"><span>اعلان‌های حساب و فعالیت</span><input type="checkbox" id="notifyAccount"></label><button type="button" class="auth-submit" id="saveNotifications">ذخیره تنظیمات</button><p class="auth-message" id="notificationsMessage" hidden></p></section>' +
       '<section class="profile-section" id="profileWithdrawal" hidden><div class="profile-section-heading"><h3>برداشت اعتبار مجازی</h3><p>این بخش فقط برای نمایش و آزمایش اعتبار مجازی است؛ هیچ پول واقعی واریز یا برداشت نمی‌شود.</p></div><div class="account-info-panel"><div><small>اعتبار مجازی فعلی</small><strong id="virtualBalanceValue">در حال بارگذاری…</strong></div></div><label>مقدار اعتبار مجازی<input id="virtualWithdrawAmount" type="number" min="1" step="1" placeholder="مقدار را وارد کن"></label><button type="button" class="auth-submit" id="virtualWithdrawSubmit">ثبت درخواست آزمایشی</button><p class="auth-message" id="withdrawMessage" hidden></p></section>' +
-      '<section class="profile-section" id="profileGames" hidden><div class="profile-section-heading"><h3>تاریخچه بازی ها</h3><p>پیش‌بینی‌ها و بازی‌های ثبت‌شده در حساب تو.</p></div><div id="accountGamesList" class="my-predictions-list"><p class="points-empty">در حال دریافت…</p></div></section>' +
+      '<section class="profile-section" id="profileGames" hidden><div class="profile-section-heading"><h3>تاریخچه بازی ها</h3><p>پیش‌بینی‌ها و بازی‌های ثبت‌شده در حساب تو.</p></div><div id="accountGamesList" class="my-predictions-list"><p class="points-empty">برای دیدن بازی‌ها و پیش‌بینی‌های ثبت‌شده، وارد بخش سوابق پیش‌بینی شو.</p><a href="profile.html?view=predictions">مشاهده تاریخچه بازی‌ها</a></div></section>' +
       '<section class="profile-section" id="profileSportsbets" hidden><div class="profile-section-heading"><h3>سابقه شرط های ورزشی</h3><p>سوابق شرط‌های مجازی ثبت‌شده.</p></div><a class="auth-submit app-download-button" href="bet-history.html">مشاهده سابقه شرط‌های ورزشی</a></section>' +
       '<section class="profile-section" id="profileBonuses" hidden><div class="profile-section-heading"><h3>بونوس ها</h3><p>هدایا و امتیازهای مجازی دربی.</p></div><div class="predictions-prize-card"><span>🎁</span><strong>بونوس‌های آزمایشی</strong><p>در حال حاضر بونوس فعالی برای این حساب ثبت نشده است.</p></div></section>' +
       '<section class="profile-section" id="profileTransactions" hidden><div class="profile-section-heading"><h3>تراکنش ها</h3><p>گردش اعتبار مجازی این حساب؛ تراکنش‌ها پول واقعی نیستند.</p></div><div id="accountTransactionsList" class="points-leaderboard"></div></section>' +
@@ -408,13 +408,12 @@
         if (!button) return;
         host.querySelectorAll(".profile-section").forEach(section => section.hidden = true);
         host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
-        if (key === "predictions" || key === "games") {
+        if (key === "predictions") {
           profileMenu.hidden = true;
-          predictionsHub.hidden = key !== "predictions";
-          const target = key === "predictions" ? predictionsHub : host.querySelector("#profileGames");
-          if (key === "games") { target.hidden = false; loadMyPredictions(user.id); }
-          else { loadMyPredictions(user.id); loadPeriodLeaderboard("daily", user.id); }
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          predictionsHub.hidden = false;
+          loadMyPredictions(user.id);
+          loadPeriodLeaderboard("daily", user.id);
+          predictionsHub.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
           profileMenu.hidden = false;
           predictionsHub.hidden = true;
