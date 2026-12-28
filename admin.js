@@ -547,9 +547,7 @@ async function verifySession(session) {
   }
   showDashboard(session.user.email || "حساب مدیر", profile.role);
 }
-supabase.auth.onAuthStateChange((_event, session) => {
-  queueMicrotask(() => verifySession(session));
-});
+
 $("logoutButton").addEventListener("click", async () => {
   await supabase.auth.signOut();
   closeArticleForm();
@@ -564,8 +562,7 @@ $("publishArticleButton").addEventListener("click", (event) => {
 });
 $("refreshArticlesButton").addEventListener("click", loadArticles);
 $("optimizeOldImagesButton").addEventListener("click", optimizeExistingImages);
-const { data: initialSession } = await supabase.auth.getSession();
-await verifySession(initialSession.session);
+
 
 
 
@@ -673,3 +670,10 @@ videoForm.addEventListener("submit",async e=>{
  await loadVideos();
 });
 $("refreshVideosButton").addEventListener("click",loadVideos);
+
+// Initialize authentication only after every admin manager has finished declaring its elements and handlers.
+supabase.auth.onAuthStateChange((_event, session) => {
+  queueMicrotask(() => verifySession(session));
+});
+const { data: initialSession } = await supabase.auth.getSession();
+await verifySession(initialSession.session);
