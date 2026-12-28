@@ -149,27 +149,19 @@
 
  async function loadHomeMatches(){
   const host=document.getElementById("homeMatchList");if(!host)return;
-  const now=new Date();
-  const date=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-  host.innerHTML='<div class="empty-state compact"><strong>در حال دریافت مسابقات واقعی…</strong></div>';
+  host.innerHTML='<div class="empty-state compact"><strong>در حال دریافت مسابقات…</strong></div>';
   try{
-   const response=await fetch(SUPABASE_URL+"/functions/v1/football-data?date="+date,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-   const payload=await response.json();
-   if(!response.ok||payload.errors&&(Array.isArray(payload.errors)?payload.errors.length:Object.keys(payload.errors).length)){
-    throw new Error("دریافت مسابقات با خطا روبه‌رو شد.");
-   }
-   const matches=Array.isArray(payload.response)?payload.response:[];
-   const liveCodes=["1H","2H","HT","ET","BT","P","LIVE"];
-   const doneCodes=["FT","AET","PEN"];
-   const card=m=>{
-    const st=m.fixture?.status||{},home=m.teams?.home||{},away=m.teams?.away||{},goals=m.goals||{};
-    const short=st.short||"";
-    const time=m.fixture?.date?new Date(m.fixture.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}):"";
-    const state=liveCodes.includes(short)?"زنده":doneCodes.includes(short)?"پایان‌یافته":short==="NS"?"شروع نشده":st.long||"";
-    const team=t=>'<div class="live-team">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="" loading="lazy">':"")+'<span>'+esc(t.name||"تیم")+'</span></div>';
-    return '<article class="live-match-card"><div class="live-match-meta"><span>'+esc(m.league?.name||"مسابقات")+'</span><span>'+esc(state)+'</span></div><div class="live-match-teams">'+team(home)+'<strong class="live-match-score">'+(goals.home??"—")+' : '+(goals.away??"—")+'</strong>'+team(away)+'</div><div class="live-match-time">'+(doneCodes.includes(short)?"":esc(time))+'</div></article>';
-   };
-   host.innerHTML=matches.length?'<div class="home-live-match-list">'+matches.slice(0,6).map(card).join("")+'</div>':'<div class="empty-state compact"><strong>برای امروز مسابقه‌ای در رقابت‌های تحت پوشش ثبت نشده است.</strong></div>';
+   const url=SUPABASE_URL+"/rest/v1/derby_preview_matches?select=id,sport,league,home,away,kickoff_label,odds,created_at&order=created_at.desc&limit=8";
+   const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+   if(!response.ok)throw new Error("خطای دریافت مسابقات ("+response.status+")");
+   const matches=await response.json();
+   const sportNames={football:"⚽ فوتبال",basketball:"🏀 بسکتبال",volleyball:"🏐 والیبال",tennis:"🎾 تنیس"};
+   const escMatch=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+   if(!matches.length){host.innerHTML='<div class="empty-state compact"><strong>هنوز مسابقه‌ای ثبت نشده است.</strong></div>';return;}
+   host.innerHTML=matches.map(m=>{
+    const odds=Array.isArray(m.odds)?m.odds:[];
+    return '<article class="home-demo-match"><div class="home-demo-meta"><span>'+escMatch(sportNames[m.sport]||"🏟 مسابقه")+' · '+escMatch(m.league)+'</span><span>'+escMatch(m.kickoff_label)+'</span></div><div class="home-demo-teams"><strong>'+escMatch(m.home)+'</strong><span>VS</span><strong>'+escMatch(m.away)+'</strong></div><div class="home-demo-odds"><span>ضرایب نمایشی</span>'+odds.map((o,i)=>'<b>'+escMatch(Number(o).toFixed(2))+'</b>').join('')+'</div></article>';
+   }).join("");
   }catch(error){
    host.innerHTML='<div class="empty-state compact"><strong>'+esc(error.message||"دریافت مسابقات ناموفق بود.")+'</strong></div>';
   }
