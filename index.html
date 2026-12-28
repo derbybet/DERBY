@@ -306,7 +306,7 @@ function applySportFilter(filter){
  else if(empty)empty.remove();
  renderLeagueFilters();
 }
-filterButtons.forEach(btn=>btn.addEventListener('click',()=>applySportFilter(btn.dataset.filter)));
+filterButtons.forEach(btn=>btn.addEventListener('click',()=>{applySportFilter(btn.dataset.filter);if(['football','basketball','tennis'].includes(btn.dataset.filter))loadRealOdds(false,btn.dataset.filter)}));
 leagueFilters.addEventListener('click',e=>{
  const b=e.target.closest('button[data-league]');if(!b)return;
  activeLeague=b.dataset.league;
@@ -327,7 +327,7 @@ async function refreshHomeAccount(){try{const {data}=await sb.auth.getSession();
 refreshHomeAccount();sb.auth.onAuthStateChange(()=>refreshHomeAccount());
 const sportInfo={football:['⚽',['۱','X','۲']],basketball:['🏀',['برد میزبان','برد مهمان']],volleyball:['🏐',['برد تیم اول','برد تیم دوم']],tennis:['🎾',['برد بازیکن اول','برد بازیکن دوم']]};
 const ODDS_FN=SUPABASE_URL+'/functions/v1/sports-odds';
-let oddsMatches=[],oddsLoadAt=0,oddsLoading=false;
+let oddsMatches=[],oddsLoadedAt={},oddsLoadingSports=new Set();
 async function oddsRequest(params){
  const u=new URL(ODDS_FN);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
  const res=await fetch(u,{headers:{apikey:SUPABASE_KEY,Accept:'application/json'}});
@@ -339,18 +339,23 @@ function chooseSportKeys(list){
  const pick=(arr,preferred)=>arr.sort((a,b)=>{const score=x=>{const k=(x.key||'').toLowerCase();let n=0;preferred.forEach((p,i)=>{if(k.includes(p))n+=100-i});return n};return score(b)-score(a)})[0];
  return [{sport:'football',item:pick(groups.soccer,['soccer_epl','soccer_uefa_champs_league','soccer_spain_la_liga','soccer_germany_bundesliga','soccer_italy_serie_a'])},{sport:'basketball',item:pick(groups.basketball,['basketball_nba','basketball_euroleague'])},{sport:'tennis',item:pick(groups.tennis,['tennis_atp','tennis_wta'])}].filter(x=>x.item?.key);
 }
-async function loadRealOdds(force=false){
- if(oddsLoading||(!force&&Date.now()-oddsLoadAt<10*60*1000))return;oddsLoading=true;
- const status=document.querySelector('.featured-strip b');if(status)status.textContent='در حال دریافت ضرایب از منبع داده...';
+async function loadRealOdds(force=false,sportFilter='football'){
+ if(!['football','basketball','tennis'].includes(sportFilter))return;
+ if(oddsLoadingSports.has(sportFilter)||(!force&&oddsLoadedAt[sportFilter]&&Date.now()-oddsLoadedAt[sportFilter]<10*60*1000))return;
+ oddsLoadingSports.add(sportFilter);
+ const status=document.querySelector('.featured-strip b');if(status)status.textContent='در حال دریافت ضرایب '+({football:'فوتبال',basketball:'بسکتبال',tennis:'تنیس'}[sportFilter])+'...';
  try{
   const catalog=await oddsRequest({mode:'sports'});
-  const chosen=chooseSportKeys(catalog.sports||[]);
-  const results=await Promise.all(chosen.map(async x=>{try{const data=await oddsRequest({mode:'odds',sport_key:x.item.key,region:'eu'});return (data.events||[]).map(ev=>({...ev,_derbySport:x.sport,_derbyLeague:x.item.title||x.item.key}))}catch(e){console.warn('Odds feed failed:',x.item.key,e);return []}}));
-  oddsMatches=results.flat();oddsLoadAt=Date.now();
+  const selected=chooseSportKeys(catalog.sports||[]).find(x=>x.sport===sportFilter);
+  if(!selected){oddsMatches=oddsMatches.filter(m=>m._derbySport!==sportFilter);oddsLoadedAt[sportFilter]=Date.now();throw new Error('در حال حاضر رقابت فعالی برای این ورزش در منبع وجود ندارد')}
+  const data=await oddsRequest({mode:'odds',sport_key:selected.item.key,region:'eu'});
+  const events=(data.events||[]).map(ev=>({...ev,_derbySport:sportFilter,_derbyLeague:selected.item.title||selected.item.key}));
+  oddsMatches=oddsMatches.filter(m=>m._derbySport!==sportFilter).concat(events);
+  oddsLoadedAt[sportFilter]=Date.now();
   if(status)status.textContent=oddsMatches.length?'مسابقات و ضرایب دریافت‌شده از The Odds API':'فعلاً مسابقه‌ای با ضریب در منبع پیدا نشد';
   renderDemoMatches();
- }catch(e){console.error('DERBY odds API:',e);if(status)status.textContent='دریافت ضرایب ناموفق بود؛ تنظیم کلید API را بررسی کن';}
- finally{oddsLoading=false}
+ }catch(e){console.error('DERBY odds API:',e);if(status)status.textContent='دریافت ضرایب ناموفق بود: '+(e.message||'خطای اتصال');}
+ finally{oddsLoadingSports.delete(sportFilter)}
 }
 function makeOddsCard(ev,i){
  const sport=ev._derbySport||'football',[icon]=sportInfo[sport]||sportInfo.football;
@@ -432,7 +437,7 @@ document.getElementById('cancelEdit').addEventListener('click',resetMatchForm);
 document.getElementById('matchForm').addEventListener('submit',async e=>{e.preventDefault();const m={sport:field('adminSport').value,league:field('adminLeague').value.trim(),home:field('adminHome').value.trim(),away:field('adminAway').value.trim(),kickoff_label:field('adminTime').value.trim(),odds:['adminOdd1','adminOdd2','adminOdd3'].map(id=>Number(field(id).value))};if(!m.league||!m.home||!m.away||!m.kickoff_label||m.odds.some(x=>!Number.isFinite(x)||x<=1))return toast('لطفاً اطلاعات و ضرایب معتبر وارد کن');const {data:{user}}=await sb.auth.getUser();if(!user)return toast('ابتدا وارد حساب مدیر ارشد شو');const idx=field('editIndex').value;const query=idx?sb.from('derby_preview_matches').update(m).eq('id',idx):sb.from('derby_preview_matches').insert({...m,created_by:user.id});const {error}=await query;if(error){toast('ذخیره انجام نشد؛ دسترسی مدیر ارشد را بررسی کن');console.error(error);return}resetMatchForm();await loadSharedMatches();await renderAdminMatches();toast('مسابقه برای همه کاربران ذخیره شد')});
 sb.auth.onAuthStateChange(()=>{loadSharedMatches()});
 loadSharedMatches();
-loadRealOdds();
+loadRealOdds(false,'football');
 
 </script>
 </body></html>
