@@ -294,7 +294,7 @@ function makeMatchCard(m,i){
  return card;
 }
 function renderDemoMatches(){
- document.querySelectorAll('.center-column .match[data-demo-index]').forEach(x=>x.remove());
+ document.querySelectorAll('.center-column .match[data-sport]').forEach(x=>x.remove());
  const anchor=document.querySelector('.center-column .section-head');
  sharedMatches.filter(m=>m.match_status!=='finished'&&m.match_status!=='cancelled').forEach((m,i)=>{const card=makeMatchCard(m,i);anchor.after(card);
   card.addEventListener('click',e=>{if(!e.target.closest('.odd'))openMatch(card)});
