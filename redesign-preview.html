@@ -33,6 +33,56 @@
 .match[data-sport="volleyball"] .odd{background:#1b2b3b;border-color:#34516d}
 .match[data-sport="tennis"] .odd{background:#242a19;border-color:#4c5a2d}
 @media(max-width:850px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.slip{position:static;order:-1}.lower{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:0 13px}.top{height:64px}.hero-main{padding:22px;min-height:190px}.hero-side{padding:17px}.teams{grid-template-columns:1fr 52px 1fr;font-size:12px}.team{flex-direction:column;gap:5px}.markets{gap:6px}.odd{font-size:11px;flex-direction:column}.coins{grid-template-columns:repeat(2,1fr)}}
+
+/* Professional sportsbook-inspired demo refinement */
+:root{--bg:#090b10;--panel:#111722;--panel2:#182231;--line:#263244;--text:#f5f7fb;--muted:#9aa7b8;--red:#e52d48;--gold:#e2bd70}
+body{background:radial-gradient(ellipse at 50% -20%,#3a1420 0,transparent 42%),linear-gradient(180deg,#090b10,#0b1018 70%,#090b10)}
+.top.wrap{max-width:none;padding:0 max(22px,calc((100vw - 1280px)/2));background:#0c1119ed;border-bottom:1px solid #293345;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.brand{font-size:30px;letter-spacing:1.5px}.brand b{color:#f6f7fb}.brand i{color:#f04459}
+.wallet{background:linear-gradient(135deg,#282319,#17150f);border-color:#9b783d;color:#f0ce85}
+.lang,.pill{background:#151d29;border-color:#334154;color:#dce4ef}
+.hero{padding:28px 0 18px;grid-template-columns:1.65fr .75fr}
+.hero-main{min-height:205px;border:1px solid #612638;background:linear-gradient(115deg,#28101b 0%,#171722 56%,#111a25 100%);box-shadow:0 18px 50px #0005}
+.hero-main:after{font-size:220px;opacity:.075;filter:drop-shadow(0 0 18px #e52d4833)}
+.hero h1{font-weight:900;letter-spacing:-1px}
+.hero-side{border-color:#344052;background:linear-gradient(145deg,#1b2635,#101722);box-shadow:0 18px 50px #0004}
+.nav{padding:10px 0 18px;gap:9px}
+.nav button{border-radius:10px;background:#121a25;border-color:#2b394b;color:#c2ccda;font-weight:700;padding:10px 18px;transition:.18s}
+.nav button:hover{border-color:#e2bd70;color:#fff}
+.nav button.active{background:linear-gradient(135deg,#e52d48,#a91631);border-color:#e52d48;box-shadow:0 6px 18px #e52d4830}
+.layout{grid-template-columns:minmax(0,1fr) 330px;gap:18px}
+.section-head{margin:8px 0 16px;padding-bottom:11px;border-bottom:1px solid #263244}
+.section-head h2{font-size:19px;font-weight:900}
+.match{border:1px solid #2a3748!important;border-right:3px solid #52657b!important;border-radius:15px;background:linear-gradient(145deg,#151e2a,#101721)!important;box-shadow:0 8px 24px #0003;padding:16px 17px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.match:hover{transform:translateY(-2px);border-color:#596a80!important;box-shadow:0 12px 30px #0005}
+.match[data-sport="football"]{border-right-color:#45b77d!important;background:radial-gradient(ellipse at 0 100%,#183a2d 0,transparent 48%),linear-gradient(145deg,#151f20,#101721)!important}
+.match[data-sport="basketball"]{border-right-color:#e9944d!important;background:radial-gradient(ellipse at 0 100%,#482916 0,transparent 48%),linear-gradient(145deg,#211b1a,#101721)!important}
+.match[data-sport="volleyball"]{border-right-color:#5aa9e6!important;background:radial-gradient(ellipse at 0 100%,#173650 0,transparent 48%),linear-gradient(145deg,#17212c,#101721)!important}
+.match[data-sport="tennis"]{border-right-color:#b7d45c!important;background:radial-gradient(ellipse at 0 100%,#303d1d 0,transparent 48%),linear-gradient(145deg,#20251b,#101721)!important}
+.match-top{font-weight:700;margin-bottom:17px;color:#aeb9c8}
+.match-top span:first-child{font-size:12px;letter-spacing:.1px}
+.match-top .live{background:#451b27;border:1px solid #7d2d40;border-radius:30px;padding:4px 9px;color:#ff7588!important;font-weight:800}
+.teams{padding:2px 0 5px}
+.team{font-size:14px;gap:11px}
+.crest{width:42px;height:42px;border:1px solid #ffffff18;background:#ffffff0c!important;box-shadow:inset 0 0 16px #ffffff08}
+.vs{font-weight:900;color:#e2bd70;letter-spacing:1px}
+.markets{gap:8px;margin-top:18px}
+.odd{min-height:47px;border:1px solid #35445a!important;background:#1a2635!important;border-radius:9px;padding:9px 12px;font-weight:700;transition:.16s}
+.odd span{color:#aeb9c8}.odd b{color:#f0cb7a;font-weight:900}
+.odd:hover{border-color:#e2bd70!important;background:#29384b!important;transform:translateY(-1px)}
+.odd.selected{border-color:#f04459!important;background:#47202c!important;box-shadow:inset 0 0 0 1px #f0445944}
+.slip{background:linear-gradient(155deg,#172232,#101722);border:1px solid #35445a;border-radius:16px;box-shadow:0 14px 36px #0004;padding:18px}
+.slip h3{font-size:18px;font-weight:900}
+.slip-empty{background:#0e1621;border:1px dashed #34445a;border-radius:12px;margin-top:14px}
+.stake{background:#0c131d;border-color:#35445a}
+.submit{background:linear-gradient(100deg,#e52d48,#b41c37);box-shadow:0 8px 20px #e52d4830}
+.lower{gap:12px;margin-top:20px}
+.box{background:linear-gradient(145deg,#151f2c,#101721);border-color:#2d3b4e}
+.coin{background:#111b28;border-color:#2c3b4f}
+footer{border-color:#263244;background:#0a0e15}
+@media(max-width:850px){.top.wrap{padding:0 16px}.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.slip{order:-1}.hero-side{min-height:125px}}
+@media(max-width:520px){.top.wrap{padding:0 12px}.brand{font-size:25px}.top-actions{gap:6px}.wallet{font-size:10px;padding:8px 9px}.lang,.pill{font-size:11px;padding:8px 10px}.hero{padding-top:18px}.hero-main{min-height:176px;padding:20px}.hero h1{font-size:28px}.nav{margin:0 -2px}.nav button{padding:9px 13px;font-size:12px}.match{padding:14px 12px}.team{font-size:11px}.crest{width:34px;height:34px}.markets{gap:5px}.odd{padding:8px 4px;min-height:45px;font-size:10px}.odd b{font-size:12px}.match-top{font-size:10px}.slip{padding:15px}.lower{margin-top:16px}}
+
 </style>
 </head>
 <body>
