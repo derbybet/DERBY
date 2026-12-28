@@ -2188,3 +2188,18 @@ body.light .bottom-nav a.active{color:#1b2b4a;background:linear-gradient(145deg,
 #matchPrediction .prediction-results-head strong,#matchPrediction .prediction-result-row strong{font-family:Vazirmatn,system-ui,sans-serif;font-weight:900;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:-.025em}
 #matchPrediction .prediction-result-row>div:first-child>span{font-size:12px;font-weight:700;letter-spacing:-.02em}
 #matchPrediction .prediction-message{font-weight:700}
+
+
+/* Shared Supabase demo fixtures on the main homepage */
+.home-matches-section{margin-top:24px}
+.home-matches-note{font-size:11px;color:var(--muted);white-space:nowrap}
+.home-match-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.home-demo-match{min-width:0;padding:14px;border:1px solid var(--line);border-right:3px solid #dcb34f;border-radius:15px;background:linear-gradient(135deg,#202020,#171d28)}
+.home-demo-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}
+.home-demo-teams{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;text-align:center;padding:17px 0 12px}
+.home-demo-teams strong{font-size:15px;overflow-wrap:anywhere}
+.home-demo-teams span{font-size:11px;color:#dcb34f;font-weight:900}
+.home-demo-odds{display:flex;align-items:center;gap:7px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px;font-size:11px}
+.home-demo-odds span{color:var(--muted);margin-inline-end:auto}
+.home-demo-odds b{background:#303030;border:1px solid #414141;border-radius:7px;padding:4px 9px;color:#e4c36e}
+@media(max-width:650px){.home-match-list{grid-template-columns:1fr}.home-demo-match{padding:12px}.home-demo-teams strong{font-size:14px}}
