@@ -132,7 +132,8 @@
     } catch (error) {
       const raw = String(error?.message || "");
       let friendly = raw || "عملیات ناموفق بود. دوباره تلاش کنید.";
-      if (/invalid login credentials/i.test(raw)) friendly = "ایمیل یا رمز عبور صحیح نیست.";
+      if (error?.code === "23505" || /profiles_phone_unique_digits_idx|duplicate key/i.test(raw)) friendly = "این شماره موبایل قبلاً برای یک حساب ثبت شده است؛ با همان حساب وارد شوید.";
+      else if (/invalid login credentials/i.test(raw)) friendly = "ایمیل یا رمز عبور صحیح نیست.";
       else if (/email not confirmed/i.test(raw)) friendly = "ابتدا ایمیل خود را تأیید کنید و سپس وارد شوید.";
       else if (/user already registered/i.test(raw)) friendly = "این ایمیل قبلاً ثبت‌نام کرده است؛ از بخش ورود استفاده کنید.";
       else if (/password should be at least/i.test(raw)) friendly = "رمز عبور باید حداقل ۸ کاراکتر باشد.";
@@ -534,7 +535,7 @@
       };
       const { error: saveError } = await client.from("profiles").update(update).eq("id", user.id);
       button.disabled = false; button.textContent = "ذخیره اطلاعات";
-      msg.textContent = saveError ? (saveError.message || "ذخیره اطلاعات ناموفق بود.") : "اطلاعات کاربری با موفقیت ذخیره شد.";
+      msg.textContent = saveError ? (saveError.code === "23505" || /profiles_phone_unique_digits_idx|duplicate key/i.test(saveError.message || "") ? "این شماره موبایل قبلاً برای حساب دیگری ثبت شده است." : (saveError.message || "ذخیره اطلاعات ناموفق بود.")) : "اطلاعات کاربری با موفقیت ذخیره شد.";
       msg.dataset.type = saveError ? "error" : "success"; msg.hidden = false;
       if (!saveError) profile = { ...profile, ...update };
     });
