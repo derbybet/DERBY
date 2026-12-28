@@ -232,7 +232,7 @@ function applyAdminPage() {
   const params = new URLSearchParams(window.location.search);
   const requestedSection = params.get("section");
   const savedSection = (() => { try { return sessionStorage.getItem("derby_admin_section"); } catch { return null; } })();
-  const allowedSections = ["home", "news", "videos", "posters", "comments", "analytics", "matches", "users", "activity"];
+  const allowedSections = ["home", "news", "videos", "posters", "comments", "analytics", "users", "activity"];
   const section = allowedSections.includes(requestedSection) ? requestedSection
     : (allowedSections.includes(savedSection) ? savedSection : "home");
   try { sessionStorage.setItem("derby_admin_section", section); } catch {}
@@ -243,7 +243,6 @@ function applyAdminPage() {
     posters: $("posterManager"),
     comments: $("commentsManager"),
     analytics: $("analyticsManager"),
-    matches: $("matchesManager"),
     users: $("usersManager"),
     activity: $("activityManager")
   };
@@ -251,12 +250,11 @@ function applyAdminPage() {
     if (element) element.classList.toggle("hidden", name !== section);
   });
   if (section === "analytics") loadAnalytics();
-  if (section === "matches") loadDemoMatches();
   if (section === "users") loadAdminUsers();
   if (section === "activity") loadAdminActivity();
   if (!sections[section]) {
     sections.home?.classList.remove("hidden");
-    ["news","videos","posters","comments","analytics","matches","users","activity"].forEach(name => sections[name]?.classList.add("hidden"));
+    ["news","videos","posters","comments","analytics","users","activity"].forEach(name => sections[name]?.classList.add("hidden"));
   }
 }
 async function loadAdminActivity() {
@@ -303,72 +301,6 @@ async function loadAdminActivity() {
 }
 $("refreshAdminActivityButton")?.addEventListener("click", loadAdminActivity);
 
-async function loadDemoMatches() {
-  const message = $("demoMatchesMessage");
-  const list = $("demoMatchesList");
-  if (!message || !list) return;
-  if (!["admin", "super_admin"].includes(currentRole)) {
-    message.textContent = "برای مشاهده و ثبت نتیجه باید وارد حساب مدیریت شوی.";
-    list.replaceChildren();
-    return;
-  }
-  message.textContent = "در حال دریافت مسابقات آزمایشی…";
-  list.replaceChildren();
-  const { data, error } = await supabase.from("derby_preview_matches").select("id,sport,league,home,away,kickoff_label,match_status,home_score,away_score").order("created_at", { ascending: false });
-  if (error) {
-    message.textContent = "دریافت مسابقات انجام نشد: " + error.message;
-    return;
-  }
-  if (!data?.length) {
-    message.textContent = "مسابقه‌ای در فهرست وجود ندارد.";
-    return;
-  }
-  message.textContent = data.length + " مسابقه آزمایشی";
-  data.forEach(match => {
-    const card = document.createElement("article");
-    card.className = "article-row";
-    const info = document.createElement("div");
-    info.className = "article-info";
-    const title = document.createElement("strong");
-    title.textContent = match.home + " - " + match.away;
-    const meta = document.createElement("span");
-    meta.textContent = [match.league, match.kickoff_label, match.sport].filter(Boolean).join(" · ");
-    const status = document.createElement("small");
-    status.textContent = match.match_status === "finished" ? "نتیجه ثبت‌شده: " + match.home_score + " - " + match.away_score : "در انتظار ثبت نتیجه";
-    info.append(title, meta, status);
-    const controls = document.createElement("div");
-    controls.className = "form-actions";
-    controls.style.marginTop = "12px";
-    const homeScore = document.createElement("input");
-    homeScore.type = "number"; homeScore.min = "0"; homeScore.step = "1";
-    homeScore.inputMode = "numeric"; homeScore.setAttribute("aria-label", "نتیجه " + match.home);
-    homeScore.placeholder = match.home; homeScore.value = match.home_score ?? "";
-    const awayScore = document.createElement("input");
-    awayScore.type = "number"; awayScore.min = "0"; awayScore.step = "1";
-    awayScore.inputMode = "numeric"; awayScore.setAttribute("aria-label", "نتیجه " + match.away);
-    awayScore.placeholder = match.away; awayScore.value = match.away_score ?? "";
-    const save = document.createElement("button");
-    save.type = "button"; save.className = "primary"; save.textContent = match.match_status === "finished" ? "ویرایش نتیجه" : "ثبت نتیجه";
-    save.addEventListener("click", async () => {
-      if (!["admin", "super_admin"].includes(currentRole)) { message.textContent = "دسترسی مدیریت معتبر نیست."; return; }
-      const hs = homeScore.value.trim(), as = awayScore.value.trim();
-      if (!/^\d+$/.test(hs) || !/^\d+$/.test(as)) { message.textContent = "برای هر دو تیم نتیجه عددی صفر یا بیشتر وارد کن."; return; }
-      save.disabled = true; message.textContent = "در حال ذخیره نتیجه آزمایشی…";
-      const { error: updateError } = await supabase.from("derby_preview_matches").update({
-        home_score: Number(hs), away_score: Number(as), match_status: "finished",
-        result_updated_at: new Date().toISOString(), result_source: "manual_demo"
-      }).eq("id", match.id);
-      save.disabled = false;
-      if (updateError) { message.textContent = "ثبت نتیجه ناموفق بود: " + updateError.message; return; }
-      message.textContent = "نتیجه آزمایشی " + match.home + " - " + match.away + " ذخیره شد.";
-      await loadDemoMatches();
-    });
-    controls.append(homeScore, awayScore, save);
-    card.append(info, controls);
-    list.append(card);
-  });
-}
-$("refreshDemoMatchesButton")?.addEventListener("click", loadDemoMatches);
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
