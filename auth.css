@@ -470,3 +470,40 @@
 .account-info-panel small{color:#aeb2bb!important}
 .account-toggle-row{border-color:#383c44!important;color:#f1f1f2!important}
 .account-toggle-row input{accent-color:#e74761!important}
+
+
+/* Full account-page shell: use DERBY dark charcoal palette, not legacy blue */
+html:has(body[data-page="profile"]){background:#151619!important;color-scheme:dark}
+body[data-page="profile"]{
+  --bg:#151619!important;--surface:#22252a!important;--surface2:#292c32!important;
+  --text:#f2f2f3!important;--muted:#a9abb1!important;
+  --blue:#dcb34f!important;--red:#e74761!important;--line:rgba(255,255,255,.09)!important;
+  background:#151619!important;color:#f2f2f3!important;
+}
+body[data-page="profile"] .topbar{
+  background:rgba(22,23,26,.97)!important;border-bottom:1px solid #34363b!important;
+}
+body[data-page="profile"] .category-page-main{background:transparent!important}
+body[data-page="profile"] .category-page-heading{
+  border-color:#383a40!important;
+  background:linear-gradient(120deg,#292a2e,#1c1e22)!important;
+}
+body[data-page="profile"] .bottom-nav{
+  background:rgba(25,26,29,.98)!important;border-top:1px solid #383a40!important;
+}
+body[data-page="profile"] .bottom-nav a{color:#aeb0b5!important}
+body[data-page="profile"] .bottom-nav a.active,
+body[data-page="profile"] .bottom-nav a.active span{color:#e2bd65!important}
+body[data-page="profile"] footer{
+  color:#aeb0b5!important;border-top-color:#383a40!important;background:#191a1d!important;
+}
+body[data-page="profile"] .news-back-arrow,
+body[data-page="profile"] .home-icon-link{
+  color:#e2bd65!important;
+}
+body[data-page="profile"] .empty-state{
+  background:#22252a!important;border-color:#393c42!important;color:#f2f2f3!important;
+}
+body[data-page="profile"] .profile-section-heading p,
+body[data-page="profile"] .profile-section p{color:#aeb0b5!important}
+body[data-page="profile"] .auth-message{color:#e8e8ea!important}
