@@ -322,7 +322,7 @@
     const user = session.user;
     let profile = null;
     const { data, error } = await client.from("profiles")
-      .select("display_name,role,first_name,last_name,birth_date,favorite_team,phone")
+      .select("display_name,role,member_number,first_name,last_name,birth_date,favorite_team,phone")
       .eq("id", user.id).maybeSingle();
     if (!error) profile = data || {};
     const email = esc(user.email || "");
@@ -333,7 +333,7 @@
     const role = roleLabels[profile?.role] || "کاربر";
 
     shell(
-      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>حساب کاربری شما</h2><p>خوش آمدید، ' + displayName + '</p></div>' +
+      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>حساب کاربری شما</h2><p>خوش آمدید، ' + displayName + '</p><div class="member-number-card"><small>شناسه کاربری شما</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div></div>' +
       '<div class="profile-menu-grid">' +
         '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>اطلاعات کاربری من</strong><small>نام، نام خانوادگی، تولد و تیم محبوب</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>⚙</span><strong>تنظیمات</strong><small>مدیریت رمز عبور و حساب</small></button>' +
