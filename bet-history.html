@@ -85,12 +85,19 @@ function settleDemoBets(matches){
   if(!selections.length)return;
   const matched=selections.map(s=>{
    let m=s.matchId?matches.find(x=>String(x.id)===String(s.matchId)):null;
+   const normalize=v=>String(v||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
    if(!m){
-    const legacy=String(s.match||s.label||'').split(' · ')[0].trim();
-    m=matches.find(x=>legacy===x.home+' - '+x.away);
+    const legacy=normalize(String(s.match||'').split(' · ')[0]);
+    m=matches.find(x=>legacy&&legacy===normalize(x.home+' - '+x.away));
+   }
+   // Older demo slips did not store matchId or match name on each selection.
+   // Resolve those slips using the teams saved on the parent bet.
+   if(!m&&b.home&&b.away){
+    m=matches.find(x=>normalize(x.home)===normalize(b.home)&&normalize(x.away)===normalize(b.away));
    }
    if(m&&m.match_status==='cancelled')return {cancelled:true,match:m};
-   const o=outcomeFor(m,s.pick||String(s.label||'').split(' · ').pop());
+   const selection=String(s.pick||s.label||'').split(' · ').pop();
+   const o=outcomeFor(m,selection);
    if(o){s.result=o.result;s.score=Number(m.home_score)+' - '+Number(m.away_score);changed=true}
    return {outcome:o,match:m};
   });
