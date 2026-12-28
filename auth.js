@@ -381,7 +381,7 @@
       '</section>' +
       '<section class="profile-section" id="profileApp" hidden>' +
         '<div class="profile-section-heading"><h3>دانلود اپلیکیشن دربی</h3><p>نسخه اندروید دربی را نصب کن و فوتبال را همیشه همراهت داشته باش.</p></div>' +
-        '<div class="app-download-card"><span class="app-download-icon">⚽</span><strong>DERBY برای اندروید</strong><p>برای دریافت آخرین فایل نصب، روی دکمه زیر بزن. در صفحه بازشده از بخش Artifacts فایل DERBY-Android-APK را دریافت کن؛ سپس فایل ZIP را باز کن و app-debug.apk را نصب کن.</p><a class="auth-submit app-download-button" href="https://github.com/hoseinsafa25/DERBY/actions/runs/52138737476" target="_blank" rel="noopener noreferrer">دریافت اپلیکیشن اندروید</a><small>نسخه فعلی: ۱.۰ · فایل نصب داخل بسته ZIP قرار دارد.</small></div>' +
+        '<div class="app-download-card"><span class="app-download-icon">⚽</span><strong>DERBY برای اندروید</strong><p>برای دریافت آخرین فایل نصب، روی دکمه زیر بزن. در صفحه بازشده از بخش Artifacts فایل DERBY-Debug-APK را دریافت کن؛ سپس فایل ZIP را باز کن و app-debug.apk را نصب کن.</p><a class="auth-submit app-download-button" href="https://github.com/derbybet/DERBY/actions/runs/52402110154" target="_blank" rel="noopener noreferrer">دریافت اپلیکیشن اندروید</a><small>نسخه فعلی: ۱.۰ · فایل نصب داخل بسته ZIP قرار دارد.</small></div>' +
       '</section>' +
       '<button class="auth-submit auth-signout" type="button">خروج از حساب</button><p class="auth-message" data-auth-message hidden role="status"></p>'
     );
@@ -491,15 +491,59 @@
       node.innerHTML = rows.length ? rows.slice(0,30).map(row=>'<div class="auth-user-details"><div><small>'+esc(row.label||"فعالیت")+'</small><strong>'+esc(row.amount||row.detail||"ثبت شده")+'</strong></div><small>'+esc(new Date(row.createdAt||Date.now()).toLocaleString("fa-IR"))+'</small></div>').join("") : '<p class="points-empty">هنوز موردی ثبت نشده است.</p>';
     };
     const notificationKey = "derby_account_notifications_v1";
-    let notificationPrefs={matches:true,deposits:true,withdrawals:true,bonuses:true,account:true}; try { notificationPrefs={...notificationPrefs,...JSON.parse(localStorage.getItem(notificationKey)||"{}")}; } catch(_){}
+    const defaultNotificationPrefs = {matches:true,deposits:true,withdrawals:true,bonuses:true,account:true};
+    let notificationPrefs = {...defaultNotificationPrefs};
+    try { notificationPrefs = {...notificationPrefs,...JSON.parse(localStorage.getItem(notificationKey)||"{}")}; } catch(_){}
+    const notificationFields = "matches,deposits,withdrawals,bonuses,account";
+    const {data:savedNotificationPrefs,error:notificationLoadError} = await client
+      .from("user_notification_preferences")
+      .select(notificationFields)
+      .eq("user_id",user.id)
+      .maybeSingle();
+    if (!notificationLoadError && savedNotificationPrefs) {
+      notificationPrefs = {...defaultNotificationPrefs,...savedNotificationPrefs};
+      try { localStorage.setItem(notificationKey,JSON.stringify(notificationPrefs)); } catch(_){}
+    }
     host.querySelector("#notifyMatches").checked=!!notificationPrefs.matches;
     host.querySelector("#notifyAccount").checked=!!notificationPrefs.account;
     host.querySelector("#notifyDeposits").checked=notificationPrefs.deposits!==false;
     host.querySelector("#notifyWithdrawals").checked=notificationPrefs.withdrawals!==false;
     host.querySelector("#notifyBonuses").checked=notificationPrefs.bonuses!==false;
-    host.querySelector("#saveNotifications").addEventListener("click",()=>{
-      localStorage.setItem(notificationKey,JSON.stringify({matches:host.querySelector("#notifyMatches").checked,deposits:host.querySelector("#notifyDeposits").checked,withdrawals:host.querySelector("#notifyWithdrawals").checked,bonuses:host.querySelector("#notifyBonuses").checked,account:host.querySelector("#notifyAccount").checked}));
-      const msg=host.querySelector("#notificationsMessage");msg.textContent="تنظیمات اعلان ذخیره شد.";msg.dataset.type="success";msg.hidden=false;
+    const notificationMessage=host.querySelector("#notificationsMessage");
+    if (notificationLoadError && notificationMessage) {
+      notificationMessage.textContent="تنظیمات ذخیره‌شده از حساب دریافت نشد؛ اتصال را بررسی و دوباره تلاش کن.";
+      notificationMessage.dataset.type="error";
+      notificationMessage.hidden=false;
+    }
+    host.querySelector("#saveNotifications").addEventListener("click",async()=>{
+      const nextPrefs = {
+        matches:host.querySelector("#notifyMatches").checked,
+        deposits:host.querySelector("#notifyDeposits").checked,
+        withdrawals:host.querySelector("#notifyWithdrawals").checked,
+        bonuses:host.querySelector("#notifyBonuses").checked,
+        account:host.querySelector("#notifyAccount").checked
+      };
+      const msg=host.querySelector("#notificationsMessage");
+      const button=host.querySelector("#saveNotifications");
+      button.disabled=true;
+      button.textContent="در حال ذخیره…";
+      const {error}=await client.from("user_notification_preferences").upsert(
+        {user_id:user.id,...nextPrefs,updated_at:new Date().toISOString()},
+        {onConflict:"user_id"}
+      );
+      button.disabled=false;
+      button.textContent="ذخیره تنظیمات";
+      if(error){
+        msg.textContent="ذخیره تنظیمات انجام نشد: "+error.message;
+        msg.dataset.type="error";
+        msg.hidden=false;
+        return;
+      }
+      notificationPrefs=nextPrefs;
+      try { localStorage.setItem(notificationKey,JSON.stringify(nextPrefs)); } catch(_){}
+      msg.textContent="تنظیمات اعلان در حساب کاربری ذخیره شد و بین دستگاه‌ها همگام می‌شود.";
+      msg.dataset.type="success";
+      msg.hidden=false;
     });
     host.querySelector("#virtualWithdrawSubmit").addEventListener("click",()=>{
       const amount=Number(host.querySelector("#virtualWithdrawAmount").value),msg=host.querySelector("#withdrawMessage");
