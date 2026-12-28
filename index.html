@@ -187,17 +187,11 @@ document.getElementById('profileOpen').addEventListener('click',()=>pm.classList
 document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>document.getElementById(x.dataset.close).classList.remove('open')));
 [dm,pm].forEach(x=>x.addEventListener('click',e=>{if(e.target===x)x.classList.remove('open')}));
 function openMatch(card){
- const teamNames=Array.from(card.querySelectorAll('.team span:last-child')).map(x=>x.textContent);
- const crests=Array.from(card.querySelectorAll('.crest')).map(x=>x.textContent);
- const league=card.querySelector('.match-top span:first-child').textContent;
- const time=card.querySelector('.match-top span:last-child').textContent;
- const score=card.querySelector('.vs').textContent;
- const marketButtons=Array.from(card.querySelectorAll('.odd'));
- const marketHtml=marketButtons.map(b=>'<button class="odd" data-match="'+b.dataset.match+'" data-pick="'+b.dataset.pick+'" data-odd="'+b.dataset.odd+'"><span>'+b.querySelector('span').textContent+'</span><b>'+b.dataset.odd+'</b></button>').join('');
- document.getElementById('detailContent').innerHTML=
- '<div class="detail-hero"><div class="detail-league">'+league+'</div><div class="detail-teams"><div class="detail-team"><span class="crest">'+(crests[0]||'●')+'</span>'+(teamNames[0]||'تیم اول')+'</div><div><div class="detail-score">'+score+'</div><div class="detail-time">'+time+'</div></div><div class="detail-team"><span class="crest">'+(crests[1]||'●')+'</span>'+(teamNames[1]||'تیم دوم')+'</div></div></div>'+
- '<div class="detail-grid"><section class="detail-panel"><h3>بازارهای مسابقه</h3><div class="markets">'+marketHtml+'</div></section><section class="detail-panel"><h3>آمار مسابقه · داده نمایشی</h3><div class="stat-row"><b>۵۴٪</b><div class="stat-track"><i style="width:54%"></i></div><span>۴۶٪</span></div><div class="muted" style="text-align:center">مالکیت توپ</div><div class="stat-row"><b>۸</b><div class="stat-track"><i style="width:68%"></i></div><span>۵</span></div><div class="muted" style="text-align:center">مجموع شوت‌ها</div><div class="stat-row"><b>۴</b><div class="stat-track"><i style="width:45%"></i></div><span>۳</span></div><div class="muted" style="text-align:center">شوت در چارچوب</div></section><section class="detail-panel"><h3>اتفاقات مسابقه</h3><div class="event-row"><span>وضعیت مسابقه</span><b>پیش‌نمایش</b></div><div class="event-row"><span>آمار و رویدادها</span><b>در انتظار داده واقعی</b></div></section></div>';
- dm.classList.add('open');
+ const names=Array.from(card.querySelectorAll('.team span:last-child')).map(x=>x.textContent.trim());
+ const league=card.querySelector('.match-top span:first-child')?.textContent.trim()||'';
+ const time=card.querySelector('.match-top span:last-child')?.textContent.trim()||'';
+ const info={sport:card.dataset.sport||'football',home:names[0]||'',away:names[1]||'',league,time};
+ location.href='matches.html?open='+encodeURIComponent(JSON.stringify(info));
  }
  document.querySelectorAll('.match').forEach(card=>{
   card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','باز کردن مسابقه');
