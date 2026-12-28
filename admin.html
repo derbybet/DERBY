@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
-  <link rel="stylesheet" href="admin.css?v=admin-activity-1">
-  <script type="module" src="admin.js?v=admin-activity-1"></script><script type="module" src="poster-admin.js?v=image-opt-3"></script>
+  <link rel="stylesheet" href="admin.css?v=admin-cleanup-1">
+  <script type="module" src="admin.js?v=admin-cleanup-1"></script><script type="module" src="poster-admin.js?v=image-opt-3"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -40,7 +40,6 @@
         <nav class="admin-home-grid">
           <a class="admin-nav-card" href="admin.html?section=news"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
           <a class="admin-nav-card" href="admin.html?section=videos"><span>🎬</span><strong>مدیریت ویدئو</strong><small>آپلود از گوشی یا افزودن لینک سایت</small></a>
-          <a class="admin-nav-card" href="admin.html?section=matches"><span>⚽</span><strong>مدیریت مسابقات آزمایشی</strong><small>ثبت و ویرایش نتایج بازی‌ها</small></a>
           <a class="admin-nav-card" href="admin.html?section=posters"><span>🖼️</span><strong>پوستر بازی‌ها</strong><small>فقط آپلود عکس پوستر</small></a>
           <a class="admin-nav-card" href="admin.html?section=users"><span>👥</span><strong>مدیریت کاربران</strong><small>شناسه، مشخصات و زمان ثبت‌نام اعضا</small></a>
           <a class="admin-nav-card" href="admin.html?section=analytics"><span>📊</span><strong>آمار و گزارش‌ها</strong><small>ثبت‌نام، بازدید سایت و اپلیکیشن</small></a>
@@ -84,12 +83,6 @@
   <p class="analytics-note">بازدیدها از زمان فعال شدن این قابلیت ثبت می‌شوند؛ آمار گذشته قابل بازیابی نیست. اطلاعات بازدید به‌صورت ناشناس ذخیره می‌شود.</p>
 </section>
 
-<section class="news-manager hidden" id="matchesManager">
-  <a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
-  <div class="section-head"><div><p class="eyebrow">DEMO MATCH CONTROL</p><h2>مدیریت مسابقات آزمایشی</h2><p class="muted">تمام مسابقات پیش‌فرض و ثبت‌شده در این بخش نمایش داده می‌شوند. نتیجه‌ها فقط برای نسخه آزمایشی با اعتبار مجازی هستند.</p></div><button class="secondary" id="refreshDemoMatchesButton" type="button">به‌روزرسانی</button></div>
-  <p class="message" id="demoMatchesMessage" role="status" aria-live="polite">در حال دریافت مسابقات…</p>
-  <div class="article-list" id="demoMatchesList"><p class="muted">در حال دریافت مسابقات…</p></div>
-</section>
       <section class="news-manager" id="newsManager">
         <a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
         <div class="section-head">
@@ -137,7 +130,7 @@
         <p class="message" id="commentsAdminMessage" role="status"></p>
         <div id="pendingCommentsList" class="pending-comments-list"><p class="muted">در حال دریافت نظرات…</p></div>
       </section>
-      <p class="footnote">انتشار خبر در پایگاه داده ذخیره می‌شود. نمایش خبر در صفحه عمومی سایت در گام اتصال فید اخبار انجام می‌شود.</p>
+      <p class="footnote">مدیریت محتوای DERBY و فعالیت‌های مدیریتی از همین پنل انجام می‌شود.</p>
     </section>
     <p class="copyright">DERBY · Football, beyond 90 minutes.</p>
   </main>
