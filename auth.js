@@ -74,7 +74,7 @@
       (isSignup ? "برای ساخت حساب، اطلاعات زیر را وارد کنید." : isForgot ? "لینک بازیابی به ایمیل شما ارسال می‌شود." : "برای ادامه، وارد حساب خود شوید.") +
       '</p></div>' +
       '<form id="authForm" class="auth-form" novalidate>' +
-      (isSignup ? '<div class="profile-form-row"><label>نام<input name="firstName" type="text" autocomplete="given-name" maxlength="60" placeholder="نام" required></label><label>نام خانوادگی<input name="lastName" type="text" autocomplete="family-name" maxlength="60" placeholder="نام خانوادگی" required></label></div><label>تاریخ تولد (شمسی)<input name="birthDate" type="text" inputmode="numeric" autocomplete="bday" placeholder="مثلاً ۱۳۷۵/۰۵/۲۱" required></label><label>شماره موبایل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></label>' : '') +
+      (isSignup ? '<div class="profile-form-row"><label>نام<input name="firstName" type="text" autocomplete="given-name" maxlength="60" placeholder="نام" required></label><label>نام خانوادگی<input name="lastName" type="text" autocomplete="family-name" maxlength="60" placeholder="نام خانوادگی" required></label></div><label>تاریخ تولد (میلادی)<input name="birthDate" type="date" autocomplete="bday" required></label><label>شماره موبایل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></label>' : '') +
       '<label>ایمیل<input name="email" type="email" autocomplete="email" placeholder="name@example.com" required></label>' +
       (!isForgot ? '<label>رمز عبور<input name="password" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" minlength="8" placeholder="حداقل ۸ کاراکتر" required></label>' : '') +
       (isSignup ? '<label>تکرار رمز عبور<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="رمز عبور را دوباره وارد کنید" required></label>' : '') +
@@ -100,12 +100,12 @@
     const firstName = String(values.get("firstName") || "").trim();
     const lastName = String(values.get("lastName") || "").trim();
     const birthDateInput = String(values.get("birthDate") || "").trim();
-    const birthDate = birthDateInput ? jalaliToIso(birthDateInput) : null;
+    const birthDate = birthDateInput || null;
     const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s()\-]/g, "");
     const submit = form.querySelector("button[type=submit]");
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message("ایمیل معتبر وارد کنید.", "error");
     if (mode === "signup" && (!firstName || !lastName)) return message("نام و نام خانوادگی را کامل وارد کنید.", "error");
-    if (mode === "signup" && !birthDate) return message("تاریخ تولد شمسی را به شکل ۱۳۷۵/۰۵/۲۱ وارد کنید.", "error");
+    if (mode === "signup" && !birthDate) return message("تاریخ تولد میلادی را انتخاب کنید.", "error");
     if (mode === "signup" && birthDate > new Date().toISOString().slice(0, 10)) return message("تاریخ تولد نمی‌تواند در آینده باشد.", "error");
     if (mode === "signup" && !/^\+?\d{10,15}$/.test(phone)) return message("شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کنید.", "error");
     if (mode !== "forgot" && password.length < 8) return message("رمز عبور باید حداقل ۸ کاراکتر باشد.", "error");
