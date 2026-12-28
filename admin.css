@@ -193,3 +193,10 @@ textarea:focus{outline:2px solid #2764e888;border-color:var(--blue)}
 .admin-user-info span{font-size:13px;overflow-wrap:anywhere}
 .admin-user-info b{font-weight:600}
 @media(max-width:560px){.admin-user-row{gap:10px;padding:12px}.admin-user-number{min-width:88px;padding:10px 6px}.admin-user-number strong{font-size:17px}.users-toolbar{align-items:stretch;flex-direction:column}}
+
+
+/* Admin activity log */
+#activityManager{margin:26px 0 30px;padding:22px;border:2px solid #38527d;border-radius:22px;background:linear-gradient(155deg,#142442 0%,#0d172b 72%);box-shadow:0 18px 42px #0005}
+#activityManager .article-row{border:1px solid #3a5278;background:linear-gradient(145deg,#172b49,#0d172b)}
+#activityManager .article-info span{line-height:1.8}
+@media(max-width:600px){#activityManager{padding:14px}}
