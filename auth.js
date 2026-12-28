@@ -69,6 +69,7 @@
     const isForgot = mode === "forgot";
     const title = isSignup ? "ساخت حساب کاربری" : isForgot ? "بازیابی رمز عبور" : "ورود به حساب کاربری";
     shell(
+      (!isForgot ? '<div class="auth-mode-tabs" role="tablist" aria-label="انتخاب ورود یا ثبت‌نام"><button type="button" class="auth-mode-tab ' + (!isSignup ? 'is-active' : '') + '" data-mode="login" role="tab" aria-selected="' + (!isSignup) + '">ورود</button><button type="button" class="auth-mode-tab ' + (isSignup ? 'is-active' : '') + '" data-mode="signup" role="tab" aria-selected="' + isSignup + '">ثبت‌نام</button></div>' : '') +
       '<div class="auth-card-heading"><span class="auth-symbol">♙</span><p class="eyebrow">DERBY ACCOUNT</p><h2>' + title + '</h2><p>' +
       (isSignup ? "برای ساخت حساب، اطلاعات زیر را وارد کنید." : isForgot ? "لینک بازیابی به ایمیل شما ارسال می‌شود." : "برای ادامه، وارد حساب خود شوید.") +
       '</p></div>' +
@@ -81,8 +82,7 @@
       '</form><p class="auth-message" data-auth-message hidden role="status"></p>' +
       '<div class="auth-links">' +
       (isForgot ? '<button type="button" data-mode="login">بازگشت به ورود</button>' :
-        (isSignup ? '<span>قبلاً حساب ساخته‌اید؟</span><button type="button" data-mode="login">ورود</button>' :
-        '<button type="button" data-mode="forgot">فراموشی رمز عبور؟</button><span>حساب ندارید؟</span><button type="button" data-mode="signup">ثبت‌نام</button>')) +
+        (!isSignup ? '<button type="button" data-mode="forgot">فراموشی رمز عبور؟</button>' : '')) +
       '</div>'
     );
     host.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
