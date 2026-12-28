@@ -23,7 +23,7 @@ let activeTab='all',allBets=[];
 const faDate=v=>{try{return new Date(v).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})}catch(e){return ''}};
 const sportNames={football:'فوتبال',basketball:'بسکتبال',volleyball:'والیبال',tennis:'تنیس'};
 function render(){
- const list=allBets.filter(b=>activeTab==='all'||(activeTab==='open'&&b.status==='open')||(activeTab==='live'&&b.status==='live')||(activeTab==='settled'&&(b.status==='settled'||b.status==='failed')));
+ const list=allBets.filter(b=>activeTab==='all'||(activeTab==='open'&&b.status==='open')||(activeTab==='live'&&b.status==='live')||(activeTab==='settled'&&(b.status==='settled'||b.status==='failed'||b.status==='returned')));
  historyItems.replaceChildren();
  if(!list.length){emptyState.style.display='grid';emptyText.textContent=allBets.length?'در این دسته‌بندی شرطی ثبت نشده است':'در حال حاضر اطلاعاتی در دسترس نمی‌باشد';return}
  emptyState.style.display='none';
@@ -55,7 +55,7 @@ function render(){
   const odds=document.createElement('span');odds.textContent='ضریب کل';
   const oddsValue=document.createElement('strong');oddsValue.className='total-value';oddsValue.textContent=Number(b.odds||0).toFixed(2);
   const stake=document.createElement('span');stake.textContent='مبلغ شرط مجازی: '+Number(b.stake||0).toLocaleString('fa-IR')+' تومان';
-  const payout=document.createElement('span');payout.innerHTML=(b.status==='settled'||b.status==='failed'?'برد مجازی تسویه‌شده: ':'برد احتمالی مجازی: ')+'<strong>'+Number((b.status==='settled'||b.status==='failed')?(b.settledAmount||0):(b.potential||0)).toLocaleString('fa-IR')+' تومان</strong>';
+  const payout=document.createElement('span');const isReturned=b.status==='returned';payout.innerHTML=(isReturned?'اعتبار مجازی برگشتی: ':b.status==='settled'||b.status==='failed'?'برد مجازی تسویه‌شده: ':'برد احتمالی مجازی: ')+'<strong>'+Number(isReturned?(b.returnedAmount||b.stake||0):(b.status==='settled'||b.status==='failed'?(b.settledAmount||0):(b.potential||0))).toLocaleString('fa-IR')+' تومان</strong>';
   total.append(odds,oddsValue,stake,payout);body.append(total);const toggleDetails=()=>{const opened=card.classList.toggle('open');head.setAttribute('aria-expanded',String(opened))};head.addEventListener('click',toggleDetails);head.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleDetails()}});card.append(head,body);historyItems.append(card);
  });
 }
@@ -83,24 +83,31 @@ function settleDemoBets(matches){
  allBets.forEach(b=>{
   const selections=Array.isArray(b.selections)?b.selections:[];
   if(!selections.length)return;
-  const outcomes=selections.map(s=>{
+  const matched=selections.map(s=>{
    let m=s.matchId?matches.find(x=>String(x.id)===String(s.matchId)):null;
    if(!m){
     const legacy=String(s.match||s.label||'').split(' · ')[0].trim();
     m=matches.find(x=>legacy===x.home+' - '+x.away);
    }
+   if(m&&m.match_status==='cancelled')return {cancelled:true,match:m};
    const o=outcomeFor(m,s.pick||String(s.label||'').split(' · ').pop());
    if(o){s.result=o.result;s.score=Number(m.home_score)+' - '+Number(m.away_score);changed=true}
-   return o;
+   return {outcome:o,match:m};
   });
-  if(b.betType==='combo'){
+  const wasCancelled=matched.some(x=>x.cancelled);
+  if(wasCancelled){
+   selections.forEach(s=>{if(!s.result||!s.result.includes('مسابقه لغو شد')){s.result='مسابقه لغو شد · اعتبار این شرط برگشت داده شد';changed=true}});
+   if(b.status!=='returned'||Number(b.returnedAmount||0)!==Number(b.stake||0)){b.status='returned';b.returnedAmount=Number(b.stake||0);b.settledAmount=Number(b.stake||0);b.settlement='مسابقه لغو شد؛ مبلغ مجازی شرط برگشت داده شد';changed=true}
+  }else if(b.betType==='combo'){
+   const outcomes=matched.map(x=>x.outcome);
    if(outcomes.every(Boolean)){
     const failed=outcomes.some(x=>!x.won);
     if(b.status!==(failed?'failed':'settled')){b.status=failed?'failed':'settled';changed=true}
     b.settlement=failed?'حداقل یک انتخاب نادرست بود':'تمام انتخاب‌ها درست بودند';
     b.settledAmount=failed?0:Number(b.potential||0);
    }
-  }else if(outcomes[0]){
+  }else if(matched[0]&&matched[0].outcome){
+   const outcomes=matched.map(x=>x.outcome);
    const next=outcomes[0].won?'settled':'failed';
    if(b.status!==next){b.status=next;changed=true}
    b.settledAmount=outcomes[0].won?Number(b.potential||0):0;
