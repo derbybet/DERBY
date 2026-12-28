@@ -668,3 +668,11 @@ body[data-page="profile"] #profilePersonal[hidden]{display:none!important}
 .profile-edit-actions{display:flex;gap:10px;align-items:center}
 .profile-edit-actions .auth-submit{flex:1}
 .profile-edit-cancel{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:13px 16px;background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
+
+/* Dedicated account subpages */
+.profile-subpage-header{margin:18px 0 16px;padding:22px;border:1px solid rgba(214,173,98,.2);border-radius:18px;background:linear-gradient(135deg,rgba(214,173,98,.09),rgba(237,51,72,.055) 58%,rgba(255,255,255,.025));box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.profile-subpage-header .eyebrow{display:block;margin:10px 0 4px;color:#d6ad62;font-size:10px;letter-spacing:2px;font-weight:800}
+.profile-subpage-header h2{margin:0;color:#f7f4f0;font-size:20px;font-weight:900}
+.profile-subpage-header p{margin:6px 0 0;color:#a9a6ad;font-size:12px}
+.profile-subpage-back{border:1px solid rgba(214,173,98,.32);border-radius:10px;padding:8px 13px;background:rgba(214,173,98,.09);color:#e8c16c;font:inherit;font-size:12px;font-weight:800}
+.profile-section[hidden],.auth-account-head[hidden]{display:none!important}
