@@ -55,7 +55,7 @@ function render(){
   const odds=document.createElement('span');odds.textContent='ضریب کل';
   const oddsValue=document.createElement('strong');oddsValue.className='total-value';oddsValue.textContent=Number(b.odds||0).toFixed(2);
   const stake=document.createElement('span');stake.textContent='مبلغ شرط مجازی: '+Number(b.stake||0).toLocaleString('fa-IR')+' تومان';
-  const payout=document.createElement('span');payout.innerHTML='برد احتمالی مجازی: <strong>'+Number(b.potential||0).toLocaleString('fa-IR')+' تومان</strong>';
+  const payout=document.createElement('span');payout.innerHTML=(b.status==='settled'||b.status==='failed'?'برد مجازی تسویه‌شده: ':'برد احتمالی مجازی: ')+'<strong>'+Number((b.status==='settled'||b.status==='failed')?(b.settledAmount||0):(b.potential||0)).toLocaleString('fa-IR')+' تومان</strong>';
   total.append(odds,oddsValue,stake,payout);body.append(total);card.append(head,body);historyItems.append(card);
  });
 }
@@ -98,10 +98,13 @@ function settleDemoBets(matches){
     const failed=outcomes.some(x=>!x.won);
     if(b.status!==(failed?'failed':'settled')){b.status=failed?'failed':'settled';changed=true}
     b.settlement=failed?'حداقل یک انتخاب نادرست بود':'تمام انتخاب‌ها درست بودند';
+    b.settledAmount=failed?0:Number(b.potential||0);
    }
   }else if(outcomes[0]){
    const next=outcomes[0].won?'settled':'failed';
    if(b.status!==next){b.status=next;changed=true}
+   b.settledAmount=outcomes[0].won?Number(b.potential||0):0;
+   b.settlement=outcomes[0].won?'انتخاب درست بود':'انتخاب نادرست بود';
   }
  });
  if(changed){try{localStorage.setItem('derby_demo_bets_v1',JSON.stringify(allBets))}catch(e){console.error(e)}}
