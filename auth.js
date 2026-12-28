@@ -607,7 +607,7 @@
       const { error: saveError } = await client.from("profiles").update(update).eq("id", user.id);
       button.disabled = false; button.textContent = "ذخیره اطلاعات";
       const finalError = metadataError || saveError;
-      msg.textContent = finalError ? (saveError.code === "23505" || /profiles_phone_unique_digits_idx|duplicate key/i.test(saveError.message || "") ? "این شماره موبایل قبلاً برای حساب دیگری ثبت شده است." : (saveError.message || "ذخیره اطلاعات ناموفق بود.")) : "اطلاعات کاربری با موفقیت ذخیره شد.";
+      msg.textContent = finalError ? (saveError && (saveError.code === "23505" || /profiles_phone_unique_digits_idx|duplicate key/i.test(saveError.message || "")) ? "این شماره موبایل قبلاً برای حساب دیگری ثبت شده است." : (finalError.message || "ذخیره اطلاعات ناموفق بود.")) : "اطلاعات کاربری با موفقیت ذخیره شد.";
       msg.dataset.type = finalError ? "error" : "success"; msg.hidden = false;
       if (!finalError) {
         profile = { ...profile, ...update };
