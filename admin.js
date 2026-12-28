@@ -257,7 +257,7 @@ async function loadAdminActivity() {
   message.textContent = "در حال دریافت گزارش‌ها…";
   const { data, error } = await supabase
     .from("admin_activity_log")
-    .select("id,actor_id,action,entity_type,entity_id,details,created_at,profiles:actor_id(display_name,first_name,last_name,member_number)")
+    .select("id,actor_id,action,entity_type,entity_id,details,created_at")
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) {
@@ -273,8 +273,7 @@ async function loadAdminActivity() {
     row.className = "article-row";
     const info = document.createElement("div");
     info.className = "article-info";
-    const actor = item.profiles || {};
-    const actorName = [actor.first_name, actor.last_name].filter(Boolean).join(" ") || actor.display_name || "مدیر";
+    const actorName = "مدیر · " + String(item.actor_id || "").slice(0, 8);
     const when = new Date(item.created_at).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
     const details = item.details && item.details.email ? " · " + item.details.email : "";
     const title = document.createElement("strong");
