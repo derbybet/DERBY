@@ -338,20 +338,7 @@
     const role = roleLabels[profile?.role] || "کاربر";
 
     shell(
-      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div><div><small>واحد پول نمایشی</small><strong>' + currencyInfo.label + '</strong></div></div></div>' +
-      '<div class="profile-menu-grid">' +
-        '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>پروفایل من · ' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + ' ID</strong><small>اطلاعات شخصی و شناسه کاربری</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="notifications"><span>🔔</span><strong>تنظیمات اعلان</strong><small>مدیریت اعلان‌های حساب</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="withdrawal"><span>↗</span><strong>برداشت</strong><small>درخواست برداشت اعتبار مجازی آزمایشی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="games"><span>🎮</span><strong>تاریخچه بازی ها</strong><small>بازی‌ها و پیش‌بینی‌های ثبت‌شده</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="sportsbets"><span>⚽</span><strong>سابقه شرط های ورزشی</strong><small>مشاهده سوابق شرط‌های مجازی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="bonuses"><span>🎁</span><strong>بونوس ها</strong><small>هدایا و امتیازهای آزمایشی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="transactions"><span>⇄</span><strong>تراکنش ها</strong><small>گردش اعتبار مجازی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="activity"><span>◷</span><strong>فعالیت من</strong><small>فعالیت‌های اخیر حساب</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>🔒</span><strong>تغییر رمز عبور</strong><small>به‌روزرسانی رمز حساب</small></button>' +
-        '<a class="profile-menu-card" href="index.html"><span>⌂</span><strong>صفحه اصلی</strong><small>بازگشت به صفحه اصلی دربی</small></a>' +
-        '<button type="button" class="profile-menu-card" data-profile-action="logout"><span>⇥</span><strong>خروج</strong><small>خروج امن از حساب کاربری</small></button>' +
-      '</div>' +
+      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>واحد پول</small><strong>' + currencyInfo.label + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div></div></div>' +
       '<section class="profile-section" id="profilePersonal" hidden>' +
         '<div class="profile-section-heading"><h3>اطلاعات کاربری من</h3><p>اطلاعاتت را تکمیل کن تا پروفایل فوتبالی‌ات ساخته شود.</p></div>' +
         '<form id="personalInfoForm" class="auth-form">' +
@@ -367,6 +354,19 @@
           '<button class="auth-submit" type="submit">ذخیره اطلاعات</button>' +
         '</form><p class="auth-message" id="personalInfoMessage" hidden role="status"></p>' +
       '</section>' +
+      '<div class="profile-menu-grid">' +
+        '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>پروفایل من · ' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + ' ID</strong><small>اطلاعات شخصی و شناسه کاربری</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="notifications"><span>🔔</span><strong>تنظیمات اعلان</strong><small>مدیریت اعلان‌های حساب</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="withdrawal"><span>↗</span><strong>برداشت</strong><small>درخواست برداشت اعتبار مجازی آزمایشی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="games"><span>🎮</span><strong>تاریخچه بازی ها</strong><small>بازی‌ها و پیش‌بینی‌های ثبت‌شده</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="sportsbets"><span>⚽</span><strong>سابقه شرط های ورزشی</strong><small>مشاهده سوابق شرط‌های مجازی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="bonuses"><span>🎁</span><strong>بونوس ها</strong><small>هدایا و امتیازهای آزمایشی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="transactions"><span>⇄</span><strong>تراکنش ها</strong><small>گردش اعتبار مجازی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="activity"><span>◷</span><strong>فعالیت من</strong><small>فعالیت‌های اخیر حساب</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>🔒</span><strong>تغییر رمز عبور</strong><small>به‌روزرسانی رمز حساب</small></button>' +
+        '<a class="profile-menu-card" href="index.html"><span>⌂</span><strong>صفحه اصلی</strong><small>بازگشت به صفحه اصلی دربی</small></a>' +
+        '<button type="button" class="profile-menu-card" data-profile-action="logout"><span>⇥</span><strong>خروج</strong><small>خروج امن از حساب کاربری</small></button>' +
+      '</div>' +
       '<section class="profile-section" id="profileSettings" hidden>' +
         '<div class="profile-section-heading"><h3>تنظیمات حساب</h3><p>برای امنیت حساب، رمز عبورت را از این قسمت تغییر بده.</p></div>' +
         '<form id="changePasswordForm" class="auth-form">' +
@@ -407,6 +407,7 @@
     );
 
     const profileMenu = host.querySelector(".profile-menu-grid");
+    host.querySelectorAll("[data-edit-personal]").forEach(button => button.addEventListener("click", () => openProfileSection("personal")));
     const predictionsHub = host.querySelector("#profilePredictions");
     const openProfileSection = key => {
         const button = host.querySelector('[data-profile-section="' + key + '"]');
