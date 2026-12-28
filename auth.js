@@ -10,7 +10,7 @@
     "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi",
     { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
   );
-  const redirectUrl = "https://hoseinsafa25.github.io/DERBY/profile.html";
+  const redirectUrl = "https://derbybet.pages.dev/profile.html";
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   }[ch]));
