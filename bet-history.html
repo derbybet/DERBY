@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111214"><title>سابقه شرط‌ها | DERBY</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#202020;color:#eee;font-family:Vazirmatn,Arial,sans-serif}.top{height:48px;background:#090909;border-bottom:1px solid #292929}.top-inner{max-width:1180px;height:100%;margin:auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:900;direction:ltr;color:#eee}.brand i{font-style:normal;color:#dcb34f}.top a{color:#bbb;text-decoration:none;font-size:11px}.crumb{max-width:1180px;margin:12px auto 0;padding:0 16px}.crumb-inner{background:#111;border:1px solid #292929;min-height:36px;padding:8px 13px;color:#aaa;font-size:11px;display:flex;align-items:center;gap:10px}.crumb strong{color:#e2c16d}.page{max-width:1180px;margin:0 auto;padding:0 16px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 0}.tabs{display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:#aaa;padding:11px 12px;font:500 11px Vazirmatn;cursor:pointer}.tabs button.active{color:#fff;border-bottom-color:#dcb34f;font-weight:800}.filter{width:34px;height:32px;flex:0 0 34px;border:0;background:transparent;color:#aaa;font-size:17px;cursor:pointer}.empty{min-height:58vh;display:grid;place-items:start center;padding-top:68px;color:#999;font-size:11px;text-align:center}.empty-inner{display:flex;flex-direction:column;align-items:center;gap:12px}.empty-icon{width:42px;height:42px;border:1px solid #393939;border-radius:50%;display:grid;place-items:center;color:#777;font-size:18px}.note{font-size:10px;color:#666;margin-top:3px}.bottom-space{height:36px}@media(max-width:600px){.top-inner,.crumb,.page{padding-left:9px;padding-right:9px}.crumb{margin-top:9px}.toolbar{padding-top:8px}.tabs button{padding:10px 9px;font-size:10px}.empty{padding-top:58px;min-height:65vh}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner"><div class="brand">DER<i>BY</i></div><a href="index.html">بازگشت به دربی　←</a></div></header>
+<div class="crumb"><div class="crumb-inner"><span>حساب کاربری</span><span>‹</span><strong>سابقه شرط‌ها</strong></div></div>
+<main class="page">
+<div class="toolbar"><nav class="tabs" aria-label="فیلتر سابقه شرط‌ها"><button class="active" data-tab="all">همه شرط‌ها</button><button data-tab="open">شرط‌های باز</button><button data-tab="live">زنده</button><button data-tab="settled">تسویه‌شده</button></nav><button class="filter" id="filterBtn" aria-label="فیلتر">☰</button></div>
+<section class="empty" aria-live="polite"><div class="empty-inner"><div class="empty-icon">▤</div><div id="emptyText">در حال حاضر اطلاعاتی در دسترس نمی‌باشد</div><div class="note">پس از ثبت شرط آزمایشی، سابقه آن در این بخش نمایش داده می‌شود.</div></div></section>
+<div class="bottom-space"></div>
+</main>
+<script>
+const emptyText=document.getElementById('emptyText');
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));emptyText.textContent='در حال حاضر اطلاعاتی در این دسته‌بندی در دسترس نمی‌باشد'}));
+document.getElementById('filterBtn').addEventListener('click',()=>{emptyText.textContent='در حال حاضر شرطی برای فیلتر کردن وجود ندارد'});
+</script>
+</body></html>
