@@ -618,3 +618,12 @@ body[data-page="profile"] .app-download-card{
 @media(prefers-reduced-motion:reduce){
   body[data-page="profile"] .profile-menu-card{transition:none}
 }
+
+/* Currency selector matches the other account form fields */
+.auth-form select{
+  box-sizing:border-box;width:100%;min-height:54px;padding:14px 16px;
+  border:1px solid #3c414a;border-radius:13px;background:#111318;color:#f7f7f8;
+  font:inherit;font-size:15px;direction:rtl;outline:none;
+}
+.auth-form select:focus{border-color:#e74761;background:#15171c;box-shadow:0 0 0 3px rgba(231,71,97,.13)}
+.auth-form select option{background:#191b20;color:#f7f7f8}
