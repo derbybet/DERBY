@@ -338,22 +338,7 @@
     const role = roleLabels[profile?.role] || "کاربر";
 
     shell(
-      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>تاریخ تولد</small><strong>' + esc(jalaliPartsFromGregorian(profile?.birth_date || "") || "ثبت نشده") + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>تیم مورد علاقه</small><strong>' + esc(profile?.favorite_team || "ثبت نشده") + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>واحد پول</small><strong>' + currencyInfo.label + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div></div></div>' +
-      '<section class="profile-section" id="profilePersonal" hidden style="display:none!important">' +
-        '<div class="profile-section-heading"><h3>اطلاعات کاربری من</h3><p>اطلاعاتت را تکمیل کن تا پروفایل فوتبالی‌ات ساخته شود.</p></div>' +
-        '<form id="personalInfoForm" class="auth-form">' +
-          '<div class="profile-form-row"><label>نام<input name="first_name" type="text" maxlength="60" autocomplete="given-name" value="' + esc(firstName) + '" placeholder="نام"></label>' +
-          '<label>نام خانوادگی<input name="last_name" type="text" maxlength="60" autocomplete="family-name" value="' + esc(lastName) + '" placeholder="نام خانوادگی"></label></div>' +
-          '<label>تاریخ تولد (شمسی)<input name="birth_date_jalali" type="text" inputmode="none" autocomplete="bday" placeholder="انتخاب تاریخ تولد" readonly value="' + esc(jalaliPartsFromGregorian(profile?.birth_date || "")) + '"></label>' +
-          '<label>شماره موبایل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(profile?.phone || "") + '" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></label>' +
-          '<div class="jalali-picker" id="jalaliBirthPicker" dir="rtl" hidden><div class="jalali-picker-head"><button type="button" data-jalali-nav="-1" aria-label="ماه قبل">‹</button><button type="button" class="jalali-title-button" data-jalali-title aria-label="انتخاب سال"></button><button type="button" data-jalali-nav="1" aria-label="ماه بعد">›</button></div><div class="jalali-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="jalali-days" data-jalali-days></div><div class="jalali-picker-foot"><button type="button" data-jalali-clear>پاک کردن تاریخ</button><button type="button" data-jalali-close>بستن</button></div></div>' +
-          '<small class="profile-date-hint">برای انتخاب تاریخ، روی کادر بالا بزن.</small>' +
-          '<label>تیم مورد علاقه<input name="favorite_team" type="text" maxlength="80" value="' + esc(profile?.favorite_team || "") + '" placeholder="مثلاً پرسپولیس، استقلال، رئال مادرید…"></label>' +
-          '<label>واحد پول<select name="currency_preference"><option value="IRR" ' + (currencyPreference==="IRR"?"selected":"") + '>🇮🇷 ریال</option><option value="USD" ' + (currencyPreference==="USD"?"selected":"") + '>🇺🇸 دلار</option><option value="EUR" ' + (currencyPreference==="EUR"?"selected":"") + '>🇪🇺 یورو</option></select></label>' +
-          '<label>ایمیل حساب<input type="email" value="' + email + '" disabled></label>' +
-          '<button class="auth-submit" type="submit">ذخیره اطلاعات</button>' +
-        '</form><p class="auth-message" id="personalInfoMessage" hidden role="status"></p>' +
-      '</section>' +
+      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div><div><small>تاریخ تولد</small><strong>' + esc(jalaliPartsFromGregorian(profile?.birth_date || "") || "ثبت نشده") + '</strong></div><div><small>تیم مورد علاقه</small><strong>' + esc(profile?.favorite_team || "ثبت نشده") + '</strong></div><div><small>واحد پول</small><strong>' + currencyInfo.label + '</strong></div></div></div>' +
       '<div class="profile-menu-grid">' +
         '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>پروفایل من · ' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + ' ID</strong><small>اطلاعات شخصی و شناسه کاربری</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="notifications"><span>🔔</span><strong>تنظیمات اعلان</strong><small>مدیریت اعلان‌های حساب</small></button>' +
@@ -407,7 +392,6 @@
     );
 
     const profileMenu = host.querySelector(".profile-menu-grid");
-    host.querySelectorAll("[data-edit-personal]").forEach(button => button.addEventListener("click", () => openProfileSection("personal")));
     const predictionsHub = host.querySelector("#profilePredictions");
     const openProfileSection = key => {
         const button = host.querySelector('[data-profile-section="' + key + '"]');
@@ -511,123 +495,6 @@
       predictionsHub.querySelectorAll("[data-period]").forEach(item => item.classList.toggle("is-active", item === button));
       loadPeriodLeaderboard(button.dataset.period, user.id);
     }));
-
-    const personalForm = host.querySelector("#personalInfoForm");
-    const birthInput = personalForm.querySelector('[name="birth_date_jalali"]');
-    const jalaliPicker = host.querySelector("#jalaliBirthPicker");
-    const jalaliMonths = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
-    const toPersianDigits = value => String(value).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
-    const toLatinDigits = value => String(value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
-    const monthStartDate = (year, month) => {
-      const newYear = findJalaliNewYear(year);
-      if (!newYear) return null;
-      const days = month <= 6 ? (month - 1) * 31 : 186 + (month - 7) * 30;
-      return new Date(newYear.getTime() + days * 86400000);
-    };
-    let pickerYear, pickerMonth, pickerView = "days";
-    const initialBirth = birthInput.value ? toLatinDigits(birthInput.value).split("/").map(Number) : null;
-    const currentJalali = Object.fromEntries(persianDateFormatter.formatToParts(new Date()).map(p => [p.type, p.value]));
-    pickerYear = initialBirth?.[0] || Number(currentJalali.year);
-    pickerMonth = initialBirth?.[1] || Number(currentJalali.month);
-    function drawJalaliPicker() {
-      const start = monthStartDate(pickerYear, pickerMonth);
-      if (!start) return;
-      const next = pickerMonth === 12 ? findJalaliNewYear(pickerYear + 1) : monthStartDate(pickerYear, pickerMonth + 1);
-      const count = Math.round((next.getTime() - start.getTime()) / 86400000);
-      const offset = (start.getUTCDay() + 1) % 7;
-      const selected = birthInput.value ? toLatinDigits(birthInput.value).split("/").map(Number) : [];
-      const titleButton = jalaliPicker.querySelector("[data-jalali-title]");
-      titleButton.textContent = pickerView === "years" ? "انتخاب سال تولد" : jalaliMonths[pickerMonth - 1] + " " + toPersianDigits(pickerYear) + " ▾";
-      const daysContainer = jalaliPicker.querySelector("[data-jalali-days]");
-      if (pickerView === "years") {
-        const currentYear = Number(currentJalali.year);
-        let yearsHtml = "";
-        for (let year = currentYear; year >= 1200; year--) {
-          yearsHtml += '<button type="button" class="jalali-year' + (year === pickerYear ? ' is-selected' : '') + '" data-jalali-year="' + year + '">' + toPersianDigits(year) + '</button>';
-        }
-        daysContainer.classList.add("jalali-year-grid");
-        daysContainer.innerHTML = yearsHtml;
-      } else {
-        daysContainer.classList.remove("jalali-year-grid");
-        let daysHtml = "";
-        for (let i = 0; i < offset; i++) daysHtml += '<span class="jalali-day-empty"></span>';
-        for (let day = 1; day <= count; day++) {
-          const isSelected = selected[0] === pickerYear && selected[1] === pickerMonth && selected[2] === day;
-          daysHtml += '<button type="button" class="jalali-day' + (isSelected ? ' is-selected' : '') + '" data-jalali-day="' + day + '">' + toPersianDigits(day) + '</button>';
-        }
-        daysContainer.innerHTML = daysHtml;
-      }
-    }
-    birthInput.addEventListener("click", () => { jalaliPicker.hidden = !jalaliPicker.hidden; pickerView = "days"; drawJalaliPicker(); });
-    jalaliPicker.addEventListener("click", event => {
-      if (event.target.closest("[data-jalali-title]")) {
-        pickerView = pickerView === "years" ? "days" : "years";
-        drawJalaliPicker(); return;
-      }
-      const yearButton = event.target.closest("[data-jalali-year]");
-      if (yearButton) {
-        pickerYear = Number(yearButton.dataset.jalaliYear);
-        pickerView = "days"; drawJalaliPicker(); return;
-      }
-      const nav = event.target.closest("[data-jalali-nav]");
-      if (nav) {
-        pickerMonth += Number(nav.dataset.jalaliNav);
-        if (pickerMonth < 1) { pickerMonth = 12; pickerYear--; }
-        if (pickerMonth > 12) { pickerMonth = 1; pickerYear++; }
-        drawJalaliPicker(); return;
-      }
-      const dayButton = event.target.closest("[data-jalali-day]");
-      if (dayButton) {
-        birthInput.value = String(pickerYear).padStart(4,"0") + "/" + String(pickerMonth).padStart(2,"0") + "/" + String(Number(dayButton.dataset.jalaliDay)).padStart(2,"0");
-        birthInput.value = birthInput.value.replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
-        jalaliPicker.hidden = true; return;
-      }
-      if (event.target.closest("[data-jalali-clear]")) { birthInput.value = ""; jalaliPicker.hidden = true; return; }
-      if (event.target.closest("[data-jalali-close]")) jalaliPicker.hidden = true;
-    });
-    drawJalaliPicker();
-    personalForm.addEventListener("submit", async event => {
-      event.preventDefault();
-      const button = personalForm.querySelector('button[type="submit"]');
-      const msg = host.querySelector("#personalInfoMessage");
-      const values = new FormData(personalForm);
-      const first = String(values.get("first_name") || "").trim();
-      const last = String(values.get("last_name") || "").trim();
-      const birthInput = String(values.get("birth_date_jalali") || "").trim();
-      const birth = birthInput ? jalaliToIso(birthInput) : "";
-      const team = String(values.get("favorite_team") || "").trim();
-      const currency = ["IRR","USD","EUR"].includes(String(values.get("currency_preference") || "")) ? String(values.get("currency_preference")) : "IRR";
-      const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s()\-]/g, "");
-      if (!/^\+?\d{10,15}$/.test(phone)) {
-        msg.textContent = "شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کن."; msg.dataset.type = "error"; msg.hidden = false; return;
-      }
-      if (birthInput && !birth) {
-        msg.textContent = "تاریخ شمسی معتبر وارد کن؛ نمونه: ۱۳۷۵/۰۵/۲۱"; msg.dataset.type = "error"; msg.hidden = false; return;
-      }
-      if (birth && birth > new Date().toISOString().slice(0, 10)) {
-        msg.textContent = "تاریخ تولد نمی‌تواند در آینده باشد."; msg.dataset.type = "error"; msg.hidden = false; return;
-      }
-      button.disabled = true; button.textContent = "در حال ذخیره…"; msg.hidden = true;
-      const fullName = [first, last].filter(Boolean).join(" ");
-      const update = {
-        first_name: first || null,
-        last_name: last || null,
-        birth_date: birth || null,
-        favorite_team: team || null,
-        phone,
-        display_name: fullName || profile?.display_name || user.user_metadata?.full_name || "کاربر دربی"
-      };
-      const { error: metadataError } = await client.auth.updateUser({ data: { currency_preference: currency } });
-      const { error: saveError } = await client.from("profiles").update(update).eq("id", user.id);
-      button.disabled = false; button.textContent = "ذخیره اطلاعات";
-      const finalError = metadataError || saveError;
-      msg.textContent = finalError ? (saveError && (saveError.code === "23505" || /profiles_phone_unique_digits_idx|duplicate key/i.test(saveError.message || "")) ? "این شماره موبایل قبلاً برای حساب دیگری ثبت شده است." : (finalError.message || "ذخیره اطلاعات ناموفق بود.")) : "اطلاعات کاربری با موفقیت ذخیره شد.";
-      msg.dataset.type = finalError ? "error" : "success"; msg.hidden = false;
-      if (!finalError) {
-        profile = { ...profile, ...update };
-        user.user_metadata = { ...(user.user_metadata || {}), currency_preference: currency };
-      }
-    });
 
     const passwordForm = host.querySelector("#changePasswordForm");
     passwordForm.addEventListener("submit", async event => {
