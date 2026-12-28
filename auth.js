@@ -431,8 +431,12 @@
               back.type = "button";
               back.className = "predictions-back";
               back.dataset.accountMenuBack = "true";
-              back.textContent = "← بازگشت به حساب کاربری";
+              back.textContent = key === "personal" ? "⌂ بازگشت به صفحه اصلی" : "← بازگشت به حساب کاربری";
               back.addEventListener("click", () => {
+                if (key === "personal") {
+                  location.href = "index.html";
+                  return;
+                }
                 target.hidden = true;
                 profileMenu.hidden = false;
                 host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.remove("is-active"));
