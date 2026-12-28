@@ -164,6 +164,20 @@ const imageUrlField = $("imageUrl");
 let selectedImageFile = null;
 let currentRole = null;
 
+async function logAdminActivity(action, entityType, entityId = "", details = {}) {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await supabase.from("admin_activity_log").insert({
+      actor_id: user.id, action, entity_type: entityType,
+      entity_id: String(entityId || ""), details
+    });
+    if (error) console.warn("Admin activity log failed:", error.message);
+  } catch (error) {
+    console.warn("Admin activity log skipped:", error);
+  }
+}
+
 function showLogin(message = "") {
   loginPanel.classList.remove("hidden");
   dashboardPanel.classList.add("hidden");
@@ -457,6 +471,7 @@ async function saveArticle(status) {
     articleMessage.textContent = "ذخیره انجام نشد: " + result.error.message;
     return;
   }
+  await logAdminActivity(id ? "ویرایش خبر" : (status === "published" ? "ایجاد و انتشار خبر" : "ایجاد پیش‌نویس خبر"), "article", result.data?.id || id, { status, title: payload.title_fa });
   articleMessage.textContent = status === "published" ? "خبر منتشر شد." : "پیش‌نویس ذخیره شد.";
   closeArticleForm();
   await loadArticles();
@@ -466,6 +481,7 @@ async function approveArticle(id) {
   if (!confirm("این خبر منتشر شود و برای همه کاربران قابل مشاهده باشد؟")) return;
   const { error } = await supabase.from("articles").update({ status: "published", published_at: new Date().toISOString() }).eq("id", id);
   if (error) { articlesMessage.textContent = "انتشار انجام نشد: " + error.message; return; }
+  await logAdminActivity("انتشار خبر", "article", id);
   articlesMessage.textContent = "خبر با تأیید مدیر منتشر شد.";
   await loadArticles();
 }
@@ -476,6 +492,7 @@ async function deleteArticle(id) {
     articlesMessage.textContent = "حذف انجام نشد: " + error.message;
     return;
   }
+  await logAdminActivity("حذف خبر", "article", id);
   await loadArticles();
   await loadPendingComments();
 }
@@ -541,12 +558,14 @@ async function loadPendingComments(){
 async function moderateComment(id,status){
  const {error}=await supabase.from("article_comments").update({status}).eq("id",id);
  if(error){commentsAdminMessage.textContent="عملیات انجام نشد: "+error.message;return;}
+ await logAdminActivity(status === "approved" ? "تأیید نظر" : "رد نظر", "article_comment", id, { status });
  await loadPendingComments();
 }
 async function deleteComment(id){
  if(!confirm("این نظر برای همیشه حذف شود؟"))return;
  const {error}=await supabase.from("article_comments").delete().eq("id",id);
  if(error){commentsAdminMessage.textContent="حذف انجام نشد: "+error.message;return;}
+ await logAdminActivity("حذف نظر", "article_comment", id);
  await loadPendingComments();
 }
 $("refreshCommentsButton").addEventListener("click",loadPendingComments);
@@ -730,6 +749,7 @@ async function approveVideo(id){
  if(!confirm("این ویدئو منتشر شود و برای همه کاربران قابل مشاهده باشد؟"))return;
  const {error}=await supabase.from("videos").update({status:"published"}).eq("id",id);
  if(error){videosMessage.textContent="انتشار انجام نشد: "+error.message;return;}
+ await logAdminActivity("انتشار ویدئو", "video", id);
  videosMessage.textContent="ویدئو با تأیید مدیر منتشر شد.";
  await loadVideos();
 }
@@ -737,6 +757,7 @@ async function deleteVideo(id){
  if(!confirm("این ویدئو از فهرست حذف شود؟"))return;
  const {error}=await supabase.from("videos").delete().eq("id",id);
  if(error){videosMessage.textContent="حذف انجام نشد: "+error.message;return;}
+ await logAdminActivity("حذف ویدئو", "video", id);
  await loadVideos();
 }
 videoForm.addEventListener("submit",async e=>{
@@ -770,7 +791,10 @@ videoForm.addEventListener("submit",async e=>{
  const result=editingVideo?await supabase.from("videos").update(payload).eq("id",editingVideo.id):await supabase.from("videos").insert({...payload,created_by:user?.id});
  const {error}=result;
  if(error){videoMessage.textContent="ثبت ویدئو انجام نشد: "+error.message;return;}
- const wasEditing=!!editingVideo;resetVideoEdit();videoMessage.textContent=desiredStatus==="published"?"ویدئو با تأیید مدیر منتشر شد.":"پیش‌نویس ویدئو ذخیره شد؛ هنوز عمومی نیست.";
+ const wasEditing=!!editingVideo;
+ const savedVideoId = wasEditing ? editingVideo.id : result.data?.[0]?.id || result.data?.id || "";
+ await logAdminActivity(wasEditing ? "ویرایش ویدئو" : (desiredStatus === "published" ? "ایجاد و انتشار ویدئو" : "ایجاد پیش‌نویس ویدئو"), "video", savedVideoId, { title, status: desiredStatus });
+ resetVideoEdit();videoMessage.textContent=desiredStatus==="published"?"ویدئو با تأیید مدیر منتشر شد.":"پیش‌نویس ویدئو ذخیره شد؛ هنوز عمومی نیست.";
  await loadVideos();
 });
 $("refreshVideosButton").addEventListener("click",loadVideos);
