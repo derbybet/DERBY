@@ -414,7 +414,15 @@
         if (!button) return;
         host.querySelectorAll(".profile-section").forEach(section => section.hidden = true);
         host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
-        if (key === "predictions") {
+        if (key === "personal") {
+          profileMenu.hidden = false;
+          predictionsHub.hidden = true;
+          const target = host.querySelector("#profilePersonal");
+          if (target) {
+            target.hidden = false;
+            target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        } else if (key === "predictions") {
           profileMenu.hidden = true;
           predictionsHub.hidden = false;
           loadMyPredictions(user.id);
