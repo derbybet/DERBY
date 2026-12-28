@@ -110,17 +110,35 @@ function openMatchDetail(card){
  hero.append(teams);const time=document.createElement('div');time.className='event-time';time.textContent='◷  '+kickoff;hero.append(time);center.append(hero);
  const addTitle=(parent,title)=>{const h=document.createElement('h3');h.className='event-section-title';h.textContent=title;parent.append(h)};
  const baseResult=markets.length?markets.slice(0,3):[{label:'برد میزبان',value:'2.16'},{label:'مساوی',value:'3.25'},{label:'برد مهمان',value:'3.35'}];
- const totalLines=sport==='basketball'?['۱۳۹.۵','۱۴۴.۵','۱۵۰.۵','۱۵۵.۵','۱۶۰.۵']:sport==='volleyball'?['۱۷۹.۵','۱۸۵.۵','۱۹۰.۵','۱۹۵.۵']:sport==='tennis'?['۱۸.۵','۲۰.۵','۲۲.۵','۲۴.۵']:['۰.۵','۱.۵','۲.۵','۳.۵','۴.۵','۵.۵'];
- const overUnder=totalLines.flatMap((line,i)=>[{label:'بیشتر از '+line,value:['1.12','1.38','1.63','2.15','2.82','4.70'][i]||'2.10'},{label:'کمتر از '+line,value:['5.50','2.82','2.15','1.63','1.38','1.12'][i]||'1.70'}]);
- const marketGroups=[
-  {title:'نتیجه مسابقه',items:baseResult},
-  {title:'شانس دوبرابر',items:[{label:'۱X · میزبان یا مساوی',value:'1.29'},{label:'۱۲ · هر تیم برنده',value:'1.31'},{label:'X۲ · مساوی یا مهمان',value:'1.68'}]},
-  {title:sport==='football'?'مجموع گل مسابقه':sport==='basketball'?'مجموع امتیاز مسابقه':sport==='volleyball'?'مجموع امتیاز ست‌ها':'مجموع گیم مسابقه',items:overUnder},
-  {title:'هندیکپ',items:[{label:'میزبان ‎+۱.۵',value:'1.68'},{label:'مهمان ‎-۱.۵',value:'2.16'},{label:'میزبان ‎+۲.۵',value:'1.31'},{label:'مهمان ‎-۲.۵',value:'3.10'}]},
-  {title:'نیمه اول / بخش اول',items:[{label:'برد میزبان',value:'2.10'},{label:'مساوی',value:'2.05'},{label:'برد مهمان',value:'3.20'}]},
-  {title:'مجموع تیم میزبان',items:[{label:'بیشتر از ۰.۵',value:'1.35'},{label:'کمتر از ۰.۵',value:'2.90'},{label:'بیشتر از ۱.۵',value:'2.15'},{label:'کمتر از ۱.۵',value:'1.63'}]},
-  {title:'مجموع تیم مهمان',items:[{label:'بیشتر از ۰.۵',value:'1.48'},{label:'کمتر از ۰.۵',value:'2.45'},{label:'بیشتر از ۱.۵',value:'2.80'},{label:'کمتر از ۱.۵',value:'1.38'}]},
-  {title:'هر دو تیم امتیاز می‌گیرند',items:[{label:'بله',value:'1.85'},{label:'خیر',value:'1.90'}]}
+ const lines=sport==='basketball'?['۱۳۹.۵','۱۴۴.۵','۱۵۰.۵','۱۵۵.۵','۱۶۰.۵']:sport==='volleyball'?['۱۷۹.۵','۱۸۵.۵','۱۹۰.۵','۱۹۵.۵']:sport==='tennis'?['۱۸.۵','۲۰.۵','۲۲.۵','۲۴.۵']:['۰.۵','۱.۵','۲.۵','۳.۵','۴.۵','۵.۵'];
+ const totals=lines.flatMap((x,i)=>[{label:'بیشتر از '+x,value:['1.12','1.38','1.63','2.15','2.82','4.70'][i]||'2.10'},{label:'کمتر از '+x,value:['5.50','2.82','2.15','1.63','1.38','1.12'][i]||'1.70'}]);
+ const marketGroups=sport==='basketball'?[
+ {title:'برنده مسابقه',items:[{label:'برد میزبان',value:'1.82'},{label:'برد مهمان',value:'2.04'}]},
+ {title:'برنده کوارتر اول',items:[{label:'میزبان',value:'1.91'},{label:'مهمان',value:'2.05'}]},
+ {title:'مجموع امتیاز مسابقه',items:totals},
+ {title:'هندیکپ امتیازی',items:[{label:'میزبان ‎-۳.۵',value:'1.90'},{label:'مهمان ‎+۳.۵',value:'1.90'},{label:'میزبان ‎-۶.۵',value:'2.25'},{label:'مهمان ‎+۶.۵',value:'1.62'}]},
+ {title:'امتیاز تیم‌ها',items:[{label:'میزبان بیشتر از ۷۴.۵',value:'1.85'},{label:'مهمان بیشتر از ۷۲.۵',value:'1.88'}]}
+ ]:sport==='volleyball'?[
+ {title:'برنده مسابقه',items:[{label:'برد تیم اول',value:'1.78'},{label:'برد تیم دوم',value:'2.12'}]},
+ {title:'نتیجه دقیق ست‌ها',items:['۳-۰','۳-۱','۳-۲','۰-۳','۱-۳','۲-۳'].map((x,i)=>({label:x,value:['3.10','3.40','4.80','5.20','4.10','4.50'][i]}))},
+ {title:'مجموع امتیاز مسابقه',items:totals},
+ {title:'هندیکپ ست',items:[{label:'تیم اول ‎-۱.۵ ست',value:'2.15'},{label:'تیم دوم ‎+۱.۵ ست',value:'1.62'}]},
+ {title:'برنده ست اول',items:[{label:'تیم اول',value:'1.80'},{label:'تیم دوم',value:'2.00'}]}
+ ]:sport==='tennis'?[
+ {title:'برنده مسابقه',items:[{label:'بازیکن اول',value:'1.72'},{label:'بازیکن دوم',value:'2.18'}]},
+ {title:'برنده ست اول',items:[{label:'بازیکن اول',value:'1.80'},{label:'بازیکن دوم',value:'2.00'}]},
+ {title:'مجموع گیم مسابقه',items:totals},
+ {title:'هندیکپ گیم',items:[{label:'بازیکن اول ‎-۲.۵',value:'1.90'},{label:'بازیکن دوم ‎+۲.۵',value:'1.90'}]},
+ {title:'نتیجه دقیق ست اول',items:[{label:'۶-۳',value:'4.20'},{label:'۶-۴',value:'4.50'},{label:'۷-۵',value:'6.00'},{label:'۷-۶',value:'6.50'}]}
+ ]:[
+ {title:'نتیجه مسابقه',items:baseResult},
+ {title:'شانس دوبرابر',items:[{label:'۱X · میزبان یا مساوی',value:'1.29'},{label:'۱۲ · هر تیم برنده',value:'1.31'},{label:'X۲ · مساوی یا مهمان',value:'1.68'}]},
+ {title:'مجموع گل مسابقه',items:totals},
+ {title:'هر دو تیم گل می‌زنند',items:[{label:'بله',value:'1.85'},{label:'خیر',value:'1.90'}]},
+ {title:'هندیکپ آسیایی',items:[{label:'میزبان ‎+۱.۵',value:'1.68'},{label:'مهمان ‎-۱.۵',value:'2.16'},{label:'میزبان ‎+۲.۵',value:'1.31'},{label:'مهمان ‎-۲.۵',value:'3.10'}]},
+ {title:'نتیجه نیمه اول',items:[{label:'برد میزبان',value:'2.10'},{label:'مساوی',value:'2.05'},{label:'برد مهمان',value:'3.20'}]},
+ {title:'مجموع گل تیم میزبان',items:[{label:'بیشتر از ۰.۵',value:'1.35'},{label:'کمتر از ۰.۵',value:'2.90'},{label:'بیشتر از ۱.۵',value:'2.15'}]},
+ {title:'مجموع گل تیم مهمان',items:[{label:'بیشتر از ۰.۵',value:'1.48'},{label:'کمتر از ۰.۵',value:'2.45'},{label:'بیشتر از ۱.۵',value:'2.80'}]}
  ];
  const chosen=[];
  const slipList=document.createElement('div');slipList.className='event-slip-list';
