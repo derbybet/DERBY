@@ -389,3 +389,84 @@
 .account-toggle-row input{width:22px;height:22px;accent-color:#3987f4}
 #profileWithdrawal>label{display:grid;gap:8px;margin:18px 0 12px;font-weight:700}
 #profileWithdrawal input{box-sizing:border-box;width:100%;padding:13px;border:1px solid rgba(130,150,190,.3);border-radius:12px;background:rgba(255,255,255,.05);color:inherit;font:inherit}
+
+
+/* DERBY charcoal / red / gold account theme — aligned with homepage */
+#sectionContent:has(.auth-card)::before{
+  background:radial-gradient(ellipse,rgba(218,179,79,.10),rgba(226,62,83,.08) 48%,transparent 72%)!important;
+}
+.auth-card{
+  border-color:rgba(218,179,79,.24)!important;
+  background:linear-gradient(155deg,#202329 0%,#17191e 62%,#202126 100%)!important;
+  box-shadow:0 22px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.04)!important;
+}
+.auth-card::before{background:linear-gradient(90deg,#dcb34f 0%,#e74761 48%,#dcb34f 100%)!important}
+.auth-card::after{background:rgba(220,179,79,.055)!important}
+.auth-symbol,.profile-menu-card>span,.app-download-icon{
+  border-color:rgba(220,179,79,.18)!important;
+  background:rgba(220,179,79,.10)!important;color:#e2bd65!important;
+}
+.auth-card-heading .eyebrow,.points-summary-hint,.points-panel>summary:after,
+.points-summary strong,.points-leaderboard td strong,.points-leaderboard td small{color:#e2bd65!important}
+.auth-card-heading>p:last-child,.auth-card p,.profile-menu-card small,
+.app-download-card>p,.app-download-card>small{color:#aeb2bb!important}
+.auth-form label{color:#ececf0!important}
+.auth-form input,#profileWithdrawal input{
+  border-color:#3c414a!important;background:#111318!important;color:#f7f7f8!important;
+}
+.auth-form input:focus{
+  border-color:#e74761!important;background:#15171c!important;
+  box-shadow:0 0 0 3px rgba(231,71,97,.13)!important;
+}
+.auth-submit{
+  background:linear-gradient(105deg,#bd344b,#e74761 58%,#b82f46)!important;
+  box-shadow:0 9px 22px rgba(190,48,70,.20),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.auth-submit:hover{box-shadow:0 12px 25px rgba(190,48,70,.28)!important}
+.auth-links button{color:#e2bd65!important}
+.auth-links button:hover{background:rgba(220,179,79,.10)!important;color:#f2d58d!important}
+.auth-mode-tabs{border-color:#3b3e45!important;background:#121419!important}
+.auth-mode-tab{color:#aeb2bb!important}
+.auth-mode-tab.is-active{
+  border-color:rgba(220,179,79,.3)!important;
+  background:linear-gradient(110deg,#b83249,#e74761)!important;
+  box-shadow:0 6px 16px rgba(190,48,70,.2)!important;
+}
+.auth-mode-tab::before{background:linear-gradient(110deg,#b83249,#e74761)!important}
+.profile-menu-card,.points-panel,.app-download-card,.predictions-hub{
+  border-color:#393d45!important;background:linear-gradient(145deg,#22252b,#191b20)!important;
+}
+.profile-menu-card:hover,.profile-menu-card.is-active{
+  border-color:#dcb34f!important;background:linear-gradient(145deg,#292a2d,#202126)!important;
+}
+.profile-section,.auth-user-details>div{
+  border-color:#383c44!important;background:rgba(255,255,255,.025)!important;
+}
+.points-panel>summary,.points-summary>div,.points-leaderboard th{
+  background:rgba(255,255,255,.035)!important;
+}
+.points-leaderboard th,.points-empty,.points-rules{color:#aeb2bb!important}
+.points-leaderboard tr.is-current-user{background:rgba(220,179,79,.09)!important}
+.jalali-picker{border-color:#41454d!important;background:#1c1e23!important}
+.jalali-weekdays{color:#e2bd65!important}
+.jalali-day:hover,.jalali-day.is-selected,.jalali-year.is-selected{
+  border-color:#e74761!important;background:#bd344b!important;
+}
+.jalali-year,.jalali-picker-head button,.jalali-picker-foot button{
+  border-color:#41454d!important;background:#282b31!important;color:#f0f0f2!important;
+}
+.predictions-main-tab.is-active,.predictions-period-tabs button.is-active{
+  border-color:#e74761!important;background:rgba(231,71,97,.15)!important;color:#fff!important;
+}
+.prediction-cover-card{border-color:#3b3e45!important;background:linear-gradient(145deg,#25282e,#17191e)!important}
+.prediction-match-cover{background:radial-gradient(ellipse at 50% 50%,rgba(220,179,79,.09),transparent 65%)!important}
+.prediction-cover-league small{color:#e2bd65!important}
+.predictions-back{border-color:#41454d!important;background:#25282e!important}
+.member-number-card,.account-info-panel>div{
+  border-color:rgba(220,179,79,.22)!important;
+  background:linear-gradient(120deg,rgba(220,179,79,.09),rgba(231,71,97,.07))!important;
+}
+.member-number-card strong,.account-info-panel strong{color:#f4f4f5!important}
+.account-info-panel small{color:#aeb2bb!important}
+.account-toggle-row{border-color:#383c44!important;color:#f1f1f2!important}
+.account-toggle-row input{accent-color:#e74761!important}
