@@ -218,7 +218,7 @@ function applyAdminPage() {
   const params = new URLSearchParams(window.location.search);
   const requestedSection = params.get("section");
   const savedSection = (() => { try { return sessionStorage.getItem("derby_admin_section"); } catch { return null; } })();
-  const allowedSections = ["home", "news", "videos", "posters", "comments", "analytics", "matches"];
+  const allowedSections = ["home", "news", "videos", "posters", "comments", "analytics", "matches", "users"];
   const section = allowedSections.includes(requestedSection) ? requestedSection
     : (allowedSections.includes(savedSection) ? savedSection : "home");
   try { sessionStorage.setItem("derby_admin_section", section); } catch {}
@@ -229,16 +229,18 @@ function applyAdminPage() {
     posters: $("posterManager"),
     comments: $("commentsManager"),
     analytics: $("analyticsManager"),
-    matches: $("matchesManager")
+    matches: $("matchesManager"),
+    users: $("usersManager")
   };
   Object.entries(sections).forEach(([name, element]) => {
     if (element) element.classList.toggle("hidden", name !== section);
   });
   if (section === "analytics") loadAnalytics();
   if (section === "matches") loadDemoMatches();
+  if (section === "users") loadAdminUsers();
   if (!sections[section]) {
     sections.home?.classList.remove("hidden");
-    ["news","videos","posters","comments","analytics","matches"].forEach(name => sections[name]?.classList.add("hidden"));
+    ["news","videos","posters","comments","analytics","matches","users"].forEach(name => sections[name]?.classList.add("hidden"));
   }
 }
 async function loadDemoMatches() {
@@ -565,6 +567,48 @@ $("optimizeOldImagesButton").addEventListener("click", optimizeExistingImages);
 
 
 
+
+
+let adminUsersCache = [];
+function formatUserDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("fa-IR");
+}
+function renderAdminUsers() {
+  const list = $("usersList");
+  const query = ($("usersSearch")?.value || "").trim().toLocaleLowerCase();
+  const rows = adminUsersCache.filter(user => [
+    user.member_number, user.first_name, user.last_name, user.email, user.phone, user.favorite_team
+  ].some(value => String(value || "").toLocaleLowerCase().includes(query)));
+  $("usersCount").textContent = faNumber(rows.length) + " کاربر";
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty-state">کاربری با این مشخصات پیدا نشد.</div>';
+    return;
+  }
+  list.innerHTML = rows.map(user => {
+    const name = [user.first_name, user.last_name].filter(Boolean).join(" ") || "بدون نام";
+    const roleLabel = user.role === "super_admin" ? "مدیر ارشد" : user.role === "admin" ? "مدیر" : "کاربر";
+    return '<article class="admin-user-row"><div class="admin-user-number"><small>شناسه عضویت</small><strong>' + escapeHtml(faNumber(user.member_number)) + '</strong></div><div class="admin-user-info"><strong>' + escapeHtml(name) + '</strong><span>ایمیل: <b dir="ltr">' + escapeHtml(user.email || "—") + '</b></span><span>موبایل: <b dir="ltr">' + escapeHtml(user.phone || "—") + '</b></span><span>تاریخ تولد: ' + escapeHtml(user.birth_date || "—") + '</span><span>تیم محبوب: ' + escapeHtml(user.favorite_team || "—") + '</span><small>عضویت: ' + escapeHtml(formatUserDate(user.created_at)) + ' · ' + roleLabel + (user.email_confirmed_at ? ' · ایمیل تأییدشده' : ' · ایمیل تأییدنشده') + '</small></div></article>';
+  }).join("");
+}
+async function loadAdminUsers() {
+  const message = $("usersMessage");
+  const list = $("usersList");
+  if (!message || !list) return;
+  message.textContent = "در حال دریافت فهرست کاربران…";
+  list.replaceChildren();
+  const { data, error } = await supabase.rpc("get_admin_users");
+  if (error) {
+    message.textContent = "دریافت کاربران انجام نشد: " + error.message;
+    return;
+  }
+  adminUsersCache = data || [];
+  message.textContent = "اطلاعات کاربران با موفقیت دریافت شد.";
+  renderAdminUsers();
+}
+$("refreshUsersButton")?.addEventListener("click", loadAdminUsers);
+$("usersSearch")?.addEventListener("input", renderAdminUsers);
 
 // Video management
 const videoForm=$("videoForm");
