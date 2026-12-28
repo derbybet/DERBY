@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const link = document.querySelector(".topbar .login-link");
+  const link = document.querySelector(".home-topbar .login-link, .topbar .login-link");
   if (!link || !window.supabase?.createClient) return;
 
   const client = window.supabase.createClient(
