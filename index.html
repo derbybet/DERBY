@@ -296,7 +296,7 @@ function makeMatchCard(m,i){
 function renderDemoMatches(){
  document.querySelectorAll('.center-column .match[data-demo-index]').forEach(x=>x.remove());
  const anchor=document.querySelector('.center-column .section-head');
- sharedMatches.forEach((m,i)=>{const card=makeMatchCard(m,i);anchor.after(card);
+ sharedMatches.filter(m=>m.match_status!=='finished'&&m.match_status!=='cancelled').forEach((m,i)=>{const card=makeMatchCard(m,i);anchor.after(card);
   card.addEventListener('click',e=>{if(!e.target.closest('.odd'))openMatch(card)});
   card.querySelectorAll('.odd').forEach(b=>b.addEventListener('click',()=>{const ix=picks.findIndex(p=>p.match===b.dataset.match);if(ix>=0)picks.splice(ix,1);else picks.push({match:b.dataset.match,matchId:b.dataset.matchId||'',sport:b.dataset.sport||'football',league:b.dataset.league||'مسابقات دربی',home:b.dataset.home||'',away:b.dataset.away||'',pick:b.dataset.pick,odd:Number(b.dataset.odd)});update()}));
  });
