@@ -113,6 +113,11 @@ function settleDemoBets(matches){
    b.settledAmount=outcomes[0].won?Number(b.potential||0):0;
    b.settlement=outcomes[0].won?'انتخاب درست بود':'انتخاب نادرست بود';
   }
+  if(b.walletAccount===true&&!b.walletCredited&&['settled','failed','returned'].includes(b.status)){
+   const credit=b.status==='settled'?Number(b.settledAmount||0):b.status==='returned'?Number(b.returnedAmount||b.stake||0):0;
+   const walletKey='derby_demo_wallet_v1';let current=localStorage.getItem(walletKey);let balance=current===null?1000:Number(current);if(!Number.isFinite(balance)||balance<0)balance=1000;
+   localStorage.setItem(walletKey,String(balance+credit));b.walletCredited=true;b.walletCreditAmount=credit;changed=true;
+  }
  });
  if(changed){try{localStorage.setItem('derby_demo_bets_v1',JSON.stringify(allBets))}catch(e){console.error(e)}}
 }
