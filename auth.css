@@ -178,3 +178,89 @@
     font-size:12px !important;
   }
 }
+
+
+/* DERBY premium authentication card */
+#sectionContent:has(.auth-card){
+  position:relative;
+  isolation:isolate;
+  padding:clamp(12px,3vw,28px) 12px 30px;
+}
+#sectionContent:has(.auth-card)::before{
+  content:"";position:absolute;z-index:-1;top:8px;left:50%;
+  width:min(520px,90vw);height:300px;transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(42,112,220,.19),rgba(215,55,75,.07) 48%,transparent 72%);
+  filter:blur(12px);pointer-events:none;
+}
+.auth-card{
+  position:relative;overflow:hidden;
+  max-width:490px;margin:20px auto 34px;
+  padding:clamp(24px,5vw,38px);
+  border:1px solid rgba(126,161,215,.27);
+  border-radius:25px;
+  background:linear-gradient(155deg,rgba(25,43,72,.98),rgba(13,23,41,.99) 58%,rgba(22,29,48,.99));
+  box-shadow:0 24px 70px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.055);
+  backdrop-filter:blur(16px);
+}
+.auth-card::before{
+  content:"";position:absolute;inset:0 0 auto;height:3px;
+  background:linear-gradient(90deg,#e34655 0%,#d94c61 35%,#397fe3 70%,#68a8ff 100%);
+}
+.auth-card::after{
+  content:"";position:absolute;top:-95px;left:-85px;width:190px;height:190px;
+  border-radius:50%;background:rgba(54,125,225,.09);filter:blur(3px);pointer-events:none;
+}
+.auth-card-heading{position:relative;z-index:1;margin-bottom:27px}
+.auth-symbol{
+  width:66px;height:66px;margin-bottom:13px;border-radius:21px;
+  border:1px solid rgba(105,161,245,.25);
+  background:linear-gradient(145deg,rgba(56,126,225,.25),rgba(220,65,83,.13));
+  color:#9cc5ff;font-size:30px;
+  box-shadow:0 10px 28px rgba(24,92,190,.16),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.auth-card-heading .eyebrow{
+  margin:0 0 5px;color:#8fbaff;font-family:Inter,Vazirmatn,sans-serif;
+  font-size:10px;font-weight:900;letter-spacing:.2em;
+}
+.auth-card h2{margin:5px 0 9px;font-size:clamp(21px,4vw,25px);font-weight:900;letter-spacing:-.04em}
+.auth-card-heading>p:last-child{max-width:360px;margin:0 auto;color:#aabbd4;font-size:12px;line-height:2}
+.auth-form{position:relative;z-index:1;gap:15px}
+.auth-form label{gap:8px;color:#e3ebf8;font-size:12px;font-weight:800}
+.auth-form input{
+  min-height:49px;padding:12px 14px;border:1px solid rgba(139,165,204,.24);
+  border-radius:13px;background:rgba(5,13,27,.48);color:#f7f9ff;
+  font-size:14px;transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.auth-form input::placeholder{color:#71839e;opacity:1}
+.auth-form input:focus{
+  border-color:#5798f4;background:rgba(10,25,48,.85);
+  box-shadow:0 0 0 3px rgba(67,137,231,.15),0 7px 22px rgba(0,0,0,.12);
+}
+.auth-form input:focus-visible{outline:none}
+.auth-form .profile-form-row{gap:12px}
+.auth-submit{
+  position:relative;overflow:hidden;min-height:51px;margin-top:8px;
+  border-radius:14px;background:linear-gradient(105deg,#246bd2 0%,#347fe6 55%,#d94359 130%);
+  box-shadow:0 10px 24px rgba(35,105,210,.23),inset 0 1px 0 rgba(255,255,255,.18);
+  font-size:14px;font-weight:900;letter-spacing:-.02em;
+  transition:transform .18s,filter .18s,box-shadow .18s;
+}
+.auth-submit:hover{filter:brightness(1.09);box-shadow:0 13px 28px rgba(35,105,210,.3)}
+.auth-submit:active{transform:translateY(1px) scale(.99)}
+.auth-links{position:relative;z-index:1;gap:10px 14px;margin-top:22px;font-size:12px}
+.auth-links button{border-radius:9px;padding:7px 9px;color:#91bdff;font-weight:800;transition:background .2s,color .2s}
+.auth-links button:hover{background:rgba(74,139,226,.13);color:#c3ddff}
+.auth-message{position:relative;z-index:1;border:1px solid rgba(110,155,220,.16);line-height:1.9}
+.auth-message[data-type=error]{border-color:rgba(230,82,92,.25)}
+.auth-message[data-type=success]{border-color:rgba(54,190,133,.25)}
+@media(max-width:600px){
+  #sectionContent:has(.auth-card){padding:8px 7px 24px}
+  .auth-card{margin:12px auto 26px;padding:25px 19px 23px;border-radius:21px}
+  .auth-card-heading{margin-bottom:23px}
+  .auth-symbol{width:60px;height:60px;border-radius:19px}
+  .auth-form{gap:14px}
+  .auth-form input{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  .auth-form input,.auth-submit,.auth-links button{transition:none}
+}
