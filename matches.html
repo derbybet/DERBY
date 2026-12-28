@@ -1,1 +1,36 @@
-<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=live.html"><title>مسابقات | DERBY</title><script>location.replace("live.html");</script></head><body><p>در حال انتقال به نتایج زنده… <a href="live.html">ادامه</a></p></body></html>
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101014">
+<title>جزئیات مسابقه | DERBY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#191919;--panel:#222;--line:#393939;--text:#f5f2ec;--muted:#aaa7a1;--gold:#dcb34f;--red:#d92d3e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3b1c20,transparent 45%),#1b1b1b;color:var(--text);font-family:Vazirmatn,Arial,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:20px 14px 90px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.brand{font-size:24px;font-weight:900;direction:ltr}.brand b{color:#f5f2ec}.brand i{font-style:normal;color:var(--red)}
+.back{border:1px solid #494949;background:#252525;color:#eee;border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#262626,#202020);padding:22px;margin-bottom:14px}
+.league{color:var(--gold);font-size:13px;font-weight:800}.teams{display:grid;grid-template-columns:1fr 70px 1fr;gap:12px;align-items:center;text-align:center;margin:26px 0}.team{font-size:clamp(16px,3vw,23px);font-weight:900}.vs{color:var(--gold);font-weight:900}.time{color:var(--muted);font-size:13px;text-align:center}.heading{font-size:17px;margin:0 0 14px}.odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.odd{border:1px solid #444;background:#303030;border-radius:12px;padding:13px;text-align:center}.odd span{display:block;color:#ccc;font-size:12px;margin-bottom:7px}.odd b{color:var(--gold);font-size:19px}.empty{color:var(--muted);text-align:center;padding:20px}.note{font-size:11px;color:var(--muted);line-height:1.9;margin-top:16px}
+@media(max-width:480px){.panel{padding:16px}.teams{grid-template-columns:1fr 42px 1fr;gap:5px}.team{font-size:14px}.odd{padding:10px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><b>DER</b><i>BY</i></div><button class="back" id="back">← بازگشت به مسابقات</button></header>
+<section class="panel" id="match"><div class="empty">در حال بارگذاری اطلاعات مسابقه…</div></section>
+<section class="panel"><h2 class="heading">ضرایب این مسابقه</h2><div class="odds" id="odds"><div class="empty">در حال بارگذاری…</div></div><p class="note">این صفحه جزئیات و ضرایب دریافتی برای همان کارت را نشان می‌دهد. اطلاعات زنده و بازارهای بیشتر فقط در صورت ارائه توسط منبع مسابقه نمایش داده می‌شوند.</p></section>
+</main>
+<script>
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+document.getElementById('back').addEventListener('click',()=>{if(history.length>1)history.back();else location.href='index.html'});
+let data=null;
+try{const raw=new URLSearchParams(location.search).get('open');if(raw)data=JSON.parse(raw)}catch(e){}
+const host=document.getElementById('match'),odds=document.getElementById('odds');
+if(!data||!data.home||!data.away){
+ host.innerHTML='<div class="empty">اطلاعات مسابقه پیدا نشد. از صفحه مسابقات یک کارت را دوباره انتخاب کن.</div>';
+ odds.innerHTML='<div class="empty">ضریبی برای نمایش وجود ندارد.</div>';
+}else{
+ host.innerHTML='<div class="league">'+esc(data.league||'مسابقات DERBY')+'</div><div class="teams"><div class="team">'+esc(data.home)+'</div><div class="vs">VS</div><div class="team">'+esc(data.away)+'</div></div><div class="time">'+esc(data.time||'زمان مسابقه اعلام نشده')+'</div>';
+ const items=Array.isArray(data.odds)?data.odds:[];
+ odds.innerHTML=items.length?items.map(item=>'<div class="odd"><span>'+esc(item.label||'بازار مسابقه')+'</span><b>'+esc(item.price||'—')+'</b></div>').join(''):'<div class="empty">برای این مسابقه ضریبی ثبت نشده است.</div>';
+}
+</script></body></html>
