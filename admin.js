@@ -218,7 +218,7 @@ function applyAdminPage() {
   const params = new URLSearchParams(window.location.search);
   const requestedSection = params.get("section");
   const savedSection = (() => { try { return sessionStorage.getItem("derby_admin_section"); } catch { return null; } })();
-  const allowedSections = ["home", "news", "videos", "posters", "comments", "analytics", "matches", "users"];
+  const allowedSections = ["home", "news", "videos", "posters", "comments", "analytics", "matches", "users", "activity"];
   const section = allowedSections.includes(requestedSection) ? requestedSection
     : (allowedSections.includes(savedSection) ? savedSection : "home");
   try { sessionStorage.setItem("derby_admin_section", section); } catch {}
@@ -230,7 +230,8 @@ function applyAdminPage() {
     comments: $("commentsManager"),
     analytics: $("analyticsManager"),
     matches: $("matchesManager"),
-    users: $("usersManager")
+    users: $("usersManager"),
+    activity: $("activityManager")
   };
   Object.entries(sections).forEach(([name, element]) => {
     if (element) element.classList.toggle("hidden", name !== section);
@@ -238,11 +239,57 @@ function applyAdminPage() {
   if (section === "analytics") loadAnalytics();
   if (section === "matches") loadDemoMatches();
   if (section === "users") loadAdminUsers();
+  if (section === "activity") loadAdminActivity();
   if (!sections[section]) {
     sections.home?.classList.remove("hidden");
-    ["news","videos","posters","comments","analytics","matches","users"].forEach(name => sections[name]?.classList.add("hidden"));
+    ["news","videos","posters","comments","analytics","matches","users","activity"].forEach(name => sections[name]?.classList.add("hidden"));
   }
 }
+async function loadAdminActivity() {
+  const message = $("adminActivityMessage");
+  const list = $("adminActivityList");
+  if (!message || !list) return;
+  if (!["admin", "super_admin"].includes(currentRole)) {
+    message.textContent = "دسترسی مدیریت معتبر نیست.";
+    list.replaceChildren();
+    return;
+  }
+  message.textContent = "در حال دریافت گزارش‌ها…";
+  const { data, error } = await supabase
+    .from("admin_activity_log")
+    .select("id,actor_id,action,entity_type,entity_id,details,created_at,profiles:actor_id(display_name,first_name,last_name,member_number)")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    message.textContent = "دریافت گزارش‌ها انجام نشد: " + error.message;
+    list.replaceChildren();
+    return;
+  }
+  message.textContent = data.length ? faNumber(data.length) + " رویداد اخیر" : "هنوز رویدادی ثبت نشده است.";
+  list.replaceChildren();
+  if (!data.length) return;
+  for (const item of data) {
+    const row = document.createElement("article");
+    row.className = "article-row";
+    const info = document.createElement("div");
+    info.className = "article-info";
+    const actor = item.profiles || {};
+    const actorName = [actor.first_name, actor.last_name].filter(Boolean).join(" ") || actor.display_name || "مدیر";
+    const when = new Date(item.created_at).toLocaleString("fa-IR", { dateStyle: "medium", timeStyle: "short" });
+    const details = item.details && item.details.email ? " · " + item.details.email : "";
+    const title = document.createElement("strong");
+    title.textContent = item.action || "فعالیت مدیریتی";
+    const meta = document.createElement("span");
+    meta.textContent = actorName + " · " + when + details;
+    const type = document.createElement("small");
+    type.textContent = "بخش: " + (item.entity_type || "—") + (item.entity_id ? " · شناسه: " + item.entity_id : "");
+    info.append(title, meta, type);
+    row.append(info);
+    list.append(row);
+  }
+}
+$("refreshAdminActivityButton")?.addEventListener("click", loadAdminActivity);
+
 async function loadDemoMatches() {
   const message = $("demoMatchesMessage");
   const list = $("demoMatchesList");
@@ -548,6 +595,20 @@ async function verifySession(session) {
     return;
   }
   showDashboard(session.user.email || "حساب مدیر", profile.role);
+  try {
+    const key = "derby_admin_audit_session_" + session.user.id;
+    if (sessionStorage.getItem(key) !== session.access_token) {
+      sessionStorage.setItem(key, session.access_token);
+      await supabase.from("admin_activity_log").insert({
+        actor_id: session.user.id,
+        action: "ورود به پنل مدیریت",
+        entity_type: "admin_session",
+        details: { email: session.user.email || "" }
+      });
+    }
+  } catch (error) {
+    console.warn("Admin activity log skipped:", error);
+  }
 }
 
 $("logoutButton").addEventListener("click", async () => {
