@@ -7,6 +7,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#202020;color:#eee;font-family:Vazirmatn,Arial,sans-serif}.top{height:48px;background:#090909;border-bottom:1px solid #292929}.top-inner{max-width:1180px;height:100%;margin:auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:900;direction:ltr;color:#eee}.brand i{font-style:normal;color:#dcb34f}.top a{color:#bbb;text-decoration:none;font-size:11px}.crumb{max-width:1180px;margin:12px auto 0;padding:0 16px}.crumb-inner{background:#111;border:1px solid #292929;min-height:36px;padding:8px 13px;color:#aaa;font-size:11px;display:flex;align-items:center;gap:10px}.crumb strong{color:#e2c16d}.page{max-width:1180px;margin:0 auto;padding:0 16px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 0}.tabs{display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.tabs button{background:transparent;border:0;border-bottom:2px solid transparent;color:#aaa;padding:11px 12px;font:500 11px Vazirmatn;cursor:pointer}.tabs button.active{color:#fff;border-bottom-color:#dcb34f;font-weight:800}.filter{width:34px;height:32px;flex:0 0 34px;border:0;background:transparent;color:#aaa;font-size:17px;cursor:pointer}.empty{min-height:58vh;display:grid;place-items:start center;padding-top:68px;color:#999;font-size:11px;text-align:center}.empty-inner{display:flex;flex-direction:column;align-items:center;gap:12px}.empty-icon{width:42px;height:42px;border:1px solid #393939;border-radius:50%;display:grid;place-items:center;color:#777;font-size:18px}.note{font-size:10px;color:#666;margin-top:3px}.bottom-space{height:36px}@media(max-width:600px){.top-inner,.crumb,.page{padding-left:9px;padding-right:9px}.crumb{margin-top:9px}.toolbar{padding-top:8px}.tabs button{padding:10px 9px;font-size:10px}.empty{padding-top:58px;min-height:65vh}}
 \n.history-area{padding:18px 0}.bet-card{background:#292929;border:1px solid #383838;border-radius:8px;margin:0 0 10px;overflow:hidden}.bet-card-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#171717;border-bottom:1px solid #353535;font-size:10px;color:#aaa}.bet-status{color:#e5c46f}.bet-status[data-status="failed"]{color:#ef7777}.bet-status[data-status="live"]{color:#76d69b}.bet-status[data-status="settled"]{color:#aaa}.bet-card-body{padding:12px}.bet-match{font-size:13px;font-weight:800;margin-bottom:8px}.bet-meta{display:flex;flex-wrap:wrap;gap:14px;color:#aaa;font-size:10px;margin-bottom:10px}.bet-selection{padding:8px 9px;margin-top:5px;background:#202020;border-radius:5px;display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#ddd}.bet-selection b{color:#e5c46f}.bet-total{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #3b3b3b;margin-top:10px;padding-top:10px;font-size:10px;color:#bbb}.bet-total strong{color:#e5c46f}@media(min-width:700px){.bet-card{max-width:760px}}\n</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header class="top"><div class="top-inner"><div class="brand">DER<i>BY</i></div><a href="index.html">بازگشت به دربی　←</a></div></header>
@@ -59,8 +60,64 @@ function render(){
  });
 }
 try{allBets=JSON.parse(localStorage.getItem('derby_demo_bets_v1')||'[]');if(!Array.isArray(allBets))allBets=[]}catch(e){allBets=[]}
+const HISTORY_SUPABASE_URL='https://mnhrljqoejijuiuhiwni.supabase.co';
+const HISTORY_SUPABASE_KEY='sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi';
+const historySb=window.supabase.createClient(HISTORY_SUPABASE_URL,HISTORY_SUPABASE_KEY);
+function outcomeFor(match,pick){
+ if(!match||match.match_status!=='finished'||!Number.isInteger(Number(match.home_score))||!Number.isInteger(Number(match.away_score)))return null;
+ const h=Number(match.home_score),a=Number(match.away_score),p=String(pick||'').trim();
+ let won=null;
+ if(match.sport==='football'){
+  if(p==='۱'||p==='1'||p==='برد میزبان')won=h>a;
+  else if(p==='X'||p==='x'||p==='مساوی')won=h===a;
+  else if(p==='۲'||p==='2'||p==='برد مهمان')won=a>h;
+ }else{
+  if(['برد میزبان','برد تیم اول','برد بازیکن اول'].includes(p))won=h>a;
+  else if(['برد مهمان','برد تیم دوم','برد بازیکن دوم'].includes(p))won=a>h;
+ }
+ if(won===null)return null;
+ return {won,result:'نتیجه مسابقه: '+h+' - '+a+' · '+(won?'درست':'نادرست')};
+}
+function settleDemoBets(matches){
+ let changed=false;
+ allBets.forEach(b=>{
+  const selections=Array.isArray(b.selections)?b.selections:[];
+  if(!selections.length)return;
+  const outcomes=selections.map(s=>{
+   let m=s.matchId?matches.find(x=>String(x.id)===String(s.matchId)):null;
+   if(!m){
+    const legacy=String(s.match||s.label||'').split(' · ')[0].trim();
+    m=matches.find(x=>legacy===x.home+' - '+x.away);
+   }
+   const o=outcomeFor(m,s.pick||String(s.label||'').split(' · ').pop());
+   if(o){s.result=o.result;s.score=Number(m.home_score)+' - '+Number(m.away_score);changed=true}
+   return o;
+  });
+  if(b.betType==='combo'){
+   if(outcomes.every(Boolean)){
+    const failed=outcomes.some(x=>!x.won);
+    if(b.status!==(failed?'failed':'settled')){b.status=failed?'failed':'settled';changed=true}
+    b.settlement=failed?'حداقل یک انتخاب نادرست بود':'تمام انتخاب‌ها درست بودند';
+   }
+  }else if(outcomes[0]){
+   const next=outcomes[0].won?'settled':'failed';
+   if(b.status!==next){b.status=next;changed=true}
+  }
+ });
+ if(changed){try{localStorage.setItem('derby_demo_bets_v1',JSON.stringify(allBets))}catch(e){console.error(e)}}
+}
+async function loadDemoResults(){
+ try{
+  const {data,error}=await historySb.from('derby_preview_matches').select('id,sport,home,away,match_status,home_score,away_score');
+  if(error)throw error;
+  settleDemoBets(data||[]);
+  render();
+ }catch(e){console.error('نتایج مسابقات بارگذاری نشد',e);render()}
+}
+
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{activeTab=btn.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));render()}));
 document.getElementById('filterBtn').addEventListener('click',()=>{activeTab='all';document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='all'));render()});
-render();
+loadDemoResults();
+window.addEventListener('storage',e=>{if(e.key==='derby_demo_bets_v1'){try{allBets=JSON.parse(e.newValue||'[]')}catch(err){allBets=[]}loadDemoResults()}});
 </script>
 </body></html>
