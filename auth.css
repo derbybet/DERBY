@@ -364,3 +364,13 @@
   .auth-mode-tabs{max-width:none;margin-bottom:25px}
   .auth-form input{min-height:51px}
 }
+
+
+.member-number-card{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  max-width:360px;margin:20px auto 0;padding:14px 18px;
+  border:1px solid rgba(75,150,255,.32);border-radius:16px;
+  background:linear-gradient(120deg,rgba(30,93,170,.20),rgba(174,38,61,.13));
+}
+.member-number-card small{color:#b8c8df;font-size:13px}
+.member-number-card strong{font-size:22px;letter-spacing:1.5px;color:#fff}
