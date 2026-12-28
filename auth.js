@@ -334,7 +334,7 @@
     const role = roleLabels[profile?.role] || "کاربر";
 
     shell(
-      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>حساب کاربری شما</h2><p>خوش آمدید، ' + displayName + '</p><div class="member-number-card"><small>شناسه کاربری شما</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div></div>' +
+      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div></div></div>' +
       '<div class="profile-menu-grid">' +
         '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>اطلاعات کاربری من</strong><small>نام، نام خانوادگی، تولد و تیم محبوب</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>⚙</span><strong>تنظیمات</strong><small>مدیریت رمز عبور و حساب</small></button>' +
