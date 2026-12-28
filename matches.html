@@ -11,15 +11,36 @@
 <body>
 <header class="top"><div class="wrap"><div class="brand">DER<i>BY</i></div><a class="back" href="index.html">← بازگشت به خانه</a></div></header>
 <main class="wrap"><section class="intro"><small>DERBY · MATCH CENTER</small><h1>مرکز مسابقات</h1><p>مسابقات ورزشی را بر اساس روز انتخاب کن.</p></section>
-<nav class="tabs" id="dateTabs"><button class="active" data-day="all">همه مسابقات</button><button data-day="today">امروز</button><button data-day="tomorrow">فردا</button></nav>
+<nav class="tabs" id="dateTabs"><button class="active" data-day="all">همه مسابقات</button></nav>
 <section id="matches"><div class="empty">در حال بارگذاری مسابقات…</div></section>
 <div class="foot">DERBY · پیش‌نمایش آزمایشی · اعتبار مجازی</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const host=document.getElementById('matches');let day='all';
-function classify(card){const t=(card.querySelector('.match-top span:last-child')?.textContent||'').toLowerCase();if(t.includes('فردا'))return'tomorrow';if(t.includes('امروز')||t.includes('زنده')||t.includes('live'))return'today';return'unknown'}
+const dayNames=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+const faDigits=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+function dateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function buildDateTabs(){
+ const nav=document.getElementById('dateTabs'),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ nav.innerHTML='';
+ const add=(key,label)=>{const b=document.createElement('button');b.type='button';b.dataset.day=key;b.textContent=label;b.classList.toggle('active',day===key);nav.append(b)};
+ add('all','همه مسابقات');
+ for(let i=0;i<8;i++){const d=new Date(today);d.setDate(today.getDate()+i);if(d.getDay()===6&&i>0)break;const name=dayNames[d.getDay()];const label=i===0?'امروز · '+name:i===1?'فردا · '+name:name;add(dateKey(d),label)}
+}
+function classify(card){
+ const raw=card.querySelector('.match-top span:last-child')?.textContent||'';
+ const t=faDigits(raw).toLowerCase();
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ if(t.includes('دیروز'))return dateKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-1));
+ if(t.includes('امروز')||t.includes('زنده')||t.includes('live'))return dateKey(today);
+ if(t.includes('فردا'))return dateKey(new Date(today.getFullYear(),today.getMonth(),today.getDate()+1));
+ for(let i=0;i<7;i++){const d=new Date(today);d.setDate(today.getDate()+i);if(t.includes(dayNames[d.getDay()]))return dateKey(d)}
+ const iso=t.match(/(20\\d{2})[-/](\\d{1,2})[-/](\\d{1,2})/);if(iso)return iso[1]+'-'+String(iso[2]).padStart(2,'0')+'-'+String(iso[3]).padStart(2,'0');
+ return 'unknown';
+}
 function applyDay(){let count=0;host.querySelectorAll('.match').forEach(c=>{const show=day==='all'||classify(c)===day;c.hidden=!show;if(show)count++});let e=document.getElementById('emptyMatches');if(!count){if(!e){e=document.createElement('div');e.id='emptyMatches';e.className='empty';host.append(e)}e.textContent='برای این روز مسابقه‌ای ثبت نشده است.'}else if(e)e.remove();document.querySelectorAll('[data-day]').forEach(b=>b.classList.toggle('active',b.dataset.day===day))}
 document.getElementById('dateTabs').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;day=b.dataset.day;applyDay()});
+buildDateTabs();
 function cardFromRecord(m){const icons={football:'⚽',basketball:'🏀',volleyball:'🏐',tennis:'🎾'},labels={football:['۱','X','۲'],basketball:['برد میزبان','برد مهمان','مجموع امتیاز'],volleyball:['برد تیم اول','برد تیم دوم','مجموع ست'],tennis:['برد بازیکن اول','برد بازیکن دوم','مجموع ست']};const c=document.createElement('article');c.className='match';c.dataset.sport=m.sport;c.innerHTML='<div class="match-top"><span></span><span></span></div><div class="teams"><div class="team"><span class="crest">'+(icons[m.sport]||'🏅')+'</span><span class="name1"></span></div><div class="vs">VS</div><div class="team"><span class="crest">'+(icons[m.sport]||'🏅')+'</span><span class="name2"></span></div></div><div class="markets"></div>';c.querySelector('.match-top span:first-child').textContent=(icons[m.sport]||'🏅')+' '+m.league;c.querySelector('.match-top span:last-child').textContent=m.kickoff_label;c.querySelector('.name1').textContent=m.home;c.querySelector('.name2').textContent=m.away;(Array.isArray(m.odds)?m.odds:[]).forEach((o,i)=>{const b=document.createElement('div');b.className='odd';b.textContent=(labels[m.sport]||[])[i]||'گزینه';const v=document.createElement('b');v.textContent=Number(o).toFixed(2);b.append(v);c.querySelector('.markets').append(b)});return c}
 async function load(){try{const response=await fetch('index.html');const html=await response.text();const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelectorAll('.center-column .match[data-sport]').forEach(c=>host.append(document.importNode(c,true)))}catch(e){}
 try{const sb=window.supabase.createClient('https://mnhrljqoejijuiuhiwni.supabase.co','sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi');const {data,error}=await sb.from('derby_preview_matches').select('*').order('created_at',{ascending:false});if(!error)(data||[]).forEach(m=>host.append(cardFromRecord(m)))}catch(e){}
