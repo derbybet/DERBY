@@ -339,20 +339,6 @@
 
     shell(
       '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div><div><small>تاریخ تولد</small><strong>' + esc(jalaliPartsFromGregorian(profile?.birth_date || "") || "ثبت نشده") + '</strong></div><div><small>تیم مورد علاقه</small><strong>' + esc(profile?.favorite_team || "ثبت نشده") + '</strong></div><div><small>واحد پول</small><strong>' + currencyInfo.label + '</strong></div></div></div>' +
-      '<button type="button" class="profile-menu-toggle" id="profileMenuToggle" aria-expanded="false"><span>حساب کاربری</span><span class="profile-menu-chevron" aria-hidden="true">⌄</span></button>' +
-      '<div class="profile-menu-grid" hidden style="display:none">' +
-        '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>پروفایل من · ' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + ' ID</strong><small>اطلاعات شخصی و شناسه کاربری</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="notifications"><span>🔔</span><strong>تنظیمات اعلان</strong><small>مدیریت اعلان‌های حساب</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="withdrawal"><span>↗</span><strong>برداشت</strong><small>درخواست برداشت اعتبار مجازی آزمایشی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="games"><span>🎮</span><strong>تاریخچه بازی ها</strong><small>بازی‌ها و پیش‌بینی‌های ثبت‌شده</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="sportsbets"><span>⚽</span><strong>سابقه شرط های ورزشی</strong><small>مشاهده سوابق شرط‌های مجازی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="bonuses"><span>🎁</span><strong>بونوس ها</strong><small>هدایا و امتیازهای آزمایشی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="transactions"><span>⇄</span><strong>تراکنش ها</strong><small>گردش اعتبار مجازی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="activity"><span>◷</span><strong>فعالیت من</strong><small>فعالیت‌های اخیر حساب</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>🔒</span><strong>تغییر رمز عبور</strong><small>به‌روزرسانی رمز حساب</small></button>' +
-        '<a class="profile-menu-card" href="index.html"><span>⌂</span><strong>صفحه اصلی</strong><small>بازگشت به صفحه اصلی دربی</small></a>' +
-        '<button type="button" class="profile-menu-card" data-profile-action="logout"><span>⇥</span><strong>خروج</strong><small>خروج امن از حساب کاربری</small></button>' +
-      '</div>' +
       '<section class="profile-section" id="profileSettings" hidden>' +
         '<div class="profile-section-heading"><h3>تنظیمات حساب</h3><p>برای امنیت حساب، رمز عبورت را از این قسمت تغییر بده.</p></div>' +
         '<form id="changePasswordForm" class="auth-form">' +
@@ -392,74 +378,7 @@
       '<button class="auth-submit auth-signout" type="button">خروج از حساب</button><p class="auth-message" data-auth-message hidden role="status"></p>'
     );
 
-    const profileMenu = host.querySelector(".profile-menu-grid");
-    const menuToggle = host.querySelector("#profileMenuToggle");
     const predictionsHub = host.querySelector("#profilePredictions");
-    menuToggle.addEventListener("click", () => {
-      const isOpen = !profileMenu.hidden;
-      profileMenu.hidden = isOpen;
-      profileMenu.style.setProperty("display", isOpen ? "none" : "grid", "important");
-      menuToggle.setAttribute("aria-expanded", String(!isOpen));
-      menuToggle.classList.toggle("is-open", !isOpen);
-    });
-    const openProfileSection = key => {
-        const button = host.querySelector('[data-profile-section="' + key + '"]');
-        if (!button) return;
-        host.querySelectorAll(".profile-section").forEach(section => { section.hidden = true; section.style.setProperty("display","none","important"); });
-        host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
-        if (key === "personal") {
-          profileMenu.hidden = true;
-          profileMenu.style.setProperty("display","none","important");
-          menuToggle.setAttribute("aria-expanded","false");
-          menuToggle.classList.remove("is-open");
-          predictionsHub.hidden = true;
-          host.querySelector(".auth-account-head")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else if (key === "predictions") {
-          profileMenu.hidden = true;
-          predictionsHub.hidden = false;
-          loadMyPredictions(user.id);
-          loadPeriodLeaderboard("daily", user.id);
-          predictionsHub.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          profileMenu.hidden = true;
-          predictionsHub.hidden = true;
-          const target = host.querySelector("#profile" + key.charAt(0).toUpperCase() + key.slice(1));
-          if (target) {
-            target.hidden = false;
-            let back = target.querySelector("[data-account-menu-back]");
-            if (!back) {
-              back = document.createElement("button");
-              back.type = "button";
-              back.className = "predictions-back";
-              back.dataset.accountMenuBack = "true";
-              back.textContent = key === "personal" ? "⌂ بازگشت به صفحه اصلی" : "← بازگشت به حساب کاربری";
-              back.addEventListener("click", () => {
-                if (key === "personal") {
-                  location.href = "index.html";
-                  return;
-                }
-                target.hidden = true;
-                profileMenu.hidden = false;
-                profileMenu.style.setProperty("display","grid","important");
-                menuToggle.setAttribute("aria-expanded","true");
-                menuToggle.classList.add("is-open");
-                host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.remove("is-active"));
-                const url = new URL(location.href); url.searchParams.delete("section"); history.replaceState({}, "", url);
-                profileMenu.scrollIntoView({ behavior: "smooth", block: "start" });
-              });
-              target.prepend(back);
-            }
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        }
-        const url = new URL(location.href); url.searchParams.set("section", key); history.replaceState({}, "", url);
-        if (key === "withdrawal") refreshVirtualBalance();
-        if (key === "transactions") renderAccountRecords("transactions");
-        if (key === "activity") renderAccountRecords("activity");
-    };
-    host.querySelectorAll("[data-profile-section]").forEach(button => {
-      button.addEventListener("click", () => openProfileSection(button.dataset.profileSection));
-    });
     const demoWalletKey = "derby_demo_wallet_v1";
     const readBalance = () => Math.max(0, Number(localStorage.getItem(demoWalletKey) ?? 1000) || 0);
     const refreshVirtualBalance = () => { const node=host.querySelector("#virtualBalanceValue"); if(node) node.textContent=readBalance().toLocaleString("fa-IR")+" "+currencyInfo.symbol; };
@@ -486,13 +405,6 @@
       localStorage.setItem("derby_demo_transactions_v1",JSON.stringify(rows));
       msg.textContent="درخواست آزمایشی ثبت شد؛ هیچ وجه واقعی منتقل نمی‌شود.";msg.dataset.type="success";msg.hidden=false;
       renderAccountRecords("transactions");
-    });
-    host.querySelector('[data-profile-action="logout"]').addEventListener("click",()=>host.querySelector(".auth-signout").click());
-    predictionsHub.querySelector("[data-predictions-back]").addEventListener("click", () => {
-      predictionsHub.hidden = true;
-      profileMenu.hidden = false;
-      host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.remove("is-active"));
-      profileMenu.scrollIntoView({ behavior: "smooth", block: "start" });
     });
     predictionsHub.querySelectorAll("[data-pred-tab]").forEach(button => button.addEventListener("click", () => {
       const tab = button.dataset.predTab;
