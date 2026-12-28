@@ -100,7 +100,7 @@ function settleDemoBets(matches){
    if(b.status!=='returned'||Number(b.returnedAmount||0)!==Number(b.stake||0)){b.status='returned';b.returnedAmount=Number(b.stake||0);b.settledAmount=Number(b.stake||0);b.settlement='مسابقه لغو شد؛ مبلغ مجازی شرط برگشت داده شد';changed=true}
   }else if(b.betType==='combo'){
    const outcomes=matched.map(x=>x.outcome);
-   if(outcomes.every(Boolean)){
+   if(outcomes.every(x=>x&&x.won!==undefined)){
     const failed=outcomes.some(x=>!x.won);
     if(b.status!==(failed?'failed':'settled')){b.status=failed?'failed':'settled';changed=true}
     b.settlement=failed?'حداقل یک انتخاب نادرست بود':'تمام انتخاب‌ها درست بودند';
