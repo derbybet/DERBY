@@ -374,3 +374,11 @@
 }
 .member-number-card small{color:#b8c8df;font-size:13px}
 .member-number-card strong{font-size:22px;letter-spacing:1.5px;color:#fff}
+
+
+/* Real member details at the top of the account page */
+.account-info-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:680px;margin:20px auto 0;text-align:right}
+.account-info-panel>div{display:grid;gap:7px;min-width:0;padding:14px 16px;border:1px solid rgba(95,145,220,.22);border-radius:14px;background:linear-gradient(135deg,rgba(35,91,160,.17),rgba(174,38,61,.09))}
+.account-info-panel small{color:#aebdd2;font-size:12px}
+.account-info-panel strong{color:#fff;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:520px){.account-info-panel{grid-template-columns:1fr}.account-info-panel>div{padding:12px 14px}}
