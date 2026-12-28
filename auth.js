@@ -101,13 +101,13 @@
     const lastName = String(values.get("lastName") || "").trim();
     const birthDateInput = String(values.get("birthDate") || "").trim();
     const birthDate = birthDateInput ? jalaliToIso(birthDateInput) : null;
-    const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\\s()\\-]/g, "");
+    const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s()\-]/g, "");
     const submit = form.querySelector("button[type=submit]");
-    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return message("ایمیل معتبر وارد کنید.", "error");
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message("ایمیل معتبر وارد کنید.", "error");
     if (mode === "signup" && (!firstName || !lastName)) return message("نام و نام خانوادگی را کامل وارد کنید.", "error");
     if (mode === "signup" && !birthDate) return message("تاریخ تولد شمسی را به شکل ۱۳۷۵/۰۵/۲۱ وارد کنید.", "error");
     if (mode === "signup" && birthDate > new Date().toISOString().slice(0, 10)) return message("تاریخ تولد نمی‌تواند در آینده باشد.", "error");
-    if (mode === "signup" && !/^\\+?\\d{10,15}$/.test(phone)) return message("شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کنید.", "error");
+    if (mode === "signup" && !/^\+?\d{10,15}$/.test(phone)) return message("شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کنید.", "error");
     if (mode !== "forgot" && password.length < 8) return message("رمز عبور باید حداقل ۸ کاراکتر باشد.", "error");
     if (mode === "signup" && password !== values.get("confirmPassword")) return message("تکرار رمز عبور با رمز اصلی یکسان نیست.", "error");
     busy = true; submit.disabled = true; submit.textContent = "لطفاً صبر کنید…"; message("");
@@ -512,8 +512,8 @@
       const birthInput = String(values.get("birth_date_jalali") || "").trim();
       const birth = birthInput ? jalaliToIso(birthInput) : "";
       const team = String(values.get("favorite_team") || "").trim();
-      const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\\s()\\-]/g, "");
-      if (!/^\\+?\\d{10,15}$/.test(phone)) {
+      const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s()\-]/g, "");
+      if (!/^\+?\d{10,15}$/.test(phone)) {
         msg.textContent = "شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کن."; msg.dataset.type = "error"; msg.hidden = false; return;
       }
       if (birthInput && !birth) {
