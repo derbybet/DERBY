@@ -72,6 +72,18 @@ function openMatchDetail(card){
  [0,1].forEach(i=>{const team=document.createElement('div');team.className='detail-team';const crest=document.createElement('span');crest.className='detail-crest';crest.textContent=icons[i]||'🏅';const name=document.createElement('span');name.textContent=cleanNames[i]||('تیم '+(i+1));team.append(crest,name);if(i===0)row.append(team);else{const away=team;row.append(away)}});
  const vs=document.createElement('div');vs.className='detail-vs';vs.textContent='VS';row.insertBefore(vs,row.children[1]);hero.append(row);
  const time=document.createElement('div');time.className='detail-kickoff';time.textContent=kickoff;hero.append(time);body.append(hero);
+ const sport=card.dataset.sport||'football';
+ const stats=document.createElement('section');stats.className='detail-content';
+ const statsTitle=document.createElement('h3');statsTitle.textContent='اطلاعات '+({football:'فوتبال',basketball:'بسکتبال',volleyball:'والیبال',tennis:'تنیس'}[sport]||'مسابقه')+' · نمونه نمایشی';stats.append(statsTitle);
+ const statsGrid=document.createElement('div');statsGrid.className='detail-odds';
+ const demoRows={
+  football:[['مالکیت توپ','۵۴٪ – ۴۶٪'],['شوت','۱۲ – ۹'],['شوت در چارچوب','۵ – ۳'],['کرنر','۶ – ۴']],
+  basketball:[['کوارتر اول','۲۴ – ۲۱'],['کوارتر دوم','۱۸ – ۲۰'],['کوارتر سوم','۲۲ – ۱۹'],['کوارتر چهارم','۲۰ – ۱۷'],['مجموع امتیاز','۸۴ – ۷۷']],
+  volleyball:[['ست اول','۲۵ – ۲۱'],['ست دوم','۲۲ – ۲۵'],['ست سوم','۲۵ – ۱۹'],['ست چهارم','—'],['ست پنجم','—']],
+  tennis:[['ست اول','۶ – ۴'],['ست دوم','۳ – ۶'],['ست سوم','۴ – ۲'],['گیم‌های ست جاری','۳۰ – ۱۵']]
+ };
+ (demoRows[sport]||demoRows.football).forEach(([label,value])=>{const item=document.createElement('div');item.className='detail-odd';const a=document.createElement('span');a.textContent=label;const b=document.createElement('b');b.textContent=value;item.append(a,b);statsGrid.append(item)});
+ stats.append(statsGrid);const demoNote=document.createElement('p');demoNote.className='detail-note';demoNote.textContent='این آمارها صرفاً برای نمایش طراحی صفحه هستند و نتیجه یا آمار واقعی مسابقه نیستند.';stats.append(demoNote);body.append(stats);
  const content=document.createElement('section');content.className='detail-content';const h=document.createElement('h3');h.textContent='گزینه‌های نمایشی مسابقه';content.append(h);
  const grid=document.createElement('div');grid.className='detail-odds';
  if(markets.length){markets.forEach(m=>{const item=document.createElement('div');item.className='detail-odd';const label=document.createElement('span');label.textContent=m.label;const value=document.createElement('b');value.textContent=m.value;item.append(label,value);grid.append(item)})}
