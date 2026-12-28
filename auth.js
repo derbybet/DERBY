@@ -74,7 +74,7 @@
       (isSignup ? "برای ساخت حساب، اطلاعات زیر را وارد کنید." : isForgot ? "لینک بازیابی به ایمیل شما ارسال می‌شود." : "برای ادامه، وارد حساب خود شوید.") +
       '</p></div>' +
       '<form id="authForm" class="auth-form" novalidate>' +
-      (isSignup ? '<div class="profile-form-row"><label>نام<input name="firstName" type="text" autocomplete="given-name" maxlength="60" placeholder="نام" required></label><label>نام خانوادگی<input name="lastName" type="text" autocomplete="family-name" maxlength="60" placeholder="نام خانوادگی" required></label></div><label>تاریخ تولد (میلادی)<input name="birthDate" type="date" autocomplete="bday" required></label><label>شماره موبایل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></label>' : '') +
+      (isSignup ? '<div class="profile-form-row"><label>نام<input name="firstName" type="text" autocomplete="given-name" maxlength="60" placeholder="نام" required></label><label>نام خانوادگی<input name="lastName" type="text" autocomplete="family-name" maxlength="60" placeholder="نام خانوادگی" required></label></div><label>تاریخ تولد (میلادی)<input name="birthDate" type="date" autocomplete="bday" required></label><label>شماره موبایل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></label><label>واحد پول نمایشی اعتبار مجازی<select name="currencyPreference"><option value="IRR" selected>🇮🇷 ریال</option><option value="USD">🇺🇸 دلار</option><option value="EUR">🇪🇺 یورو</option></select><small>این گزینه فقط نحوه نمایش اعتبار مجازی را تعیین می‌کند.</small></label>' : '') +
       '<label>ایمیل<input name="email" type="email" autocomplete="email" placeholder="name@example.com" required></label>' +
       (!isForgot ? '<label>رمز عبور<input name="password" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" minlength="8" placeholder="حداقل ۸ کاراکتر" required></label>' : '') +
       (isSignup ? '<label>تکرار رمز عبور<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="رمز عبور را دوباره وارد کنید" required></label>' : '') +
@@ -102,6 +102,7 @@
     const birthDateInput = String(values.get("birthDate") || "").trim();
     const birthDate = birthDateInput || null;
     const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s()\-]/g, "");
+    const currencyPreference = ["IRR","USD","EUR"].includes(String(values.get("currencyPreference") || "")) ? String(values.get("currencyPreference")) : "IRR";
     const submit = form.querySelector("button[type=submit]");
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message("ایمیل معتبر وارد کنید.", "error");
     if (mode === "signup" && (!firstName || !lastName)) return message("نام و نام خانوادگی را کامل وارد کنید.", "error");
@@ -115,7 +116,7 @@
       if (mode === "signup") {
         const { data, error } = await client.auth.signUp({
           email, password,
-          options: { data: { full_name: [firstName, lastName].filter(Boolean).join(" "), first_name: firstName, last_name: lastName, birth_date: birthDate, phone }, emailRedirectTo: redirectUrl }
+          options: { data: { full_name: [firstName, lastName].filter(Boolean).join(" "), first_name: firstName, last_name: lastName, birth_date: birthDate, phone, currency_preference: currencyPreference }, emailRedirectTo: redirectUrl }
         });
         if (error) throw error;
         if (data.session) await renderAccount(data.session);
@@ -329,12 +330,15 @@
     const email = esc(user.email || "");
     const firstName = profile?.first_name || "";
     const lastName = profile?.last_name || "";
+    const currencyPreference = ["IRR","USD","EUR"].includes(user.user_metadata?.currency_preference) ? user.user_metadata.currency_preference : "IRR";
+    const currencyOptions = { IRR: { label:"ریال", symbol:"ریال" }, USD: { label:"دلار", symbol:"$" }, EUR: { label:"یورو", symbol:"€" } };
+    const currencyInfo = currencyOptions[currencyPreference];
     const displayName = esc(profile?.display_name || user.user_metadata?.full_name || "کاربر دربی");
     const roleLabels = { user: "کاربر", admin: "مدیر", super_admin: "مدیر ارشد" };
     const role = roleLabels[profile?.role] || "کاربر";
 
     shell(
-      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div></div></div>' +
+      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div><div><small>واحد پول نمایشی</small><strong>' + currencyInfo.label + '</strong></div></div></div>' +
       '<div class="profile-menu-grid">' +
         '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>پروفایل من · ' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + ' ID</strong><small>اطلاعات شخصی و شناسه کاربری</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="notifications"><span>🔔</span><strong>تنظیمات اعلان</strong><small>مدیریت اعلان‌های حساب</small></button>' +
@@ -358,6 +362,7 @@
           '<div class="jalali-picker" id="jalaliBirthPicker" dir="rtl" hidden><div class="jalali-picker-head"><button type="button" data-jalali-nav="-1" aria-label="ماه قبل">‹</button><button type="button" class="jalali-title-button" data-jalali-title aria-label="انتخاب سال"></button><button type="button" data-jalali-nav="1" aria-label="ماه بعد">›</button></div><div class="jalali-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="jalali-days" data-jalali-days></div><div class="jalali-picker-foot"><button type="button" data-jalali-clear>پاک کردن تاریخ</button><button type="button" data-jalali-close>بستن</button></div></div>' +
           '<small class="profile-date-hint">برای انتخاب تاریخ، روی کادر بالا بزن.</small>' +
           '<label>تیم مورد علاقه<input name="favorite_team" type="text" maxlength="80" value="' + esc(profile?.favorite_team || "") + '" placeholder="مثلاً پرسپولیس، استقلال، رئال مادرید…"></label>' +
+          '<label>واحد پول نمایشی اعتبار مجازی<select name="currency_preference"><option value="IRR" ' + (currencyPreference==="IRR"?"selected":"") + '>🇮🇷 ریال</option><option value="USD" ' + (currencyPreference==="USD"?"selected":"") + '>🇺🇸 دلار</option><option value="EUR" ' + (currencyPreference==="EUR"?"selected":"") + '>🇪🇺 یورو</option></select><small>این انتخاب فقط برای نمایش اعتبار مجازی است و تبدیل یا انتقال پول واقعی انجام نمی‌شود.</small></label>' +
           '<label>ایمیل حساب<input type="email" value="' + email + '" disabled></label>' +
           '<button class="auth-submit" type="submit">ذخیره اطلاعات</button>' +
         '</form><p class="auth-message" id="personalInfoMessage" hidden role="status"></p>' +
@@ -449,7 +454,7 @@
     });
     const demoWalletKey = "derby_demo_wallet_v1";
     const readBalance = () => Math.max(0, Number(localStorage.getItem(demoWalletKey) ?? 1000) || 0);
-    const refreshVirtualBalance = () => { const node=host.querySelector("#virtualBalanceValue"); if(node) node.textContent=readBalance().toLocaleString("fa-IR")+" اعتبار"; };
+    const refreshVirtualBalance = () => { const node=host.querySelector("#virtualBalanceValue"); if(node) node.textContent=readBalance().toLocaleString("fa-IR")+" "+currencyInfo.symbol; };
     const renderAccountRecords = type => {
       const key = type === "transactions" ? "derby_demo_transactions_v1" : "derby_demo_activity_v1";
       const node = host.querySelector(type === "transactions" ? "#accountTransactionsList" : "#accountActivityList");
@@ -469,7 +474,7 @@
       const amount=Number(host.querySelector("#virtualWithdrawAmount").value),msg=host.querySelector("#withdrawMessage");
       if(!Number.isInteger(amount)||amount<1||amount>readBalance()){msg.textContent="مقدار معتبر و کمتر از اعتبار مجازی فعلی وارد کن.";msg.dataset.type="error";msg.hidden=false;return;}
       const rows=JSON.parse(localStorage.getItem("derby_demo_transactions_v1")||"[]");
-      rows.unshift({label:"درخواست برداشت آزمایشی",amount:amount.toLocaleString("fa-IR")+" اعتبار مجازی",createdAt:new Date().toISOString()});
+      rows.unshift({label:"درخواست برداشت آزمایشی",amount:amount.toLocaleString("fa-IR")+" "+currencyInfo.symbol+" اعتبار مجازی",createdAt:new Date().toISOString()});
       localStorage.setItem("derby_demo_transactions_v1",JSON.stringify(rows));
       msg.textContent="درخواست آزمایشی ثبت شد؛ هیچ وجه واقعی منتقل نمی‌شود.";msg.dataset.type="success";msg.hidden=false;
       renderAccountRecords("transactions");
@@ -577,6 +582,7 @@
       const birthInput = String(values.get("birth_date_jalali") || "").trim();
       const birth = birthInput ? jalaliToIso(birthInput) : "";
       const team = String(values.get("favorite_team") || "").trim();
+      const currency = ["IRR","USD","EUR"].includes(String(values.get("currency_preference") || "")) ? String(values.get("currency_preference")) : "IRR";
       const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s()\-]/g, "");
       if (!/^\+?\d{10,15}$/.test(phone)) {
         msg.textContent = "شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کن."; msg.dataset.type = "error"; msg.hidden = false; return;
@@ -597,11 +603,16 @@
         phone,
         display_name: fullName || profile?.display_name || user.user_metadata?.full_name || "کاربر دربی"
       };
+      const { error: metadataError } = await client.auth.updateUser({ data: { currency_preference: currency } });
       const { error: saveError } = await client.from("profiles").update(update).eq("id", user.id);
       button.disabled = false; button.textContent = "ذخیره اطلاعات";
-      msg.textContent = saveError ? (saveError.code === "23505" || /profiles_phone_unique_digits_idx|duplicate key/i.test(saveError.message || "") ? "این شماره موبایل قبلاً برای حساب دیگری ثبت شده است." : (saveError.message || "ذخیره اطلاعات ناموفق بود.")) : "اطلاعات کاربری با موفقیت ذخیره شد.";
-      msg.dataset.type = saveError ? "error" : "success"; msg.hidden = false;
-      if (!saveError) profile = { ...profile, ...update };
+      const finalError = metadataError || saveError;
+      msg.textContent = finalError ? (saveError.code === "23505" || /profiles_phone_unique_digits_idx|duplicate key/i.test(saveError.message || "") ? "این شماره موبایل قبلاً برای حساب دیگری ثبت شده است." : (saveError.message || "ذخیره اطلاعات ناموفق بود.")) : "اطلاعات کاربری با موفقیت ذخیره شد.";
+      msg.dataset.type = finalError ? "error" : "success"; msg.hidden = false;
+      if (!finalError) {
+        profile = { ...profile, ...update };
+        user.user_metadata = { ...(user.user_metadata || {}), currency_preference: currency };
+      }
     });
 
     const passwordForm = host.querySelector("#changePasswordForm");
