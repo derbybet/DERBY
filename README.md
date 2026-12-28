@@ -1,35 +1,44 @@
 # DERBY | دربی
 
-A mobile-first, bilingual (Persian RTL / English LTR) football media website starter.
+DERBY is a mobile-first Persian football hub with English support.
 
-## Current status
+## Live website
 
-This repository contains the first static homepage foundation:
-- Responsive homepage layout
-- Persian and English language toggle
-- Light and dark theme toggle
-- Five-item mobile bottom navigation: News, Videos, Live Scores, Competitions, Profile
-- Clearly marked empty states until real data sources are connected
+- Production site: https://derbybet.pages.dev
+- Hosting: Cloudflare Pages
+- Source repository: https://github.com/derbybet/DERBY
+- Production branch: `main`
 
-## Run locally
+## Website sections
 
-Open `index.html` in a browser. No build step is required for this starter.
+- Home: match posters, today's fixtures/results, latest published news and videos.
+- News: published articles and article detail pages, including inline images and moderated comments.
+- Videos: published video library and individual video pages.
+- Live scores: date filters, live-only toggle, match details and exact-score predictions.
+- Competitions: league and tournament discovery, tables and competition details.
+- Profile: account information, notification preferences, prediction history, points and leaderboard.
+- Admin: news, video, poster, user, analytics, comment and administrator-activity management.
 
-## Important data and rights policy
+## Data and access
 
-No fictional scores, standings, statistics, news, or video are presented as real. Live fixtures, results, tables, player data, and statistics must be connected to a reliable, licensed data provider before being displayed. Match footage and highlights must only be published where distribution rights are available.
+- Supabase Auth manages account sessions.
+- Supabase Postgres stores profiles, published content, posters, predictions, scores and admin activity.
+- Public pages only show content with a published status.
+- Administrative actions are restricted by database roles and row-level security.
+- Live fixtures and match details are retrieved through the configured Supabase Edge Function and its data provider.
+- Match footage and highlights must only be published where distribution rights are available.
+- Do not publish invented scores, standings, statistics, news or videos.
 
-## Roadmap
+## Predictions
 
-1. Build and test the responsive homepage.
-2. Add secure authentication and user profiles.
-3. Connect licensed football data sources.
-4. Add news publishing, video library, comments, and notifications.
-5. Add competitions, team/player pages, and player comparisons.
-6. Build prediction scoring without betting or paid entry.
-7. Add a secure admin dashboard and role-based permissions.
-8. Prepare mobile app packaging and store releases.
+DERBY supports sports predictions for entertainment and non-cash points only. Exact-score predictions and leaderboard points must not be used as a wallet, stake, prize-payment or cash-conversion system.
+
+## Development and deployment
+
+The public site is static HTML, CSS and JavaScript. No build command is required. Changes pushed to `main` are deployed through Cloudflare Pages.
+
+The Android project is under `android/`. Build artifacts are generated through the repository's GitHub Actions workflow.
 
 ## Cost constraint
 
-The project should use free tiers during the initial development period. Do not enable paid services, paid hosting, or paid domains without explicit approval from the project owner.
+Keep the project on free tiers during the initial development period. Do not enable paid services, paid hosting or paid domains without the project owner's explicit approval.
