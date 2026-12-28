@@ -339,7 +339,8 @@
 
     shell(
       '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div><div><small>تاریخ تولد</small><strong>' + esc(jalaliPartsFromGregorian(profile?.birth_date || "") || "ثبت نشده") + '</strong></div><div><small>تیم مورد علاقه</small><strong>' + esc(profile?.favorite_team || "ثبت نشده") + '</strong></div><div><small>واحد پول</small><strong>' + currencyInfo.label + '</strong></div></div></div>' +
-      '<div class="profile-menu-grid">' +
+      '<button type="button" class="profile-menu-toggle" id="profileMenuToggle" aria-expanded="false"><span>حساب کاربری</span><span class="profile-menu-chevron" aria-hidden="true">⌄</span></button>' +
+      '<div class="profile-menu-grid" hidden style="display:none">' +
         '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>پروفایل من · ' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + ' ID</strong><small>اطلاعات شخصی و شناسه کاربری</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="notifications"><span>🔔</span><strong>تنظیمات اعلان</strong><small>مدیریت اعلان‌های حساب</small></button>' +
         '<button type="button" class="profile-menu-card" data-profile-section="withdrawal"><span>↗</span><strong>برداشت</strong><small>درخواست برداشت اعتبار مجازی آزمایشی</small></button>' +
@@ -392,21 +393,27 @@
     );
 
     const profileMenu = host.querySelector(".profile-menu-grid");
+    const menuToggle = host.querySelector("#profileMenuToggle");
     const predictionsHub = host.querySelector("#profilePredictions");
+    menuToggle.addEventListener("click", () => {
+      const isOpen = !profileMenu.hidden;
+      profileMenu.hidden = isOpen;
+      profileMenu.style.setProperty("display", isOpen ? "none" : "grid", "important");
+      menuToggle.setAttribute("aria-expanded", String(!isOpen));
+      menuToggle.classList.toggle("is-open", !isOpen);
+    });
     const openProfileSection = key => {
         const button = host.querySelector('[data-profile-section="' + key + '"]');
         if (!button) return;
         host.querySelectorAll(".profile-section").forEach(section => { section.hidden = true; section.style.setProperty("display","none","important"); });
         host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
         if (key === "personal") {
-          profileMenu.hidden = false;
+          profileMenu.hidden = true;
+          profileMenu.style.setProperty("display","none","important");
+          menuToggle.setAttribute("aria-expanded","false");
+          menuToggle.classList.remove("is-open");
           predictionsHub.hidden = true;
-          const target = host.querySelector("#profilePersonal");
-          if (target) {
-            target.hidden = false;
-            target.style.removeProperty("display");
-            target.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }
+          host.querySelector(".auth-account-head")?.scrollIntoView({ behavior: "smooth", block: "start" });
         } else if (key === "predictions") {
           profileMenu.hidden = true;
           predictionsHub.hidden = false;
@@ -433,6 +440,9 @@
                 }
                 target.hidden = true;
                 profileMenu.hidden = false;
+                profileMenu.style.setProperty("display","grid","important");
+                menuToggle.setAttribute("aria-expanded","true");
+                menuToggle.classList.add("is-open");
                 host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.remove("is-active"));
                 const url = new URL(location.href); url.searchParams.delete("section"); history.replaceState({}, "", url);
                 profileMenu.scrollIntoView({ behavior: "smooth", block: "start" });
