@@ -73,7 +73,7 @@
       (isSignup ? "برای ساخت حساب، اطلاعات زیر را وارد کنید." : isForgot ? "لینک بازیابی به ایمیل شما ارسال می‌شود." : "برای ادامه، وارد حساب خود شوید.") +
       '</p></div>' +
       '<form id="authForm" class="auth-form" novalidate>' +
-      (isSignup ? '<label>نام نمایشی<input name="displayName" type="text" autocomplete="name" maxlength="60" placeholder="نام شما" required></label>' : '') +
+      (isSignup ? '<div class="profile-form-row"><label>نام<input name="firstName" type="text" autocomplete="given-name" maxlength="60" placeholder="نام" required></label><label>نام خانوادگی<input name="lastName" type="text" autocomplete="family-name" maxlength="60" placeholder="نام خانوادگی" required></label></div><label>تاریخ تولد (شمسی)<input name="birthDate" type="text" inputmode="numeric" autocomplete="bday" placeholder="مثلاً ۱۳۷۵/۰۵/۲۱" required></label><label>شماره موبایل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></label>' : '') +
       '<label>ایمیل<input name="email" type="email" autocomplete="email" placeholder="name@example.com" required></label>' +
       (!isForgot ? '<label>رمز عبور<input name="password" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" minlength="8" placeholder="حداقل ۸ کاراکتر" required></label>' : '') +
       (isSignup ? '<label>تکرار رمز عبور<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="رمز عبور را دوباره وارد کنید" required></label>' : '') +
@@ -97,9 +97,17 @@
     const values = new FormData(form);
     const email = String(values.get("email") || "").trim().toLowerCase();
     const password = String(values.get("password") || "");
-    const displayName = String(values.get("displayName") || "").trim();
+    const firstName = String(values.get("firstName") || "").trim();
+    const lastName = String(values.get("lastName") || "").trim();
+    const birthDateInput = String(values.get("birthDate") || "").trim();
+    const birthDate = birthDateInput ? jalaliToIso(birthDateInput) : null;
+    const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\\s()\\-]/g, "");
     const submit = form.querySelector("button[type=submit]");
-    if (!email) return message("ایمیل معتبر وارد کنید.", "error");
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return message("ایمیل معتبر وارد کنید.", "error");
+    if (mode === "signup" && (!firstName || !lastName)) return message("نام و نام خانوادگی را کامل وارد کنید.", "error");
+    if (mode === "signup" && !birthDate) return message("تاریخ تولد شمسی را به شکل ۱۳۷۵/۰۵/۲۱ وارد کنید.", "error");
+    if (mode === "signup" && birthDate > new Date().toISOString().slice(0, 10)) return message("تاریخ تولد نمی‌تواند در آینده باشد.", "error");
+    if (mode === "signup" && !/^\\+?\\d{10,15}$/.test(phone)) return message("شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کنید.", "error");
     if (mode !== "forgot" && password.length < 8) return message("رمز عبور باید حداقل ۸ کاراکتر باشد.", "error");
     if (mode === "signup" && password !== values.get("confirmPassword")) return message("تکرار رمز عبور با رمز اصلی یکسان نیست.", "error");
     busy = true; submit.disabled = true; submit.textContent = "لطفاً صبر کنید…"; message("");
@@ -107,7 +115,7 @@
       if (mode === "signup") {
         const { data, error } = await client.auth.signUp({
           email, password,
-          options: { data: { full_name: displayName }, emailRedirectTo: redirectUrl }
+          options: { data: { full_name: [firstName, lastName].filter(Boolean).join(" "), first_name: firstName, last_name: lastName, birth_date: birthDate, phone }, emailRedirectTo: redirectUrl }
         });
         if (error) throw error;
         if (data.session) await renderAccount(data.session);
@@ -314,7 +322,7 @@
     const user = session.user;
     let profile = null;
     const { data, error } = await client.from("profiles")
-      .select("display_name,role,first_name,last_name,birth_date,favorite_team")
+      .select("display_name,role,first_name,last_name,birth_date,favorite_team,phone")
       .eq("id", user.id).maybeSingle();
     if (!error) profile = data || {};
     const email = esc(user.email || "");
@@ -338,6 +346,7 @@
           '<div class="profile-form-row"><label>نام<input name="first_name" type="text" maxlength="60" autocomplete="given-name" value="' + esc(firstName) + '" placeholder="نام"></label>' +
           '<label>نام خانوادگی<input name="last_name" type="text" maxlength="60" autocomplete="family-name" value="' + esc(lastName) + '" placeholder="نام خانوادگی"></label></div>' +
           '<label>تاریخ تولد (شمسی)<input name="birth_date_jalali" type="text" inputmode="none" autocomplete="bday" placeholder="انتخاب تاریخ تولد" readonly value="' + esc(jalaliPartsFromGregorian(profile?.birth_date || "")) + '"></label>' +
+          '<label>شماره موبایل<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="' + esc(profile?.phone || "") + '" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷" required></label>' +
           '<div class="jalali-picker" id="jalaliBirthPicker" dir="rtl" hidden><div class="jalali-picker-head"><button type="button" data-jalali-nav="-1" aria-label="ماه قبل">‹</button><button type="button" class="jalali-title-button" data-jalali-title aria-label="انتخاب سال"></button><button type="button" data-jalali-nav="1" aria-label="ماه بعد">›</button></div><div class="jalali-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="jalali-days" data-jalali-days></div><div class="jalali-picker-foot"><button type="button" data-jalali-clear>پاک کردن تاریخ</button><button type="button" data-jalali-close>بستن</button></div></div>' +
           '<small class="profile-date-hint">برای انتخاب تاریخ، روی کادر بالا بزن.</small>' +
           '<label>تیم مورد علاقه<input name="favorite_team" type="text" maxlength="80" value="' + esc(profile?.favorite_team || "") + '" placeholder="مثلاً پرسپولیس، استقلال، رئال مادرید…"></label>' +
@@ -503,6 +512,10 @@
       const birthInput = String(values.get("birth_date_jalali") || "").trim();
       const birth = birthInput ? jalaliToIso(birthInput) : "";
       const team = String(values.get("favorite_team") || "").trim();
+      const phone = String(values.get("phone") || "").replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\\s()\\-]/g, "");
+      if (!/^\\+?\\d{10,15}$/.test(phone)) {
+        msg.textContent = "شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کن."; msg.dataset.type = "error"; msg.hidden = false; return;
+      }
       if (birthInput && !birth) {
         msg.textContent = "تاریخ شمسی معتبر وارد کن؛ نمونه: ۱۳۷۵/۰۵/۲۱"; msg.dataset.type = "error"; msg.hidden = false; return;
       }
@@ -516,6 +529,7 @@
         last_name: last || null,
         birth_date: birth || null,
         favorite_team: team || null,
+        phone,
         display_name: fullName || profile?.display_name || user.user_metadata?.full_name || "کاربر دربی"
       };
       const { error: saveError } = await client.from("profiles").update(update).eq("id", user.id);
