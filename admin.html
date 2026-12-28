@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101b35">
   <title>پنل مدیریت | DERBY</title>
   <link rel="stylesheet" href="admin.css?v=admin-cleanup-1">
-  <script type="module" src="admin.js?v=admin-cleanup-1"></script><script type="module" src="poster-admin.js?v=image-opt-3"></script>
+  <script type="module" src="admin.js?v=betting-panel-clean-1"></script>
 </head>
 <body>
   <main class="admin-shell" id="adminTop">
@@ -30,22 +30,19 @@
         <button class="secondary" id="logoutButton" type="button">خروج</button>
       </div>
       <div class="status"><span class="status-dot"></span><span>ورود تأیید شد؛ سطح دسترسی از پایگاه داده بررسی شده است.</span></div>
-      <section class="panel" aria-label="بهینه‌سازی تصاویر قبلی">
-        <div class="section-head"><div><h2>بهینه‌سازی تصاویر قبلی</h2><p class="muted">تصاویر JPG و PNG قدیمی خبرها، متن خبر، کاور و پوسترها را کم‌حجم می‌کند. فایل اصلی حذف نمی‌شود.</p></div><button class="secondary" id="optimizeOldImagesButton" type="button">شروع بهینه‌سازی</button></div>
-        <p class="message" id="optimizeOldImagesMessage" role="status" aria-live="polite"></p>
-      </section>
+
 
       <section class="admin-menu" id="adminHome" aria-label="بخش‌های مدیریت">
         <div class="section-head"><div><p class="eyebrow">MANAGEMENT MENU</p><h2>بخش‌های پنل مدیریت</h2><p class="muted">برای ورود به هر بخش، کادر مربوط را انتخاب کن.</p></div></div>
         <nav class="admin-home-grid">
-          <a class="admin-nav-card" href="admin.html?section=news"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
-          <a class="admin-nav-card" href="admin.html?section=videos"><span>🎬</span><strong>مدیریت ویدئو</strong><small>آپلود از گوشی یا افزودن لینک سایت</small></a>
-          <a class="admin-nav-card" href="admin.html?section=posters"><span>🖼️</span><strong>پوستر بازی‌ها</strong><small>فقط آپلود عکس پوستر</small></a>
+          
+          
+          
           <a class="admin-nav-card" href="admin.html?section=users"><span>👥</span><strong>مدیریت کاربران</strong><small>شناسه، مشخصات و زمان ثبت‌نام اعضا</small></a>
           <a class="admin-nav-card" href="admin.html?section=analytics"><span>📊</span><strong>آمار و گزارش‌ها</strong><small>ثبت‌نام، بازدید سایت و اپلیکیشن</small></a>
           <a class="admin-nav-card" href="admin.html?section=activity"><span>🧾</span><strong>گزارش فعالیت مدیران</strong><small>ورودها و رویدادهای ثبت‌شده در پنل</small></a>
           <div class="admin-nav-card is-coming"><span>🏆</span><strong>پیش‌بینی‌ها و جوایز</strong><small>به‌زودی</small></div>
-          <a class="admin-nav-card" href="admin.html?section=comments"><span>💬</span><strong>مدیریت نظرات</strong><small>بررسی، تأیید و رد نظرات</small></a>
+          
         </nav>
       </section>
 
@@ -83,54 +80,7 @@
   <p class="analytics-note">بازدیدها از زمان فعال شدن این قابلیت ثبت می‌شوند؛ آمار گذشته قابل بازیابی نیست. اطلاعات بازدید به‌صورت ناشناس ذخیره می‌شود.</p>
 </section>
 
-      <section class="news-manager" id="newsManager">
-        <a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
-        <div class="section-head">
-          <div><p class="eyebrow">CONTENT STUDIO</p><h2>مدیریت اخبار</h2><p class="muted">خبر را بنویس، پیش‌نویس ذخیره کن یا منتشر کن.</p></div>
-          <button class="primary new-article" id="newArticleButton" type="button">＋ خبر جدید</button>
-        </div>
-        <form class="article-form hidden" id="articleForm">
-          <input type="hidden" name="id">
-          <div class="form-grid">
-            <div><label for="titleFa">عنوان فارسی *</label><input id="titleFa" name="title_fa" required maxlength="180" placeholder="عنوان خبر"></div>
-            <div><label for="category">دسته‌بندی</label><input id="category" name="category" maxlength="60" placeholder="مثلاً لیگ برتر"></div>
-            <div class="wide"><label for="summaryFa">خلاصه فارسی</label><textarea id="summaryFa" name="summary_fa" rows="2" maxlength="400" placeholder="خلاصه کوتاه خبر"></textarea></div>
-            <div class="wide"><label for="bodyFa">متن کامل فارسی</label><textarea id="bodyFa" name="body_fa" rows="8" placeholder="متن کامل خبر را اینجا بنویس…"></textarea><div class="inline-image-tools"><button class="secondary" id="insertBodyImage" type="button">＋ افزودن عکس داخل متن فارسی</button><small class="muted">عکس در محل نشانگر نوشتن قرار می‌گیرد و می‌توانی بعدش متن را ادامه بدهی.</small></div></div>
-            <div><label for="titleEn">English title</label><input id="titleEn" name="title_en" maxlength="180" dir="ltr" placeholder="News title"></div>
-            <div><label for="summaryEn">English summary</label><textarea id="summaryEn" name="summary_en" rows="2" dir="ltr" placeholder="Short summary"></textarea></div>
-            <div class="wide"><label for="bodyEn">English article</label><textarea id="bodyEn" name="body_en" rows="6" dir="ltr" placeholder="Write the full article here…"></textarea><div class="inline-image-tools"><button class="secondary" id="insertBodyImageEn" type="button">＋ Insert image in English article</button></div></div>
-            <input id="bodyImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-            <div class="wide image-upload-field"><label for="imageFile">تصویر خبر (اختیاری)</label><input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">از گالری گوشی عکس انتخاب کن؛ حداکثر حجم ۵ مگابایت.</small><img id="imagePreview" class="image-preview hidden" alt="پیش‌نمایش تصویر خبر"><input id="imageUrl" name="image_url" type="hidden"></div>
-          </div>
-          <p class="message" id="articleMessage" role="status" aria-live="polite"></p>
-          <div class="form-actions"><button class="secondary" id="cancelArticleButton" type="button">انصراف</button><button class="secondary" id="saveDraftButton" type="button">ذخیره پیش‌نویس</button><button class="primary" id="publishArticleButton" type="submit">انتشار خبر</button></div>
-        </form>
-        <div class="article-toolbar"><strong>خبرهای ثبت‌شده</strong><button class="secondary refresh-button" id="refreshArticlesButton" type="button">به‌روزرسانی فهرست</button></div>
-        <p class="message" id="articlesMessage" role="status" aria-live="polite"></p>
-        <div class="article-list" id="articleList"><p class="muted">برای دریافت خبرها کمی صبر کن…</p></div>
-      </section>
-<section class="video-manager" id="videoManager">
-<a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
-<div class="section-head"><div><p class="eyebrow">VIDEO STUDIO</p><h2>مدیریت ویدئو</h2><p class="muted">ویدئو ابتدا پیش‌نویس می‌شود؛ انتشار فقط با تأیید مدیر انجام می‌شود.</p></div><button class="secondary" id="refreshVideosButton" type="button">به‌روزرسانی</button></div>
-<form class="video-form" id="videoForm"><div class="form-grid">
-<div><label for="videoTitle">عنوان فارسی *</label><input id="videoTitle" required maxlength="180" placeholder="مثلاً خلاصه بازی"></div>
-<div><label for="videoCategory">دسته‌بندی</label><select id="videoCategory"><option>گل‌ها</option><option>خلاصه مسابقات</option><option>صحنه‌های حساس</option><option>مصاحبه</option><option>مستند</option><option>سایر</option></select></div>
-<div class="wide"><label for="videoDescription">توضیحات</label><textarea id="videoDescription" rows="3" maxlength="1000" placeholder="توضیح کوتاه درباره ویدئو"></textarea></div>
-<div class="wide"><label for="videoFile">آپلود فایل از گوشی (حداکثر ۵۰ مگابایت)</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime"><small class="muted">از گالری یا فایل‌های گوشی انتخاب کن.</small></div>
-<div class="wide"><label for="videoUrl">یا لینک ویدئو از سایت</label><input id="videoUrl" type="url" dir="ltr" placeholder="https://..."><small class="muted">لینک مستقیم یا لینک قابل‌نمایش YouTube و Vimeo؛ فقط محتوایی که اجازه انتشارش را داری.</small></div>
-<div class="wide video-cover-upload"><label for="videoCover">کاور ویدئو — عکس کنار عنوان در فهرست ویدئوها</label><input id="videoCover" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">عکسی را انتخاب کن که کاربران قبل از ورود به صفحه ویدئو کنار عنوان و توضیح ببینند. حداکثر ۵ مگابایت؛ بهتر است تصویر افقی باشد.</small><img id="videoCoverPreview" class="image-preview hidden" alt="پیش‌نمایش کاور ویدئو"></div>
-</div><p class="message" id="videoMessage" role="status" aria-live="polite"></p><div class="form-actions"><button class="secondary" type="submit" id="saveVideoDraftButton" data-status="draft">ذخیره پیش‌نویس</button><button class="primary" type="submit" id="saveVideoButton" data-status="published">انتشار ویدئو با تأیید من</button><button class="secondary hidden" type="button" id="cancelVideoEditButton">لغو ویرایش</button></div></form>
-<div class="article-toolbar"><strong>ویدئوهای ثبت‌شده</strong></div><p class="message" id="videosMessage" role="status" aria-live="polite"></p><div class="article-list" id="videoList"><p class="muted">ویدئوها پس از آماده‌سازی فضای ذخیره‌سازی نمایش داده می‌شوند.</p></div>
-</section>
-      
-<section class="news-manager" id="posterManager"><a class="back-to-admin" href="admin.html?section=home">↑ بازگشت به بالای پنل</a><div class="section-head"><div><p class="eyebrow">MATCH POSTER STUDIO</p><h2>پوستر بازی‌های هفته</h2><p class="muted">فقط عکس پوستر را از گوشی انتخاب کن یا آدرس مستقیم تصویر را وارد کن.</p></div></div><form id="posterForm"><div class="form-grid"><div class="wide"><label>روش پوستر</label><select id="posterMode"><option value="upload">انتخاب عکس از گالری گوشی</option><option value="url">وارد کردن آدرس عکس از سایت</option></select></div><div class="wide" id="posterUploadBox"><label for="posterImage">انتخاب پوستر از گالری گوشی</label><input id="posterImage" type="file" accept="image/png,image/jpeg,image/webp"><img id="posterPreview" class="image-preview hidden" alt="پیش‌نمایش پوستر"></div><div class="wide hidden" id="posterUrlBox"><label for="posterImageUrl">آدرس مستقیم عکس پوستر از سایت</label><input id="posterImageUrl" type="url" dir="ltr" placeholder="https://example.com/poster.jpg"><small class="muted">لینک مستقیم خودِ تصویر را وارد کن، نه آدرس صفحه سایت.</small><img id="posterUrlPreview" class="image-preview hidden" alt="پیش‌نمایش پوستر از لینک"></div><input id="posterStatus" type="hidden" value="published"><input id="posterOrder" type="hidden" value="0"><p class="muted wide">فقط عکس پوستر را انتخاب کن یا آدرس مستقیم تصویر را وارد کن.</p></div><p class="message" id="posterMessage" role="status"></p><div class="form-actions"><button class="primary" type="submit">ذخیره پوستر</button><button class="secondary" id="refreshPosters" type="button">به‌روزرسانی فهرست</button></div></form><div class="article-toolbar"><strong>پوسترهای ثبت‌شده</strong></div><div id="posterList" class="article-list"></div></section>
-<section class="comments-manager" id="commentsManager">
-        <a class="back-to-admin" href="admin.html?section=home">↑ بازگشت به منوی پنل</a>
-        <div class="section-head"><div><p class="eyebrow">COMMUNITY</p><h2>مدیریت نظرات</h2><p class="muted">نظرهای در انتظار بررسی را تأیید یا رد کن.</p></div><button class="secondary" id="refreshCommentsButton" type="button">به‌روزرسانی</button></div>
-        <p class="message" id="commentsAdminMessage" role="status"></p>
-        <div id="pendingCommentsList" class="pending-comments-list"><p class="muted">در حال دریافت نظرات…</p></div>
-      </section>
-      <p class="footnote">مدیریت محتوای DERBY و فعالیت‌های مدیریتی از همین پنل انجام می‌شود.</p>
+      <p class="footnote">مدیریت کاربران، آمار و فعالیت مدیران از همین پنل انجام می‌شود.</p>
     </section>
     <p class="copyright">DERBY · Football, beyond 90 minutes.</p>
   </main>
