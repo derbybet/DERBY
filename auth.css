@@ -656,3 +656,15 @@ body[data-page="profile"] #profilePersonal[hidden]{display:none!important}
 .profile-menu-chevron{font-size:1.35rem;color:#d9ad54;transition:transform .2s ease}
 .profile-menu-toggle.is-open .profile-menu-chevron{transform:rotate(180deg)}
 .profile-menu-grid[hidden]{display:none!important}
+
+/* Inline profile field editing */
+.profile-edit-panel>div{min-width:0}
+.profile-info-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-info-row>div{display:grid;gap:6px;min-width:0}
+.profile-edit-button{flex:0 0 auto;border:1px solid rgba(218,173,79,.35);border-radius:9px;padding:7px 12px;background:rgba(218,173,79,.1);color:#e8c16c;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.profile-inline-edit{margin:12px 0 22px;padding:16px;border:1px solid rgba(218,173,79,.28);border-radius:15px;background:rgba(255,255,255,.035)}
+.profile-inline-edit h3{margin:0 0 14px;font-size:15px}
+.profile-inline-edit select{width:100%;box-sizing:border-box;padding:13px;border:1px solid var(--border-color,rgba(130,150,190,.3));border-radius:12px;background:#17233c;color:inherit;font:inherit}
+.profile-edit-actions{display:flex;gap:10px;align-items:center}
+.profile-edit-actions .auth-submit{flex:1}
+.profile-edit-cancel{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:13px 16px;background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
