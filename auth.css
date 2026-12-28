@@ -627,3 +627,19 @@ body[data-page="profile"] .app-download-card{
 }
 .auth-form select:focus{border-color:#e74761;background:#15171c;box-shadow:0 0 0 3px rgba(231,71,97,.13)}
 .auth-form select option{background:#191b20;color:#f7f7f8}
+
+
+/* Inline edit actions in the account information card */
+body[data-page="profile"] .profile-inline-edit{
+  display:inline-flex;align-items:center;justify-content:center;
+  margin-inline-start:8px;padding:5px 11px;border-radius:9px;
+  border:1px solid rgba(220,179,79,.38);background:rgba(220,179,79,.10);
+  color:#e7c56f;font:inherit;font-size:11px;font-weight:800;cursor:pointer;
+}
+body[data-page="profile"] .profile-inline-edit:hover{
+  border-color:#e74761;background:rgba(231,71,97,.12);color:#ff8798;
+}
+body[data-page="profile"] #profilePersonal{
+  margin:8px auto 22px;padding:18px;max-width:760px;
+}
+body[data-page="profile"] #profilePersonal[hidden]{display:none!important}
