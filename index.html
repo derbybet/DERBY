@@ -266,7 +266,17 @@ function openMatch(card){
  const names=Array.from(card.querySelectorAll('.team span:last-child')).map(x=>x.textContent.trim());
  const league=card.querySelector('.match-top span:first-child')?.textContent.trim()||'';
  const time=card.querySelector('.match-top span:last-child')?.textContent.trim()||'';
- const info={sport:card.dataset.sport||'football',home:names[0]||'',away:names[1]||'',league,time};
+ const info={
+  id:card.dataset.matchId||card.dataset.demoIndex||'',
+  sport:card.dataset.sport||'football',
+  home:names[0]||card.dataset.home||'تیم اول',
+  away:names[1]||card.dataset.away||'تیم دوم',
+  league,time,
+  odds:Array.from(card.querySelectorAll('.odd')).map(button=>({
+   label:button.querySelector('span')?.textContent.trim()||button.dataset.pick||'',
+   price:button.querySelector('b')?.textContent.trim()||button.dataset.odd||''
+  }))
+ };
  location.href='matches.html?open='+encodeURIComponent(JSON.stringify(info));
  }
  document.querySelectorAll('.match').forEach(card=>{
