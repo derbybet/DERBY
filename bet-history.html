@@ -29,7 +29,7 @@ function render(){
  list.forEach(b=>{
   const card=document.createElement('article');card.className='bet-card';
   const head=document.createElement('div');head.className='bet-card-head';
-  const ref=document.createElement('span');ref.textContent='شماره برگه: '+String(b.id||'').slice(-9);
+  const ref=document.createElement('span');ref.textContent=(b.betType==='single'?'شرط تکی':b.betType==='combo'?'شرط ترکیبی':'برگه آزمایشی')+' · شماره: '+String(b.id||'').slice(-9);
   const status=document.createElement('b');status.className='bet-status';status.textContent=b.status==='settled'?'تسویه‌شده':b.status==='live'?'زنده':'باز';
   head.append(ref,status);
   const body=document.createElement('div');body.className='bet-card-body';
@@ -41,7 +41,7 @@ function render(){
   meta.append(date,sport,league);body.append(match,meta);
   (Array.isArray(b.selections)?b.selections:[]).forEach(s=>{const row=document.createElement('div');row.className='bet-selection';const label=document.createElement('span');label.textContent=(s.group||'')+' · '+(s.label||'');const odd=document.createElement('b');odd.textContent=s.value||'';row.append(label,odd);body.append(row)});
   const total=document.createElement('div');total.className='bet-total';
-  const odds=document.createElement('span');odds.textContent='ضریب ترکیبی: '+Number(b.odds||0).toFixed(2);
+  const odds=document.createElement('span');odds.textContent=(b.betType==='single'?'ضریب تکی: ':'ضریب ترکیبی: ')+Number(b.odds||0).toFixed(2);
   const stake=document.createElement('span');stake.textContent='مبلغ مجازی: '+Number(b.stake||0).toLocaleString('fa-IR');
   const payout=document.createElement('strong');payout.textContent='بازگشت فرضی: '+Number(b.potential||0).toLocaleString('fa-IR');
   total.append(odds,stake,payout);body.append(total);card.append(head,body);historyItems.append(card);
