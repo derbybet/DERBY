@@ -1,4 +1,4 @@
-name: Build DERBY Release APK
+name: Build DERBY Android APK
 
 on:
   workflow_dispatch:
@@ -14,17 +14,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check release signing secrets
+      - name: Check optional release signing secrets
+        id: signing
         env:
           KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          test -n "$KEYSTORE" || (echo "Missing RELEASE_KEYSTORE_BASE64" && exit 1)
-          test -n "$STORE_PASSWORD" || (echo "Missing RELEASE_STORE_PASSWORD" && exit 1)
-          test -n "$KEY_ALIAS" || (echo "Missing RELEASE_KEY_ALIAS" && exit 1)
-          test -n "$KEY_PASSWORD" || (echo "Missing RELEASE_KEY_PASSWORD" && exit 1)
+          if [ -n "$KEYSTORE" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "release_ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "release_ready=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets are not configured; a debug APK will still be built."
+          fi
 
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,12 +44,20 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
+      - name: Build installable debug APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+
       - name: Prepare release keystore
+        if: steps.signing.outputs.release_ready == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/derby-release.jks"
+
       - name: Build signed release APK
+        if: steps.signing.outputs.release_ready == 'true'
         working-directory: android
         env:
           DERBY_KEYSTORE_PATH: ${{ runner.temp }}/derby-release.jks
@@ -54,7 +65,17 @@ jobs:
           DERBY_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           DERBY_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: gradle --no-daemon assembleRelease
-      - name: Upload signed APK
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DERBY-Debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload signed release APK
+        if: steps.signing.outputs.release_ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: DERBY-Release-APK
