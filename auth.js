@@ -637,6 +637,9 @@
       if (signoutError) { button.disabled = false; button.textContent = "خروج از حساب"; message(signoutError.message, "error"); }
       else { mode = "login"; renderForm(); message("با موفقیت خارج شدید.", "success"); }
     });
+    if (new URLSearchParams(location.search).get("logout") === "1") {
+      requestAnimationFrame(() => host.querySelector(".auth-signout")?.click());
+    }
   }
 
   client.auth.onAuthStateChange((event, session) => {
