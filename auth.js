@@ -441,6 +441,45 @@
       });
     }));
 
+    function openProfileSection(section) {
+      const sectionMap = {
+        notifications:"profileNotifications", withdrawal:"profileWithdrawal", games:"profileGames",
+        sportsbets:"profileSportsbets", bonuses:"profileBonuses", transactions:"profileTransactions",
+        activity:"profileActivity", settings:"profileSettings", points:"profilePoints",
+        predictions:"profilePredictions"
+      };
+      const titleMap = {
+        personal:"اطلاعات کاربری", notifications:"تنظیمات اعلان", withdrawal:"اعتبار مجازی",
+        games:"تاریخچه بازی‌ها", sportsbets:"سابقه شرط‌های مجازی", bonuses:"بونوس‌ها",
+        transactions:"تراکنش‌ها", activity:"فعالیت من", settings:"تنظیمات امنیت حساب",
+        points:"امتیازات و جدول رده‌بندی", predictions:"مرکز پیش‌بینی دربی"
+      };
+      host.querySelectorAll(".profile-section").forEach(node => { node.hidden=true; });
+      const accountHead=host.querySelector(".auth-account-head");
+      if(accountHead) accountHead.hidden = section !== "personal";
+      const targetId=sectionMap[section];
+      const target=targetId?host.querySelector("#"+targetId):null;
+      if(target) target.hidden=false;
+      let header=host.querySelector("#profileSubpageHeader");
+      if(section!=="personal"){
+        if(!header){
+          header=document.createElement("div");
+          header.id="profileSubpageHeader";
+          header.className="profile-subpage-header";
+          host.prepend(header);
+        }
+        header.innerHTML='<button type="button" class="profile-subpage-back" aria-label="بازگشت به اطلاعات کاربری">← بازگشت</button><span class="eyebrow">DERBY ACCOUNT</span><h2>'+esc(titleMap[section]||"حساب کاربری")+'</h2><p>مدیریت و مشاهده اطلاعات این بخش</p>';
+        header.querySelector("button").onclick=()=>{location.href="profile.html?section=personal";};
+      } else if(header) header.remove();
+      if(section==="withdrawal") refreshVirtualBalance();
+      if(section==="transactions") renderAccountRecords("transactions");
+      if(section==="activity") renderAccountRecords("activity");
+      if(section==="predictions"){
+        const hub=host.querySelector("#profilePredictions");
+        if(hub) hub.hidden=false;
+      }
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
     const predictionsHub = host.querySelector("#profilePredictions");
     const demoWalletKey = "derby_demo_wallet_v1";
     const readBalance = () => Math.max(0, Number(localStorage.getItem(demoWalletKey) ?? 1000) || 0);
