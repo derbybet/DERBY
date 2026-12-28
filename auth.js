@@ -339,7 +339,7 @@
 
     shell(
       '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>تاریخ تولد</small><strong>' + esc(jalaliPartsFromGregorian(profile?.birth_date || "") || "ثبت نشده") + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>تیم مورد علاقه</small><strong>' + esc(profile?.favorite_team || "ثبت نشده") + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div><div><small>واحد پول</small><strong>' + currencyInfo.label + '</strong><button type="button" class="profile-inline-edit" data-edit-personal>ویرایش</button></div></div></div>' +
-      '<section class="profile-section" id="profilePersonal" hidden>' +
+      '<section class="profile-section" id="profilePersonal" hidden style="display:none!important">' +
         '<div class="profile-section-heading"><h3>اطلاعات کاربری من</h3><p>اطلاعاتت را تکمیل کن تا پروفایل فوتبالی‌ات ساخته شود.</p></div>' +
         '<form id="personalInfoForm" class="auth-form">' +
           '<div class="profile-form-row"><label>نام<input name="first_name" type="text" maxlength="60" autocomplete="given-name" value="' + esc(firstName) + '" placeholder="نام"></label>' +
@@ -412,7 +412,7 @@
     const openProfileSection = key => {
         const button = host.querySelector('[data-profile-section="' + key + '"]');
         if (!button) return;
-        host.querySelectorAll(".profile-section").forEach(section => section.hidden = true);
+        host.querySelectorAll(".profile-section").forEach(section => { section.hidden = true; section.style.setProperty("display","none","important"); });
         host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
         if (key === "personal") {
           profileMenu.hidden = false;
@@ -420,6 +420,7 @@
           const target = host.querySelector("#profilePersonal");
           if (target) {
             target.hidden = false;
+            target.style.removeProperty("display");
             target.scrollIntoView({ behavior: "smooth", block: "nearest" });
           }
         } else if (key === "predictions") {
