@@ -382,3 +382,10 @@
 .account-info-panel small{color:#aebdd2;font-size:12px}
 .account-info-panel strong{color:#fff;font-size:14px;overflow-wrap:anywhere}
 @media(max-width:520px){.account-info-panel{grid-template-columns:1fr}.account-info-panel>div{padding:12px 14px}}
+
+/* Account dashboard menu and demo-only sections */
+.profile-menu-card{box-sizing:border-box;text-decoration:none}
+.account-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid rgba(130,150,190,.18);color:var(--text-color,#f5f7fc)}
+.account-toggle-row input{width:22px;height:22px;accent-color:#3987f4}
+#profileWithdrawal>label{display:grid;gap:8px;margin:18px 0 12px;font-weight:700}
+#profileWithdrawal input{box-sizing:border-box;width:100%;padding:13px;border:1px solid rgba(130,150,190,.3);border-radius:12px;background:rgba(255,255,255,.05);color:inherit;font:inherit}
