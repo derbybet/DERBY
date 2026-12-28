@@ -336,10 +336,17 @@
     shell(
       '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div></div></div>' +
       '<div class="profile-menu-grid">' +
-        '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>اطلاعات کاربری من</strong><small>نام، نام خانوادگی، تولد و تیم محبوب</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>⚙</span><strong>تنظیمات</strong><small>مدیریت رمز عبور و حساب</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="predictions"><span>⚽</span><strong>پیش‌بینی‌ها</strong><small>مشاهده پیش‌بینی‌های ثبت‌شده و امتیاز هر مسابقه</small></button><button type="button" class="profile-menu-card" data-profile-section="points"><span>🏆</span><strong>امتیازات من</strong><small>امتیازها و جدول رده‌بندی</small></button>' +
-        '<button type="button" class="profile-menu-card" data-profile-section="app"><span>📲</span><strong>دانلود اپلیکیشن</strong><small>نصب نسخه اندروید دربی روی گوشی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="personal"><span>♙</span><strong>پروفایل من · ' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + ' ID</strong><small>اطلاعات شخصی و شناسه کاربری</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="notifications"><span>🔔</span><strong>تنظیمات اعلان</strong><small>مدیریت اعلان‌های حساب</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="withdrawal"><span>↗</span><strong>برداشت</strong><small>درخواست برداشت اعتبار مجازی آزمایشی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="games"><span>🎮</span><strong>تاریخچه بازی ها</strong><small>بازی‌ها و پیش‌بینی‌های ثبت‌شده</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="sportsbets"><span>⚽</span><strong>سابقه شرط های ورزشی</strong><small>مشاهده سوابق شرط‌های مجازی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="bonuses"><span>🎁</span><strong>بونوس ها</strong><small>هدایا و امتیازهای آزمایشی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="transactions"><span>⇄</span><strong>تراکنش ها</strong><small>گردش اعتبار مجازی</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="activity"><span>◷</span><strong>فعالیت من</strong><small>فعالیت‌های اخیر حساب</small></button>' +
+        '<button type="button" class="profile-menu-card" data-profile-section="settings"><span>🔒</span><strong>تغییر رمز عبور</strong><small>به‌روزرسانی رمز حساب</small></button>' +
+        '<a class="profile-menu-card" href="index.html"><span>⌂</span><strong>صفحه اصلی</strong><small>بازگشت به صفحه اصلی دربی</small></a>' +
+        '<button type="button" class="profile-menu-card" data-profile-action="logout"><span>⇥</span><strong>خروج</strong><small>خروج امن از حساب کاربری</small></button>' +
       '</div>' +
       '<section class="profile-section" id="profilePersonal" hidden>' +
         '<div class="profile-section-heading"><h3>اطلاعات کاربری من</h3><p>اطلاعاتت را تکمیل کن تا پروفایل فوتبالی‌ات ساخته شود.</p></div>' +
@@ -375,6 +382,13 @@
         '<div class="predictions-tab-panel" data-pred-panel="tables" hidden><div class="profile-section-heading"><h3>جدول رده‌بندی کاربران</h3><p>رقابت کاربران در بازه‌های زمانی مختلف.</p></div><div class="predictions-period-tabs" aria-label="بازه جدول"><button type="button" class="is-active" data-period="daily">روزانه</button><button type="button" data-period="weekly">هفتگی</button><button type="button" data-period="monthly">ماهانه</button></div><div id="periodLeaderboard" class="points-leaderboard"><p class="points-empty">در حال دریافت جدول…</p></div></div>' +
         '<div class="predictions-tab-panel" data-pred-panel="prizes" hidden><div class="profile-section-heading"><h3>جوایز دربی</h3><p>برای کسب امتیاز بیشتر پیش‌بینی‌های دقیق ثبت کن.</p></div><div class="predictions-prize-card"><span>🏆</span><strong>جوایز به‌زودی</strong><p>جزئیات جوایز و زمان‌بندی رقابت‌ها پس از فعال‌شدن طرح جوایز در همین بخش اعلام می‌شود.</p></div></div>' +
       '</section>' +
+      '<section class="profile-section" id="profileNotifications" hidden><div class="profile-section-heading"><h3>تنظیمات اعلان</h3><p>انتخاب کن چه اعلان‌های آزمایشی از دربی دریافت کنی.</p></div><label class="account-toggle-row"><span>اعلان‌های مسابقات و نتایج</span><input type="checkbox" id="notifyMatches"></label><label class="account-toggle-row"><span>اعلان‌های حساب و فعالیت</span><input type="checkbox" id="notifyAccount"></label><button type="button" class="auth-submit" id="saveNotifications">ذخیره تنظیمات</button><p class="auth-message" id="notificationsMessage" hidden></p></section>' +
+      '<section class="profile-section" id="profileWithdrawal" hidden><div class="profile-section-heading"><h3>برداشت اعتبار مجازی</h3><p>این بخش فقط برای نمایش و آزمایش اعتبار مجازی است؛ هیچ پول واقعی واریز یا برداشت نمی‌شود.</p></div><div class="account-info-panel"><div><small>اعتبار مجازی فعلی</small><strong id="virtualBalanceValue">در حال بارگذاری…</strong></div></div><label>مقدار اعتبار مجازی<input id="virtualWithdrawAmount" type="number" min="1" step="1" placeholder="مقدار را وارد کن"></label><button type="button" class="auth-submit" id="virtualWithdrawSubmit">ثبت درخواست آزمایشی</button><p class="auth-message" id="withdrawMessage" hidden></p></section>' +
+      '<section class="profile-section" id="profileGames" hidden><div class="profile-section-heading"><h3>تاریخچه بازی ها</h3><p>پیش‌بینی‌ها و بازی‌های ثبت‌شده در حساب تو.</p></div><div id="accountGamesList" class="my-predictions-list"><p class="points-empty">در حال دریافت…</p></div></section>' +
+      '<section class="profile-section" id="profileSportsbets" hidden><div class="profile-section-heading"><h3>سابقه شرط های ورزشی</h3><p>سوابق شرط‌های مجازی ثبت‌شده.</p></div><a class="auth-submit app-download-button" href="bet-history.html">مشاهده سابقه شرط‌های ورزشی</a></section>' +
+      '<section class="profile-section" id="profileBonuses" hidden><div class="profile-section-heading"><h3>بونوس ها</h3><p>هدایا و امتیازهای مجازی دربی.</p></div><div class="predictions-prize-card"><span>🎁</span><strong>بونوس‌های آزمایشی</strong><p>در حال حاضر بونوس فعالی برای این حساب ثبت نشده است.</p></div></section>' +
+      '<section class="profile-section" id="profileTransactions" hidden><div class="profile-section-heading"><h3>تراکنش ها</h3><p>گردش اعتبار مجازی این حساب؛ تراکنش‌ها پول واقعی نیستند.</p></div><div id="accountTransactionsList" class="points-leaderboard"></div></section>' +
+      '<section class="profile-section" id="profileActivity" hidden><div class="profile-section-heading"><h3>فعالیت من</h3><p>گزارش فعالیت‌های اخیر ذخیره‌شده روی این دستگاه.</p></div><div id="accountActivityList" class="points-leaderboard"></div></section>' +
       '<section class="profile-section" id="profilePoints" hidden>' +
         '<div class="profile-section-heading"><h3>امتیازات و جدول رده‌بندی</h3><p>پیش‌بینی دقیق ۱۰ امتیاز، تشخیص درست برد یا مساوی ۵ امتیاز و پیش‌بینی اشتباه ۲ امتیاز دارد.</p></div>' +
         '<div id="pointsSummary" class="points-summary"><span>در حال دریافت امتیازات…</span></div><h3>جدول رده‌بندی کاربران</h3>' +
@@ -392,25 +406,57 @@
     const openProfileSection = key => {
         const button = host.querySelector('[data-profile-section="' + key + '"]');
         if (!button) return;
-        
         host.querySelectorAll(".profile-section").forEach(section => section.hidden = true);
         host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.toggle("is-active", card === button));
-        if (key === "predictions") {
+        if (key === "predictions" || key === "games") {
           profileMenu.hidden = true;
-          predictionsHub.hidden = false;
-          predictionsHub.scrollIntoView({ behavior: "smooth", block: "start" });
-          loadMyPredictions(user.id);
-          loadPeriodLeaderboard("daily", user.id);
-          return;
+          predictionsHub.hidden = key !== "predictions";
+          const target = key === "predictions" ? predictionsHub : host.querySelector("#profileGames");
+          if (key === "games") { target.hidden = false; loadMyPredictions(user.id); }
+          else { loadMyPredictions(user.id); loadPeriodLeaderboard("daily", user.id); }
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          profileMenu.hidden = false;
+          predictionsHub.hidden = true;
+          const target = host.querySelector("#profile" + key.charAt(0).toUpperCase() + key.slice(1));
+          if (target) { target.hidden = false; target.scrollIntoView({ behavior: "smooth", block: "start" }); }
         }
-        profileMenu.hidden = false;
-        predictionsHub.hidden = true;
-        const target = host.querySelector("#profile" + key.charAt(0).toUpperCase() + key.slice(1));
-        if (target) { target.hidden = false; target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        const url = new URL(location.href); url.searchParams.set("section", key); history.replaceState({}, "", url);
+        if (key === "withdrawal") refreshVirtualBalance();
+        if (key === "transactions") renderAccountRecords("transactions");
+        if (key === "activity") renderAccountRecords("activity");
     };
     host.querySelectorAll("[data-profile-section]").forEach(button => {
       button.addEventListener("click", () => openProfileSection(button.dataset.profileSection));
     });
+    const demoWalletKey = "derby_demo_wallet_v1";
+    const readBalance = () => Math.max(0, Number(localStorage.getItem(demoWalletKey) ?? 1000) || 0);
+    const refreshVirtualBalance = () => { const node=host.querySelector("#virtualBalanceValue"); if(node) node.textContent=readBalance().toLocaleString("fa-IR")+" اعتبار"; };
+    const renderAccountRecords = type => {
+      const key = type === "transactions" ? "derby_demo_transactions_v1" : "derby_demo_activity_v1";
+      const node = host.querySelector(type === "transactions" ? "#accountTransactionsList" : "#accountActivityList");
+      if (!node) return;
+      let rows=[]; try { rows=JSON.parse(localStorage.getItem(key)||"[]"); } catch(_){}
+      node.innerHTML = rows.length ? rows.slice(0,30).map(row=>'<div class="auth-user-details"><div><small>'+esc(row.label||"فعالیت")+'</small><strong>'+esc(row.amount||row.detail||"ثبت شده")+'</strong></div><small>'+esc(new Date(row.createdAt||Date.now()).toLocaleString("fa-IR"))+'</small></div>').join("") : '<p class="points-empty">هنوز موردی ثبت نشده است.</p>';
+    };
+    const notificationKey = "derby_account_notifications_v1";
+    let notificationPrefs={matches:true,account:true}; try { notificationPrefs={...notificationPrefs,...JSON.parse(localStorage.getItem(notificationKey)||"{}")}; } catch(_){}
+    host.querySelector("#notifyMatches").checked=!!notificationPrefs.matches;
+    host.querySelector("#notifyAccount").checked=!!notificationPrefs.account;
+    host.querySelector("#saveNotifications").addEventListener("click",()=>{
+      localStorage.setItem(notificationKey,JSON.stringify({matches:host.querySelector("#notifyMatches").checked,account:host.querySelector("#notifyAccount").checked}));
+      const msg=host.querySelector("#notificationsMessage");msg.textContent="تنظیمات اعلان ذخیره شد.";msg.dataset.type="success";msg.hidden=false;
+    });
+    host.querySelector("#virtualWithdrawSubmit").addEventListener("click",()=>{
+      const amount=Number(host.querySelector("#virtualWithdrawAmount").value),msg=host.querySelector("#withdrawMessage");
+      if(!Number.isInteger(amount)||amount<1||amount>readBalance()){msg.textContent="مقدار معتبر و کمتر از اعتبار مجازی فعلی وارد کن.";msg.dataset.type="error";msg.hidden=false;return;}
+      const rows=JSON.parse(localStorage.getItem("derby_demo_transactions_v1")||"[]");
+      rows.unshift({label:"درخواست برداشت آزمایشی",amount:amount.toLocaleString("fa-IR")+" اعتبار مجازی",createdAt:new Date().toISOString()});
+      localStorage.setItem("derby_demo_transactions_v1",JSON.stringify(rows));
+      msg.textContent="درخواست آزمایشی ثبت شد؛ هیچ وجه واقعی منتقل نمی‌شود.";msg.dataset.type="success";msg.hidden=false;
+      renderAccountRecords("transactions");
+    });
+    host.querySelector('[data-profile-action="logout"]').addEventListener("click",()=>host.querySelector(".auth-signout").click());
     predictionsHub.querySelector("[data-predictions-back]").addEventListener("click", () => {
       predictionsHub.hidden = true;
       profileMenu.hidden = false;
@@ -560,7 +606,11 @@
 
     loadPredictionPoints(user.id);
     loadMyPredictions(user.id);
-    if (new URLSearchParams(window.location.search).get("view") === "predictions") {
+    const params = new URLSearchParams(window.location.search);
+    const requestedSection = params.get("section");
+    if (requestedSection && ["personal","notifications","withdrawal","games","sportsbets","bonuses","transactions","activity","settings","points"].includes(requestedSection)) {
+      requestAnimationFrame(() => openProfileSection(requestedSection));
+    } else if (params.get("view") === "predictions") {
       requestAnimationFrame(() => openProfileSection("predictions"));
     }
     host.querySelector(".auth-signout").addEventListener("click", async event => {
