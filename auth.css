@@ -264,3 +264,24 @@
 @media(prefers-reduced-motion:reduce){
   .auth-form input,.auth-submit,.auth-links button{transition:none}
 }
+
+
+/* Login / signup switcher at the top of the account card */
+.auth-mode-tabs{
+  position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  max-width:330px;margin:0 auto 27px;padding:5px;
+  border:1px solid rgba(130,160,210,.2);border-radius:14px;
+  background:rgba(4,12,25,.48);
+}
+.auth-mode-tab{
+  min-height:43px;padding:9px 14px;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:#9eafc9;font:inherit;font-size:13px;font-weight:800;
+  cursor:pointer;transition:background .18s,border-color .18s,color .18s,box-shadow .18s;
+}
+.auth-mode-tab.is-active{
+  color:#fff;border-color:rgba(104,158,242,.3);
+  background:linear-gradient(110deg,rgba(39,105,211,.9),rgba(53,126,225,.78));
+  box-shadow:0 5px 16px rgba(28,92,190,.22),inset 0 1px 0 rgba(255,255,255,.13);
+}
+.auth-mode-tab:not(.is-active):hover{background:rgba(255,255,255,.055);color:#e4edfc}
+@media(max-width:600px){.auth-mode-tabs{margin-bottom:23px;max-width:none}.auth-mode-tab{min-height:42px}}
