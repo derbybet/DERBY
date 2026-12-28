@@ -334,3 +334,33 @@
   .auth-mode-tab{min-height:47px;font-size:13px;border-radius:11px}
 }
 @media(prefers-reduced-motion:reduce){.auth-mode-tab,.auth-mode-tab::before,.auth-mode-tab::after{transition:none}}
+
+
+/* Wider, roomier DERBY authentication panel */
+.auth-card{
+  width:min(100%,720px);
+  max-width:720px;
+  box-sizing:border-box;
+  margin:22px auto 38px;
+  padding:clamp(30px,5vw,48px);
+  border-radius:27px;
+}
+#sectionContent:has(.auth-card){
+  padding:clamp(14px,3vw,34px) 16px 38px;
+}
+.auth-mode-tabs{max-width:420px;margin-bottom:32px}
+.auth-form{gap:18px}
+.auth-form input{min-height:54px;padding:14px 16px;font-size:15px}
+.auth-submit{min-height:56px;font-size:15px}
+.auth-card-heading{margin-bottom:31px}
+@media(max-width:600px){
+  #sectionContent:has(.auth-card){padding:8px 4px 26px}
+  .auth-card{
+    width:100%;max-width:none;
+    margin:10px auto 26px;
+    padding:27px 19px 26px;
+    border-radius:21px;
+  }
+  .auth-mode-tabs{max-width:none;margin-bottom:25px}
+  .auth-form input{min-height:51px}
+}
