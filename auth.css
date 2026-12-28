@@ -643,3 +643,16 @@ body[data-page="profile"] #profilePersonal{
   margin:8px auto 22px;padding:18px;max-width:760px;
 }
 body[data-page="profile"] #profilePersonal[hidden]{display:none!important}
+
+
+/* Collapsible account menu */
+.profile-menu-toggle{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:18px 0 12px;padding:14px 17px;border:1px solid rgba(212,168,75,.35);
+  border-radius:14px;background:linear-gradient(135deg,#202632,#151a23);
+  color:#f4f1e8;font:inherit;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,.16);
+}
+.profile-menu-chevron{font-size:1.35rem;color:#d9ad54;transition:transform .2s ease}
+.profile-menu-toggle.is-open .profile-menu-chevron{transform:rotate(180deg)}
+.profile-menu-grid[hidden]{display:none!important}
