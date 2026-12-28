@@ -468,8 +468,7 @@
           header.className="profile-subpage-header";
           host.prepend(header);
         }
-        header.innerHTML='<button type="button" class="profile-subpage-back" aria-label="بازگشت به اطلاعات کاربری">← بازگشت</button><span class="eyebrow">DERBY ACCOUNT</span><h2>'+esc(titleMap[section]||"حساب کاربری")+'</h2><p>مدیریت و مشاهده اطلاعات این بخش</p>';
-        header.querySelector("button").onclick=()=>{location.href="profile.html?section=personal";};
+        header.innerHTML='<span class="eyebrow">DERBY ACCOUNT</span><h2>'+esc(titleMap[section]||"حساب کاربری")+'</h2><p>مدیریت و مشاهده اطلاعات این بخش</p>';
       } else if(header) header.remove();
       if(section==="withdrawal") refreshVirtualBalance();
       if(section==="transactions") renderAccountRecords("transactions");
