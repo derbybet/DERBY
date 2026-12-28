@@ -338,7 +338,15 @@
     const role = roleLabels[profile?.role] || "کاربر";
 
     shell(
-      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div><div><small>تاریخ تولد</small><strong>' + esc(jalaliPartsFromGregorian(profile?.birth_date || "") || "ثبت نشده") + '</strong></div><div><small>تیم مورد علاقه</small><strong>' + esc(profile?.favorite_team || "ثبت نشده") + '</strong></div><div><small>واحد پول</small><strong>' + currencyInfo.label + '</strong></div></div></div>' +
+      '<div class="auth-account-head"><span class="auth-symbol">✓</span><p class="eyebrow">DERBY ACCOUNT</p><h2>اطلاعات حساب کاربری</h2><p>خوش آمدید، ' + displayName + '</p><div class="account-info-panel profile-edit-panel">' +
+        '<div class="profile-info-row"><div><small>نام و نام خانوادگی</small><strong>' + esc([firstName,lastName].filter(Boolean).join(" ") || displayName) + '</strong></div><button type="button" class="profile-edit-button" data-edit-profile="name">ویرایش</button></div>' +
+        '<div><div><small>شناسه کاربری</small><strong dir="ltr">' + esc(profile?.member_number ? Number(profile.member_number).toLocaleString("fa-IR") : "—") + '</strong></div></div>' +
+        '<div><div><small>ایمیل</small><strong dir="ltr">' + email + '</strong></div></div>' +
+        '<div class="profile-info-row"><div><small>شماره موبایل</small><strong dir="ltr">' + esc(profile?.phone || "ثبت نشده") + '</strong></div><button type="button" class="profile-edit-button" data-edit-profile="phone">ویرایش</button></div>' +
+        '<div class="profile-info-row"><div><small>تاریخ تولد</small><strong>' + esc(jalaliPartsFromGregorian(profile?.birth_date || "") || "ثبت نشده") + '</strong></div><button type="button" class="profile-edit-button" data-edit-profile="birth_date">ویرایش</button></div>' +
+        '<div class="profile-info-row"><div><small>تیم مورد علاقه</small><strong>' + esc(profile?.favorite_team || "ثبت نشده") + '</strong></div><button type="button" class="profile-edit-button" data-edit-profile="favorite_team">ویرایش</button></div>' +
+        '<div class="profile-info-row"><div><small>واحد پول</small><strong>' + currencyInfo.label + '</strong></div><button type="button" class="profile-edit-button" data-edit-profile="currency">ویرایش</button></div>' +
+      '</div><div id="profileEditFormHost"></div></div>' +
       '<section class="profile-section" id="profileSettings" hidden>' +
         '<div class="profile-section-heading"><h3>تنظیمات حساب</h3><p>برای امنیت حساب، رمز عبورت را از این قسمت تغییر بده.</p></div>' +
         '<form id="changePasswordForm" class="auth-form">' +
@@ -377,6 +385,61 @@
       '</section>' +
       '<button class="auth-submit auth-signout" type="button">خروج از حساب</button><p class="auth-message" data-auth-message hidden role="status"></p>'
     );
+
+    const editHost = host.querySelector("#profileEditFormHost");
+    const editDefinitions = {
+      name: { title:"نام و نام خانوادگی", fields:[
+        {name:"first_name",label:"نام",value:firstName,type:"text"},
+        {name:"last_name",label:"نام خانوادگی",value:lastName,type:"text"}
+      ]},
+      phone: { title:"شماره موبایل", fields:[{name:"phone",label:"شماره موبایل",value:profile?.phone||"",type:"tel"}]},
+      birth_date: { title:"تاریخ تولد (میلادی)", fields:[{name:"birth_date",label:"تاریخ تولد",value:profile?.birth_date||"",type:"date"}]},
+      favorite_team: { title:"تیم مورد علاقه", fields:[{name:"favorite_team",label:"تیم مورد علاقه",value:profile?.favorite_team||"",type:"text"}]},
+      currency: { title:"واحد پول", fields:[{name:"currency_preference",label:"واحد پول",value:currencyPreference,type:"select"}]}
+    };
+    host.querySelectorAll("[data-edit-profile]").forEach(button => button.addEventListener("click", () => {
+      const key=button.dataset.editProfile, definition=editDefinitions[key];
+      if(!definition || !editHost) return;
+      editHost.innerHTML='<form class="profile-inline-edit auth-form" id="profileInlineEdit"><h3>'+esc(definition.title)+'</h3>'+
+        definition.fields.map(field => '<label>'+field.label+(field.type==="select"
+          ? '<select name="'+field.name+'"><option value="IRR" '+(field.value==="IRR"?"selected":"")+'>ریال</option><option value="USD" '+(field.value==="USD"?"selected":"")+'>دلار</option><option value="EUR" '+(field.value==="EUR"?"selected":"")+'>یورو</option></select>'
+          : '<input name="'+field.name+'" type="'+field.type+'" value="'+esc(field.value)+'" '+(field.type==="tel"?'inputmode="tel" maxlength="20"':'')+' required>')+'</label>').join("")+
+        '<div class="profile-edit-actions"><button class="auth-submit" type="submit">ذخیره تغییرات</button><button class="profile-edit-cancel" type="button">انصراف</button></div><p class="auth-message" id="profileEditMessage" hidden role="status"></p></form>';
+      const form=editHost.querySelector("#profileInlineEdit");
+      form.querySelector(".profile-edit-cancel").addEventListener("click",()=>{editHost.innerHTML="";});
+      form.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const submit=form.querySelector('button[type="submit"]'),msg=form.querySelector("#profileEditMessage");
+        const values=new FormData(form);
+        let updates={};
+        if(key==="name"){
+          const first=String(values.get("first_name")||"").trim(),last=String(values.get("last_name")||"").trim();
+          if(!first||!last){msg.textContent="نام و نام خانوادگی را کامل وارد کنید.";msg.dataset.type="error";msg.hidden=false;return;}
+          updates={first_name:first,last_name:last,display_name:first+" "+last};
+        } else if(key==="phone"){
+          const phone=String(values.get("phone")||"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s()\-]/g,"");
+          if(!/^\+?\d{10,15}$/.test(phone)){msg.textContent="شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کنید.";msg.dataset.type="error";msg.hidden=false;return;}
+          updates={phone};
+        } else if(key==="birth_date"){
+          const date=String(values.get("birth_date")||"");
+          if(!date||date>new Date().toISOString().slice(0,10)){msg.textContent="تاریخ تولد معتبر و غیرآینده انتخاب کنید.";msg.dataset.type="error";msg.hidden=false;return;}
+          updates={birth_date:date};
+        } else if(key==="favorite_team"){
+          updates={favorite_team:String(values.get("favorite_team")||"").trim()};
+          if(!updates.favorite_team){msg.textContent="نام تیم مورد علاقه را وارد کنید.";msg.dataset.type="error";msg.hidden=false;return;}
+        } else if(key==="currency"){
+          const currency=String(values.get("currency_preference")||"");
+          if(!["IRR","USD","EUR"].includes(currency)) return;
+          const {error}=await client.auth.updateUser({data:{currency_preference:currency}});
+          if(error){msg.textContent=error.message||"ذخیره واحد پول ناموفق بود.";msg.dataset.type="error";msg.hidden=false;return;}
+          await renderAccount((await client.auth.getSession()).data.session);return;
+        }
+        submit.disabled=true;submit.textContent="در حال ذخیره…";
+        const {error}=await client.from("profiles").update(updates).eq("id",user.id);
+        if(error){submit.disabled=false;submit.textContent="ذخیره تغییرات";msg.textContent=/duplicate|unique/i.test(error.message||"")?"این شماره موبایل قبلاً ثبت شده است.":(error.message||"ذخیره اطلاعات ناموفق بود.");msg.dataset.type="error";msg.hidden=false;return;}
+        await renderAccount((await client.auth.getSession()).data.session);
+      });
+    }));
 
     const predictionsHub = host.querySelector("#profilePredictions");
     const demoWalletKey = "derby_demo_wallet_v1";
