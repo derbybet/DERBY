@@ -40,6 +40,7 @@
         <nav class="admin-home-grid">
           <a class="admin-nav-card" href="admin.html?section=news"><span>📰</span><strong>مدیریت اخبار</strong><small>نوشتن، ویرایش و انتشار خبرها</small></a>
           <a class="admin-nav-card" href="admin.html?section=videos"><span>🎬</span><strong>مدیریت ویدئو</strong><small>آپلود از گوشی یا افزودن لینک سایت</small></a>
+          <a class="admin-nav-card" href="admin.html?section=matches"><span>⚽</span><strong>مدیریت مسابقات آزمایشی</strong><small>ثبت و ویرایش نتایج بازی‌ها</small></a>
           <a class="admin-nav-card" href="admin.html?section=posters"><span>🖼️</span><strong>پوستر بازی‌ها</strong><small>فقط آپلود عکس پوستر</small></a>
           <div class="admin-nav-card is-coming"><span>👥</span><strong>مدیریت کاربران</strong><small>به‌زودی</small></div>
           <a class="admin-nav-card" href="admin.html?section=analytics"><span>📊</span><strong>آمار و گزارش‌ها</strong><small>ثبت‌نام، بازدید سایت و اپلیکیشن</small></a>
@@ -62,6 +63,13 @@
   </div>
   <div class="analytics-lower"><div class="analytics-box"><h3>بازدید روزانه</h3><div id="analyticsDaily" class="analytics-daily"><span class="muted">در انتظار داده‌ها…</span></div></div><div class="analytics-box"><h3>صفحه‌های پربازدید</h3><div id="analyticsTopPages" class="analytics-pages"><span class="muted">در انتظار داده‌ها…</span></div></div></div>
   <p class="analytics-note">بازدیدها از زمان فعال شدن این قابلیت ثبت می‌شوند؛ آمار گذشته قابل بازیابی نیست. اطلاعات بازدید به‌صورت ناشناس ذخیره می‌شود.</p>
+</section>
+
+<section class="news-manager hidden" id="matchesManager">
+  <a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
+  <div class="section-head"><div><p class="eyebrow">DEMO MATCH CONTROL</p><h2>مدیریت مسابقات آزمایشی</h2><p class="muted">تمام مسابقات پیش‌فرض و ثبت‌شده در این بخش نمایش داده می‌شوند. نتیجه‌ها فقط برای نسخه آزمایشی با اعتبار مجازی هستند.</p></div><button class="secondary" id="refreshDemoMatchesButton" type="button">به‌روزرسانی</button></div>
+  <p class="message" id="demoMatchesMessage" role="status" aria-live="polite">در حال دریافت مسابقات…</p>
+  <div class="article-list" id="demoMatchesList"><p class="muted">در حال دریافت مسابقات…</p></div>
 </section>
       <section class="news-manager" id="newsManager">
         <a class="back-to-admin" href="admin.html?section=home">← بازگشت به منوی مدیریت</a>
