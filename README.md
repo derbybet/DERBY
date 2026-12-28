@@ -1,6 +1,6 @@
 # DERBY | دربی
 
-DERBY is a mobile-first Persian football hub with English support.
+DERBY is a mobile-first Persian sports betting-style website with English support.
 
 ## Live website
 
@@ -11,27 +11,25 @@ DERBY is a mobile-first Persian football hub with English support.
 
 ## Website sections
 
-- Home: match posters, today's fixtures/results, latest published news and videos.
-- News: published articles and article detail pages, including inline images and moderated comments.
-- Videos: published video library and individual video pages.
-- Live scores: date filters, live-only toggle, match details and exact-score predictions.
-- Competitions: league and tournament discovery, tables and competition details.
-- Profile: account information, notification preferences, prediction history, points and leaderboard.
-- Admin: news, video, poster, user, analytics, comment and administrator-activity management.
+- Home: sports, fixtures, match markets and selection slip.
+- Sports: football, basketball, volleyball and tennis.
+- Live betting interface and match details.
+- Competitions: league and tournament tables.
+- Profile: account information, notification preferences, prediction history and points.
+- Admin: user management, site analytics and administrator activity logs.
 
 ## Data and access
 
 - Supabase Auth manages account sessions.
-- Supabase Postgres stores profiles, published content, posters, predictions, scores and admin activity.
-- Public pages only show content with a published status.
+- Supabase Postgres stores profiles, match information, predictions, scores and administrator activity.
 - Administrative actions are restricted by database roles and row-level security.
-- Live fixtures and match details are retrieved through the configured Supabase Edge Function and its data provider.
-- Match footage and highlights must only be published where distribution rights are available.
-- Do not publish invented scores, standings, statistics, news or videos.
+- Live fixtures and match details use the configured Supabase Edge Function and data provider.
 
-## Predictions
+## Preview and responsible-use constraints
 
-DERBY supports sports predictions for entertainment and non-cash points only. Exact-score predictions and leaderboard points must not be used as a wallet, stake, prize-payment or cash-conversion system.
+- The current betting interface uses simulated credits and sample odds only.
+- It does not accept deposits, process withdrawals, transfer cryptocurrency or pay winnings.
+- Prediction points are not a wallet, stake, prize-payment or cash-conversion system.
 
 ## Development and deployment
 
