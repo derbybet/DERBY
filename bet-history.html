@@ -66,11 +66,17 @@ const historySb=window.supabase.createClient(HISTORY_SUPABASE_URL,HISTORY_SUPABA
 function outcomeFor(match,pick){
  if(!match||match.match_status!=='finished'||!Number.isInteger(Number(match.home_score))||!Number.isInteger(Number(match.away_score)))return null;
  const h=Number(match.home_score),a=Number(match.away_score),p=String(pick||'').trim();
+ const norm=v=>String(v||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
  let won=null;
  if(match.sport==='football'){
-  if(p==='۱'||p==='1'||p==='برد میزبان')won=h>a;
+  if(p==='۱'||p==='1'||p==='برد میزبان'||p==='برد تیم اول')won=h>a;
   else if(p==='X'||p==='x'||p==='مساوی')won=h===a;
-  else if(p==='۲'||p==='2'||p==='برد مهمان')won=a>h;
+  else if(p==='۲'||p==='2'||p==='برد مهمان'||p==='برد تیم دوم')won=a>h;
+  else if(p.startsWith('برد ')){
+   const selectedTeam=norm(p.slice(4));
+   if(selectedTeam&&selectedTeam===norm(match.home))won=h>a;
+   else if(selectedTeam&&selectedTeam===norm(match.away))won=a>h;
+  }
  }else{
   if(['برد میزبان','برد تیم اول','برد بازیکن اول'].includes(p))won=h>a;
   else if(['برد مهمان','برد تیم دوم','برد بازیکن دوم'].includes(p))won=a>h;
