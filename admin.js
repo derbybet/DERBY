@@ -290,7 +290,7 @@ async function loadDemoMatches() {
     save.addEventListener("click", async () => {
       if (!["admin", "super_admin"].includes(currentRole)) { message.textContent = "دسترسی مدیریت معتبر نیست."; return; }
       const hs = homeScore.value.trim(), as = awayScore.value.trim();
-      if (!/^\\d+$/.test(hs) || !/^\\d+$/.test(as)) { message.textContent = "برای هر دو تیم نتیجه عددی صفر یا بیشتر وارد کن."; return; }
+      if (!/^\d+$/.test(hs) || !/^\d+$/.test(as)) { message.textContent = "برای هر دو تیم نتیجه عددی صفر یا بیشتر وارد کن."; return; }
       save.disabled = true; message.textContent = "در حال ذخیره نتیجه آزمایشی…";
       const { error: updateError } = await supabase.from("derby_preview_matches").update({
         home_score: Number(hs), away_score: Number(as), match_status: "finished",
