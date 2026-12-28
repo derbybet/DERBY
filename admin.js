@@ -61,7 +61,7 @@ async function loadAnalytics() {
     return '<div class="analytics-day"><div class="analytics-bar-wrap"><span class="analytics-bar" style="height:' + height + '%" title="' + faNumber(x.views) + ' بازدید"></span></div><small>' + label + '</small><b>' + faNumber(x.views) + '</b></div>';
   }).join("") : '<span class="muted">هنوز بازدیدی در این بازه ثبت نشده است.</span>';
   const pages = Array.isArray(data.top_pages) ? data.top_pages : [];
-  const pageNames = { "index.html":"خانه", "news.html":"اخبار", "videos.html":"ویدئوها", "live.html":"نتایج زنده", "competitions.html":"رقابت‌ها", "competition.html":"جدول لیگ", "match.html":"صفحه مسابقه", "article.html":"جزئیات خبر", "video.html":"پخش ویدئو", "profile.html":"پروفایل" };
+  const pageNames = { "index.html":"خانه", "live.html":"نتایج زنده", "competitions.html":"رقابت‌ها", "competition.html":"جدول لیگ", "match.html":"صفحه مسابقه", "profile.html":"پروفایل" };
   $("analyticsTopPages").innerHTML = pages.length ? pages.map(x => '<div class="analytics-page-row"><span>' + (pageNames[x.page] || escapeHtml(x.page)) + '</span><strong>' + faNumber(x.views) + '</strong></div>').join("") : '<span class="muted">هنوز داده‌ای ثبت نشده است.</span>';
   message.textContent = "آمار با موفقیت به‌روزرسانی شد.";
 }
