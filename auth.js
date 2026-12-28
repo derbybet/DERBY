@@ -415,10 +415,29 @@
           loadPeriodLeaderboard("daily", user.id);
           predictionsHub.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
-          profileMenu.hidden = false;
+          profileMenu.hidden = true;
           predictionsHub.hidden = true;
           const target = host.querySelector("#profile" + key.charAt(0).toUpperCase() + key.slice(1));
-          if (target) { target.hidden = false; target.scrollIntoView({ behavior: "smooth", block: "start" }); }
+          if (target) {
+            target.hidden = false;
+            let back = target.querySelector("[data-account-menu-back]");
+            if (!back) {
+              back = document.createElement("button");
+              back.type = "button";
+              back.className = "predictions-back";
+              back.dataset.accountMenuBack = "true";
+              back.textContent = "← بازگشت به حساب کاربری";
+              back.addEventListener("click", () => {
+                target.hidden = true;
+                profileMenu.hidden = false;
+                host.querySelectorAll(".profile-menu-card").forEach(card => card.classList.remove("is-active"));
+                const url = new URL(location.href); url.searchParams.delete("section"); history.replaceState({}, "", url);
+                profileMenu.scrollIntoView({ behavior: "smooth", block: "start" });
+              });
+              target.prepend(back);
+            }
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
         }
         const url = new URL(location.href); url.searchParams.set("section", key); history.replaceState({}, "", url);
         if (key === "withdrawal") refreshVirtualBalance();
