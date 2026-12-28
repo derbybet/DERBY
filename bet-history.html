@@ -13,13 +13,13 @@
 <header class="top"><div class="top-inner"><div class="brand">DER<i>BY</i></div><a href="index.html">بازگشت به دربی　←</a></div></header>
 <div class="crumb"><div class="crumb-inner"><span>حساب کاربری</span><span>‹</span><strong>سابقه شرط‌ها</strong></div></div>
 <main class="page">
-<div class="toolbar"><nav class="tabs" aria-label="وضعیت شرط‌ها"><button data-tab="open">شرط‌های باز</button><button data-tab="live">زنده</button><button data-tab="settled">تسویه‌شده</button></nav><button class="filter" id="filterBtn" aria-label="فیلتر">☰</button></div><nav class="tabs" aria-label="نوع شرط" style="border-bottom:1px solid #333;margin-top:5px"><button data-type="all" class="active">همه شرط‌ها</button><button data-type="single">شرط‌های تکی</button><button data-type="combo">شرط‌های میکس</button></nav>
+<div class="toolbar"><nav class="tabs" aria-label="وضعیت شرط‌ها"><button data-tab="open" class="active">شرط‌های باز</button><button data-tab="live">زنده</button><button data-tab="settled">تسویه‌شده</button></nav><button class="filter" id="filterBtn" aria-label="فیلتر">☰</button></div><nav class="tabs" aria-label="نوع شرط" style="border-bottom:1px solid #333;margin-top:5px"><button data-type="all" class="active">همه شرط‌ها</button><button data-type="single">شرط‌های تکی</button><button data-type="combo">شرط‌های میکس</button></nav>
 <section class="history-area" id="historyArea" aria-live="polite"><div class="empty" id="emptyState"><div class="empty-inner"><div class="empty-icon">▤</div><div id="emptyText">در حال حاضر اطلاعاتی در دسترس نمی‌باشد</div><div class="note">پس از ثبت شرط آزمایشی، سابقه آن در این بخش نمایش داده می‌شود.</div></div></div><div id="historyItems"></div></section>
 <div class="bottom-space"></div>
 </main>
 <script>
 const emptyState=document.getElementById('emptyState'),historyItems=document.getElementById('historyItems'),emptyText=document.getElementById('emptyText');
-let activeTab='all',activeType='all',allBets=[];
+let activeTab='open',activeType='all',allBets=[];
 const faDate=v=>{try{return new Date(v).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})}catch(e){return ''}};
 const sportNames={football:'فوتبال',basketball:'بسکتبال',volleyball:'والیبال',tennis:'تنیس'};
 function render(){
