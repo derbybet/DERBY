@@ -18,6 +18,43 @@
 .detail-note{font-size:10px;color:#999;line-height:1.9;margin-top:13px}
 .match{cursor:pointer}.match:focus-visible{outline:2px solid #e4c36e;outline-offset:3px}
 @media(max-width:480px){.detail-modal{padding:6px}.detail-box{margin:5px auto}.detail-team{font-size:12px}.detail-odds{gap:5px}.detail-odd{font-size:10px;padding:9px 3px}}
+
+/* Match detail inspired by the supplied reference */
+.detail-modal{padding:0;background:#101114eF;backdrop-filter:blur(7px)}
+.detail-box{width:100%;max-width:none;min-height:100vh;margin:0;border:0;border-radius:0;background:#111214;box-shadow:none}
+.detail-head{position:sticky;top:0;z-index:5;padding:12px 16px;background:#08090b}
+.detail-head strong{font-size:15px;color:#e5c46f}
+#detailBody{padding:10px;max-width:1500px;margin:auto}
+.event-layout{display:grid;grid-template-columns:minmax(190px, .85fr) minmax(340px,1.5fr) minmax(190px,.8fr);gap:10px;direction:rtl;align-items:start}
+.event-side,.event-left,.event-center{min-width:0}
+.event-panel,.event-hero{background:#1b1c1f;border:1px solid #303136;border-radius:9px;padding:12px;margin-bottom:10px}
+.event-hero{text-align:center;background:linear-gradient(145deg,#173b2a,#1b1c1f 65%)}
+.event-league{font-size:12px;color:#e3c36e;font-weight:800}
+.event-teams{display:grid;grid-template-columns:1fr 35px 1fr;align-items:center;gap:4px;margin:17px 0}
+.event-team{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px}.event-crest{font-size:30px}
+.event-vs{color:#e4c36e;font-weight:900}.event-time{font-size:11px;color:#c5c5c5}
+.event-section-title{font-size:13px;margin:0 0 11px;color:#eee;border-bottom:1px solid #333;padding-bottom:9px}
+.event-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.event-market{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:right;background:#292a2d;border:1px solid #38393d;color:#ddd;border-radius:6px;padding:11px 8px;font:11px Vazirmatn;cursor:pointer}
+.event-market b{color:#e4c36e;font-size:13px}.event-market.picked{background:#514321;border-color:#d7b455}
+.event-pitch{height:150px;position:relative;overflow:hidden;border:1px solid #3c7250;border-radius:5px;background:repeating-linear-gradient(0deg,#075025 0 24px,#08602b 24px 48px)}
+.event-pitch:before{content:'';position:absolute;inset:8px;border:1px solid #8bb99a88}
+.pitch-mid{position:absolute;top:8px;bottom:8px;left:50%;border-left:1px solid #8bb99a88}
+.pitch-mid:after{content:'';position:absolute;width:55px;height:55px;border:1px solid #8bb99a88;border-radius:50%;left:-28px;top:calc(50% - 28px)}
+.pitch-ball{position:absolute;left:53%;top:48%;font-size:20px}.pitch-goal{position:absolute;top:36%;height:28%;width:13px;border:1px solid #8bb99a}.goal-a{left:8px}.goal-b{right:8px}
+.event-pitch.not-football{background:linear-gradient(135deg,#20364a,#17202a)}
+.event-pitch.not-football .pitch-ball{display:none}
+.event-stats{margin-top:10px}.event-stats div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid #303136;font-size:11px;color:#bbb}.event-stats b{color:#e5c46f}
+.event-other{display:block;width:100%;text-align:right;background:#111214;border:1px solid #303136;border-radius:7px;padding:10px;margin-bottom:6px;color:#eee;font:11px Vazirmatn}
+.event-other small{display:block;color:#a6a6a6;margin-top:5px}.event-muted{font-size:11px;color:#999}
+.event-slip-item{display:flex;justify-content:space-between;gap:5px;padding:8px;background:#292a2d;border-radius:6px;margin-bottom:5px;font-size:10px;color:#eee}
+.event-slip-item button{border:0;background:none;color:#e4c36e;font-size:17px}
+.event-demo-credit{padding:10px;margin-top:9px;border-radius:6px;background:#29251b;color:#e5c46f;font-size:11px}
+.event-clear{width:100%;margin-top:8px;padding:9px;background:#34302a;border:1px solid #5a4a2b;color:#e5c46f;border-radius:6px;font:11px Vazirmatn}
+.event-disclaimer{margin:8px 2px 20px;color:#9a9a9a;font-size:10px;line-height:1.9}
+@media(max-width:850px){.event-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.event-side{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.event-side .event-section-title{grid-column:1/-1}.event-other{margin:0}}
+@media(max-width:560px){#detailBody{padding:7px}.event-layout{display:flex;flex-direction:column}.event-center{order:1;width:100%}.event-left{order:2;width:100%}.event-side{order:3;width:100%;display:block}.event-other{margin-bottom:6px}.event-hero{padding:15px 8px}.event-market{padding:10px 7px}.event-pitch{height:130px}}
+
 </style>
 </head>
 <body>
@@ -55,40 +92,41 @@ function applyDay(){let count=0;host.querySelectorAll('.match').forEach(c=>{cons
 document.getElementById('dateTabs').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;day=b.dataset.day;applyDay()});
 buildDateTabs();
 function openMatchDetail(card){
- const teams=card.querySelectorAll('.team'),names=Array.from(teams).map(t=>t.querySelector('.name1,.name2')?.textContent||t.querySelector('.name')?.textContent||t.querySelector('span:last-child')?.textContent||t.textContent.trim());
- const cleanNames=names.slice(0,2);
+ const names=Array.from(card.querySelectorAll('.team')).map(t=>t.querySelector('.name1,.name2,.name')?.textContent||t.querySelector('span:last-child')?.textContent||t.textContent.trim()).slice(0,2);
  const icons=Array.from(card.querySelectorAll('.crest')).map(x=>x.textContent.trim());
  const league=card.querySelector('.match-top span:first-child')?.textContent.trim()||'مسابقه ورزشی';
  const kickoff=card.querySelector('.match-top span:last-child')?.textContent.trim()||'زمان شروع اعلام نشده';
- const markets=Array.from(card.querySelectorAll('.odd')).map(o=>{
-   const label=o.querySelector('span')?.textContent.trim()||o.childNodes[0]?.textContent?.trim()||'گزینه';
-   const value=o.querySelector('b')?.textContent.trim()||'—';
-   return {label,value};
- });
- const body=document.getElementById('detailBody');body.replaceChildren();
- const hero=document.createElement('section');hero.className='detail-main';
- const leagueEl=document.createElement('div');leagueEl.className='detail-league';leagueEl.textContent=league;hero.append(leagueEl);
- const row=document.createElement('div');row.className='detail-teams';
- [0,1].forEach(i=>{const team=document.createElement('div');team.className='detail-team';const crest=document.createElement('span');crest.className='detail-crest';crest.textContent=icons[i]||'🏅';const name=document.createElement('span');name.textContent=cleanNames[i]||('تیم '+(i+1));team.append(crest,name);if(i===0)row.append(team);else{const away=team;row.append(away)}});
- const vs=document.createElement('div');vs.className='detail-vs';vs.textContent='VS';row.insertBefore(vs,row.children[1]);hero.append(row);
- const time=document.createElement('div');time.className='detail-kickoff';time.textContent=kickoff;hero.append(time);body.append(hero);
  const sport=card.dataset.sport||'football';
- const stats=document.createElement('section');stats.className='detail-content';
- const statsTitle=document.createElement('h3');statsTitle.textContent='اطلاعات '+({football:'فوتبال',basketball:'بسکتبال',volleyball:'والیبال',tennis:'تنیس'}[sport]||'مسابقه')+' · نمونه نمایشی';stats.append(statsTitle);
- const statsGrid=document.createElement('div');statsGrid.className='detail-odds';
- const demoRows={
-  football:[['مالکیت توپ','۵۴٪ – ۴۶٪'],['شوت','۱۲ – ۹'],['شوت در چارچوب','۵ – ۳'],['کرنر','۶ – ۴']],
-  basketball:[['کوارتر اول','۲۴ – ۲۱'],['کوارتر دوم','۱۸ – ۲۰'],['کوارتر سوم','۲۲ – ۱۹'],['کوارتر چهارم','۲۰ – ۱۷'],['مجموع امتیاز','۸۴ – ۷۷']],
-  volleyball:[['ست اول','۲۵ – ۲۱'],['ست دوم','۲۲ – ۲۵'],['ست سوم','۲۵ – ۱۹'],['ست چهارم','—'],['ست پنجم','—']],
-  tennis:[['ست اول','۶ – ۴'],['ست دوم','۳ – ۶'],['ست سوم','۴ – ۲'],['گیم‌های ست جاری','۳۰ – ۱۵']]
- };
- (demoRows[sport]||demoRows.football).forEach(([label,value])=>{const item=document.createElement('div');item.className='detail-odd';const a=document.createElement('span');a.textContent=label;const b=document.createElement('b');b.textContent=value;item.append(a,b);statsGrid.append(item)});
- stats.append(statsGrid);const demoNote=document.createElement('p');demoNote.className='detail-note';demoNote.textContent='این آمارها صرفاً برای نمایش طراحی صفحه هستند و نتیجه یا آمار واقعی مسابقه نیستند.';stats.append(demoNote);body.append(stats);
- const content=document.createElement('section');content.className='detail-content';const h=document.createElement('h3');h.textContent='گزینه‌های نمایشی مسابقه';content.append(h);
- const grid=document.createElement('div');grid.className='detail-odds';
- if(markets.length){markets.forEach(m=>{const item=document.createElement('div');item.className='detail-odd';const label=document.createElement('span');label.textContent=m.label;const value=document.createElement('b');value.textContent=m.value;item.append(label,value);grid.append(item)})}
- else{const empty=document.createElement('div');empty.className='empty';empty.textContent='برای این مسابقه هنوز گزینه‌ای ثبت نشده است.';grid.append(empty)}
- content.append(grid);const note=document.createElement('p');note.className='detail-note';note.textContent='اطلاعات و ضرایب این صفحه صرفاً نمونه و نمایشی هستند و هیچ پرداخت یا شرط واقعی انجام نمی‌شود.';content.append(note);body.append(content);
+ const markets=Array.from(card.querySelectorAll('.odd')).map((o,i)=>({label:o.querySelector('span')?.textContent.trim()||o.childNodes[0]?.textContent?.trim()||(['برد میزبان','مساوی','برد مهمان'][i]||'گزینه '+(i+1)),value:o.querySelector('b')?.textContent.trim()||'—'}));
+ const body=document.getElementById('detailBody');body.replaceChildren();
+ const layout=document.createElement('div');layout.className='event-layout';
+ const side=document.createElement('aside');side.className='event-side';
+ const center=document.createElement('section');center.className='event-center';
+ const left=document.createElement('aside');left.className='event-left';
+ const hero=document.createElement('section');hero.className='event-hero';
+ const leagueEl=document.createElement('div');leagueEl.className='event-league';leagueEl.textContent=league+' · '+({football:'فوتبال',basketball:'بسکتبال',volleyball:'والیبال',tennis:'تنیس'}[sport]||'ورزش');hero.append(leagueEl);
+ const teams=document.createElement('div');teams.className='event-teams';
+ [0,1].forEach(i=>{if(i===1){const vs=document.createElement('div');vs.className='event-vs';vs.textContent='VS';teams.append(vs)}const t=document.createElement('div');t.className='event-team';const ico=document.createElement('span');ico.className='event-crest';ico.textContent=icons[i]||({football:'⚽',basketball:'🏀',volleyball:'🏐',tennis:'🎾'}[sport]||'🏅');const nm=document.createElement('b');nm.textContent=names[i]||('تیم '+(i+1));t.append(ico,nm);teams.append(t)});
+ hero.append(teams);const time=document.createElement('div');time.className='event-time';time.textContent='◷  '+kickoff;hero.append(time);center.append(hero);
+ const addTitle=(parent,title)=>{const h=document.createElement('h3');h.className='event-section-title';h.textContent=title;parent.append(h)};
+ const marketGroups=[
+  {title:'نتیجه مسابقه',items:markets.length?markets.slice(0,3):[{label:'برد میزبان',value:'—'},{label:'مساوی',value:'—'},{label:'برد مهمان',value:'—'}]},
+  {title:'مجموع گل / امتیاز',items:[{label:'بیشتر از ۱.۵',value:'1.54'},{label:'کمتر از ۱.۵',value:'2.33'},{label:'بیشتر از ۲.۵',value:'2.14'},{label:'کمتر از ۲.۵',value:'1.63'}]},
+  {title:'هندیکپ',items:[{label:'میزبان ‎+۱.۵',value:'1.67'},{label:'مهمان ‎-۱.۵',value:'2.18'}]},
+  {title:'نیمه اول',items:[{label:'برد میزبان',value:'2.10'},{label:'مساوی',value:'2.05'},{label:'برد مهمان',value:'3.20'}]}
+ ];
+ const chosen=[];
+ const slipList=document.createElement('div');slipList.className='event-slip-list';
+ const refreshSlip=()=>{slipList.replaceChildren();if(!chosen.length){const p=document.createElement('p');p.className='event-muted';p.textContent='هنوز گزینه‌ای انتخاب نکرده‌ای.';slipList.append(p)}chosen.forEach((x,i)=>{const p=document.createElement('div');p.className='event-slip-item';p.textContent=x.group+' · '+x.label+'  |  '+x.value;const rm=document.createElement('button');rm.type='button';rm.textContent='×';rm.onclick=()=>{chosen.splice(i,1);refreshSlip();};p.append(rm);slipList.append(p)})};
+ marketGroups.forEach(group=>{const panel=document.createElement('section');panel.className='event-panel';addTitle(panel,group.title);const grid=document.createElement('div');grid.className='event-market-grid';group.items.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='event-market';const label=document.createElement('span');label.textContent=item.label;const value=document.createElement('b');value.textContent=item.value;b.append(label,value);b.addEventListener('click',()=>{const ix=chosen.findIndex(x=>x.group===group.title&&x.label===item.label);if(ix>=0)chosen.splice(ix,1);else chosen.push({group:group.title,label:item.label,value:item.value});b.classList.toggle('picked',ix<0);refreshSlip()});grid.append(b)});panel.append(grid);center.append(panel)});
+ const live=document.createElement('section');live.className='event-panel';addTitle(live,'نمای زنده زمین · نمونه');const pitch=document.createElement('div');pitch.className='event-pitch';pitch.innerHTML='<span class="pitch-mid"></span><span class="pitch-ball">⚽</span><span class="pitch-goal goal-a"></span><span class="pitch-goal goal-b"></span>';if(sport!=='football')pitch.classList.add('not-football');live.append(pitch);
+ const statRows=sport==='basketball'?[['کوارتر اول','۲۴ - ۲۱'],['کوارتر دوم','۱۸ - ۲۰'],['کوارتر سوم','۲۲ - ۱۹'],['کوارتر چهارم','۲۰ - ۱۷']]:sport==='volleyball'?[['ست اول','۲۵ - ۲۱'],['ست دوم','۲۲ - ۲۵'],['ست سوم','۲۵ - ۱۹']]:sport==='tennis'?[['ست اول','۶ - ۴'],['ست دوم','۳ - ۶'],['ست جاری','۴ - ۲']]:[['مالکیت توپ','۵۴٪ - ۴۶٪'],['شوت','۱۲ - ۹'],['شوت در چارچوب','۵ - ۳'],['کرنر','۶ - ۴']];
+ const stats=document.createElement('div');stats.className='event-stats';statRows.forEach(([a,b])=>{const row=document.createElement('div');row.innerHTML='<span></span><b></b>';row.children[0].textContent=a;row.children[1].textContent=b;stats.append(row)});live.append(stats);left.append(live);
+ const slip=document.createElement('section');slip.className='event-panel';addTitle(slip,'برگه انتخاب آزمایشی');slip.append(slipList);const demo=document.createElement('div');demo.className='event-demo-credit';demo.textContent='اعتبار مجازی: ۱۰٬۰۰۰ امتیاز نمایشی';slip.append(demo);const clear=document.createElement('button');clear.type='button';clear.className='event-clear';clear.textContent='پاک کردن انتخاب‌ها';clear.onclick=()=>{chosen.splice(0);refreshSlip();center.querySelectorAll('.event-market.picked').forEach(x=>x.classList.remove('picked'))};slip.append(clear);left.append(slip);refreshSlip();
+ addTitle(side,'مسابقات دیگر');const other=Array.from(host.querySelectorAll('.match')).filter(x=>x!==card).slice(0,12);other.forEach(otherCard=>{const b=document.createElement('button');b.type='button';b.className='event-other';const title=document.createElement('b');title.textContent=Array.from(otherCard.querySelectorAll('.team')).map(t=>t.querySelector('.name1,.name2,.name')?.textContent||t.querySelector('span:last-child')?.textContent||t.textContent.trim()).join(' - ');const sub=document.createElement('small');sub.textContent=otherCard.querySelector('.match-top span:first-child')?.textContent||'مسابقه';b.append(title,sub);b.onclick=()=>openMatchDetail(otherCard);side.append(b)});
+ if(!other.length){const p=document.createElement('p');p.className='event-muted';p.textContent='مسابقه دیگری ثبت نشده است.';side.append(p)}
+ layout.append(side,center,left);body.append(layout);
+ const note=document.createElement('p');note.className='event-disclaimer';note.textContent='تمام آمار، ضرایب و انتخاب‌ها در این صفحه صرفاً نمایشی و آزمایشی هستند؛ اطلاعات زنده یا شرط‌بندی و پرداخت واقعی ارائه نمی‌شود.';body.append(note);
  const modal=document.getElementById('matchDetail');modal.classList.add('open');modal.setAttribute('aria-hidden','false');
 }
 const detailModal=document.getElementById('matchDetail');
