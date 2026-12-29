@@ -11,6 +11,7 @@ import LeaguePage from "./pages/LeaguePage";
 import AdminPage from "./pages/AdminPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import MatchPage from "./pages/MatchPage";
+import MatchMarketsPage from "./pages/MatchMarketsPage";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route path="/platform-preview" element={<HomePage />} />
         <Route path="/league/:leagueSlug" element={<LeaguePage />} />
         <Route path="/match/:matchId" element={<MatchPage />} />
+        <Route path="/match-centre/:matchId" element={<MatchMarketsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>
