@@ -58,6 +58,7 @@ export default function MatchMarketsPage() {
     const item = {
       id: market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + outcome.name,
       title: market.name + " · " + offer.period,
+      marketKey: market.key || String(market.id || "").split("-").slice(1).join("-"),
       bookmaker: offer.bookmaker,
       selection: outcome.name,
       price: outcome.price
