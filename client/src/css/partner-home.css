@@ -81,3 +81,55 @@
  .db-pro-account .db-register svg{width:12px;height:12px}
  .db-book-hero{padding-top:32px;padding-bottom:32px}
 }
+
+/* Dedicated match centre and expanded market cards */
+.db-match-row-clickable{cursor:pointer;position:relative}
+.db-match-row-clickable:after{content:"VIEW MARKETS ↗";position:absolute;right:9px;bottom:3px;color:#7188a0;font-size:7px;letter-spacing:.7px;opacity:0;transition:opacity .15s}
+.db-match-row-clickable:hover:after{opacity:1}
+.db-match-centre-main{max-width:1220px;margin:0 auto;padding:28px 4.5% 70px;min-height:70vh}
+.db-back-link{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:8px 0;background:none;border:0;color:#aabbd0;font-size:11px;cursor:pointer}
+.db-back-link:hover{color:#e8bd68}
+.db-match-hero-card{padding:27px 28px;margin-bottom:15px;background:radial-gradient(ellipse at 50% 0%,#17466d,#0d2035 70%);border:1px solid #2a435d;border-radius:7px;text-align:center}
+.db-match-hero-teams{display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;gap:12px;margin:22px 0}
+.db-match-hero-teams b{font:800 22px Manrope;color:#f1f5fa}
+.db-match-hero-teams span{font-size:10px;font-weight:800;color:#e8bd68}
+.db-match-hero-time{display:flex;justify-content:center;align-items:center;gap:7px;color:#9eb2c7;font-size:10px}
+.db-market-page-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start;margin-top:22px}
+.db-market-page-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:15px}
+.db-market-page-heading h1{font:800 25px Manrope;color:#f1f5fa;margin:7px 0 0}
+.db-market-page-heading>span{font-size:9px;color:#e8bd68;background:#182f48;border:1px solid #2a435d;padding:7px 10px;border-radius:3px}
+.db-market-card{margin-bottom:12px;background:#0d2035;border:1px solid #223a53;border-radius:6px;overflow:hidden}
+.db-market-card-head{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;background:#112942;border-bottom:1px solid #263d55}
+.db-market-card-head h2{margin:0;color:#f0f4f8;font:700 13px Manrope}
+.db-market-card-head span{font-size:8px;color:#92a7bd}
+.db-market-offer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:11px 13px;border-bottom:1px solid #ffffff0d}
+.db-market-offer:last-child{border-bottom:0}
+.db-market-offer-meta{display:grid;gap:5px}
+.db-market-offer-meta b{font-size:10px;color:#e2eaf3}
+.db-market-offer-meta small{font-size:8px;color:#8196ad}
+.db-market-outcomes{display:flex;gap:6px;flex-wrap:wrap}
+.db-market-outcomes button{min-width:76px;flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;background:#172e47;border:1px solid #2b435d;border-radius:3px;color:#e3ebf5;cursor:pointer}
+.db-market-outcomes button:hover,.db-market-outcomes button.picked{background:#4b3d25;border-color:#e8b95c}
+.db-market-outcomes button small{font-size:9px;color:#aabbd0}
+.db-market-outcomes button b{font-size:10px;color:#e8c16d}
+.db-market-unavailable{padding:15px;color:#778ca4;font-size:10px}
+.db-market-preview-slip{background:#0d2035;border:1px solid #223a53;border-radius:6px;overflow:hidden;position:sticky;top:15px}
+.db-preview-selection{position:relative;display:grid;gap:7px;margin:9px;padding:11px 27px 11px 10px;background:#142b44;border-radius:4px}
+.db-preview-selection>button{position:absolute;right:8px;top:5px;border:0;background:none;color:#91a5ba;font-size:17px;cursor:pointer}
+.db-preview-selection>b{font-size:9px;color:#e5edf5}
+.db-preview-selection>span{font-size:9px;color:#a4b7ca}
+.db-preview-selection>span strong{float:right;color:#e8c16d}
+.db-preview-selection>small{font-size:8px;color:#748aa2}
+.db-market-preview-slip>p{padding:0 13px 14px;text-align:center;color:#70859c;font-size:8px;line-height:1.6}
+@media(max-width:760px){
+ .db-match-centre-main{padding:20px 4% 45px}
+ .db-market-page-layout{grid-template-columns:1fr}
+ .db-market-preview-slip{position:static;grid-row:1}
+ .db-match-hero-card{padding:22px 12px}
+ .db-match-hero-teams{grid-template-columns:1fr 28px 1fr;gap:5px}
+ .db-match-hero-teams b{font-size:15px}
+ .db-market-page-heading h1{font-size:21px}
+ .db-market-offer{grid-template-columns:1fr;gap:9px}
+ .db-market-outcomes button{min-width:90px}
+ .db-match-row-clickable:after{display:none}
+}
