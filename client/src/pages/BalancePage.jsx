@@ -72,7 +72,7 @@ export default function BalancePage() {
         setError("برداشت آزمایشی ثبت شد، اما ارسال اعلان به مدیریت ناموفق بود: " + notificationError.message);
         setMessage("");
       } else {
-        setMessage("درخواست برداشت آزمایشی ثبت شد و اعلان آن به پنل مدیریت ارسال شد.");
+        setMessage("درخواست برداشت شما ثبت شد و اعلان آن به پنل مدیریت ارسال شد.");
       }
     } catch (e) { setError(e?.message || "انجام عملیات ناموفق بود."); }
     finally { setBusy(false); }
