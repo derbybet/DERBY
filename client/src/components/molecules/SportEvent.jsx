@@ -7,32 +7,22 @@ import { Link } from "react-router";
 const SportEvent = ({ match }) => {
   const { selectedBets, toggleBet } = useBets();
   const selectedBet = selectedBets[match.id]?.betType;
+  const options = match.bet_options?.filter(opt => opt.bet_type === "1X2") || [];
 
   return (
-    <div className="bg-card rounded-md py-3 px-4 mb-3 text-xs lg:text-base xl:text-lg" style={{ fontFamily: "Helvetica" }}>
-      <p className="text-xs text-gray-700 font-medium">{match.queue}</p>
-      <div className="flex justify-between items-center">
-        <Link to={`/match/${match.id}`} as="p" className="py-5 flex gap-4 items-center">
-          <span className="font-bold">{match.home_team}</span>
-          <span className="flex flex-col items-center text-xs text-gray-500">{formatMatchDate(match.start_time)}</span>
-          <span className="font-bold">{match.away_team}</span>
+    <article className="derby-match-card" dir="rtl">
+      <div className="derby-match-meta"><span className="derby-match-league">{match.queue || "لیگ فوتبال"}</span><span>{match.status === "live" ? "● زنده" : "مسابقه پیش‌رو"}</span></div>
+      <div className="derby-match-body">
+        <Link to={`/match/${match.id}`} className="derby-teams">
+          <span className="derby-team-row"><span className="derby-team-badge">{match.home_team?.charAt(0) || "م"}</span><span className="derby-team-name">{match.home_team}</span></span>
+          <span className="derby-team-row"><span className="derby-team-badge">{match.away_team?.charAt(0) || "م"}</span><span className="derby-team-name">{match.away_team}</span></span>
+          <span className="derby-match-time">{formatMatchDate(match.start_time)}</span>
         </Link>
-        <div className="flex gap-2">
-          {match.bet_options
-            ?.filter((opt) => opt.bet_type === "1X2")
-            .map((opt) => (
-              <BetButton
-                key={opt.value}
-                title={opt.value === "home" ? match.home_team : opt.value === "away" ? match.away_team : "Draw"}
-                odds={opt.odds}
-                isSelected={selectedBet?.betOptionId === opt.id}
-                onClick={() => toggleBet(match.id, opt, match)}
-              />
-            ))}
+        <div className="derby-odds-grid">
+          {options.map(opt => <BetButton key={opt.id} title={opt.value === "home" ? "میزبان" : opt.value === "away" ? "میهمان" : "مساوی"} odds={opt.odds} isSelected={selectedBet?.betOptionId === opt.id} onClick={() => toggleBet(match.id,opt,match)} />)}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
-
 export default SportEvent;
