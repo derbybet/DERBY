@@ -11,12 +11,12 @@ body{padding-top:54px}
 .db-account-page h1{margin:8px 0;font-size:30px;font-weight:800;color:#f2f5f8}
 .db-account-page-head p{margin:0;color:#91a5ba;font-size:12px}
 .db-account-back{padding:10px 14px;border:1px solid #344b64;border-radius:5px;color:#dbe5f0;text-decoration:none;font-size:11px}
-.db-wallet-layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:18px;align-items:start}
+.db-wallet-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;align-items:start}
 .db-wallet-sidebar,.db-wallet-content,.db-account-form{background:#0d2035;border:1px solid #203850;border-radius:8px;overflow:hidden}
-.db-wallet-sidebar{grid-column:2;grid-row:1;position:sticky;top:72px;padding:10px}
-.db-wallet-content{grid-column:1;grid-row:1;min-height:400px;padding:22px}
+.db-wallet-sidebar{grid-column:1;grid-row:1;position:sticky;top:72px;padding:10px}
+.db-wallet-content{grid-column:2;grid-row:1;min-height:400px;padding:22px}
 .db-wallet-side-title{display:flex;align-items:center;gap:9px;padding:14px 12px 18px;color:#e8bd68;font-weight:800;font-size:13px;border-bottom:1px solid #203850}
-.db-wallet-sidebar button,.db-wallet-sidebar>a{display:flex;align-items:center;gap:10px;width:100%;margin-top:7px;padding:13px 12px;border:0;border-radius:5px;background:transparent;color:#aabbd0;text-align:right;text-decoration:none;font:600 12px inherit;cursor:pointer}
+.db-wallet-sidebar button,.db-wallet-sidebar>a{display:flex;align-items:center;gap:10px;width:100%;margin-top:7px;padding:13px 12px;border:0;border-radius:5px;background:transparent;color:#aabbd0;text-align:right;text-decoration:none;font-size:12px;font-weight:600;cursor:pointer}
 .db-wallet-sidebar button:hover,.db-wallet-sidebar button.active,.db-wallet-sidebar>a:hover{background:#173651;color:#f2c56c}
 .db-wallet-summary{display:grid;gap:7px;padding:20px;margin-bottom:20px;border:1px solid #6d5933;border-radius:7px;background:linear-gradient(110deg,#302819,#13283d)}
 .db-wallet-summary span{font-size:11px;color:#c6ae7c}.db-wallet-summary strong{font-size:25px;color:#f5d58d}.db-wallet-summary small{font-size:10px;color:#9eafc3}
