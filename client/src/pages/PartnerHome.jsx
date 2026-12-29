@@ -98,6 +98,11 @@ export default function PartnerHome() {
   const [posterIndex, setPosterIndex] = useState(0);
 
   useEffect(() => {
+    const timer = window.setInterval(() => setPosterIndex((index) => (index + 1) % 3), 5000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     let alive = true;
     apiRequest("/oddsgrid-preview?mode=sports").then((catalog) => {
       if (!alive) return;
