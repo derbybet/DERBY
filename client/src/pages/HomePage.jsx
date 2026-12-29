@@ -4,26 +4,24 @@ import Navbar from "@/components/organisms/navigation/Navbar";
 import RightPanel from "@/components/organisms/panels/RightPanel";
 import { BetsProvider } from "@/context/betsContext";
 import React from "react";
+import { Link } from "react-router";
 
-const HomePage = () => {
-  return (
-    <div className="w-full h-screen">
-      <Navbar />
-      <BetsProvider>
-      <main className="min-w-[1024px] h-full w-full pt-[75px] grid grid-cols-8 lg:grid-cols-9 ">
-        <section className="col-span-2 lg:col-span-2">
-          <LeftPanel />
-        </section>
-        <section className="col-span-4 lg:col-span-5 px-4 lg:px-2">
-          <HomeContent />
-        </section>
-        <section className="col-span-2 lg:col-span-2">
-          <RightPanel />
-        </section>
+const HomePage = () => (
+  <div className="derby-app-shell" dir="rtl">
+    <Navbar />
+    <BetsProvider>
+      <main className="derby-main-grid">
+        <section className="derby-side-column"><LeftPanel /></section>
+        <section className="derby-content-column"><HomeContent /></section>
+        <section className="derby-side-column"><RightPanel /></section>
       </main>
-      </BetsProvider>
-    </div>
-  );
-};
-
+      <nav className="derby-mobile-bottom" aria-label="ناوبری اصلی">
+        <Link className="active" to="/">⌂<span>خانه</span></Link>
+        <Link to="/user/bets">▤<span>پیش‌بینی‌ها</span></Link>
+        <Link to="/balance">◈<span>کیف پول</span></Link>
+        <Link to="/login">♙<span>حساب</span></Link>
+      </nav>
+    </BetsProvider>
+  </div>
+);
 export default HomePage;
