@@ -235,3 +235,31 @@
 .db-slip-confirmed{display:grid;gap:6px;margin:14px;padding:14px;border:1px solid #387a67;border-radius:10px;background:#12392f;color:#a8e7d0}
 .db-slip-confirmed b{font-size:13px}
 .db-slip-confirmed span{font-size:10px;line-height:1.8;color:#b8d7cb}
+
+
+/* Compact, refined selection sheet */
+.db-slip-modal{width:min(370px,100%);font-family:inherit}
+.db-slip-modal-head{padding:16px 18px 13px}
+.db-slip-modal-head h2{font-size:18px}
+.db-slip-modal-item{margin:9px 12px 0;padding:10px}
+.db-slip-modal-total{margin:11px 12px 0;padding:12px}
+.db-slip-modal-total b{font-size:19px}
+.db-slip-stake-label{margin:13px 12px 6px;font-size:10px}
+.db-slip-stake-input{width:calc(100% - 24px);margin:0 12px;padding:10px 12px;font-size:15px}
+.db-slip-calculation{margin:10px 12px 0;padding:11px;gap:8px}
+.db-slip-calculation>div{font-size:10px}
+.db-slip-calculation b{font-size:11px}
+.db-slip-calculation .db-slip-return b{font-size:16px}
+.db-slip-modal-close{width:calc(100% - 24px);margin:12px 12px 10px;padding:11px;font-size:11px}
+.db-slip-modal>p{margin:8px 14px 12px;font-size:9px}
+.db-slip-modal-head>button{width:32px;height:32px}
+@media(max-width:760px){
+ .db-slip-modal{width:100%;max-height:80dvh}
+ .db-slip-modal-head{padding:13px 15px 11px}
+ .db-slip-modal-item{margin:8px 10px 0;padding:9px}
+ .db-slip-modal-total{margin:9px 10px 0;padding:10px}
+ .db-slip-stake-label{margin:11px 10px 5px}
+ .db-slip-stake-input{width:calc(100% - 20px);margin:0 10px;padding:9px 11px}
+ .db-slip-calculation{margin:8px 10px 0;padding:10px;gap:7px}
+ .db-slip-modal-close{width:calc(100% - 20px);margin:10px 10px 8px;padding:10px}
+}
