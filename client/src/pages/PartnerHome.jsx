@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
+import { getSupabase } from "@/services/supabaseClient";
 import { useNavigate } from "react-router";
 import "../css/partner-home.css";
 import { Activity, ArrowRight, CircleHelp, Clock3, Search, ShieldCheck, UserRound, Wallet } from "lucide-react";
@@ -95,6 +97,35 @@ export default function PartnerHome() {
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [account, setAccount] = useState(null);
+  const [accountLoading, setAccountLoading] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    const supabase = getSupabase();
+    const loadAccount = async (session) => {
+      if (!session?.user) { if (alive) setAccount(null); return; }
+      const { data } = await supabase.from("profiles")
+        .select("first_name,last_name,currency")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      if (alive) setAccount({
+        email: session.user.email || "",
+        name: [data?.first_name, data?.last_name].filter(Boolean).join(" ") || session.user.email || "My account",
+        currency: data?.currency || session.user.user_metadata?.currency || "EUR"
+      });
+    };
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!alive) return;
+      await loadAccount(data.session);
+      if (alive) setAccountLoading(false);
+    }).catch(() => { if (alive) setAccountLoading(false); });
+    const auth = supabase.auth.onAuthStateChange((_event, session) => {
+      loadAccount(session);
+      if (alive) setAccountLoading(false);
+    });
+    return () => { alive = false; auth.data.subscription?.unsubscribe(); };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -173,8 +204,15 @@ export default function PartnerHome() {
       </nav>
       <div className="db-account db-pro-account">
         <span className="db-live-status"><i className="db-dot"/> DATA FEED</span>
-        <a className="db-login" href="/login"><UserRound size={15}/> Log in</a>
-        <a className="db-register" href="/register">Create account <ArrowRight size={14}/></a>
+        {account ? <div className="db-signed-in">
+          <button className="db-login" type="button" onClick={async () => { await getSupabase().auth.signOut(); setAccount(null); }}>
+            <UserRound size={15}/> {account.name}
+          </button>
+          <span className="db-register db-account-currency">{account.currency}</span>
+        </div> : accountLoading ? <span className="db-login" aria-live="polite">Checking account…</span> : <>
+          <Link className="db-login" to="/login"><UserRound size={15}/> Log in</Link>
+          <Link className="db-register" to="/register">Create account <ArrowRight size={14}/></Link>
+        </>}
       </div>
     </header>
     <main id="home">
