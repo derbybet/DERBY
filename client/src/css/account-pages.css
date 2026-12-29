@@ -80,3 +80,16 @@ body{padding-top:54px}
 .db-withdraw-panel select:focus{border-color:#d7ad5b}
 .db-withdraw-disclaimer{margin-top:12px;padding:11px;border:1px solid #674b37;border-radius:6px;background:#2c241d;color:#e4c59b;font-size:10px;line-height:1.9}
 @media(max-width:600px){.db-account-back{min-height:38px;padding:0 15px;font-size:11px}.db-withdraw-panel{padding:14px}}
+
+/* Premium crypto selector cards for demo withdrawal */
+.db-withdraw-coin-label{display:block;margin:20px 0 11px;font-size:12px;font-weight:800;color:#e5edf6}
+.db-withdraw-coin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.db-withdraw-coin-card{position:relative;display:flex;align-items:center;gap:11px;min-width:0;min-height:76px;padding:12px;text-align:right;border:1px solid #263d55;border-radius:12px;background:linear-gradient(145deg,#10263b,#0a1a2b);color:#eaf1f8;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease}
+.db-withdraw-coin-card:hover{transform:translateY(-2px);border-color:#9b7a42;background:linear-gradient(145deg,#172e44,#0b1c2d)}
+.db-withdraw-coin-card.selected{border:1.5px solid #d6ad61;background:linear-gradient(145deg,#26354a,#11263a);box-shadow:0 0 0 2px #d6ad6122,inset 0 0 22px #d6ad610c}
+.db-withdraw-coin-mark{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:50%;font-size:21px;font-weight:900;color:#071522;background:#d7b76e}
+.db-withdraw-coin-mark.tether{background:#26a17b;color:#fff}.db-withdraw-coin-mark.tron{background:#e84142;color:#fff}.db-withdraw-coin-mark.pepe{background:#8acb57}.db-withdraw-coin-mark.bnb{background:#f3ba2f}.db-withdraw-coin-mark.sol{background:#a78bfa;color:#15112a}.db-withdraw-coin-mark.xrp{background:#e7edf5;color:#17283b}
+.db-withdraw-coin-copy{display:grid;gap:2px;min-width:0}.db-withdraw-coin-copy strong{font-size:12px;color:#f4f7fb}.db-withdraw-coin-copy small{font-size:10px;color:#aabbd0;letter-spacing:.5px}.db-withdraw-coin-copy em{font-size:8px;font-style:normal;color:#d8b66d;letter-spacing:.65px}
+.db-withdraw-coin-check{display:grid;place-items:center;margin-right:auto;flex:0 0 18px;width:18px;height:18px;border:1px solid #587087;border-radius:50%;font-size:11px;color:#102033}
+.db-withdraw-coin-card.selected .db-withdraw-coin-check{border-color:#e4c47d;background:#e4c47d}
+@media(max-width:420px){.db-withdraw-coin-grid{gap:7px}.db-withdraw-coin-card{gap:8px;min-height:69px;padding:9px}.db-withdraw-coin-mark{width:34px;height:34px;flex-basis:34px;font-size:18px}.db-withdraw-coin-copy strong{font-size:11px}.db-withdraw-coin-copy em{font-size:7px}}
