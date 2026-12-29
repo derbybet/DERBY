@@ -69,7 +69,7 @@ function mapEvents(events, leagueName) {
     ].filter((item) => item[1]);
     return {
       id: String(event.id),
-      league: leagueName || event.sport_title || "Sports",
+      league: event.sport_title || leagueName || "Sports",
       flag: "🌐",
       time: formatTime(event.commence_time),
       kickoff: event.commence_time,
