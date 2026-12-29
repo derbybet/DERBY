@@ -182,3 +182,12 @@
 .db-poster-track{display:block!important;width:100%!important;transform:none!important;}
 .db-poster-slide{width:100%;min-width:0;height:auto;overflow:visible;}
 .db-poster-image{width:100%;height:auto;max-height:none;object-fit:contain;}
+
+
+/* Selection review sheet for the information-only preview. */
+.db-slip-modal-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:#020914d9;backdrop-filter:blur(7px)}
+.db-slip-modal{width:min(560px,100%);max-height:min(82vh,760px);overflow:auto;padding:20px;background:#0d2035;border:1px solid #38516b;border-radius:12px;box-shadow:0 24px 80px #0009;color:#edf3fa}
+.db-slip-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.db-slip-modal-head small{font-size:8px;letter-spacing:1.5px;color:#e8bd68}.db-slip-modal-head h2{margin:5px 0 0;font-size:20px}.db-slip-modal-head>button{width:34px;height:34px;border:1px solid #344b63;border-radius:8px;background:#152b42;color:#fff;font-size:23px;cursor:pointer}
+.db-slip-modal-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #ffffff16}.db-slip-modal-item>div{display:grid;gap:5px;min-width:0}.db-slip-modal-item b{font-size:11px}.db-slip-modal-item span,.db-slip-modal-item small{font-size:10px;color:#a8b9cb}.db-slip-modal-item>button{border:1px solid #71494b;border-radius:6px;background:#38242a;color:#f2b8b8;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.db-slip-modal-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px;background:#172e47;border-radius:8px;font-size:11px}.db-slip-modal-total b{color:#e8bd68;font-size:17px}.db-slip-modal>p{font-size:10px;line-height:1.8;color:#8fa4ba}.db-slip-modal-close{width:100%;margin-top:8px;padding:12px;border:0;border-radius:7px;background:linear-gradient(135deg,#f1cf82,#dca94b);color:#102036;font-weight:800;cursor:pointer}
+@media(max-width:760px){.db-slip-modal{padding:16px}.db-slip-modal-backdrop{align-items:flex-end;padding:10px}.db-slip-modal{max-height:88vh;border-radius:14px}}
