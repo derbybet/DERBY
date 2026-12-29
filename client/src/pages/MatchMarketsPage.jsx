@@ -27,6 +27,7 @@ export default function MatchMarketsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState([]);
+  const [slipOpen, setSlipOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -108,10 +109,13 @@ export default function MatchMarketsPage() {
             <button onClick={() => setSelected((old) => old.filter((entry) => entry.id !== item.id))}>×</button>
             <b>{item.title}</b><span>{item.selection}<strong>{Number(item.price).toFixed(2)}</strong></span><small>{item.bookmaker}</small>
           </div>) : <div className="db-slip-empty"><div>＋</div><b>No selections yet</b><span>Choose an available price to add it to this local preview.</span></div>}
+          <button className="db-slip-cta" disabled={!selected.length} onClick={() => setSlipOpen(true)}>مشاهده برگه انتخاب‌ها</button>
           <p>Preview only. Nothing is submitted and no real-money betting is available.</p>
         </aside>
       </div>
     </main>
+
+      {slipOpen && <div className="db-slip-modal-backdrop" role="presentation" onClick={() => setSlipOpen(false)}><section className="db-slip-modal" role="dialog" aria-modal="true" aria-label="برگه انتخاب‌ها" onClick={(e) => e.stopPropagation()}><div className="db-slip-modal-head"><div><small>DERBYBET · PREVIEW</small><h2>برگه انتخاب‌ها</h2></div><button onClick={() => setSlipOpen(false)} aria-label="بستن">×</button></div>{selected.map((item) => <div className="db-slip-modal-item" key={item.id}><div><b>{item.title}</b><span>{item.selection} · ضریب {Number(item.price).toFixed(2)}</span><small>{item.bookmaker}</small></div><button onClick={() => setSelected((old) => old.filter((x) => x.id !== item.id))}>حذف</button></div>)}<div className="db-slip-modal-total"><span>ضریب ترکیبی نمایشی</span><b>{selected.reduce((total, item) => total * Number(item.price), 1).toFixed(2)}</b></div><p>این برگه فقط پیش‌نمایش انتخاب‌هاست؛ ثبت شرط یا تراکنش واقعی انجام نمی‌شود.</p><button className="db-slip-modal-close" onClick={() => setSlipOpen(false)}>بازگشت به مسابقات</button></section></div>}
     <footer className="db-footer"><a className="db-brand" href="/" onClick={(e) => {e.preventDefault();navigate("/");}}><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-note">© 2026 DerbyBet · Sports information preview</div></footer>
   </div>;
 }
