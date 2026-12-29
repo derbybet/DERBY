@@ -119,7 +119,7 @@ export default function PartnerHome() {
   useEffect(() => {
     const timer = window.setInterval(() => setPosterIndex((index) => (index + 1) % posterSlides.length), 5000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [posterSlides.length]);
 
   useEffect(() => {
     let alive = true;
