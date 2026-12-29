@@ -80,7 +80,7 @@ export default function MatchMarketsPage() {
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Market prices are for display and comparison only. No bets or payments are accepted.</div>
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">AVAILABLE PRICES</div><h1>Match predictions</h1></div><span>{data?.markets?.length || 0} markets</span></div>
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>SportScore feed</span></div>\n          {data?.notice && <div className="db-section-foot">{data.notice} <a href="https://sportscore.com/" target="_blank" rel="noreferrer">Powered by SportScore</a></div>}
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>Try again</button></div></div>}
           {!loading && !error && data?.markets?.map((market) => {
@@ -99,7 +99,7 @@ export default function MatchMarketsPage() {
               </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
             </section>;
           })}
-          {!loading && !error && !data?.markets?.length && <div className="db-empty">برای این مسابقه بازاری از طرف ارائه‌دهنده اعلام نشده است.</div>}
+          {!loading && !error && !data?.markets?.length && <div className="db-empty">این سرویس رایگان اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضرایب شرکت‌های شرط‌بندی را شامل نمی‌شود.</div>}
         </section>
         <aside className="db-market-preview-slip">
           <div className="db-slip-head"><span>PREVIEW SELECTIONS</span><span className="db-slip-count">{selected.length}</span></div>
