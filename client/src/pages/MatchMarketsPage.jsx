@@ -6,13 +6,15 @@ import "../css/partner-home.css";
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 
-async function loadMatch(matchId, sportKey) {
-  const params = new URLSearchParams({ mode: "match-detail", match_id: matchId, sport_key: sportKey || "football" });
+async function loadMatch(matchId, sportKey, signal) {
+  if (!/^\\d+$/.test(String(matchId || ""))) throw new Error("شناسه مسابقه معتبر نیست. لطفاً از فهرست مسابقات دوباره وارد شوید.");
+  const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "football" });
   const response = await fetch(SUPABASE_URL + "/functions/v1/sportsapipro-preview?" + params.toString(), {
-    headers: { apikey: SUPABASE_KEY, Accept: "application/json" }
+    headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
+    signal
   });
-  const data = await response.json();
-  if (!response.ok || data?.error) throw new Error(data?.details || data?.error || "Could not load match markets.");
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data?.error) throw new Error(data?.details || data?.error || "دریافت اطلاعات مسابقه ناموفق بود.");
   return data;
 }
 
@@ -25,16 +27,26 @@ export default function MatchMarketsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState([]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
     setLoading(true);
-    loadMatch(matchId, sportKey).then((result) => {
+    setError("");
+    loadMatch(matchId, sportKey, controller.signal).then((result) => {
       if (alive) { setData(result); setError(""); }
-    }).catch((e) => { if (alive) setError(e.message || "Could not load market data."); })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-  }, [matchId, sportKey]);
+    }).catch((e) => {
+      if (alive) setError(e.name === "AbortError"
+        ? "پاسخ سرویس مسابقات بیش از ۴۵ ثانیه طول کشید. دوباره تلاش کنید."
+        : (e.message || "دریافت اطلاعات بازارها ناموفق بود."));
+    }).finally(() => {
+      clearTimeout(timeout);
+      if (alive) setLoading(false);
+    });
+    return () => { alive = false; clearTimeout(timeout); controller.abort(); };
+  }, [matchId, sportKey, reloadKey]);
 
   const match = data?.match || location.state?.match;
   const choose = (market, offer, outcome) => {
@@ -70,7 +82,7 @@ export default function MatchMarketsPage() {
         <section className="db-market-list">
           <div className="db-market-page-heading"><div><div className="db-eyebrow">AVAILABLE PRICES</div><h1>Match predictions</h1></div><span>{data?.markets?.length || 0} markets</span></div>
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
-          {error && <div className="db-empty">{error}</div>}
+          {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>Try again</button></div></div>}
           {!loading && !error && data?.markets?.map((market) => {
             const offers = [...(market.prematch || []), ...(market.inplay || [])];
             return <section className="db-market-card" key={market.id}>
