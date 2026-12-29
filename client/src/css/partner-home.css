@@ -133,3 +133,12 @@
  .db-market-outcomes button{min-width:90px}
  .db-match-row-clickable:after{display:none}
 }
+
+/* Signed-in demo credit */
+.db-signed-in{display:flex;align-items:center;gap:9px}
+.db-wallet-balance{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:105px;padding:5px 10px;border:1px solid #6d5933;border-radius:4px;background:#302819;color:#f5d58d;line-height:1.15}
+.db-wallet-balance .db-wallet-label{font-size:8px;font-weight:800;letter-spacing:1px;color:#c5a96c}
+.db-wallet-balance b{font-size:12px;font-weight:800;white-space:nowrap}
+.db-wallet-balance small{font-size:8px;color:#aeb8c5;white-space:nowrap}
+.db-account .db-signed-in>button{padding:9px 10px}
+@media(max-width:700px){.db-book .db-header{padding:0 12px}.db-book .db-header-nav{display:none}.db-account{gap:5px}.db-account .db-live-status{display:none}.db-signed-in{gap:5px}.db-wallet-balance{min-width:90px;padding:5px 7px}.db-wallet-balance b{font-size:10px}.db-account button{padding:8px 9px;font-size:10px}}
