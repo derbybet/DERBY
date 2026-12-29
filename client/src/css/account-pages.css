@@ -68,3 +68,15 @@ body{padding-top:54px}
 .db-crypto-ratebar button{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #344b64;border-radius:5px;background:#10263e;color:#e8bd68;font-size:10px;cursor:pointer}
 .db-crypto-ratebar button:disabled{opacity:.55;cursor:wait}
 @media(max-width:600px){.db-crypto-wallet{padding:14px}.db-crypto-wallet h2{font-size:15px}.db-crypto-estimate strong{font-size:17px}.db-crypto-copyrow code{font-size:10px}.db-crypto-ratebar{align-items:flex-start;flex-direction:column}}
+
+/* Unified premium back navigation */
+.db-account-back{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 18px;border:1px solid rgba(232,185,92,.48);border-radius:999px;background:linear-gradient(135deg,#182e43,#0c1d30);color:#f3d28e;text-decoration:none;font-size:12px;font-weight:750;box-shadow:0 7px 20px #0003;transition:all .2s ease;white-space:nowrap}
+.db-account-back:hover{transform:translateY(-2px);border-color:#f0c66f;background:linear-gradient(135deg,#3b3020,#162b40);box-shadow:0 9px 24px #0005;color:#ffe4a8}
+.db-account-back:focus-visible{outline:2px solid #e8b95c;outline-offset:3px}
+.db-withdraw-balance,.db-withdraw-estimate{display:grid;gap:7px;margin:12px 0;padding:14px;border:1px solid #344b64;border-radius:7px;background:#0a1c30}
+.db-withdraw-balance span,.db-withdraw-estimate span,.db-withdraw-estimate small{font-size:10px;color:#91a5ba}
+.db-withdraw-balance strong,.db-withdraw-estimate strong{color:#f5d58d;font-size:18px;overflow-wrap:anywhere}
+.db-withdraw-panel select{width:100%;padding:12px;border:1px solid #344b64;border-radius:5px;background:#091a2c;color:#f1f5fa;outline:none}
+.db-withdraw-panel select:focus{border-color:#d7ad5b}
+.db-withdraw-disclaimer{margin-top:12px;padding:11px;border:1px solid #674b37;border-radius:6px;background:#2c241d;color:#e4c59b;font-size:10px;line-height:1.9}
+@media(max-width:600px){.db-account-back{min-height:38px;padding:0 15px;font-size:11px}.db-withdraw-panel{padding:14px}}
