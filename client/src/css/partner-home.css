@@ -176,3 +176,9 @@
 .db-poster-image{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:12px}
 .db-poster-track{align-items:flex-start}
 @media(max-width:680px){.db-poster-slide{height:auto}.db-poster-image{height:auto;border-radius:9px}}
+
+
+/* Reliable single-slide carousel: show the active poster in normal document flow. */
+.db-poster-track{display:block!important;width:100%!important;transform:none!important;}
+.db-poster-slide{width:100%;min-width:0;height:auto;overflow:visible;}
+.db-poster-image{width:100%;height:auto;max-height:none;object-fit:contain;}
