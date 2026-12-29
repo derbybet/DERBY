@@ -127,3 +127,9 @@ body{padding-top:54px}
 .db-deposit-deadline{margin:12px 0 0;padding:12px 14px;border:1px solid #6b512b;border-radius:10px;background:linear-gradient(135deg,#2c2417,#171f2b);color:#f0cc87;font-size:12px;font-weight:700;line-height:1.9;text-align:center}
 
 .db-global-user-copy{display:grid;gap:2px;min-width:0}.db-global-user-copy small{font-size:9px;font-weight:700;color:#e8bd68;direction:rtl;text-align:right;white-space:nowrap}.db-global-user-copy b{font-size:12px;font-weight:700;direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:680px){.db-global-user-copy small{font-size:8px}.db-global-user-copy b{font-size:10px}}
+
+.db-admin-request-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.db-admin-request-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:10px 14px;border:1px solid transparent;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer}
+.db-admin-request-actions button:disabled{opacity:.55;cursor:not-allowed}
+.db-admin-approve{background:linear-gradient(135deg,#d9b66f,#a87935);color:#101c29}
+.db-admin-reject{background:#38202a;border-color:#75404b!important;color:#ffd2d8}
