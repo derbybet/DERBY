@@ -22,7 +22,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed top-0 h-[50px] w-full bg-black">
+    <nav className="fixed top-[54px] h-[50px] w-full bg-black">
       <div className="container mx-auto h-full sm:px-5 px-3">
         <div className="flex justify-between items-center h-full">
           <div className="text-white">
