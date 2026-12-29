@@ -1,0 +1,104 @@
+import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router";
+import { ArrowLeft, Clock3, ShieldCheck } from "lucide-react";
+import "../css/partner-home.css";
+
+const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
+
+async function loadMatch(matchId, sportKey) {
+  const params = new URLSearchParams({ mode: "match-detail", match_id: matchId, sport_key: sportKey || "football" });
+  const response = await fetch(SUPABASE_URL + "/functions/v1/sportsapipro-preview?" + params.toString(), {
+    headers: { apikey: SUPABASE_KEY, Accept: "application/json" }
+  });
+  const data = await response.json();
+  if (!response.ok || data?.error) throw new Error(data?.details || data?.error || "Could not load match markets.");
+  return data;
+}
+
+export default function MatchMarketsPage() {
+  const { matchId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const sportKey = location.state?.sportKey || "football";
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [selected, setSelected] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    loadMatch(matchId, sportKey).then((result) => {
+      if (alive) { setData(result); setError(""); }
+    }).catch((e) => { if (alive) setError(e.message || "Could not load market data."); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [matchId, sportKey]);
+
+  const match = data?.match || location.state?.match;
+  const choose = (market, offer, outcome) => {
+    const item = {
+      id: market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + outcome.name,
+      title: market.name + " · " + offer.period,
+      bookmaker: offer.bookmaker,
+      selection: outcome.name,
+      price: outcome.price
+    };
+    setSelected((old) => old.some((entry) => entry.id === item.id)
+      ? old.filter((entry) => entry.id !== item.id)
+      : [...old, item]);
+  };
+
+  return <div className="db-site db-book db-match-centre">
+    <header className="db-header db-pro-header">
+      <a className="db-brand db-pro-brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>
+        <span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small>
+      </a>
+      <nav className="db-header-nav"><a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>Matches</a><a className="active">Match centre</a></nav>
+      <div className="db-account db-pro-account"><span className="db-live-status"><i className="db-dot"/> DATA FEED</span></div>
+    </header>
+    <main className="db-match-centre-main">
+      <button className="db-back-link" onClick={() => navigate(-1)}><ArrowLeft size={16}/> Back to matches</button>
+      {match && <section className="db-match-hero-card">
+        <div className="db-eyebrow">{match.leagueName || match.league || sportKey} · MATCH CENTRE</div>
+        <div className="db-match-hero-teams"><b>{match.homeTeam || match.home}</b><span>VS</span><b>{match.awayTeam || match.away}</b></div>
+        <div className="db-match-hero-time"><Clock3 size={14}/> {match.matchDate ? new Date(match.matchDate).toLocaleString("en-GB", { timeZone:"Europe/Berlin", dateStyle:"medium", timeStyle:"short" }) : match.time || "Scheduled"}</div>
+      </section>}
+      <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Market prices are for display and comparison only. No bets or payments are accepted.</div>
+      <div className="db-market-page-layout">
+        <section className="db-market-list">
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">AVAILABLE PRICES</div><h1>Match predictions</h1></div><span>{data?.markets?.length || 0} markets</span></div>
+          {loading && <div className="db-empty">Loading match markets and prices…</div>}
+          {error && <div className="db-empty">{error}</div>}
+          {!loading && !error && data?.markets?.map((market) => {
+            const offers = [...(market.prematch || []), ...(market.inplay || [])];
+            return <section className="db-market-card" key={market.id}>
+              <div className="db-market-card-head"><h2>{market.name}</h2><span>{offers.length ? offers.length + " prices" : "No prices available"}</span></div>
+              {offers.length ? offers.map((offer, index) => <div className="db-market-offer" key={market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + index}>
+                <div className="db-market-offer-meta"><b>{offer.bookmaker}</b><small>{offer.period}{offer.live ? " · LIVE" : ""}</small></div>
+                <div className="db-market-outcomes">{offer.outcomes.map((outcome) => {
+                  const id = market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + outcome.name;
+                  const active = selected.some((item) => item.id === id);
+                  return <button key={outcome.name} className={active ? "picked" : ""} onClick={() => choose(market, offer, outcome)}>
+                    <small>{outcome.name}</small><b>{Number(outcome.price).toFixed(2)}</b>
+                  </button>;
+                })}</div>
+              </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
+            </section>;
+          })}
+          {!loading && !error && !data?.markets?.length && <div className="db-empty">برای این مسابقه بازاری از طرف ارائه‌دهنده اعلام نشده است.</div>}
+        </section>
+        <aside className="db-market-preview-slip">
+          <div className="db-slip-head"><span>PREVIEW SELECTIONS</span><span className="db-slip-count">{selected.length}</span></div>
+          {selected.length ? selected.map((item) => <div className="db-preview-selection" key={item.id}>
+            <button onClick={() => setSelected((old) => old.filter((entry) => entry.id !== item.id))}>×</button>
+            <b>{item.title}</b><span>{item.selection}<strong>{Number(item.price).toFixed(2)}</strong></span><small>{item.bookmaker}</small>
+          </div>) : <div className="db-slip-empty"><div>＋</div><b>No selections yet</b><span>Choose an available price to add it to this local preview.</span></div>}
+          <p>Preview only. Nothing is submitted and no real-money betting is available.</p>
+        </aside>
+      </div>
+    </main>
+    <footer className="db-footer"><a className="db-brand" href="/" onClick={(e) => {e.preventDefault();navigate("/");}}><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-note">© 2026 DerbyBet · Sports information preview</div></footer>
+  </div>;
+}
