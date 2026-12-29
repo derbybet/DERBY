@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router";
+import PartnerHome from "./pages/PartnerHome";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -15,7 +16,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<PartnerHome />} />
+        <Route path="/platform-preview" element={<HomePage />} />
         <Route path="/league/:leagueSlug" element={<LeaguePage />} />
         <Route path="/match/:matchId" element={<MatchPage />} />
         <Route path="/login" element={<LoginPage />} />
