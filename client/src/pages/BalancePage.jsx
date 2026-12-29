@@ -1,21 +1,77 @@
-import AddBalanceForm from "@/components/organisms/forms/AddBalanceForm";
-import Navbar from "@/components/organisms/navigation/Navbar";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { getSupabase } from "@/services/supabaseClient";
+import { ArrowDownToLine, ArrowUpFromLine, History, Wallet, CheckCircle2 } from "lucide-react";
+import "@/css/account-pages.css";
 
-const BalancePage = () => {
-  return (
-    <>
-      <Navbar />
-      <main className="pt-[50px] container mx-auto">
-        <h1 className="text-center text-2xl font-bold py-3">Add Balance</h1>
-        <div className="flex justify-center px-4">
-          <div className="bg-white shadow rounded-lg p-6 max-w-[600px] w-full">
-            <AddBalanceForm />
-          </div>
-        </div>
-      </main>
-    </>
-  );
-};
+const RATE = { IRR: 1, USD: 2914000, EUR: 3113000, GBP: 3728500, TRY: 56500, AED: 793500 };
+const fmt = (n, c="IRR") => new Intl.NumberFormat("en-US", { maximumFractionDigits: c === "IRR" ? 0 : 2, minimumFractionDigits: c === "IRR" ? 0 : 2 }).format(Number(n || 0) / (RATE[c] || 1)) + " " + c;
+const fmtDate = (v) => new Date(v).toLocaleString("fa-IR", { dateStyle:"medium", timeStyle:"short" });
 
-export default BalancePage;
+export default function BalancePage() {
+  const [section, setSection] = useState("deposit");
+  const [amount, setAmount] = useState("1000000");
+  const [currency, setCurrency] = useState("EUR");
+  const [balance, setBalance] = useState(0);
+  const [transactions, setTransactions] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const refresh = async () => {
+    const supabase = getSupabase();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const [p, w, t] = await Promise.all([
+      supabase.from("profiles").select("currency").eq("id", user.id).maybeSingle(),
+      supabase.from("demo_wallets").select("balance_irr").eq("user_id", user.id).maybeSingle(),
+      supabase.from("demo_transactions").select("id,type,amount_irr,balance_after_irr,created_at").eq("user_id", user.id).order("created_at", { ascending:false }).limit(100)
+    ]);
+    setCurrency(p.data?.currency || "EUR");
+    setBalance(Number(w.data?.balance_irr || 0));
+    setTransactions(t.data || []);
+  };
+  useEffect(() => { refresh(); }, []);
+
+  const runTransaction = async (type) => {
+    const value = Number(String(amount).replace(/[,،\s]/g, ""));
+    if (!Number.isSafeInteger(value) || value < 1000) {
+      setError("مبلغ را به ریال و حداقل ۱٬۰۰۰ وارد کنید."); setMessage(""); return;
+    }
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: rpcError } = await getSupabase().rpc("demo_wallet_transaction", { p_type:type, p_amount_irr:value });
+      if (rpcError) throw rpcError;
+      await refresh();
+      window.dispatchEvent(new Event("demo-wallet-updated"));
+      setMessage(type === "demo_deposit" ? "اعتبار آزمایشی به حساب اضافه شد." : "کاهش اعتبار آزمایشی ثبت شد.");
+    } catch (e) { setError(e?.message || "انجام عملیات ناموفق بود."); }
+    finally { setBusy(false); }
+  };
+
+  const labels = { signup_bonus:"هدیه ثبت‌نام", demo_deposit:"واریز آزمایشی", demo_withdrawal:"برداشت آزمایشی" };
+  return <main className="db-account-page" dir="rtl">
+    <div className="db-account-page-head">
+      <div><span className="db-account-eyebrow">DERBYBET / DEMO WALLET</span><h1>کیف اعتبار آزمایشی</h1><p>تمام مبالغ این بخش نمایشی هستند و ارزش پول واقعی ندارند.</p></div>
+      <Link to="/" className="db-account-back">بازگشت به مسابقات</Link>
+    </div>
+    <div className="db-wallet-layout">
+      <aside className="db-wallet-sidebar">
+        <div className="db-wallet-side-title"><Wallet size={18}/> مدیریت اعتبار</div>
+        <button className={section==="deposit"?"active":""} onClick={()=>{setSection("deposit");setMessage("");setError("");}}><ArrowDownToLine size={17}/> واریز آزمایشی</button>
+        <button className={section==="withdraw"?"active":""} onClick={()=>{setSection("withdraw");setMessage("");setError("");}}><ArrowUpFromLine size={17}/> برداشت آزمایشی</button>
+        <button className={section==="history"?"active":""} onClick={()=>{setSection("history");setMessage("");setError("");}}><History size={17}/> سابقه تراکنش‌ها</button>
+        <Link to="/account">اطلاعات کاربری</Link>
+      </aside>
+      <section className="db-wallet-content">
+        <div className="db-wallet-summary"><span>موجودی فعلی</span><strong>{fmt(balance,currency)}</strong><small>معادل نمایشی: {balance.toLocaleString("en-US")} IRR</small></div>
+        {section === "deposit" && <div className="db-wallet-panel"><span className="db-wallet-panel-icon"><ArrowDownToLine/></span><h2>واریز آزمایشی</h2><p>برای آزمایش عملکرد کیف اعتبار، مبلغی به موجودی نمایشی اضافه کنید.</p><label>مبلغ به ریال</label><input inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="مثلاً 1000000"/><button disabled={busy} onClick={()=>runTransaction("demo_deposit")}>{busy?"در حال ثبت…":"ثبت واریز آزمایشی"}</button></div>}
+        {section === "withdraw" && <div className="db-wallet-panel"><span className="db-wallet-panel-icon"><ArrowUpFromLine/></span><h2>برداشت آزمایشی</h2><p>این عملیات فقط از اعتبار مجازی کم می‌کند و هیچ پرداختی انجام نمی‌شود.</p><label>مبلغ به ریال</label><input inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="مثلاً 1000000"/><button disabled={busy} onClick={()=>runTransaction("demo_withdrawal")}>{busy?"در حال ثبت…":"ثبت برداشت آزمایشی"}</button></div>}
+        {section === "history" && <div className="db-wallet-history"><h2>سابقه تراکنش‌ها</h2>{transactions.length===0?<p className="db-wallet-empty">هنوز تراکنشی ثبت نشده است.</p>:<div className="db-wallet-table-wrap"><table><thead><tr><th>نوع تراکنش</th><th>مبلغ</th><th>موجودی پس از عملیات</th><th>تاریخ</th></tr></thead><tbody>{transactions.map(tx=><tr key={tx.id}><td>{labels[tx.type]||tx.type}</td><td className={tx.type==="demo_withdrawal"?"negative":"positive"}>{tx.type==="demo_withdrawal"?"−":"+"}{fmt(tx.amount_irr,currency)}</td><td>{fmt(tx.balance_after_irr,currency)}</td><td>{fmtDate(tx.created_at)}</td></tr>)}</tbody></table></div>}</div>}
+        {message && <div className="db-wallet-success"><CheckCircle2 size={17}/>{message}</div>}
+        {error && <div className="db-wallet-error">{error}</div>}
+      </section>
+    </div>
+    <p className="db-demo-warning">اعتبار آزمایشی قابل خرید، فروش، انتقال یا برداشت واقعی نیست.</p>
+  </main>;
+}
