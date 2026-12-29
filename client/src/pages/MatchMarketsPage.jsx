@@ -92,7 +92,7 @@ export default function MatchMarketsPage() {
         combinedOdds,
         profit: Math.round(stake * (combinedOdds - 1)),
         returnAmount: Math.round(stake * combinedOdds),
-        selections: selected.map((item) => ({ match: match?.homeTeam || match?.home || "مسابقه", market: item.title, selection: item.selection, odd: Number(item.price), bookmaker: item.bookmaker })),
+        selections: selected.map((item) => ({ matchId, match: (match?.homeTeam || match?.home || "مسابقه") + " – " + (match?.awayTeam || match?.away || ""), market: item.title, marketKey: item.marketKey, selection: item.selection, odd: Number(item.price), bookmaker: item.bookmaker })),
         status: "ثبت آزمایشی"
       };
       const previous = JSON.parse(window.localStorage.getItem("derbybet_demo_history") || "[]");
