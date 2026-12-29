@@ -27,7 +27,6 @@ export default function DemoDepositCryptoPage(){
   const [loading,setLoading]=useState(false);
   const [currency,setCurrency]=useState("EUR");
   const [submitting,setSubmitting]=useState(false);
-  const [submitMessage,setSubmitMessage]=useState("");
   const [submitError,setSubmitError]=useState("");
   const [submitted,setSubmitted]=useState(false);
 
@@ -53,7 +52,7 @@ export default function DemoDepositCryptoPage(){
   const copyValue=async(label,value)=>{try{await navigator.clipboard.writeText(value);setCopied(label);setTimeout(()=>setCopied(""),1800);}catch{setCopied("error");}};
   const submitDepositRequest=async()=>{
     if(!chosen||!valid||submitting||submitted)return;
-    setSubmitting(true);setSubmitError("");setSubmitMessage("");
+    setSubmitting(true);setSubmitError("");
     try{
       const supabase=getSupabase();
       const {data:{user},error:userError}=await supabase.auth.getUser();
@@ -67,7 +66,6 @@ export default function DemoDepositCryptoPage(){
       });
       if(insertError)throw insertError;
       setSubmitted(true);
-      setSubmitMessage("درخواست واریز آزمایشی شما ثبت شد و اعلان آن به پنل مدیریت ارسال شد.");
     }catch(e){setSubmitError(e?.message||"ثبت درخواست ناموفق بود.");}
     finally{setSubmitting(false);}
   };
@@ -84,7 +82,6 @@ export default function DemoDepositCryptoPage(){
         {chosen.memo&&<label className="db-crypto-field"><span>Memo / Destination Tag (الزامی برای این آدرس)</span><div className="db-crypto-copyrow" dir="ltr"><code>{chosen.memo}</code><button type="button" onClick={()=>copyValue("XRP-memo",chosen.memo)} aria-label="کپی ممو"><Copy size={16}/></button></div></label>}
         <p className="db-crypto-copy-status" aria-live="polite">{copied==="error"?"کپی خودکار ممکن نیست؛ متن را دستی کپی کنید.":copied?"کپی شد":""}</p>
         <button type="button" className="db-admin-submit-request" disabled={submitting||submitted} onClick={submitDepositRequest}>{submitting?"در حال ثبت درخواست…":submitted?"درخواست ثبت شد":"ثبت درخواست واریز آزمایشی"}</button>
-        {submitMessage&&<div className="db-wallet-success">{submitMessage}</div>}
         {submitError&&<div className="db-wallet-error">{submitError}</div>}
         <p className="db-deposit-deadline">لطفاً حداکثر تا ۵ دقیقهٔ دیگر، مبلغ نهایی را به آدرس کیف پول بالا واریز کنید.</p>
         <p className="db-crypto-warning">فقط {chosen.symbol} را از طریق شبکهٔ {chosen.network} ارسال کنید. انتخاب شبکهٔ اشتباه ممکن است باعث از دست رفتن دارایی شود. مقدار نمایش‌داده‌شده تخمینی است و پیش از هر انتقال باید دوباره بررسی شود.</p>
