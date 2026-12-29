@@ -34,7 +34,7 @@ export default function BalancePage() {
       supabase.from("demo_wallets").select("balance_irr").eq("user_id", user.id).maybeSingle(),
       supabase.from("demo_transactions").select("id,type,amount_irr,balance_after_irr,created_at").eq("user_id", user.id).order("created_at", { ascending:false }).limit(100)
     ]);
-    const userCurrency = p.data?.currency || "EUR";
+    const userCurrency = p.data?.currency || user.user_metadata?.currency || "EUR";
     setCurrency(userCurrency);
     setAmount(formatCurrencyInput(fromIRR(3000000, userCurrency), userCurrency));
     setBalance(Number(w.data?.balance_irr || 0));
