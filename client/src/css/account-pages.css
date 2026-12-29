@@ -125,3 +125,5 @@ body{padding-top:54px}
 @media(max-width:480px){.db-admin-notification{padding:13px}.db-admin-notification-top{align-items:flex-start;flex-direction:column}}
 
 .db-deposit-deadline{margin:12px 0 0;padding:12px 14px;border:1px solid #6b512b;border-radius:10px;background:linear-gradient(135deg,#2c2417,#171f2b);color:#f0cc87;font-size:12px;font-weight:700;line-height:1.9;text-align:center}
+
+.db-global-user-copy{display:grid;gap:2px;min-width:0}.db-global-user-copy small{font-size:9px;font-weight:700;color:#e8bd68;direction:rtl;text-align:right;white-space:nowrap}.db-global-user-copy b{font-size:12px;font-weight:700;direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:680px){.db-global-user-copy small{font-size:8px}.db-global-user-copy b{font-size:10px}}
