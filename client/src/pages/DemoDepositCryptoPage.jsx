@@ -40,7 +40,7 @@ export default function DemoDepositCryptoPage(){
     }catch(e){setPriceError("نرخ بازار ریالی فعلاً در دسترس نیست؛ لطفاً دوباره تلاش کنید.");}
     finally{setLoading(false);}
   };
-  useEffect(()=>{let alive=true;(async()=>{try{const supabase=getSupabase();const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("profiles").select("currency").eq("id",user.id).maybeSingle();if(alive)setCurrency(data?.currency||"EUR");}catch{}})();refreshPrices();const timer=setInterval(refreshPrices,60000);return()=>{alive=false;clearInterval(timer);};},[]);
+  useEffect(()=>{let alive=true;(async()=>{try{const supabase=getSupabase();const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("profiles").select("currency").eq("id",user.id).maybeSingle();if(alive)setCurrency(data?.currency||user.user_metadata?.currency||"EUR");}catch{}})();refreshPrices();const timer=setInterval(refreshPrices,60000);return()=>{alive=false;clearInterval(timer);};},[]);
   const chosen=coins.find(c=>c.symbol===selected);
   const cryptoAmount=useMemo(()=>!chosen||!prices?.[chosen.symbol]?null:amount/prices[chosen.symbol],[chosen,prices,amount]);
   const copyValue=async(label,value)=>{try{await navigator.clipboard.writeText(value);setCopied(label);setTimeout(()=>setCopied(""),1800);}catch{setCopied("error");}};
