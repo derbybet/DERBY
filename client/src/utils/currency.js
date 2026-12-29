@@ -37,6 +37,7 @@ export const formatCurrencyInput = (value, currency = "IRR") => {
 };
 
 export const DEMO_MIN_USD = 5;
+export const DEMO_DEPOSIT_MIN_USD = 2;
 export const DEMO_MAX_USD = 500;
 export const demoAmountBounds = (currency = "USD") => ({
   min: fromIRR(DEMO_MIN_USD * IRR_PER_UNIT.USD, currency),
@@ -51,3 +52,13 @@ export const isDemoAmountInRange = (amount, currency = "USD") => {
 export const DEMO_FEE_RATE = 0.02;
 export const demoFeeIRR = (grossAmountIRR) => Math.round(Number(grossAmountIRR || 0) * DEMO_FEE_RATE);
 export const demoNetAfterFeeIRR = (grossAmountIRR) => Math.max(0, Math.round(Number(grossAmountIRR || 0) - demoFeeIRR(grossAmountIRR)));
+
+export const demoDepositAmountBounds = (currency = "USD") => ({
+  min: fromIRR(DEMO_DEPOSIT_MIN_USD * IRR_PER_UNIT.USD, currency),
+  max: fromIRR(DEMO_MAX_USD * IRR_PER_UNIT.USD, currency)
+});
+export const isDemoDepositAmountInRange = (amount, currency = "USD") => {
+  const value = Number(amount);
+  const { min, max } = demoDepositAmountBounds(currency);
+  return Number.isFinite(value) && value >= min && value <= max;
+};
