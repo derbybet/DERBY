@@ -5,93 +5,119 @@
 @font-face {
   font-family: "Helvetica";
   src: url("./fonts/Helvetica.ttf") format("truetype");
-  font-weight: normal;
+  font-weight: 100 900;
   font-style: normal;
+  font-display: swap;
 }
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-  }
-  .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
+:root {
+  font-family: "Helvetica", Tahoma, Arial, sans-serif;
+  color-scheme: dark;
+  --background: 220 58% 8%; --foreground: 210 40% 96%;
+  --card: 220 48% 12%; --card-foreground: 210 40% 96%;
+  --popover: 220 48% 12%; --popover-foreground: 210 40% 96%;
+  --primary: 218 100% 58%; --primary-foreground: 0 0% 100%;
+  --secondary: 218 35% 18%; --secondary-foreground: 210 40% 96%;
+  --muted: 218 28% 17%; --muted-foreground: 215 18% 66%;
+  --accent: 194 100% 48%; --accent-foreground: 220 58% 8%;
+  --destructive: 0 72% 54%; --destructive-foreground: 0 0% 100%;
+  --border: 216 35% 22%; --input: 216 35% 22%; --ring: 218 100% 58%;
+  --radius: 1rem;
 }
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box !important;
-}
-
+* { box-sizing:border-box !important; }
+html,body,#root { min-height:100%; }
+html { background:#07152f; }
 body {
-  min-height: 100vh;
-  background-color: #eff0f1;
+  margin:0; min-height:100vh; color:#eef5ff;
+  background:radial-gradient(ellipse at 50% -18%,rgba(20,107,255,.22),transparent 42%),linear-gradient(180deg,#07152f 0%,#081329 55%,#061022 100%);
+  font-family:"Helvetica",Tahoma,Arial,sans-serif;
 }
+button,input { font:inherit; }
+a { color:inherit; text-decoration:none; }
+::selection { background:rgba(20,107,255,.4); color:white; }
 
+.derby-app-shell { min-height:100vh; padding-top:82px; }
+.derby-navbar { position:fixed; inset:0 0 auto; z-index:50; height:68px; background:rgba(5,16,37,.9); border-bottom:1px solid rgba(126,166,224,.14); backdrop-filter:blur(18px); }
+.derby-navbar-inner { width:min(1480px,calc(100% - 36px)); height:100%; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.derby-brand { display:flex; align-items:center; gap:12px; min-width:max-content; }
+.derby-brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:white; font-size:18px; font-weight:900; font-style:italic; background:linear-gradient(145deg,#38c8ff,#146bff 60%,#0848c8); box-shadow:0 8px 26px rgba(20,107,255,.32); }
+.derby-brand-name { font-size:20px; font-weight:900; letter-spacing:1.6px; color:#fff; }
+.derby-brand-sub { color:#7f9bc4; font-size:9px; letter-spacing:2px; margin-top:1px; }
+.derby-nav-links { display:flex; align-items:center; gap:7px; }
+.derby-nav-link { padding:10px 14px; color:#9db0ce; font-size:13px; font-weight:700; border-radius:10px; transition:all .2s ease; }
+.derby-nav-link:hover,.derby-nav-link.active { color:#fff; background:rgba(20,107,255,.14); }
+.derby-nav-actions { display:flex; align-items:center; gap:10px; }
+.derby-account-chip { display:flex; align-items:center; gap:9px; border:1px solid rgba(126,166,224,.18); background:rgba(255,255,255,.04); color:#dceaff; padding:8px 12px; border-radius:12px; font-size:12px; }
+.derby-primary-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; color:white; font-weight:800; border-radius:12px; padding:11px 17px; cursor:pointer; background:linear-gradient(135deg,#2586ff,#1456df); box-shadow:0 8px 22px rgba(20,107,255,.22); transition:transform .2s ease,filter .2s ease; }
+.derby-primary-btn:hover { transform:translateY(-1px); filter:brightness(1.12); }
+.derby-ghost-btn { display:inline-flex; align-items:center; justify-content:center; padding:10px 14px; border:1px solid rgba(126,166,224,.2); border-radius:12px; color:#c6d6ef; background:rgba(255,255,255,.035); }
+.derby-main-grid { width:min(1480px,calc(100% - 36px)); margin:0 auto 36px; display:grid; grid-template-columns:minmax(220px,250px) minmax(0,1fr) minmax(280px,320px); gap:18px; align-items:start; }
+.derby-side-column,.derby-content-column { min-width:0; }
+.derby-panel { background:linear-gradient(180deg,rgba(17,37,70,.94),rgba(10,26,52,.94)); border:1px solid rgba(126,166,224,.14); border-radius:18px; overflow:hidden; box-shadow:0 16px 38px rgba(0,0,0,.16); }
+.derby-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#edf5ff; font-size:14px; font-weight:800; padding:17px 17px 13px; }
+.derby-panel-kicker { color:#7796c3; font-size:10px; font-weight:700; letter-spacing:1.1px; }
+.derby-section-heading { display:flex; justify-content:space-between; align-items:end; gap:14px; margin:0 0 16px; }
+.derby-section-heading h1 { margin:0; color:#fff; font-size:24px; font-weight:900; }
+.derby-section-heading p { margin:6px 0 0; color:#8299bc; font-size:12px; }
+.derby-live-pill { display:inline-flex; align-items:center; gap:7px; color:#8df2c1; background:rgba(31,190,126,.1); border:1px solid rgba(31,190,126,.22); border-radius:999px; padding:7px 10px; font-size:10px; font-weight:800; }
+.derby-live-dot { width:7px; height:7px; border-radius:50%; background:#26d68b; box-shadow:0 0 0 4px rgba(38,214,139,.12); }
+.derby-filter-row { display:flex; gap:8px; overflow:auto; padding-bottom:14px; margin-bottom:3px; }
+.derby-filter-chip { white-space:nowrap; padding:9px 14px; border-radius:999px; border:1px solid rgba(126,166,224,.16); color:#9db1d1; background:rgba(255,255,255,.035); font-size:11px; font-weight:700; }
+.derby-filter-chip.active { color:white; background:#145ee9; border-color:#287cff; box-shadow:0 6px 18px rgba(20,94,233,.22); }
+.derby-match-card { padding:16px 17px; margin-bottom:12px; border-radius:16px; border:1px solid rgba(126,166,224,.13); background:linear-gradient(135deg,rgba(18,39,73,.98),rgba(12,29,57,.98)); box-shadow:0 10px 24px rgba(0,0,0,.12); transition:border-color .2s,transform .2s,background .2s; }
+.derby-match-card:hover { border-color:rgba(44,132,255,.5); transform:translateY(-2px); background:linear-gradient(135deg,#142d55,#0d2346); }
+.derby-match-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#7894bb; font-size:10px; margin-bottom:13px; }
+.derby-match-league { color:#a9c5ed; font-weight:800; }
+.derby-match-body { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:center; }
+.derby-teams { display:flex; flex-direction:column; gap:11px; min-width:0; }
+.derby-team-row { display:flex; align-items:center; gap:10px; color:#edf5ff; font-size:14px; font-weight:800; min-width:0; }
+.derby-team-badge { width:28px; height:28px; flex:0 0 28px; display:grid; place-items:center; border-radius:9px; color:#8fc5ff; background:rgba(40,126,255,.13); border:1px solid rgba(77,153,255,.18); font-size:11px; }
+.derby-team-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.derby-match-time { color:#8aa2c6; font-size:10px; margin-inline-start:38px; }
+.derby-odds-grid { display:flex; gap:7px; }
+.derby-odds-btn { min-width:65px; padding:9px 10px; border-radius:11px; border:1px solid rgba(126,166,224,.18); color:#8fa9ce; background:rgba(4,15,34,.5); text-align:center; cursor:pointer; transition:.2s; }
+.derby-odds-btn:hover,.derby-odds-btn.selected { border-color:#3188ff; background:rgba(20,107,255,.2); color:#fff; }
+.derby-odds-label { display:block; font-size:9px; color:#7894bb; margin-bottom:4px; }
+.derby-odds-value { display:block; color:#eaf4ff; font-size:14px; font-weight:900; }
+.derby-empty-state { padding:34px 18px; border:1px dashed rgba(126,166,224,.22); border-radius:16px; color:#8ca3c7; text-align:center; background:rgba(255,255,255,.025); }
+.derby-bet-slip { position:sticky; top:86px; min-height:400px; }
+.derby-slip-total { border-top:1px solid rgba(126,166,224,.14); padding:15px; }
+.derby-muted { color:#8299bc; }
+.derby-auth-page { min-height:100vh; display:grid; place-items:center; padding:30px 18px; background:radial-gradient(ellipse at 50% 0,rgba(20,107,255,.22),transparent 44%),#07152f; }
+.derby-auth-card { width:min(460px,100%); padding:30px; border-radius:22px; background:#0d2142; border:1px solid rgba(126,166,224,.18); box-shadow:0 25px 80px rgba(0,0,0,.32); }
+.derby-auth-card h1,.derby-auth-card h2 { color:#fff; }
+.derby-auth-card input { background:#081a35 !important; color:#fff !important; border-color:#29466e !important; }
+.derby-auth-card label { color:#b5c9e6 !important; }
+.derby-mobile-bottom { display:none; }
 
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+@media(max-width:1050px) {
+  .derby-main-grid { grid-template-columns:minmax(0,1fr) 300px; }
+  .derby-main-grid>.derby-side-column:first-child { display:none; }
+  .derby-main-grid>.derby-content-column { grid-column:1; }
+  .derby-main-grid>.derby-side-column:last-child { grid-column:2; }
+}
+@media(max-width:720px) {
+  .derby-app-shell { padding-top:72px; padding-bottom:76px; }
+  .derby-navbar { height:60px; }
+  .derby-navbar-inner { width:calc(100% - 24px); gap:8px; }
+  .derby-brand-mark { width:34px; height:34px; }
+  .derby-brand-name { font-size:17px; }
+  .derby-brand-sub,.derby-nav-links { display:none; }
+  .derby-nav-actions { gap:6px; }
+  .derby-nav-actions .derby-primary-btn,.derby-nav-actions .derby-ghost-btn { padding:9px 11px; font-size:11px; }
+  .derby-main-grid { width:calc(100% - 22px); display:flex; flex-direction:column; gap:13px; }
+  .derby-main-grid>.derby-content-column,.derby-main-grid>.derby-side-column { width:100%; display:block !important; }
+  .derby-main-grid>.derby-side-column:first-child { order:2; }
+  .derby-main-grid>.derby-content-column { order:1; }
+  .derby-main-grid>.derby-side-column:last-child { order:3; }
+  .derby-section-heading h1 { font-size:20px; }
+  .derby-match-card { padding:13px; }
+  .derby-match-body { grid-template-columns:1fr; }
+  .derby-odds-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .derby-odds-btn { min-width:0; }
+  .derby-bet-slip { position:static; min-height:0; }
+  .derby-auth-card { padding:23px 18px; }
+  .derby-mobile-bottom { display:flex; position:fixed; z-index:45; inset:auto 0 0; height:62px; background:rgba(5,16,37,.96); border-top:1px solid rgba(126,166,224,.16); justify-content:space-around; align-items:center; backdrop-filter:blur(16px); }
+  .derby-mobile-bottom a { color:#91a9cd; font-size:10px; font-weight:800; display:grid; gap:3px; justify-items:center; }
+  .derby-mobile-bottom a.active { color:#59a8ff; }
 }
