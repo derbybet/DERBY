@@ -41,6 +41,29 @@ export default function BalancePage() {
   };
   useEffect(() => { refresh(); }, []);
   useEffect(() => { let alive=true; const load=async()=>{setRatesLoading(true);try{const res=await fetch("/api/crypto-prices");if(!res.ok)throw new Error();const data=await res.json();if(alive){setPrices(data.prices||null);setRatesUpdated(new Date(data.updatedAt||Date.now()));}}catch{if(alive)setPrices(null);}finally{if(alive)setRatesLoading(false);}};load();const timer=setInterval(load,60000);return()=>{alive=false;clearInterval(timer);};}, []);
+  useEffect(() => {
+    let alive = true;
+    const pollWallet = async () => {
+      try {
+        const supabase = getSupabase();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        const [walletResult, transactionsResult] = await Promise.all([
+          supabase.from("demo_wallets").select("balance_irr").eq("user_id", user.id).maybeSingle(),
+          supabase.from("demo_transactions").select("id,type,amount_irr,balance_after_irr,created_at").eq("user_id", user.id).order("created_at", { ascending:false }).limit(100)
+        ]);
+        if (walletResult.error) throw walletResult.error;
+        if (transactionsResult.error) throw transactionsResult.error;
+        if (alive) {
+          setBalance(Number(walletResult.data?.balance_irr || 0));
+          setTransactions(transactionsResult.data || []);
+        }
+      } catch (e) { console.error("Wallet refresh failed", e); }
+    };
+    const timer = setInterval(pollWallet, 15000);
+    return () => { alive = false; clearInterval(timer); };
+  }, []);
+
 
   const runTransaction = async () => {
     const value = toIRR(parseCurrencyAmount(amount), currency);
