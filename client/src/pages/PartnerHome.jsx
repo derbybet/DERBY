@@ -90,7 +90,7 @@ export default function PartnerHome() {
   const [selectedSportKey, setSelectedSportKey] = useState("");
   const [slip, setSlip] = useState([]);
   const [slipOpen, setSlipOpen] = useState(false);
-  const [slipStake, setSlipStake] = useState("1000000");
+  const [slipStake, setSlipStake] = useState("");
   const [slipConfirmed, setSlipConfirmed] = useState(false);
   const [search, setSearch] = useState("");
   const [activeDate, setActiveDate] = useState("ALL");
@@ -237,14 +237,14 @@ export default function PartnerHome() {
     </main>
 
       {slipOpen && <div className="db-slip-modal-backdrop" role="presentation" onClick={() => setSlipOpen(false)}><section className="db-slip-modal" role="dialog" aria-modal="true" aria-label="برگه ثبت آزمایشی" onClick={(e) => e.stopPropagation()}>
-      <div className="db-slip-modal-head"><div><small>DERBYBET · DEMO TICKET</small><h2>{slipConfirmed ? "رسید ثبت آزمایشی" : "برگه پیش‌بینی آزمایشی"}</h2></div><button onClick={() => setSlipOpen(false)} aria-label="بستن">×</button></div>
+      <div className="db-slip-modal-head"><div><small>DERBYBET · برگه آزمایشی</small><h2>{slipConfirmed ? "رسید ثبت آزمایشی" : "برگه انتخاب‌ها"}</h2></div><button onClick={() => setSlipOpen(false)} aria-label="بستن">×</button></div>
       {slip.map((item) => <div className="db-slip-modal-item" key={item.id}><div><b>{item.match}</b><span>انتخاب: {item.selection} · ضریب: {Number(item.odd).toFixed(2)}</span></div><button onClick={() => { setSlipConfirmed(false); setSlip((old) => old.filter((x) => x.id !== item.id)); }}>حذف</button></div>)}
       <div className="db-slip-modal-total"><span>ضریب ترکیبی</span><b>{slip.reduce((total, item) => total * Number(item.odd), 1).toFixed(2)}</b></div>
-      <label className="db-slip-stake-label" htmlFor="db-demo-stake">مبلغ فرضی (ریال)</label>
-      <input id="db-demo-stake" className="db-slip-stake-input" type="number" min="1" step="1000" value={slipStake} disabled={slipConfirmed} onChange={(e) => { setSlipStake(e.target.value); setSlipConfirmed(false); }} />
-      <div className="db-slip-calculation"><div><span>مبلغ فرضی</span><b>{(Math.max(0, Number(slipStake)||0)).toLocaleString("en-US")} ریال</b></div><div><span>سود احتمالی</span><b>{(Math.max(0, Number(slipStake)||0) * ( slip.reduce((total, item) => total * Number(item.odd), 1) - 1)).toLocaleString("en-US", {maximumFractionDigits:0})} ریال</b></div><div className="db-slip-return"><span>مبلغ برگشت احتمالی</span><b>{(Math.max(0, Number(slipStake)||0) * slip.reduce((total, item) => total * Number(item.odd), 1)).toLocaleString("en-US", {maximumFractionDigits:0})} ریال</b></div></div>
-      {slipConfirmed ? <div className="db-slip-confirmed"><b>✓ ثبت آزمایشی انجام شد</b><span>این رسید صرفاً نمایشی است و هیچ مبلغی از حسابی کم یا به حسابی اضافه نشده است.</span></div> : <button className="db-slip-modal-close" disabled={!slip.length || !(Number(slipStake)>0)} onClick={() => setSlipConfirmed(true)}>تأیید و ثبت آزمایشی</button>}
-      <p>این قابلیت فقط برای محاسبه و نمایش آزمایشی است؛ شرط واقعی یا تراکنش مالی انجام نمی‌شود.</p>
+      <label className="db-slip-stake-label" htmlFor="db-demo-stake">مبلغ موردنظر (ریال)</label>
+      <input id="db-demo-stake" className="db-slip-stake-input" type="number" min="1" step="1000" placeholder="مبلغ را وارد کنید" value={slipStake} disabled={slipConfirmed} onChange={(e) => { setSlipStake(e.target.value); setSlipConfirmed(false); }} />
+      {Number(slipStake) > 0 && <div className="db-slip-calculation"><div><span>مبلغ انتخاب‌شده</span><b>{(Math.max(0, Number(slipStake)||0)).toLocaleString("en-US")} ریال</b></div><div><span>سود احتمالی</span><b>{(Math.max(0, Number(slipStake)||0) * ( slip.reduce((total, item) => total * Number(item.odd), 1) - 1)).toLocaleString("en-US", {maximumFractionDigits:0})} ریال</b></div><div className="db-slip-return"><span>مبلغ برگشت احتمالی</span><b>{(Math.max(0, Number(slipStake)||0) * slip.reduce((total, item) => total * Number(item.odd), 1)).toLocaleString("en-US", {maximumFractionDigits:0})} ریال</b></div></div>
+      {slipConfirmed ? <div className="db-slip-confirmed"><b>✓ ثبت آزمایشی انجام شد</b><span>رسید نمایشی است؛ هیچ مبلغی از حساب کسر یا به موجودی اضافه نشده است.</span></div> : <button className="db-slip-modal-close" disabled={!slip.length || !(Number(slipStake)>0)} onClick={() => setSlipConfirmed(true)}>تأیید و ثبت آزمایشی</button>}
+      <p>این برگه صرفاً جهت مشاهده و محاسبه است؛ هیچ شرط یا تراکنش مالی ثبت نمی‌شود.</p>
     </section></div>}
     <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">About</a><a href="#matches">Matches</a></div><div className="db-footer-note">© 2026 DerbyBet · Sports information preview<br/><span>No real-money gambling or wagering services are provided.</span></div></footer>
   </div>;
