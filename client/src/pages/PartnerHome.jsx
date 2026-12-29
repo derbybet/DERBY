@@ -213,6 +213,7 @@ export default function PartnerHome() {
       if (walletError) throw walletError;
       const record = {
         id: "DB-" + Date.now(),
+        userId: user.id,
         createdAt: new Date().toISOString(),
         stake,
         combinedOdds,
