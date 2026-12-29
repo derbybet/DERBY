@@ -1,79 +1,52 @@
-import axios from "axios";
-import { jwtDecode } from "jwt-decode";
-import { createContext, useState, useEffect, useLayoutEffect, useCallback } from "react";
-import { RequestInterceptor, ResponseInterceptor } from "@/utils/axiosInterceptors";
-import { useErrorHandler } from "@/hooks/useErrorHandler";
-import { authAdapter, apiService } from "@/services/api";
+import React, { createContext, useEffect, useState } from "react";
+import { getSupabase } from "@/services/supabaseClient";
 
-const AuthContext = createContext();
+const AuthContext = createContext({
+  user: null,
+  session: null,
+  loading: true,
+  logout: async () => {}
+});
 
 export const AuthProvider = ({ children }) => {
-  const [accessToken, setAccessToken] = useState(null);
-  const [user, setUser] = useState(null);
-  const { handleError } = useErrorHandler();
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiService.setupTokenHandlers(
-      () => accessToken,
-      (newToken) => setAccessToken(newToken)
-    );
-  }, [accessToken]);
-
-  const login = (token) => {
-    setAccessToken(token);
-    setUser(jwtDecode(token));
-  };
-
-  const logout = () => {
-    setAccessToken(null);
-    setUser(null);
-    authAdapter.logout();
-  };
-
-  const handleSetBalance = (amount) => {
-    if (typeof amount === "string") {
-      amount = parseFloat(amount);
+    let alive = true;
+    let subscription;
+    try {
+      const supabase = getSupabase();
+      supabase.auth.getSession().then(({ data, error }) => {
+        if (!alive) return;
+        if (!error) setSession(data.session || null);
+        setLoading(false);
+      }).catch(() => { if (alive) setLoading(false); });
+      const result = supabase.auth.onAuthStateChange((_event, nextSession) => {
+        if (alive) setSession(nextSession || null);
+      });
+      subscription = result.data.subscription;
+    } catch (error) {
+      console.error("Supabase auth initialization:", error);
+      setLoading(false);
     }
-    setUser((prev) => ({ ...prev, balance: amount.toFixed(2) }));
-  };
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const response = await authAdapter.refreshToken();
-        login(response.accessToken);
-      } catch (err) {
-        handleError(err, false);
-        logout();
-      }
-    };
-    fetchUser();
-  }, []);
-
-  useLayoutEffect(() => {
-    const authInterceptor = RequestInterceptor(accessToken);
-
     return () => {
-      axios.interceptors.request.eject(authInterceptor);
-    };
-  }, [accessToken]);
-
-  useLayoutEffect(() => {
-    const refreshInterceptor = ResponseInterceptor(setAccessToken);
-
-    return () => {
-      axios.interceptors.response.eject(refreshInterceptor);
+      alive = false;
+      subscription?.unsubscribe();
     };
   }, []);
 
-  const context = {
-    user,
-    login,
-    logout,
-    handleSetBalance,
+  const logout = async () => {
+    const supabase = getSupabase();
+    await supabase.auth.signOut();
+    setSession(null);
   };
 
-  return <AuthContext.Provider value={context}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user: session?.user || null, session, loading, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 export default AuthContext;
