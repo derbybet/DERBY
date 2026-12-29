@@ -90,7 +90,7 @@ export default function BalancePage() {
     finally { setBusy(false); }
   };
 
-  const labels = { signup_bonus:"هدیه ثبت‌نام", demo_deposit:"واریز آزمایشی", demo_withdrawal:"برداشت آزمایشی" };
+  const labels = { signup_bonus:"هدیه ثبت‌نام", demo_deposit:"واریز آزمایشی", demo_withdrawal:"برداشت آزمایشی", demo_bet:"ثبت شرط آزمایشی" };
   return <main className="db-account-page" dir="rtl">
     <div className="db-account-page-head">
       <div><span className="db-account-eyebrow">DERBYBET / DEMO WALLET</span><h1>کیف اعتبار آزمایشی</h1><p>تمام مبالغ این بخش نمایشی هستند و ارزش پول واقعی ندارند.</p></div>
