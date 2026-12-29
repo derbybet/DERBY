@@ -8,7 +8,7 @@ import "@/css/account-pages.css";
 const RATE = { IRR: 1, USD: 2914000, EUR: 3113000, GBP: 3728500, TRY: 56500, AED: 793500 };
 const fmt = (n, c="IRR") => new Intl.NumberFormat("en-US", { maximumFractionDigits: c === "IRR" ? 0 : 2, minimumFractionDigits: c === "IRR" ? 0 : 2 }).format(Number(n || 0) / (RATE[c] || 1)) + " " + c;
 const fmtDate = (v) => new Date(v).toLocaleString("fa-IR", { dateStyle:"medium", timeStyle:"short" });
-const DEPOSIT_PRESETS = [3, 5, ...Array.from({ length: 30 }, (_, i) => 8 + i * 3), 100].filter((v, i, a) => v <= 100 && a.indexOf(v) === i);
+const DEPOSIT_PRESETS = [3, 5, ...Array.from({ length: 31 }, (_, i) => 8 + i * 3), 100].filter((v, i, a) => v <= 100 && a.indexOf(v) === i);
 
 export default function BalancePage() {
   const [section, setSection] = useState("deposit");
