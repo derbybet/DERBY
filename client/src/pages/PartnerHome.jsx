@@ -242,6 +242,7 @@ export default function PartnerHome() {
         <a className="active" href="#matches">Matches</a>
         <a href="#competitions">Competitions</a>
         <a href="#about">About</a>
+        <a className="db-history-nav-link" href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}>سابقه شرط</a>
       </nav>
     </header>
     <main id="home">
