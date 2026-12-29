@@ -199,8 +199,8 @@ export default function PartnerHome() {
     <main id="home">
       <section className="db-poster-slider" aria-label="Featured posters">
         <div className="db-poster-track" style={{ transform: "translateX(-" + (posterIndex * 100) + "%)" }}>
-          {[1, 2, 3].map((number) => <div className={"db-poster-slide db-poster-slide-" + number} key={number}>
-            <div className="db-poster-placeholder"><span>DERBYBET</span><b>جایگاه پوستر {number}</b><small>تصویر پوستر در این قسمت قرار می‌گیرد</small></div>
+          {posterSlides.map((poster, index) => <div className={"db-poster-slide db-poster-slide-" + ((index % 3) + 1)} key={poster || index}>
+            {poster ? <img className="db-poster-image" src={poster} alt={"پوستر شماره " + (index + 1)} loading={index === 0 ? "eager" : "lazy"} /> : <div className="db-poster-placeholder"><span>DERBYBET</span><b>جایگاه پوستر {index + 1}</b><small>تصویر پوستر در این قسمت قرار می‌گیرد</small></div>}
           </div>)}
         </div>
         <button className="db-poster-arrow db-poster-prev" aria-label="Previous poster" onClick={() => setPosterIndex((index) => (index + posterSlides.length - 1) % posterSlides.length)}><ArrowLeft size={19}/></button>
