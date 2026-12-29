@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { Link } from "react-router";
 import { getSupabase } from "@/services/supabaseClient";
 import { ArrowDownToLine, ArrowUpFromLine, History, Wallet, CheckCircle2 } from "lucide-react";
@@ -17,6 +18,7 @@ export default function BalancePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const refresh = async () => {
     const supabase = getSupabase();
@@ -65,7 +67,7 @@ export default function BalancePage() {
       </aside>
       <section className="db-wallet-content">
         <div className="db-wallet-summary"><span>موجودی فعلی</span><strong>{fmt(balance,currency)}</strong><small>معادل نمایشی: {balance.toLocaleString("en-US")} IRR</small></div>
-        {section === "deposit" && <div className="db-wallet-panel"><span className="db-wallet-panel-icon"><ArrowDownToLine/></span><h2>واریز آزمایشی</h2><p>برای آزمایش عملکرد کیف اعتبار، مبلغی به موجودی نمایشی اضافه کنید.</p><label>مبلغ به ریال</label><input inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="مثلاً 1000000"/><button disabled={busy} onClick={()=>runTransaction("demo_deposit")}>{busy?"در حال ثبت…":"ثبت واریز آزمایشی"}</button></div>}
+        {section === "deposit" && <div className="db-wallet-panel"><span className="db-wallet-panel-icon"><ArrowDownToLine/></span><h2>واریز آزمایشی</h2><p>مبلغ اعتبار آزمایشی را انتخاب کنید. در مرحله بعد، یکی از شش ارز دیجیتال نمایشی را انتخاب می‌کنید.</p><label>مبلغ به ریال (حداقل ۳٬۰۰۰٬۰۰۰ و حداکثر ۵۰۰٬۰۰۰٬۰۰۰)</label><input inputMode="numeric" type="number" min="3000000" max="500000000" step="100000" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="مثلاً 3000000"/><button disabled={busy} onClick={()=>{const value=Number(String(amount).replace(/[,،\\s]/g,""));if(!Number.isSafeInteger(value)||value<3000000||value>500000000){setError("مبلغ باید بین ۳٬۰۰۰٬۰۰۰ تا ۵۰۰٬۰۰۰٬۰۰۰ ریال باشد.");setMessage("");return;}setError("");navigate(`/balance/deposit?amount=${value}`);}}>ادامه و انتخاب ارز دیجیتال</button></div>}
         {section === "withdraw" && <div className="db-wallet-panel"><span className="db-wallet-panel-icon"><ArrowUpFromLine/></span><h2>برداشت آزمایشی</h2><p>این عملیات فقط از اعتبار مجازی کم می‌کند و هیچ پرداختی انجام نمی‌شود.</p><label>مبلغ به ریال</label><input inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="مثلاً 1000000"/><button disabled={busy} onClick={()=>runTransaction("demo_withdrawal")}>{busy?"در حال ثبت…":"ثبت برداشت آزمایشی"}</button></div>}
         {section === "history" && <div className="db-wallet-history"><h2>سابقه تراکنش‌ها</h2>{transactions.length===0?<p className="db-wallet-empty">هنوز تراکنشی ثبت نشده است.</p>:<div className="db-wallet-table-wrap"><table><thead><tr><th>نوع تراکنش</th><th>مبلغ</th><th>موجودی پس از عملیات</th><th>تاریخ</th></tr></thead><tbody>{transactions.map(tx=><tr key={tx.id}><td>{labels[tx.type]||tx.type}</td><td className={tx.type==="demo_withdrawal"?"negative":"positive"}>{tx.type==="demo_withdrawal"?"−":"+"}{fmt(tx.amount_irr,currency)}</td><td>{fmt(tx.balance_after_irr,currency)}</td><td>{fmtDate(tx.created_at)}</td></tr>)}</tbody></table></div>}</div>}
         {message && <div className="db-wallet-success"><CheckCircle2 size={17}/>{message}</div>}
