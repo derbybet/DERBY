@@ -32,13 +32,14 @@ export default function AccountHeader() {
         return;
       }
       const [profileResult, walletResult] = await Promise.all([
-        supabase.from("profiles").select("first_name,last_name,currency").eq("id", session.user.id).maybeSingle(),
+        supabase.from("profiles").select("first_name,last_name,currency,member_number").eq("id", session.user.id).maybeSingle(),
         supabase.from("demo_wallets").select("balance_irr").eq("user_id", session.user.id).maybeSingle()
       ]);
       const profile = profileResult.data;
       if (alive) setAccount({
         id: session.user.id,
         name: [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || session.user.email || "My account",
+        memberNumber: profile?.member_number,
         currency: profile?.currency || session.user.user_metadata?.currency || "EUR",
         balanceIrr: Number(walletResult.data?.balance_irr || 0)
       });
@@ -63,7 +64,7 @@ export default function AccountHeader() {
   return <div className="db-global-accountbar" dir="ltr">
     <Link to="/account" className="db-global-user" title="Account settings">
       <UserRound size={16}/>
-      <span>{account.name}</span>
+      <span className="db-global-user-copy"><small>شناسه: {new Intl.NumberFormat("fa-IR", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(Number(account.memberNumber || 100))}</small><b>{account.name}</b></span>
     </Link>
     <Link to="/balance" className="db-global-balance" title="Open demo wallet">
       <Wallet size={16}/>
