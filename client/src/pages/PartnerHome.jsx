@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import "../css/partner-home.css";
 import { Activity, ArrowRight, BarChart3, CalendarDays, ChevronDown, ChevronRight, CircleHelp, Globe2, Menu, ShieldCheck, Sparkles, Trophy, X } from "lucide-react";
 
 const fixtures = [
