@@ -181,8 +181,8 @@ export const LanguageProvider = ({ children }) => {
       nodes.forEach((node) => {
         if (!node.__dbOriginal) node.__dbOriginal = node.nodeValue;
         const original = clean(node.__dbOriginal);
+        node.nodeValue = node.__dbOriginal;
         if (dictionaries[language]?.[original]) node.nodeValue = node.__dbOriginal.replace(original, dictionaries[language][original]);
-        else if (language === "fa") node.nodeValue = node.__dbOriginal;
       });
       root.querySelectorAll?.("input[placeholder],textarea[placeholder],button[aria-label],a[aria-label],[title]").forEach((el) => {
         ["placeholder", "aria-label", "title"].forEach((attr) => {
