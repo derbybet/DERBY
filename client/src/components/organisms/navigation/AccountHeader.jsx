@@ -61,10 +61,14 @@ export default function AccountHeader() {
   }, []);
 
   if (!ready || !account) return null;
+  const memberId = Number(account.memberNumber);
+  const memberIdLabel = Number.isSafeInteger(memberId) && memberId >= 100000
+    ? `${Math.floor(memberId / 1000)}.${String(memberId % 1000).padStart(3, "0")}`
+    : "—";
   return <div className="db-global-accountbar" dir="ltr">
     <Link to="/account" className="db-global-user" title="Account settings">
       <UserRound size={16}/>
-      <span className="db-global-user-copy"><small>شناسه: {`${new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(Math.floor(Number(account.memberNumber || 100000) / 1000))}.${new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 3, useGrouping: false }).format(Number(account.memberNumber || 100000) % 1000)}`}</small><b>{account.name}</b></span>
+      <span className="db-global-user-copy"><small>شناسه: {memberIdLabel}</small><b>{account.name}</b></span>
     </Link>
     <Link to="/balance" className="db-global-balance" title="Open demo wallet">
       <Wallet size={16}/>
