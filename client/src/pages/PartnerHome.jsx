@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import "../css/partner-home.css";
 import { Activity, ArrowRight, CircleHelp, Clock3, Search, ShieldCheck, UserRound, Wallet } from "lucide-react";
 
@@ -69,6 +70,7 @@ function mapEvents(events, leagueName) {
 }
 
 export default function PartnerHome() {
+  const navigate = useNavigate();
   const [league, setLeague] = useState("All matches");
   const [sports, setSports] = useState([]);
   const [selectedGroup, setSelectedGroup] = useState("Soccer");
@@ -170,10 +172,10 @@ export default function PartnerHome() {
           <div className="db-data-status"><span>{loading ? "Updating live data…" : error ? error : "Connected to SportsAPIPro"}</span><button onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Loading" : "Refresh"}</button></div>
           <div className="db-date-tabs"><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>Today</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>Tomorrow</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>All dates</b><small>Available events</small></button></div>
           <div className="db-market-head"><span>COMPETITION / MATCH</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
-          {shown.map((game) => <article className="db-match-row" key={game.id}>
+          {shown.map((game) => <article className="db-match-row db-match-row-clickable" key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-match-league"><span>{game.flag}</span><b>{game.league}</b><small>{game.date}</small></div>
             <div className="db-match-detail"><span className="db-match-time">{game.time}</span><div className="db-match-clubs"><b>{game.home}</b><b>{game.away}</b></div></div>
-            <div className="db-market-buttons">{game.markets.map((market) => <button key={market[0]} title={"Best available price · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={() => choose(game, market)}><small>{market[0]}</small><b>{market[1]}</b></button>)}</div>
+            <div className="db-market-buttons">{game.markets.map((market) => <button key={market[0]} title={"Best available price · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>)}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No live events match your filters."}</div>}
           <div className="db-section-foot"><CircleHelp size={14}/> Match data and prices are supplied by SportsAPIPro and may change. Display only; not a betting service.</div>
