@@ -100,7 +100,7 @@ export default function MatchMarketsPage() {
               </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
             </section>;
           })}
-          {!loading && !error && !data?.markets?.length && <div className="db-empty">این سرویس اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضرایب شرکت‌های شرط‌بندی را شامل نمی‌شود.</div>}
+          {!loading && !error && !data?.markets?.length && <div className="db-empty">در حال حاضر برای این مسابقه بازار یا ضریب قابل‌نمایشی از فید OddsGrid دریافت نشده است.</div>}
         </section>
         <aside className="db-market-preview-slip">
           <div className="db-slip-head"><span>PREVIEW SELECTIONS</span><span className="db-slip-count">{selected.length}</span></div>
