@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Clock3, ReceiptText, ShieldCheck } from "lucide-react";
+import { getSupabase } from "@/services/supabaseClient";
 import "@/css/partner-home.css";
 
 const HISTORY_KEY = "derbybet_demo_history";
@@ -16,7 +17,7 @@ function evaluate(selection, homeScore, awayScore) {
   const homeName = String(selection.home || "").trim().toLowerCase();
   const awayName = String(selection.away || "").trim().toLowerCase();
   const homeWin = home > away, awayWin = away > home, draw = home === away;
-  if (key === "1x2") return (pick === "1" || pick === homeName) ? homeWin : (pick === "2" || pick === awayName) ? awayWin : (pick === "x" || pick === "draw") ? draw : null;
+  if (key === "1x2" || key === "h2h") return (pick === "1" || pick === homeName) ? homeWin : (pick === "2" || pick === awayName) ? awayWin : (pick === "x" || pick === "draw") ? draw : null;
   if (key === "double_chance") return /home or draw|1x/.test(pick) ? homeWin || draw : /draw or away|x2/.test(pick) ? awayWin || draw : /home or away|12/.test(pick) ? homeWin || awayWin : null;
   if (key === "btts") return /^(yes|true)$/.test(pick) ? home > 0 && away > 0 : /^(no|false)$/.test(pick) ? home === 0 || away === 0 : null;
   if (key === "totals") {
@@ -44,10 +45,31 @@ export default function DemoBetHistory() {
 
     const settle = async () => {
       try {
+        const supabase = getSupabase();
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError || !user) return;
         const current = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
         if (!Array.isArray(current) || !current.length) return;
         let changed = false;
         const updated = await Promise.all(current.map(async (record) => {
+          if (record.userId !== user.id) return record;
+
+          // A winning record whose credit call previously failed is retried safely.
+          if (record.settlementStatus === "won" && record.payoutStatus !== "credited") {
+            try {
+              const { error } = await supabase.rpc("demo_wallet_settle_bet", {
+                p_record_id: record.id,
+                p_amount_irr: Math.round(Number(record.returnAmount) || 0)
+              });
+              if (error) throw error;
+              changed = true;
+              return { ...record, payoutStatus: "credited", payoutCreditedAt: new Date().toISOString() };
+            } catch (error) {
+              console.warn("Demo bet payout will retry", error);
+              return { ...record, payoutStatus: "pending" };
+            }
+          }
+
           if (record.settlementStatus || !(record.selections || []).length || (record.selections || []).some((s) => !s.matchId)) return record;
           const ids = [...new Set(record.selections.map((s) => String(s.matchId)))];
           const results = await Promise.all(ids.map(async (id) => {
@@ -65,14 +87,39 @@ export default function DemoBetHistory() {
             return evaluate(selection, result.homeScore, result.awayScore);
           });
           if (outcomes.some((value) => value === null)) return record;
-          changed = true;
+
           const won = outcomes.every(Boolean);
-          return { ...record, settlementStatus: won ? "won" : "lost", status: won ? "برنده" : "بازنده", settledAt: new Date().toISOString(), actualReturn: won ? record.returnAmount : 0 };
+          let next = {
+            ...record,
+            settlementStatus: won ? "won" : "lost",
+            status: won ? "برنده" : "بازنده",
+            settledAt: new Date().toISOString(),
+            selectionResults: outcomes.map((value) => value ? "won" : "lost"),
+            actualReturn: won ? Math.round(Number(record.returnAmount) || 0) : 0,
+            payoutStatus: won ? "pending" : "not_required"
+          };
+          changed = true;
+          if (won) {
+            try {
+              const { error } = await supabase.rpc("demo_wallet_settle_bet", {
+                p_record_id: record.id,
+                p_amount_irr: next.actualReturn
+              });
+              if (error) throw error;
+              next = { ...next, payoutStatus: "credited", payoutCreditedAt: new Date().toISOString() };
+            } catch (error) {
+              console.warn("Demo bet payout will retry", error);
+            }
+          }
+          return next;
         }));
         if (alive && changed) {
           window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
           setRecords(updated);
           window.dispatchEvent(new Event("derbybet-history-updated"));
+          if (updated.some((r) => r.userId === user.id && r.payoutStatus === "credited")) {
+            window.dispatchEvent(new Event("demo-wallet-updated"));
+          }
         }
       } catch (error) {
         console.warn("Could not settle demo bet history", error);
@@ -93,14 +140,21 @@ export default function DemoBetHistory() {
   }, []);
 
   return <section className="db-demo-history" dir="rtl">
-    <header><div><span>DERBYBET / ACTIVITY</span><h2>سابقه ثبت‌های آزمایشی</h2><p>فهرست ثبت‌های نمایشی ذخیره‌شده در همین مرورگر</p></div><b>{records.length} مورد</b></header>
+    <header><div><span>DERBYBET / ACTIVITY</span><h2>سابقه ثبت‌های آزمایشی</h2><p>نتیجه هر انتخاب پس از پایان مسابقه و تأیید نتیجه رسمی مشخص می‌شود.</p></div><b>{records.length} مورد</b></header>
     {!ready ? <div className="db-demo-history-empty">در حال دریافت سابقه…</div> : !records.length ? <div className="db-demo-history-empty"><ReceiptText size={28}/><b>هنوز سابقه‌ای ثبت نشده است</b><span>پس از تأیید برگه آزمایشی، جزئیات آن در این قسمت نمایش داده می‌شود.</span></div> :
       <div className="db-demo-history-list">{records.map((record) => <article key={record.id}>
         <div className="db-demo-history-top"><div><small>شناسه ثبت</small><b>{record.id}</b></div><span className={record.settlementStatus === "won" ? "is-won" : record.settlementStatus === "lost" ? "is-lost" : ""}><ShieldCheck size={14}/> {record.status || "ثبت آزمایشی"}</span></div>
         <div className="db-demo-history-meta"><span><Clock3 size={13}/> {new Date(record.createdAt).toLocaleString("fa-IR")}</span><b>ضریب {Number(record.combinedOdds).toFixed(2)}</b></div>
-        <div className="db-demo-history-selections">{(record.selections || []).map((item, index) => <div key={index}><b>{item.match || item.market || "انتخاب"}</b><span>{item.market ? item.market + " · " : ""}{item.selection} · {Number(item.odd).toFixed(2)}</span></div>)}</div>
+        <div className="db-demo-history-selections">{(record.selections || []).map((item, index) => {
+          const outcome = record.selectionResults?.[index];
+          return <div className={outcome === "won" ? "is-won" : outcome === "lost" ? "is-lost" : "is-pending"} key={index}>
+            <b>{item.match || item.market || "انتخاب"}</b>
+            <span>{item.market ? item.market + " · " : ""}{item.selection} · {Number(item.odd).toFixed(2)}</span>
+            {outcome && <strong className="db-demo-selection-result">{outcome === "won" ? "✓ درست" : "✕ اشتباه"}</strong>}
+          </div>;
+        })}</div>
         <div className="db-demo-history-values"><div><span>مبلغ ثبت</span><b>{money(record.stake)}</b></div><div><span>سود احتمالی</span><b>{money(record.profit)}</b></div><div><span>بازگشت احتمالی</span><b>{money(record.returnAmount)}</b></div></div>
-        <p>{record.settlementStatus === "won" ? "نتیجه نهایی: شرط برنده شد. مبلغ برگشت محاسباتی: " + money(record.actualReturn) + "." : record.settlementStatus === "lost" ? "نتیجه نهایی: شرط بازنده شد. مبلغ برگشتی: ۰ ریال." : "نتیجه تا پایان مسابقه و دریافت نتیجه رسمی در انتظار است."} این مورد صرفاً آزمایشی است.</p>
+        <p>{record.settlementStatus === "won" ? (record.payoutStatus === "credited" ? "همه انتخاب‌ها درست بود؛ مبلغ برگشت به کیف پول آزمایشی اضافه شد: " + money(record.actualReturn) + "." : "همه انتخاب‌ها درست بود؛ واریز مبلغ برگشت به کیف پول در حال تلاش مجدد است.") : record.settlementStatus === "lost" ? "حداقل یک انتخاب اشتباه بود؛ مبلغ برگشتی ندارد." : "نتیجه تا پایان مسابقه و دریافت نتیجه رسمی در انتظار است."} این مورد صرفاً آزمایشی است.</p>
       </article>)}</div>}
   </section>;
 }
