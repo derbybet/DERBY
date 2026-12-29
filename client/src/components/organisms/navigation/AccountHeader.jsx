@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { getSupabase } from "@/services/supabaseClient";
 import { Wallet, UserRound, LogOut } from "lucide-react";
 import "@/css/account-pages.css";
+import { formatCurrencyFromIRR } from "@/utils/currency";
 
 const RATES = { IRR: 1, USD: 2914000, EUR: 3113000, GBP: 3728500, TRY: 56500, AED: 793500 };
 const formatBalance = (irr, currency) => new Intl.NumberFormat("en-US", {
@@ -66,7 +67,7 @@ export default function AccountHeader() {
     </Link>
     <Link to="/balance" className="db-global-balance" title="Open demo wallet">
       <Wallet size={16}/>
-      <span><small>DEMO BALANCE</small><b>{formatBalance(account.balanceIrr, account.currency)}</b></span>
+      <span><small>DEMO BALANCE</small><b>{formatCurrencyFromIRR(account.balanceIrr, account.currency)}</b></span>
     </Link>
     <button className="db-global-logout" type="button" title="Sign out" onClick={async () => { await getSupabase().auth.signOut(); setAccount(null); }}>
       <LogOut size={15}/>
