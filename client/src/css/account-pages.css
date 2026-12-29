@@ -93,3 +93,5 @@ body{padding-top:54px}
 .db-withdraw-coin-check{display:grid;place-items:center;margin-right:auto;flex:0 0 18px;width:18px;height:18px;border:1px solid #587087;border-radius:50%;font-size:11px;color:#102033}
 .db-withdraw-coin-card.selected .db-withdraw-coin-check{border-color:#e4c47d;background:#e4c47d}
 @media(max-width:420px){.db-withdraw-coin-grid{gap:7px}.db-withdraw-coin-card{gap:8px;min-height:69px;padding:9px}.db-withdraw-coin-mark{width:34px;height:34px;flex-basis:34px;font-size:18px}.db-withdraw-coin-copy strong{font-size:11px}.db-withdraw-coin-copy em{font-size:7px}}
+
+.db-wallet-amount-hint{display:block;margin:-4px 0 10px;color:#aab8cf;font-size:12px;line-height:1.8}
