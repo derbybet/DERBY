@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router";
 import PartnerHome from "./pages/PartnerHome";
+import AccountHeader from "./components/organisms/navigation/AccountHeader";
+import AccountPage from "./pages/AccountPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -16,6 +18,7 @@ import MatchMarketsPage from "./pages/MatchMarketsPage";
 function App() {
   return (
     <BrowserRouter>
+      <AccountHeader />
       <Routes>
         <Route path="/" element={<PartnerHome />} />
         <Route path="/platform-preview" element={<HomePage />} />
@@ -24,6 +27,9 @@ function App() {
         <Route path="/match-centre/:matchId" element={<MatchMarketsPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/account" element={<AccountPage />} />
+        </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/admin/*" element={<AdminPage />} />
           <Route path="/balance" element={<BalancePage />} />
