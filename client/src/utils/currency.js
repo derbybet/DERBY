@@ -35,3 +35,15 @@ export const formatCurrencyInput = (value, currency = "IRR") => {
   const fraction = fractionParts.join("").slice(0, 2);
   return raw.includes(".") ? grouped + "." + fraction : grouped;
 };
+
+export const DEMO_MIN_USD = 5;
+export const DEMO_MAX_USD = 500;
+export const demoAmountBounds = (currency = "USD") => ({
+  min: fromIRR(DEMO_MIN_USD * IRR_PER_UNIT.USD, currency),
+  max: fromIRR(DEMO_MAX_USD * IRR_PER_UNIT.USD, currency)
+});
+export const isDemoAmountInRange = (amount, currency = "USD") => {
+  const value = Number(amount);
+  const { min, max } = demoAmountBounds(currency);
+  return Number.isFinite(value) && value >= min && value <= max;
+};
