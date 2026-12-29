@@ -33,3 +33,14 @@ body{padding-top:54px}
 .db-demo-warning{margin-top:20px;color:#b8a47a;font-size:10px;line-height:1.8}
 .db-account-form{max-width:680px;margin:0 auto;padding:24px}.db-profile-heading{display:flex;align-items:center;gap:9px;margin-bottom:20px;color:#e8bd68;font-weight:800}.db-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:680px){body{padding-top:50px}.db-global-accountbar{height:50px;padding:0 10px;gap:6px}.db-global-user,.db-global-balance{gap:5px;padding:5px 8px;font-size:10px;min-height:32px}.db-global-user span{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.db-global-balance small{font-size:7px}.db-global-balance b{font-size:10px}.db-global-logout{width:30px;height:30px}.db-account-page{padding:25px 12px 40px}.db-account-page-head{align-items:flex-start;flex-direction:column}.db-account-page h1{font-size:24px}.db-wallet-layout{display:flex;flex-direction:column}.db-wallet-sidebar,.db-wallet-content{width:100%;position:static}.db-wallet-sidebar{order:0}.db-wallet-content{order:1;padding:14px}.db-wallet-sidebar button,.db-wallet-sidebar>a{padding:11px}.db-wallet-summary strong{font-size:21px}.db-profile-grid{grid-template-columns:1fr;gap:0}.db-account-form{padding:17px}}
+
+.db-crypto-amount{display:flex;align-items:center;justify-content:space-between;gap:15px;max-width:760px;margin:0 auto 18px;padding:17px 20px;border:1px solid #6d5933;border-radius:8px;background:#302819;color:#c6ae7c;font-size:12px}
+.db-crypto-amount strong{color:#f5d58d;font-size:20px}
+.db-crypto-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px;margin:0 auto}
+.db-crypto-card{display:flex;align-items:center;gap:12px;min-height:100px;padding:16px;border:1px solid #29435d;border-radius:8px;background:#0d2035;color:#edf3fa;text-align:right;cursor:pointer;transition:border-color .15s,background .15s}
+.db-crypto-card:hover,.db-crypto-card.selected{border-color:#e8b95c;background:#142d46}
+.db-crypto-card img{width:42px;height:42px;object-fit:contain;flex:0 0 42px;border-radius:50%}
+.db-crypto-card span{display:grid;gap:4px;flex:1}.db-crypto-card b{font-size:14px}.db-crypto-card small{font-size:10px;color:#91a5ba;direction:ltr;text-align:right}
+.db-crypto-card i{font-style:normal;font-size:9px;color:#e8bd68;white-space:nowrap}
+.db-crypto-note{display:flex;align-items:center;gap:9px;max-width:760px;margin:18px auto 0;padding:13px;border:1px solid #28465c;border-radius:7px;color:#a8bdd0;font-size:11px;line-height:1.8}
+@media(max-width:600px){.db-crypto-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.db-crypto-card{gap:8px;min-height:85px;padding:10px}.db-crypto-card img{width:34px;height:34px;flex-basis:34px}.db-crypto-card b{font-size:12px}.db-crypto-card i{font-size:8px}.db-crypto-amount strong{font-size:16px}}
