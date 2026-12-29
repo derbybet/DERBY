@@ -17,7 +17,7 @@ const AdminPage = () => {
     try {
       const { data, error: queryError } = await getSupabase()
         .from("admin_wallet_notifications")
-        .select("id,user_id,username,request_type,currency,amount_irr,crypto_symbol,wallet_address,created_at,read_at")
+        .select("id,user_id,username,request_type,currency,amount,amount_irr,fee_irr,total_irr,crypto_symbol,wallet_address,created_at,read_at")
         .order("created_at", { ascending: false }).limit(100);
       if (queryError) throw queryError;
       setNotifications(data || []);
@@ -95,7 +95,7 @@ const AdminPage = () => {
                 </div>
                 <strong className="db-admin-notification-user">{item.username || "کاربر"} </strong>
                 <div className="db-admin-notification-details">
-                  <span>مبلغ: <b>{formatCurrencyFromIRR(Number(item.amount_irr), item.currency || "IRR")}</b></span>
+                  <span>مبلغ پایه: <b>{formatCurrencyFromIRR(Number(item.amount), item.currency || "IRR")}</b></span>\n                  <span>کارمزد ۲٪: <b>{item.request_type==="deposit"?"+":"−"} {formatCurrencyFromIRR(Number(item.fee_irr||0), item.currency || "IRR")}</b></span>\n                  <span>مبلغ نهایی: <b>{formatCurrencyFromIRR(Number(item.request_type==="deposit"?(item.total_irr||item.amount_irr):(Number(item.amount||0)-Number(item.fee_irr||0))), item.currency || "IRR")}</b></span>
                   <span>واحد پول حساب: <b>{item.currency || "IRR"}</b></span>
                   {item.crypto_symbol && <span>ارز دیجیتال: <b>{item.crypto_symbol}</b></span>}
                   {item.wallet_address && <span className="db-admin-wallet-address">آدرس مقصد: <b dir="ltr">{item.wallet_address}</b></span>}
