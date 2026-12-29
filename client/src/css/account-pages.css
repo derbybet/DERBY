@@ -133,3 +133,17 @@ body{padding-top:54px}
 .db-admin-request-actions button:disabled{opacity:.55;cursor:not-allowed}
 .db-admin-approve{background:linear-gradient(135deg,#d9b66f,#a87935);color:#101c29}
 .db-admin-reject{background:#38202a;border-color:#75404b!important;color:#ffd2d8}
+
+/* Refined admin request actions */
+.db-admin-request-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(133,158,183,.16)}
+.db-admin-request-actions button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 16px;border:1px solid transparent;border-radius:12px;font-family:inherit;font-size:12px;font-weight:800;letter-spacing:0;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease;outline:none}
+.db-admin-request-actions button svg{width:16px;height:16px;flex:0 0 auto;stroke-width:2.4}
+.db-admin-request-actions button:hover:not(:disabled){transform:translateY(-2px)}
+.db-admin-request-actions button:active:not(:disabled){transform:translateY(0) scale(.985)}
+.db-admin-request-actions button:focus-visible{outline:2px solid #f1d18c;outline-offset:3px}
+.db-admin-request-actions button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
+.db-admin-approve{color:#09251f;background:linear-gradient(135deg,#b9efd9 0%,#65c9a4 48%,#36a77f 100%);border-color:rgba(155,235,203,.58)!important;box-shadow:0 5px 16px rgba(35,161,119,.17),inset 0 1px 0 rgba(255,255,255,.42)}
+.db-admin-approve:hover:not(:disabled){box-shadow:0 8px 22px rgba(35,161,119,.28),inset 0 1px 0 rgba(255,255,255,.42)}
+.db-admin-reject{color:#ffdce1;background:linear-gradient(135deg,#482632 0%,#321d2a 100%);border-color:rgba(213,119,139,.42)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+.db-admin-reject:hover:not(:disabled){background:linear-gradient(135deg,#61303d 0%,#422330 100%);border-color:rgba(239,151,168,.68)!important;box-shadow:0 7px 18px rgba(124,39,62,.2)}
+@media(max-width:480px){.db-admin-request-actions{grid-template-columns:1fr;gap:8px}.db-admin-request-actions button{min-height:44px}}
