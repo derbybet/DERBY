@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import "../css/partner-home.css";
+import { getSupabase } from "@/services/supabaseClient";
 import { Activity, ArrowLeft, ArrowRight, CircleHelp, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
@@ -96,9 +97,27 @@ export default function PartnerHome() {
   const [updatedAt, setUpdatedAt] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [posterIndex, setPosterIndex] = useState(0);
+  const [posters, setPosters] = useState([]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setPosterIndex((index) => (index + 1) % 3), 5000);
+    let alive = true;
+    const loadPosters = async () => {
+      try {
+        const { data, error } = await getSupabase().storage.from("homepage-posters").list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } });
+        if (error) throw error;
+        const items = (data || []).filter(file => file.name && !file.name.startsWith(".")).map(file => getSupabase().storage.from("homepage-posters").getPublicUrl(file.name).data.publicUrl);
+        if (alive) { setPosters(items); setPosterIndex(0); }
+      } catch (error) { console.warn("Could not load homepage posters:", error); }
+    };
+    loadPosters();
+    const refresh = window.setInterval(loadPosters, 60000);
+    return () => { alive = false; window.clearInterval(refresh); };
+  }, []);
+
+  const posterSlides = posters.length ? posters : [null, null, null];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setPosterIndex((index) => (index + 1) % posterSlides.length), 5000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -184,9 +203,9 @@ export default function PartnerHome() {
             <div className="db-poster-placeholder"><span>DERBYBET</span><b>جایگاه پوستر {number}</b><small>تصویر پوستر در این قسمت قرار می‌گیرد</small></div>
           </div>)}
         </div>
-        <button className="db-poster-arrow db-poster-prev" aria-label="Previous poster" onClick={() => setPosterIndex((index) => (index + 2) % 3)}><ArrowLeft size={19}/></button>
-        <button className="db-poster-arrow db-poster-next" aria-label="Next poster" onClick={() => setPosterIndex((index) => (index + 1) % 3)}><ArrowRight size={19}/></button>
-        <div className="db-poster-dots">{[0, 1, 2].map((index) => <button key={index} aria-label={"Show poster " + (index + 1)} className={posterIndex === index ? "active" : ""} onClick={() => setPosterIndex(index)}/>)}</div>
+        <button className="db-poster-arrow db-poster-prev" aria-label="Previous poster" onClick={() => setPosterIndex((index) => (index + posterSlides.length - 1) % posterSlides.length)}><ArrowLeft size={19}/></button>
+        <button className="db-poster-arrow db-poster-next" aria-label="Next poster" onClick={() => setPosterIndex((index) => (index + 1) % posterSlides.length)}><ArrowRight size={19}/></button>
+        <div className="db-poster-dots">{posterSlides.map((_, index) => <button key={index} aria-label={"Show poster " + (index + 1)} className={posterIndex === index ? "active" : ""} onClick={() => setPosterIndex(index)}/>)}</div>
       </section>
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.</div>
       <section className="db-book-layout" id="matches">
