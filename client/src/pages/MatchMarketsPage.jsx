@@ -53,7 +53,7 @@ export default function MatchMarketsPage() {
     return () => { alive = false; clearTimeout(timeout); controller.abort(); };
   }, [matchId, sportKey, reloadKey]);
 
-  const match = data?.match || location.state?.match;
+  const match = data?.match || location.state?.match;\n  const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
   const choose = (market, offer, outcome) => {
     const item = {
       id: market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + outcome.name,
@@ -92,7 +92,7 @@ export default function MatchMarketsPage() {
         combinedOdds,
         profit: Math.round(stake * (combinedOdds - 1)),
         returnAmount: Math.round(stake * combinedOdds),
-        selections: selected.map((item) => ({ matchId, match: (match?.homeTeam || match?.home || "مسابقه") + " – " + (match?.awayTeam || match?.away || ""), market: item.title, marketKey: item.marketKey, selection: item.selection, odd: Number(item.price), bookmaker: item.bookmaker })),
+        selections: selected.map((item) => ({ matchId, match: (match?.homeTeam || match?.home || "مسابقه") + " – " + (match?.awayTeam || match?.away || ""), market: item.title, marketKey: item.marketKey, home: match?.homeTeam || match?.home, away: match?.awayTeam || match?.away, selection: item.selection, odd: Number(item.price), bookmaker: item.bookmaker })),
         status: "ثبت آزمایشی"
       };
       const previous = JSON.parse(window.localStorage.getItem("derbybet_demo_history") || "[]");
@@ -127,7 +127,7 @@ export default function MatchMarketsPage() {
       <div className="db-market-page-layout">
         <section className="db-market-list">
           <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>OddsGrid feed</span></div>
-          {data?.notice && <div className="db-section-foot">{data.notice} <a href="https://oddsgrid.dev/" target="_blank" rel="noreferrer">Source: OddsGrid</a></div>}
+          {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}\n          {data?.notice && <div className="db-section-foot">{data.notice} <a href="https://oddsgrid.dev/" target="_blank" rel="noreferrer">Source: OddsGrid</a></div>}
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>Try again</button></div></div>}
           {!loading && !error && data?.markets?.map((market) => {
@@ -139,7 +139,7 @@ export default function MatchMarketsPage() {
                 <div className="db-market-outcomes">{offer.outcomes.map((outcome) => {
                   const id = market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + outcome.name;
                   const active = selected.some((item) => item.id === id);
-                  return <button key={outcome.name} className={active ? "picked" : ""} onClick={() => choose(market, offer, outcome)}>
+                  return <button key={outcome.name} disabled={matchFinished} className={active ? "picked" : ""} onClick={() => choose(market, offer, outcome)}>
                     <small>{outcome.name}</small><b>{Number(outcome.price).toFixed(2)}</b>
                   </button>;
                 })}</div>
