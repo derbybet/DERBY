@@ -1,0 +1,34 @@
+export const IRR_PER_UNIT = { IRR: 1, USD: 2914000, EUR: 3113000, GBP: 3728500, TRY: 56500, AED: 793500 };
+
+export const parseCurrencyAmount = (value) => {
+  const normalized = String(value ?? "").replace(/[\\s,،/٬]/g, "").replace(/[^0-9.]/g, "");
+  const number = Number(normalized);
+  return Number.isFinite(number) ? number : NaN;
+};
+
+export const toIRR = (amount, currency = "IRR") => {
+  const rate = IRR_PER_UNIT[currency] || 1;
+  return Math.round(Number(amount) * rate);
+};
+
+export const fromIRR = (amountIrr, currency = "IRR") =>
+  Number(amountIrr || 0) / (IRR_PER_UNIT[currency] || 1);
+
+export const formatGrouped = (value, digits = 0) => {
+  const number = Number(value || 0);
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  }).format(number).replace(/,/g, "/");
+};
+
+export const formatCurrencyFromIRR = (amountIrr, currency = "IRR") => {
+  const value = fromIRR(amountIrr, currency);
+  return formatGrouped(value, currency === "IRR" ? 0 : 2) + " " + currency;
+};
+
+export const formatCurrencyInput = (value, currency = "IRR") => {
+  const number = parseCurrencyAmount(value);
+  if (!Number.isFinite(number)) return "";
+  return formatGrouped(number, currency === "IRR" ? 0 : 2);
+};
