@@ -175,36 +175,3 @@ body{padding-top:54px}
 .db-poster-admin-card>div span{overflow:hidden;color:#c5d0dc;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
 .db-poster-admin-card button{min-height:34px;border:1px solid rgba(218,105,124,.35);border-radius:8px;background:rgba(137,44,62,.2);color:#ffc4ce;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
 @media(max-width:560px){.db-poster-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.db-poster-admin-card img{height:125px}}
-
-
-/* DerbyBet responsive Persian main navigation */
-.db-global-accountbar{justify-content:space-between;gap:14px}
-.db-global-brand{display:flex;align-items:center;gap:0;color:#f3f6fa;text-decoration:none;font-size:17px;font-weight:900;letter-spacing:1px;white-space:nowrap}
-.db-global-brand span{color:#e8b95c}
-.db-global-nav{display:flex;align-items:center;justify-content:center;gap:5px;flex:1}
-.db-global-nav a{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid transparent;border-radius:6px;color:#aebed0;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap;transition:all .18s ease}
-.db-global-nav a:hover,.db-global-nav a:focus-visible{border-color:#6d5933;background:#182d42;color:#f5d58d}
-.db-global-actions{display:flex;align-items:center;gap:8px}
-.db-global-menu-toggle{display:none;place-items:center;width:35px;height:35px;border:1px solid #34465c;border-radius:6px;background:#10243a;color:#f2d18a;cursor:pointer}
-.db-global-mobile-menu{display:none}
-@media(max-width:900px){
- .db-global-accountbar{gap:8px;padding:0 12px}
- .db-global-nav{gap:2px}
- .db-global-nav a{padding:0 7px;font-size:10px}
- .db-global-actions{gap:5px}
- .db-language-switch{display:none}
-}
-@media(max-width:680px){
- .db-global-accountbar{height:54px;padding:0 10px}
- .db-global-brand{font-size:15px}
- .db-global-nav{display:none}
- .db-global-actions{gap:5px}
- .db-global-user{display:none}
- .db-global-balance{min-height:34px;padding:5px 8px}
- .db-global-menu-toggle{display:grid}
- .db-global-mobile-menu{position:absolute;display:grid;top:calc(100% + 1px);right:8px;left:8px;z-index:1001;padding:8px;border:1px solid #30445b;border-radius:0 0 10px 10px;background:#0b1c2e;box-shadow:0 16px 35px #0008}
- .db-global-mobile-menu a{display:flex;align-items:center;gap:11px;min-height:44px;padding:0 13px;border-bottom:1px solid #20354a;color:#dce6f1;text-decoration:none;font-size:12px;font-weight:700}
- .db-global-mobile-menu a:last-child{border-bottom:0}
- .db-global-mobile-menu a:hover{background:#17334b;color:#f5d58d}
- .db-global-logout{width:32px;height:32px}
-}
