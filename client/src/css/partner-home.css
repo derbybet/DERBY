@@ -142,3 +142,7 @@
 .db-wallet-balance small{font-size:8px;color:#aeb8c5;white-space:nowrap}
 .db-account .db-signed-in>button{padding:9px 10px}
 @media(max-width:700px){.db-book .db-header{padding:0 12px}.db-book .db-header-nav{display:none}.db-account{gap:5px}.db-account .db-live-status{display:none}.db-signed-in{gap:5px}.db-wallet-balance{min-width:90px;padding:5px 7px}.db-wallet-balance b{font-size:10px}.db-account button{padding:8px 9px;font-size:10px}}
+
+/* Center the featured fixture after removing the hero marketing copy. */
+.db-book-hero{justify-content:center}
+.db-book-hero .db-hero-score{width:min(420px,100%)}
