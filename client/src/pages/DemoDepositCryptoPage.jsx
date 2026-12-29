@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, ShieldCheck, Copy, RefreshCw } from "lucide-react";
 import "@/css/account-pages.css";
 import { getSupabase } from "@/services/supabaseClient";
-import { formatCurrencyFromIRR, IRR_PER_UNIT, demoAmountBounds, toIRR, formatCurrencyInput } from "@/utils/currency";
+import { formatCurrencyFromIRR, IRR_PER_UNIT, demoFeeIRR, demoNetAfterFeeIRR } from "@/utils/currency";
 
 const coins = [
   { name:"تتر", symbol:"USDT", id:"tether", network:"TRC20", address:"TQivgYm9C2pSabWULjaanMBVmsM7UL8qhe", image:"https://assets.coingecko.com/coins/images/325/large/Tether.png" },
@@ -42,17 +42,17 @@ export default function DemoDepositCryptoPage(){
   };
   useEffect(()=>{let alive=true;(async()=>{try{const supabase=getSupabase();const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("profiles").select("currency").eq("id",user.id).maybeSingle();if(alive)setCurrency(data?.currency||user.user_metadata?.currency||"EUR");}catch{}})();refreshPrices();const timer=setInterval(refreshPrices,60000);return()=>{alive=false;clearInterval(timer);};},[]);
   const chosen=coins.find(c=>c.symbol===selected);
-  const cryptoAmount=useMemo(()=>!chosen||!prices?.[chosen.symbol]?null:amount/prices[chosen.symbol],[chosen,prices,amount]);
+  const feeIRR=demoFeeIRR(amount);\n  const netIRR=demoNetAfterFeeIRR(amount);\n  const cryptoAmount=useMemo(()=>!chosen||!prices?.[chosen.symbol]?null:netIRR/prices[chosen.symbol],[chosen,prices,netIRR]);
   const copyValue=async(label,value)=>{try{await navigator.clipboard.writeText(value);setCopied(label);setTimeout(()=>setCopied(""),1800);}catch{setCopied("error");}};
 
   return <main className="db-account-page" dir="rtl">
     <div className="db-account-page-head"><div><span className="db-account-eyebrow">DERBYBET / DEMO DEPOSIT</span><h1>انتخاب ارز دیجیتال</h1><p>ارز و شبکهٔ موردنظر را با دقت انتخاب کنید.</p></div><Link to="/balance" className="db-account-back"><ArrowLeft size={14}/> بازگشت</Link></div>
     {!valid?<div className="db-wallet-error">مبلغ معتبر نیست. مبلغ واریز باید معادل ۵ تا ۵۰۰ دلار و متناسب با واحد پول حساب باشد.</div>:<>
-      <div className="db-crypto-amount"><span>مبلغ انتخاب‌شده</span><strong>{formatCurrencyFromIRR(amount,currency)}</strong></div>
+      <div className="db-crypto-amount"><span>مبلغ واریز آزمایشی</span><strong>{formatCurrencyFromIRR(amount,currency)}</strong></div><div className="db-fee-breakdown"><div><span>مبلغ واردشده</span><strong>{formatCurrencyFromIRR(amount,currency)}</strong></div><div><span>کارمزد ۲٪</span><strong>− {formatCurrencyFromIRR(feeIRR,currency)}</strong></div><div className="db-fee-net"><span>مبلغ خالص پس از کارمزد</span><strong>{formatCurrencyFromIRR(netIRR,currency)}</strong></div></div>
       <div className="db-crypto-grid">{coins.map(coin=><button type="button" key={coin.symbol} onClick={()=>setSelected(coin.symbol)} className={"db-crypto-card "+(selected===coin.symbol?"selected":"")}><img src={coin.image} alt={coin.name} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span><b>{coin.name}</b><small>{coin.symbol}</small></span><i>{selected===coin.symbol?"انتخاب شد":"انتخاب"}</i></button>)}</div>
       {chosen&&<section className="db-crypto-wallet">
         <div className="db-crypto-wallet-head"><div><span>کیف پول مقصد</span><h2>{chosen.name} ({chosen.symbol})</h2></div><span className="db-crypto-network">{chosen.network}</span></div>
-        <div className="db-crypto-estimate"><small>مقدار تقریبی رمزارز برای مبلغ انتخابی</small><strong>{cryptoAmount===null?"قیمت این ارز فعلاً در دسترس نیست":fmt(cryptoAmount,chosen.symbol==="PEPE"?2:8)+" "+chosen.symbol}</strong></div>
+        <div className="db-crypto-estimate"><small>مقدار تقریبی رمزارز پس از کسر کارمزد ۲٪</small><strong>{cryptoAmount===null?"قیمت این ارز فعلاً در دسترس نیست":fmt(cryptoAmount,chosen.symbol==="PEPE"?2:8)+" "+chosen.symbol}</strong></div>
         <label className="db-crypto-field"><span>آدرس کیف پول</span><div className="db-crypto-copyrow" dir="ltr"><code>{chosen.address}</code><button type="button" onClick={()=>copyValue(chosen.symbol+"-address",chosen.address)} aria-label="کپی آدرس"><Copy size={16}/></button></div></label>
         {chosen.memo&&<label className="db-crypto-field"><span>Memo / Destination Tag (الزامی برای این آدرس)</span><div className="db-crypto-copyrow" dir="ltr"><code>{chosen.memo}</code><button type="button" onClick={()=>copyValue("XRP-memo",chosen.memo)} aria-label="کپی ممو"><Copy size={16}/></button></div></label>}
         <p className="db-crypto-copy-status" aria-live="polite">{copied==="error"?"کپی خودکار ممکن نیست؛ متن را دستی کپی کنید.":copied?"کپی شد":""}</p>
@@ -60,7 +60,7 @@ export default function DemoDepositCryptoPage(){
       </section>}
       <div className="db-crypto-ratebar"><span>{lastUpdated?"آخرین به‌روزرسانی: "+lastUpdated.toLocaleTimeString("fa-IR"):"در حال دریافت قیمت‌ها…"}</span><button type="button" onClick={refreshPrices} disabled={loading}><RefreshCw size={14}/> {loading?"در حال دریافت":"به‌روزرسانی نرخ"}</button></div>
       {priceError&&<div className="db-wallet-error">{priceError}</div>}
-      <div className="db-crypto-note"><ShieldCheck size={17}/> این بخش نمایشی و آزمایشی است؛ انتقال واقعی، تأیید تراکنش یا افزایش موجودی با ارسال رمزارز انجام نمی‌شود.</div>
+      <div className="db-crypto-note"><ShieldCheck size={17}/> این بخش نمایشی و آزمایشی است؛ کارمزد ۲٪ فقط در محاسبهٔ نمایشی اعمال می‌شود. انتقال واقعی، تأیید تراکنش یا افزایش موجودی با ارسال رمزارز انجام نمی‌شود.</div>
     </>}
   </main>;
 }
