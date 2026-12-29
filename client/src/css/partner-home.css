@@ -191,3 +191,31 @@
 .db-slip-modal-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #ffffff16}.db-slip-modal-item>div{display:grid;gap:5px;min-width:0}.db-slip-modal-item b{font-size:11px}.db-slip-modal-item span,.db-slip-modal-item small{font-size:10px;color:#a8b9cb}.db-slip-modal-item>button{border:1px solid #71494b;border-radius:6px;background:#38242a;color:#f2b8b8;padding:7px 10px;cursor:pointer;white-space:nowrap}
 .db-slip-modal-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px;background:#172e47;border-radius:8px;font-size:11px}.db-slip-modal-total b{color:#e8bd68;font-size:17px}.db-slip-modal>p{font-size:10px;line-height:1.8;color:#8fa4ba}.db-slip-modal-close{width:100%;margin-top:8px;padding:12px;border:0;border-radius:7px;background:linear-gradient(135deg,#f1cf82,#dca94b);color:#102036;font-weight:800;cursor:pointer}
 @media(max-width:760px){.db-slip-modal{padding:16px}.db-slip-modal-backdrop{align-items:flex-end;padding:10px}.db-slip-modal{max-height:88vh;border-radius:14px}}
+
+
+/* Premium sportsbook-style selection drawer: persistent hierarchy, clear cards, responsive bottom sheet. */
+.db-slip-modal-backdrop{justify-content:flex-end;align-items:stretch;padding:0;background:rgba(1,8,18,.76);backdrop-filter:blur(5px)}
+.db-slip-modal{width:min(440px,100%);height:100%;max-height:100%;border:0;border-left:1px solid #294560;border-radius:0;padding:0;display:flex;flex-direction:column;background:linear-gradient(180deg,#102943 0%,#091a2c 100%);box-shadow:-24px 0 70px #0008;overflow:hidden}
+.db-slip-modal-head{flex:0 0 auto;padding:22px 22px 18px;margin:0;border-bottom:1px solid #ffffff16;background:linear-gradient(120deg,#183b5b,#10263e)}
+.db-slip-modal-head small{font-size:9px;letter-spacing:1.8px;color:#7eb9ed;font-weight:800}
+.db-slip-modal-head h2{font-size:21px;letter-spacing:-.3px}
+.db-slip-modal-head>button{width:38px;height:38px;border:1px solid #46617a;border-radius:10px;background:#1a3854;color:#d9e8f5;font-size:25px}
+.db-slip-modal-item{position:relative;flex:0 0 auto;margin:12px 14px 0;padding:14px 12px;border:1px solid #2b4965;border-radius:10px;background:linear-gradient(145deg,#173550,#112941);align-items:center}
+.db-slip-modal-item>div{gap:7px}
+.db-slip-modal-item b{font-size:12px;line-height:1.55;color:#f1f6fb}
+.db-slip-modal-item span{font-size:11px;color:#a9c0d5}
+.db-slip-modal-item small{font-size:9px;color:#7996b1}
+.db-slip-modal-item>button{border:1px solid #435d74;border-radius:8px;background:#203d56;color:#a9c3d9;padding:8px 11px;font-size:10px}
+.db-slip-modal-total{flex:0 0 auto;margin:16px 14px 0;padding:16px;border:1px solid #34516a;border-radius:10px;background:#0b2035;color:#b8cadd;font-size:12px}
+.db-slip-modal-total b{font-size:22px;color:#f0c66f;font-variant-numeric:tabular-nums}
+.db-slip-modal>p{margin:12px 18px 0;font-size:10px;line-height:1.9;color:#829bb2}
+.db-slip-modal-close{flex:0 0 auto;width:calc(100% - 28px);margin:auto 14px 16px;padding:14px;border:1px solid #3c6284;border-radius:10px;background:linear-gradient(110deg,#1d5682,#2474a8);color:#fff;font-size:12px;font-weight:800;box-shadow:0 8px 24px #06132199}
+@media(max-width:760px){
+ .db-slip-modal-backdrop{align-items:flex-end;justify-content:center;padding:0}
+ .db-slip-modal{width:100%;height:auto;max-height:86dvh;border:1px solid #35516c;border-bottom:0;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -18px 60px #0009}
+ .db-slip-modal:before{content:"";display:block;flex:0 0 auto;width:42px;height:4px;margin:9px auto 0;border-radius:9px;background:#66819a}
+ .db-slip-modal-head{padding:16px 17px 14px}
+ .db-slip-modal-item{margin:10px 12px 0;padding:12px 10px}
+ .db-slip-modal-total{margin:12px 12px 0;padding:13px}
+ .db-slip-modal-close{width:calc(100% - 24px);margin:14px 12px 12px}
+}
