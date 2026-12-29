@@ -26,6 +26,9 @@ export default function DemoDepositCryptoPage(){
   const [copied,setCopied]=useState("");
   const [loading,setLoading]=useState(false);
   const [currency,setCurrency]=useState("EUR");
+  const [submitting,setSubmitting]=useState(false);
+  const [submitMessage,setSubmitMessage]=useState("");
+  const [submitError,setSubmitError]=useState("");
 
   const refreshPrices=async()=>{
     setLoading(true);setPriceError("");
@@ -46,6 +49,25 @@ export default function DemoDepositCryptoPage(){
   const netIRR=demoNetAfterFeeIRR(amount);
   const cryptoAmount=useMemo(()=>!chosen||!prices?.[chosen.symbol]?null:netIRR/prices[chosen.symbol],[chosen,prices,netIRR]);
   const copyValue=async(label,value)=>{try{await navigator.clipboard.writeText(value);setCopied(label);setTimeout(()=>setCopied(""),1800);}catch{setCopied("error");}};
+  const submitDepositRequest=async()=>{
+    if(!chosen||!valid||submitting)return;
+    setSubmitting(true);setSubmitError("");setSubmitMessage("");
+    try{
+      const supabase=getSupabase();
+      const {data:{user},error:userError}=await supabase.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error("برای ثبت درخواست ابتدا وارد حساب شوید.");
+      const {data:profile}=await supabase.from("profiles").select("display_name,first_name,last_name,currency").eq("id",user.id).maybeSingle();
+      const username=profile?.display_name||[profile?.first_name,profile?.last_name].filter(Boolean).join(" ")||user.email?.split("@")[0]||"کاربر";
+      const {error:insertError}=await supabase.from("admin_wallet_notifications").insert({
+        user_id:user.id,username,request_type:"deposit",currency:profile?.currency||currency,
+        amount:amount,amount_irr:amount,crypto_symbol:chosen.symbol,wallet_address:chosen.address
+      });
+      if(insertError)throw insertError;
+      setSubmitMessage("درخواست واریز آزمایشی شما ثبت شد و اعلان آن به پنل مدیریت ارسال شد.");
+    }catch(e){setSubmitError(e?.message||"ثبت درخواست ناموفق بود.");}
+    finally{setSubmitting(false);}
+  };
 
   return <main className="db-account-page" dir="rtl">
     <div className="db-account-page-head"><div><span className="db-account-eyebrow">DERBYBET / DEMO DEPOSIT</span><h1>انتخاب ارز دیجیتال</h1><p>ارز و شبکهٔ موردنظر را با دقت انتخاب کنید.</p></div><Link to="/balance" className="db-account-back"><ArrowLeft size={14}/> بازگشت</Link></div>
@@ -58,6 +80,9 @@ export default function DemoDepositCryptoPage(){
         <label className="db-crypto-field"><span>آدرس کیف پول</span><div className="db-crypto-copyrow" dir="ltr"><code>{chosen.address}</code><button type="button" onClick={()=>copyValue(chosen.symbol+"-address",chosen.address)} aria-label="کپی آدرس"><Copy size={16}/></button></div></label>
         {chosen.memo&&<label className="db-crypto-field"><span>Memo / Destination Tag (الزامی برای این آدرس)</span><div className="db-crypto-copyrow" dir="ltr"><code>{chosen.memo}</code><button type="button" onClick={()=>copyValue("XRP-memo",chosen.memo)} aria-label="کپی ممو"><Copy size={16}/></button></div></label>}
         <p className="db-crypto-copy-status" aria-live="polite">{copied==="error"?"کپی خودکار ممکن نیست؛ متن را دستی کپی کنید.":copied?"کپی شد":""}</p>
+        <button type="button" className="db-admin-submit-request" disabled={submitting} onClick={submitDepositRequest}>{submitting?"در حال ثبت درخواست…":"ثبت درخواست واریز آزمایشی"}</button>
+        {submitMessage&&<div className="db-wallet-success">{submitMessage}</div>}
+        {submitError&&<div className="db-wallet-error">{submitError}</div>}
         <p className="db-crypto-warning">فقط {chosen.symbol} را از طریق شبکهٔ {chosen.network} ارسال کنید. انتخاب شبکهٔ اشتباه ممکن است باعث از دست رفتن دارایی شود. مقدار نمایش‌داده‌شده تخمینی است و پیش از هر انتقال باید دوباره بررسی شود.</p>
       </section>}
       <div className="db-crypto-ratebar"><span>{lastUpdated?"آخرین به‌روزرسانی: "+lastUpdated.toLocaleTimeString("fa-IR"):"در حال دریافت قیمت‌ها…"}</span><button type="button" onClick={refreshPrices} disabled={loading}><RefreshCw size={14}/> {loading?"در حال دریافت":"به‌روزرسانی نرخ"}</button></div>
