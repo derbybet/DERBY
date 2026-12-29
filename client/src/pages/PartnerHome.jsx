@@ -92,6 +92,7 @@ export default function PartnerHome() {
   const [slipOpen, setSlipOpen] = useState(false);
   const [slipStake, setSlipStake] = useState("");
   const [slipConfirmed, setSlipConfirmed] = useState(false);
+  const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [search, setSearch] = useState("");
   const [activeDate, setActiveDate] = useState("ALL");
   const [games, setGames] = useState([]);
@@ -195,28 +196,41 @@ export default function PartnerHome() {
   };
 
 
-  const confirmSlip = () => {
+  const confirmSlip = async () => {
     const stake = Number(slipStake);
-    if (!Number.isFinite(stake) || stake <= 0 || !slip.length) return;
+    if (!Number.isSafeInteger(stake) || stake < 1000 || !slip.length || slipSubmitting) return;
     const combinedOdds = slip.reduce((total, item) => total * Number(item.odd), 1);
-    const record = {
-      id: "DB-" + Date.now(),
-      createdAt: new Date().toISOString(),
-      stake,
-      combinedOdds,
-      profit: Math.round(stake * (combinedOdds - 1)),
-      returnAmount: Math.round(stake * combinedOdds),
-      selections: slip.map((item) => ({ match: item.match, selection: item.selection, odd: Number(item.odd) })),
-      status: "ثبت آزمایشی"
-    };
+    setSlipSubmitting(true);
     try {
+      const supabase = getSupabase();
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!user) throw new Error("برای ثبت شرط آزمایشی ابتدا وارد حساب شوید.");
+      const { error: walletError } = await supabase.rpc("demo_wallet_transaction", {
+        p_type: "demo_bet",
+        p_amount_irr: stake
+      });
+      if (walletError) throw walletError;
+      const record = {
+        id: "DB-" + Date.now(),
+        createdAt: new Date().toISOString(),
+        stake,
+        combinedOdds,
+        profit: Math.round(stake * (combinedOdds - 1)),
+        returnAmount: Math.round(stake * combinedOdds),
+        selections: slip.map((item) => ({ match: item.match, selection: item.selection, odd: Number(item.odd) })),
+        status: "ثبت آزمایشی"
+      };
       const previous = JSON.parse(window.localStorage.getItem("derbybet_demo_history") || "[]");
       window.localStorage.setItem("derbybet_demo_history", JSON.stringify([record, ...(Array.isArray(previous) ? previous : [])]));
       window.dispatchEvent(new Event("derbybet-history-updated"));
+      window.dispatchEvent(new Event("demo-wallet-updated"));
       setSlipConfirmed(true);
     } catch (error) {
-      console.error("Could not save demo history", error);
-      window.alert("ذخیره سابقه در این مرورگر انجام نشد. فضای ذخیره‌سازی را بررسی کنید.");
+      console.error("Could not place demo selection:", error);
+      window.alert(error?.message || "ثبت شرط انجام نشد. موجودی کیف پول را بررسی کنید.");
+    } finally {
+      setSlipSubmitting(false);
     }
   };
 
@@ -269,8 +283,8 @@ export default function PartnerHome() {
       <label className="db-slip-stake-label" htmlFor="db-demo-stake">مبلغ موردنظر (ریال)</label>
       <input id="db-demo-stake" className="db-slip-stake-input" type="text" inputMode="numeric" placeholder="مبلغ را وارد کنید" value={slipStake ? Number(slipStake).toLocaleString("en-US").replace(/,/g, "/") : ""} disabled={slipConfirmed} onChange={(e) => { setSlipStake(e.target.value.replace(/[^0-9]/g, "")); setSlipConfirmed(false); }} />
       {Number(slipStake) > 0 && <div className="db-slip-calculation"><div><span>مبلغ انتخاب‌شده</span><b>{(Math.max(0, Number(slipStake)||0)).toLocaleString("en-US").replace(/,/g, "/")} ریال</b></div><div><span>سود احتمالی</span><b>{(Math.max(0, Number(slipStake)||0) * ( slip.reduce((total, item) => total * Number(item.odd), 1) - 1)).toLocaleString("en-US", {maximumFractionDigits:0}).replace(/,/g, "/")} ریال</b></div><div className="db-slip-return"><span>مبلغ برگشت احتمالی</span><b>{(Math.max(0, Number(slipStake)||0) * slip.reduce((total, item) => total * Number(item.odd), 1)).toLocaleString("en-US", {maximumFractionDigits:0})} ریال</b></div></div>}
-      {slipConfirmed ? <div className="db-slip-confirmed"><b>✓ ثبت آزمایشی انجام شد</b><span>رسید نمایشی است؛ هیچ مبلغی از حساب کسر یا به موجودی اضافه نشده است.</span><button className="db-slip-history-link" onClick={() => navigate("/user/bets")}>مشاهده سابقه</button></div> : <button className="db-slip-modal-close" disabled={!slip.length || !(Number(slipStake)>0)} onClick={confirmSlip}>تأیید و ثبت آزمایشی</button>}
-      <p>این برگه صرفاً جهت مشاهده و محاسبه است؛ هیچ شرط یا تراکنش مالی ثبت نمی‌شود.</p>
+      {slipConfirmed ? <div className="db-slip-confirmed"><b>✓ ثبت آزمایشی انجام شد</b><span>مبلغ شرط از اعتبار آزمایشی کیف پول کسر و در سابقه تراکنش‌ها ثبت شد.</span><button className="db-slip-history-link" onClick={() => navigate("/user/bets")}>مشاهده سابقه</button></div> : <button className="db-slip-modal-close" disabled={!slip.length || !(Number(slipStake)>=1000) || slipSubmitting} onClick={confirmSlip}>{slipSubmitting ? "در حال ثبت…" : "تأیید و ثبت آزمایشی"}</button>}
+      <p>این عملیات فقط با اعتبار آزمایشی انجام می‌شود و ارزش پول واقعی ندارد.</p>
     </section></div>}
     <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">About</a><a href="#matches">Matches</a></div><div className="db-footer-note">© 2026 DerbyBet · Sports information preview<br/><span>No real-money gambling or wagering services are provided.</span></div></footer>
   </div>;
