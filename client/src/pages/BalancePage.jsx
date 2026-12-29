@@ -11,7 +11,7 @@ const fmtDate = (v) => new Date(v).toLocaleString("fa-IR", { dateStyle:"medium",
 
 export default function BalancePage() {
   const [section, setSection] = useState("deposit");
-  const [amount, setAmount] = useState("1000000");
+  const [amount, setAmount] = useState("3000000");
   const [currency, setCurrency] = useState("EUR");
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState([]);
