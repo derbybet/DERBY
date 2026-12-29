@@ -14,7 +14,8 @@ export default function RegisterForm() {
     event.preventDefault(); setError(""); setSuccess("");
     if (form.password.length < 8) return setError("رمز عبور باید حداقل ۸ کاراکتر باشد.");
     if (form.password !== form.confirmPassword) return setError("تکرار رمز عبور با رمز اصلی یکسان نیست.");
-    if (!/^\\+?\\d{10,15}$/.test(form.phone.replace(/[\\s()\\-]/g,""))) return setError("شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کنید.");
+    const phoneDigits = form.phone.replace(/[^0-9]/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) return setError("شماره موبایل معتبر با ۱۰ تا ۱۵ رقم وارد کنید.");
     setBusy(true);
     try {
       const { data, error: authError } = await getSupabase().auth.signUp({
