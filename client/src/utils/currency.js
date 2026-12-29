@@ -47,3 +47,7 @@ export const isDemoAmountInRange = (amount, currency = "USD") => {
   const { min, max } = demoAmountBounds(currency);
   return Number.isFinite(value) && value >= min && value <= max;
 };
+
+export const DEMO_FEE_RATE = 0.02;
+export const demoFeeIRR = (grossAmountIRR) => Math.round(Number(grossAmountIRR || 0) * DEMO_FEE_RATE);
+export const demoNetAfterFeeIRR = (grossAmountIRR) => Math.max(0, Math.round(Number(grossAmountIRR || 0) - demoFeeIRR(grossAmountIRR)));
