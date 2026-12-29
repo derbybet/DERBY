@@ -124,9 +124,18 @@ export default function PartnerHome() {
 
   const featured = games[0];
   return <div className="db-site db-book">
-    <header className="db-header">
-      <a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a>
-      <div className="db-account"><span className="db-live-status"><i className="db-dot"/> LIVE DATA</span><button className="db-login"><UserRound size={15}/> Log in</button><button className="db-register">Join now</button></div>
+    <header className="db-header db-pro-header">
+      <a className="db-brand db-pro-brand" href="#home" aria-label="DerbyBet home"><span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small></a>
+      <nav className="db-header-nav" aria-label="Main navigation">
+        <a className="active" href="#matches">Matches</a>
+        <a href="#competitions">Competitions</a>
+        <a href="#about">About</a>
+      </nav>
+      <div className="db-account db-pro-account">
+        <span className="db-live-status"><i className="db-dot"/> DATA FEED</span>
+        <a className="db-login" href="/login"><UserRound size={15}/> Log in</a>
+        <a className="db-register" href="/register">Create account <ArrowRight size={14}/></a>
+      </div>
     </header>
     <main id="home">
       <section className="db-book-hero">
@@ -151,7 +160,7 @@ export default function PartnerHome() {
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No live events match your filters."}</div>}
           <div className="db-section-foot"><CircleHelp size={14}/> Match data and prices are supplied by The Odds API and may change. Display only; not a betting service.</div>
-          <div className="db-popular"><div className="db-popular-head"><div><div className="db-eyebrow">EXPLORE</div><h2>Competitions</h2></div></div><div className="db-league-cards">{leagues.slice(1, 5).map((item) => <button key={item} onClick={() => setLeague(item)}><span>⚽</span><b>{item}</b><small>Live provider feed</small><ArrowRight size={14}/></button>)}</div></div>
+          <div className="db-popular" id="competitions"><div className="db-popular-head"><div><div className="db-eyebrow">EXPLORE</div><h2>Competitions</h2></div></div><div className="db-league-cards">{leagues.slice(1, 5).map((item) => <button key={item} onClick={() => setLeague(item)}><span>⚽</span><b>{item}</b><small>Live provider feed</small><ArrowRight size={14}/></button>)}</div></div>
         </section>
         <aside className="db-slip"><div className="db-slip-head"><span>PREVIEW SLIP</span><span className="db-slip-count">{slip.length}</span></div><div className="db-slip-tabs"><b>Selections</b></div>{slip.length ? <div className="db-slip-items">{slip.map((item) => <div className="db-slip-item" key={item.id}><button onClick={() => setSlip((old) => old.filter((entry) => entry.id !== item.id))}>×</button><b>{item.match}</b><span>{item.selection}<strong>{item.odd}</strong></span></div>)}</div> : <div className="db-slip-empty"><div>＋</div><b>Your slip is empty</b><span>Select a price to preview your selections.</span></div>}<div className="db-slip-total"><span>Combined prices</span><b>{slip.length ? slip.reduce((total, item) => total * Number(item.odd), 1).toFixed(2) : "—"}</b></div><button className="db-slip-cta" disabled>Preview only · Betting unavailable</button><p>Selections stay in this browser preview and are never submitted.</p></aside>
       </section>
