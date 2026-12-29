@@ -22,7 +22,7 @@ const formatDay = (value) => dateKey(new Date(value)) === dateKey(new Date()) ? 
 
 async function apiRequest(path) {
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 20000);
+  const timeout = window.setTimeout(() => controller.abort(), 50000);
   try {
     const response = await fetch(FUNCTIONS_URL + path, {
       headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
@@ -38,7 +38,7 @@ async function apiRequest(path) {
     return payload;
   } catch (error) {
     if (error?.name === "AbortError") {
-      throw new Error("پاسخ سرور بیش از ۲۰ ثانیه طول کشید. اتصال را بررسی و دوباره تلاش کنید.");
+      throw new Error("پاسخ سرویس مسابقات بیش از ۵۰ ثانیه طول کشید. لطفاً بعداً دوباره تلاش کنید.");
     }
     throw error;
   } finally {
