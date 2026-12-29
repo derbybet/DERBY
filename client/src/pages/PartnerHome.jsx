@@ -194,6 +194,32 @@ export default function PartnerHome() {
     setSlipOpen(true);
   };
 
+
+  const confirmSlip = () => {
+    const stake = Number(slipStake);
+    if (!Number.isFinite(stake) || stake <= 0 || !slip.length) return;
+    const combinedOdds = slip.reduce((total, item) => total * Number(item.odd), 1);
+    const record = {
+      id: "DB-" + Date.now(),
+      createdAt: new Date().toISOString(),
+      stake,
+      combinedOdds,
+      profit: Math.round(stake * (combinedOdds - 1)),
+      returnAmount: Math.round(stake * combinedOdds),
+      selections: slip.map((item) => ({ match: item.match, selection: item.selection, odd: Number(item.odd) })),
+      status: "ثبت آزمایشی"
+    };
+    try {
+      const previous = JSON.parse(window.localStorage.getItem("derbybet_demo_history") || "[]");
+      window.localStorage.setItem("derbybet_demo_history", JSON.stringify([record, ...(Array.isArray(previous) ? previous : [])]));
+      window.dispatchEvent(new Event("derbybet-history-updated"));
+      setSlipConfirmed(true);
+    } catch (error) {
+      console.error("Could not save demo history", error);
+      window.alert("ذخیره سابقه در این مرورگر انجام نشد. فضای ذخیره‌سازی را بررسی کنید.");
+    }
+  };
+
   return <div className="db-site db-book">
     <header className="db-header db-pro-header">
       <a className="db-brand db-pro-brand" href="#home" aria-label="DerbyBet home"><span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small></a>
@@ -241,9 +267,9 @@ export default function PartnerHome() {
       {slip.map((item) => <div className="db-slip-modal-item" key={item.id}><div><b>{item.match}</b><span>انتخاب: {item.selection} · ضریب: {Number(item.odd).toFixed(2)}</span></div><button onClick={() => { setSlipConfirmed(false); setSlip((old) => old.filter((x) => x.id !== item.id)); }}>حذف</button></div>)}
       <div className="db-slip-modal-total"><span>ضریب ترکیبی</span><b>{slip.reduce((total, item) => total * Number(item.odd), 1).toFixed(2)}</b></div>
       <label className="db-slip-stake-label" htmlFor="db-demo-stake">مبلغ موردنظر (ریال)</label>
-      <input id="db-demo-stake" className="db-slip-stake-input" type="number" min="1" step="1000" placeholder="مبلغ را وارد کنید" value={slipStake} disabled={slipConfirmed} onChange={(e) => { setSlipStake(e.target.value); setSlipConfirmed(false); }} />
+      <input id="db-demo-stake" className="db-slip-stake-input" type="text" inputMode="numeric" placeholder="مبلغ را وارد کنید" value={slipStake ? Number(slipStake).toLocaleString("en-US") : ""} disabled={slipConfirmed} onChange={(e) => { setSlipStake(e.target.value.replace(/[^0-9]/g, "")); setSlipConfirmed(false); }} />
       {Number(slipStake) > 0 && <div className="db-slip-calculation"><div><span>مبلغ انتخاب‌شده</span><b>{(Math.max(0, Number(slipStake)||0)).toLocaleString("en-US")} ریال</b></div><div><span>سود احتمالی</span><b>{(Math.max(0, Number(slipStake)||0) * ( slip.reduce((total, item) => total * Number(item.odd), 1) - 1)).toLocaleString("en-US", {maximumFractionDigits:0})} ریال</b></div><div className="db-slip-return"><span>مبلغ برگشت احتمالی</span><b>{(Math.max(0, Number(slipStake)||0) * slip.reduce((total, item) => total * Number(item.odd), 1)).toLocaleString("en-US", {maximumFractionDigits:0})} ریال</b></div></div>}
-      {slipConfirmed ? <div className="db-slip-confirmed"><b>✓ ثبت آزمایشی انجام شد</b><span>رسید نمایشی است؛ هیچ مبلغی از حساب کسر یا به موجودی اضافه نشده است.</span></div> : <button className="db-slip-modal-close" disabled={!slip.length || !(Number(slipStake)>0)} onClick={() => setSlipConfirmed(true)}>تأیید و ثبت آزمایشی</button>}
+      {slipConfirmed ? <div className="db-slip-confirmed"><b>✓ ثبت آزمایشی انجام شد</b><span>رسید نمایشی است؛ هیچ مبلغی از حساب کسر یا به موجودی اضافه نشده است.</span><button className="db-slip-history-link" onClick={() => navigate("/user/bets")}>مشاهده سابقه</button></div> : <button className="db-slip-modal-close" disabled={!slip.length || !(Number(slipStake)>0)} onClick={confirmSlip}>تأیید و ثبت آزمایشی</button>}
       <p>این برگه صرفاً جهت مشاهده و محاسبه است؛ هیچ شرط یا تراکنش مالی ثبت نمی‌شود.</p>
     </section></div>}
     <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">About</a><a href="#matches">Matches</a></div><div className="db-footer-note">© 2026 DerbyBet · Sports information preview<br/><span>No real-money gambling or wagering services are provided.</span></div></footer>
