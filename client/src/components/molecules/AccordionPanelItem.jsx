@@ -1,21 +1,14 @@
 import React from "react";
 import { AccordionContent, AccordionItem, AccordionTrigger } from "../ui/accordion";
 
-const AccordionPanelItem = ({ children, title }) => {
-  return (
-    <AccordionItem className="border-none" value={title}>
-      <AccordionTrigger className="px-4 py-3 hover:bg-gray-50 hover:rounded-lg transition-colors">
-        <div className="flex items-center gap-2">
-          <span className="text-gray-700">{title}</span>
-        </div>
-      </AccordionTrigger>
-      <AccordionContent className="px-4">
-        <div className="divide-y divide-gray-100">
-          {children}
-        </div>
-      </AccordionContent>
-    </AccordionItem>
-  );
-};
-
+const AccordionPanelItem = ({ children, title }) => (
+  <AccordionItem className="border-white/10" value={title}>
+    <AccordionTrigger className="px-4 py-3 text-slate-300 hover:bg-blue-500/10 hover:text-white hover:rounded-lg transition-colors">
+      <span className="font-semibold">{title}</span>
+    </AccordionTrigger>
+    <AccordionContent className="px-2">
+      <div className="divide-y divide-white/5">{children}</div>
+    </AccordionContent>
+  </AccordionItem>
+);
 export default AccordionPanelItem;
