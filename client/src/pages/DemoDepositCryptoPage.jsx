@@ -27,19 +27,13 @@ export default function DemoDepositCryptoPage(){
   const refreshPrices=async()=>{
     setLoading(true);setPriceError("");
     try{
-      const [coinRes,fxRes]=await Promise.all([
-        fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,tron,pepe,binancecoin,solana,ripple&vs_currencies=usd&include_last_updated_at=true"),
-        fetch("https://open.er-api.com/v6/latest/USD")
-      ]);
-      if(!coinRes.ok||!fxRes.ok) throw new Error("rate fetch failed");
-      const coinData=await coinRes.json();const fxData=await fxRes.json();
-      const usdIrr=Number(fxData?.rates?.IRR);
-      if(!Number.isFinite(usdIrr)||usdIrr<=0) throw new Error("IRR unavailable");
-      const next={};
-      for(const coin of coins){const usd=Number(coinData?.[coin.id]?.usd);if(Number.isFinite(usd)&&usd>0)next[coin.symbol]=usd*usdIrr;}
-      if(Object.keys(next).length!==coins.length)throw new Error("coin price missing");
-      setPrices(next);setLastUpdated(new Date());
-    }catch(e){setPriceError("نرخ زنده فعلاً در دسترس نیست؛ لطفاً دوباره تلاش کنید.");}
+      const response=await fetch("/api/crypto-prices");
+      if(!response.ok)throw new Error("rate fetch failed");
+      const data=await response.json();
+      const next=data?.prices;
+      if(!next||coins.some(coin=>!Number.isFinite(Number(next[coin.symbol]))||Number(next[coin.symbol])<=0))throw new Error("coin price missing");
+      setPrices(next);setLastUpdated(data.updatedAt?new Date(data.updatedAt):new Date());
+    }catch(e){setPriceError("نرخ بازار ریالی فعلاً در دسترس نیست؛ لطفاً دوباره تلاش کنید.");}
     finally{setLoading(false);}
   };
   useEffect(()=>{refreshPrices();const timer=setInterval(refreshPrices,60000);return()=>clearInterval(timer);},[]);
