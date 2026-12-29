@@ -42,16 +42,33 @@ export async function onRequestGet() {
         const fallbackSymbols = missing.filter(symbol => ids[symbol] && symbol !== "USDT");
         if (fallbackSymbols.length) {
           const idList = fallbackSymbols.map(symbol => ids[symbol]).join(",");
-          const fallbackResponse = await fetch(
-            "https://api.coingecko.com/api/v3/simple/price?ids=" + idList + "&vs_currencies=usd",
-            { headers: { "accept": "application/json" }, cf: { cacheTtl: 30 } }
-          );
-          if (fallbackResponse.ok) {
-            const fallback = await fallbackResponse.json();
-            const symbolToId = { TRX:"tron", PEPE:"pepe", BNB:"binancecoin", SOL:"solana", XRP:"ripple" };
-            for (const symbol of fallbackSymbols) {
-              const usd = Number(fallback?.[symbolToId[symbol]]?.usd);
-              if (Number.isFinite(usd) && usd > 0) prices[symbol] = usd * prices.USDT;
+          const symbolToId = { TRX:"tron", PEPE:"pepe", BNB:"binancecoin", SOL:"solana", XRP:"ripple" };
+          // PEPE is not a Nobitex rial market. Resolve it by its exact Ethereum
+          // contract address rather than relying on a ticker/coin-id lookup.
+          if (fallbackSymbols.includes("PEPE")) {
+            const tokenResponse = await fetch(
+              "https://api.coingecko.com/api/v3/simple/token_price/ethereum?contract_addresses=0x6982508145454Ce325dDbE47a25d4ec3d2311933&vs_currencies=usd",
+              { headers: { "accept": "application/json" }, cf: { cacheTtl: 30 } }
+            );
+            if (tokenResponse.ok) {
+              const tokenData = await tokenResponse.json();
+              const exactUsd = Number(Object.values(tokenData || {})[0]?.usd);
+              if (Number.isFinite(exactUsd) && exactUsd > 0) prices.PEPE = exactUsd * prices.USDT;
+            }
+          }
+          const remaining = fallbackSymbols.filter(symbol => !prices[symbol] && symbol !== "PEPE");
+          if (remaining.length) {
+            const remainingIds = remaining.map(symbol => symbolToId[symbol]).join(",");
+            const fallbackResponse = await fetch(
+              "https://api.coingecko.com/api/v3/simple/price?ids=" + remainingIds + "&vs_currencies=usd",
+              { headers: { "accept": "application/json" }, cf: { cacheTtl: 30 } }
+            );
+            if (fallbackResponse.ok) {
+              const fallback = await fallbackResponse.json();
+              for (const symbol of remaining) {
+                const usd = Number(fallback?.[symbolToId[symbol]]?.usd);
+                if (Number.isFinite(usd) && usd > 0) prices[symbol] = usd * prices.USDT;
+              }
             }
           }
         }
