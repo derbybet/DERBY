@@ -11,62 +11,28 @@ const LeftPanel = () => {
   const { handleError } = useErrorHandler();
 
   useEffect(() => {
-    const handleFetchData = async () => {
+    const load = async () => {
       try {
-        const popularLeagues = await sportsAdapter.getPopularLeagues();
-        const sportsWithLeagues = await sportsAdapter.getSportsWithLeagues();
-        setPopular(popularLeagues);
-        setSports(sportsWithLeagues);
-      } catch (err) {
-        handleError(err);
-      }
+        const [leagues, sportsList] = await Promise.all([sportsAdapter.getPopularLeagues(), sportsAdapter.getSportsWithLeagues()]);
+        setPopular(leagues); setSports(sportsList);
+      } catch (err) { handleError(err); }
     };
-    handleFetchData();
+    load();
   }, []);
 
   return (
-    <div className="max-w-[350px] mx-auto">
-      <div className="space-y-6">
-        <section>
-          <h2 className="text-lg font-semibold mb-3 text-gray-800">Popular</h2>
-          <div className="bg-white rounded-lg shadow-sm min-h-[50px]">
-            <div className="divide-y divide-gray-100">
-              {Array.isArray(popular) && popular.length > 0 ? (
-                popular.map((league) => (
-                  <ListItem key={league.id} country={league.country_code} to={league.url_path}>
-                    {league.name}
-                  </ListItem>
-                ))
-              ) : (
-                <div className="w-full h-[50px] flex items-center justify-center">No active popular league.</div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section>
-          <h2 className="text-lg font-semibold mb-3 text-gray-800">Sport</h2>
-          <div className="bg-white rounded-lg shadow-sm min-h-[50px]">
-            <Accordion type="single" collapsible className="w-full">
-              {Array.isArray(sports) && sports.length > 0 ? (
-                sports.map((sport) => (
-                  <AccordionPanelItem key={sport.id} title={sport.name}>
-                    {sport.leagues.map((league, i) => (
-                      <ListItem key={i} country={league.country_code} to={league.url_path}>
-                        {league.name}
-                      </ListItem>
-                    ))}
-                  </AccordionPanelItem>
-                ))
-              ) : (
-                <div className="w-full h-[50px] flex items-center justify-center">No active sport.</div>
-              )}
-            </Accordion>
-          </div>
-        </section>
+    <div className="derby-panel" dir="rtl">
+      <div className="derby-panel-heading"><span>لیگ‌های محبوب</span><span className="derby-panel-kicker">TOP LEAGUES</span></div>
+      <div className="divide-y divide-white/5">
+        {popular.length ? popular.map(league => <ListItem key={league.id} country={league.country_code} to={league.url_path}>{league.name}</ListItem>) : <div className="px-4 py-4 text-xs derby-muted">لیگ محبوبی ثبت نشده است.</div>}
+      </div>
+      <div className="border-t border-white/10 mt-2">
+        <div className="derby-panel-heading"><span>ورزش‌ها</span><span className="derby-panel-kicker">SPORTS</span></div>
+        <Accordion type="single" collapsible className="w-full">
+          {sports.length ? sports.map(sport => <AccordionPanelItem key={sport.id} title={sport.name}>{sport.leagues.map(league => <ListItem key={league.id || league.url_path} country={league.country_code} to={league.url_path}>{league.name}</ListItem>)}</AccordionPanelItem>) : <div className="px-4 py-4 text-xs derby-muted">ورزشی برای نمایش وجود ندارد.</div>}
+        </Accordion>
       </div>
     </div>
   );
 };
-
 export default LeftPanel;
