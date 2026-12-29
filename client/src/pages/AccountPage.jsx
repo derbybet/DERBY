@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { getSupabase } from "@/services/supabaseClient";
-import { Save, UserRound } from "lucide-react";
+import { Save, UserRound, ArrowLeft } from "lucide-react";
 import "@/css/account-pages.css";
 
 export default function AccountPage() {
@@ -43,7 +43,7 @@ export default function AccountPage() {
     finally{setSaving(false);}
   };
   return <main className="db-account-page" dir="rtl">
-    <div className="db-account-page-head"><div><span className="db-account-eyebrow">DERBYBET / PROFILE</span><h1>اطلاعات کاربری</h1><p>مشخصات و واحد پول نمایشی حساب خود را مدیریت کنید.</p></div><Link to="/" className="db-account-back">بازگشت به مسابقات</Link></div>
+    <div className="db-account-page-head"><div><span className="db-account-eyebrow">DERBYBET / PROFILE</span><h1>اطلاعات کاربری</h1><p>مشخصات و واحد پول نمایشی حساب خود را مدیریت کنید.</p></div><Link to="/" className="db-account-back"><ArrowLeft size={15}/> بازگشت به مسابقات</Link></div>
     {busy?<div className="db-account-form">در حال دریافت اطلاعات…</div>:<form className="db-account-form" onSubmit={save}>
       <div className="db-profile-heading"><UserRound size={20}/> مشخصات حساب</div>
       <label>ایمیل حساب<input value={email} readOnly/></label>
