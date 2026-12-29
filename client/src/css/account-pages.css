@@ -103,3 +103,23 @@ body{padding-top:54px}
 .db-fee-breakdown .db-fee-net{margin-top:3px;padding-top:10px;border-top:1px solid #344b64;color:#f1d18c;font-weight:800}
 .db-fee-breakdown .db-fee-net strong{color:#f5d58d;font-size:14px}
 @media(max-width:420px){.db-fee-breakdown{padding:11px}.db-fee-breakdown>div{font-size:10px}.db-fee-breakdown strong{font-size:11px}}
+
+
+/* Admin wallet request notifications */
+.db-admin-notification-list{display:grid;gap:12px}
+.db-admin-notification{padding:16px;border:1px solid #263d55;border-radius:12px;background:linear-gradient(145deg,#10263b,#0b1c2d);color:#e8edf4}
+.db-admin-notification.unread{border-color:#b9914d;box-shadow:inset -3px 0 0 #d9b66f}
+.db-admin-notification-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.db-admin-notification-top time{font-size:11px;color:#91a5ba}
+.db-admin-notification-kind{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800}
+.db-admin-notification-kind.deposit{color:#8de0bd;background:#123d35}
+.db-admin-notification-kind.withdrawal{color:#f0c77d;background:#49351c}
+.db-admin-notification-user{display:block;font-size:15px;margin-bottom:10px;color:#fff}
+.db-admin-notification-details{display:grid;gap:7px;color:#aabbd0;font-size:12px}
+.db-admin-notification-details b{color:#f0f4f8;font-weight:700}
+.db-admin-wallet-address{display:flex;flex-wrap:wrap;gap:6px}
+.db-admin-wallet-address b{overflow-wrap:anywhere}
+.db-admin-mark-read,.db-admin-submit-request{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:13px;padding:11px 15px;border:1px solid #b68b49;border-radius:9px;background:linear-gradient(135deg,#d9b66f,#a87935);color:#101c29;font-weight:800;cursor:pointer}
+.db-admin-submit-request{width:100%;margin-top:16px;padding:13px}
+.db-admin-mark-read:disabled,.db-admin-submit-request:disabled{opacity:.6;cursor:not-allowed}
+@media(max-width:480px){.db-admin-notification{padding:13px}.db-admin-notification-top{align-items:flex-start;flex-direction:column}}
