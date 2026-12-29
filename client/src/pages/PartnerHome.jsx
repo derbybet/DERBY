@@ -48,15 +48,16 @@ function mapEvents(events, leagueName) {
     });
     const home = event.home_team || "Home";
     const away = event.away_team || "Away";
+    const hasDraw = Boolean(best.Draw || best.draw);
     const offers = [
       ["1", best[home]],
-      ["X", best.Draw || best.draw],
+      ...(hasDraw ? [["X", best.Draw || best.draw]] : []),
       ["2", best[away]]
     ].filter((item) => item[1]);
     return {
       id: String(event.id),
-      league: leagueName || event.sport_title || "Football",
-      flag: "🇩🇪",
+      league: leagueName || event.sport_title || "Sports",
+      flag: "🌐",
       time: formatTime(event.commence_time),
       kickoff: event.commence_time,
       home, away,
@@ -69,6 +70,9 @@ function mapEvents(events, leagueName) {
 
 export default function PartnerHome() {
   const [league, setLeague] = useState("All matches");
+  const [sports, setSports] = useState([]);
+  const [selectedGroup, setSelectedGroup] = useState("Soccer");
+  const [selectedSportKey, setSelectedSportKey] = useState("");
   const [slip, setSlip] = useState([]);
   const [search, setSearch] = useState("");
   const [activeDate, setActiveDate] = useState("ALL");
@@ -80,24 +84,35 @@ export default function PartnerHome() {
 
   useEffect(() => {
     let alive = true;
+    apiRequest("/sports-odds?mode=sports").then((catalog) => {
+      if (!alive) return;
+      const available = (catalog.sports || []).filter((item) => item.active === true && item.key);
+      setSports(available);
+      const groups = [...new Set(available.map((item) => item.group || "Other"))];
+      const initialGroup = groups.find((group) => /soccer|football/i.test(group)) || groups[0];
+      const initial = available.find((item) => item.group === initialGroup);
+      if (initial) { setSelectedGroup(initialGroup); setSelectedSportKey(initial.key); }
+      if (!available.length) setError("No active sports are currently available from the provider.");
+    }).catch((e) => { if (alive) setError(e?.message || "Could not load sports catalog."); });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedSportKey) return;
+    let alive = true;
     const load = async () => {
       setLoading(true);
       setError("");
       try {
-        const catalog = await apiRequest("/sports-odds?mode=sports");
-        const activeSoccer = (catalog.sports || []).filter((item) =>
-          item.active === true && /soccer|football/i.test(String(item.group || ""))
-        );
-        const preferred = ["soccer_germany_bundesliga", "soccer_uefa_champs_league", "soccer_epl"];
-        const selected = preferred.map((key) => activeSoccer.find((item) => item.key === key)).find(Boolean) || activeSoccer[0];
-        if (!selected?.key) throw new Error("No active football competition is currently available from the odds provider.");
+        const selected = sports.find((item) => item.key === selectedSportKey);
+        if (!selected) throw new Error("Selected competition is unavailable.");
         const data = await apiRequest("/sports-odds?mode=odds&sport_key=" + encodeURIComponent(selected.key) + "&region=eu");
         const nextGames = mapEvents(data.events, selected.title || selected.key)
           .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
         if (!alive) return;
         setGames(nextGames);
         setUpdatedAt(new Date());
-        if (!nextGames.length) setError("The provider is connected, but it has no upcoming football events with available 1X2 prices right now.");
+        if (!nextGames.length) setError("The provider has no upcoming events with available prices for this competition right now.");
       } catch (e) {
         if (alive) setError(e?.message || "Could not load live sports data.");
       } finally {
@@ -107,8 +122,10 @@ export default function PartnerHome() {
     load();
     const timer = window.setInterval(load, 5 * 60 * 1000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [refreshKey]);
+  }, [refreshKey, selectedSportKey, sports]);
 
+  const groups = useMemo(() => [...new Set(sports.map((item) => item.group || "Other"))], [sports]);
+  const competitions = useMemo(() => sports.filter((item) => (item.group || "Other") === selectedGroup), [sports, selectedGroup]);
   const leagues = useMemo(() => ["All matches", ...new Set(games.map((game) => game.league))], [games]);
   const shown = useMemo(() => games.filter((game) =>
     (league === "All matches" || game.league === league) &&
@@ -139,7 +156,7 @@ export default function PartnerHome() {
     </header>
     <main id="home">
       <section className="db-book-hero">
-        <div><div className="db-eyebrow">DERBYBET · FOOTBALL</div><h1>Feel every<br/><em>moment.</em></h1><p>Follow upcoming football fixtures and compare current market prices from connected sports data providers.</p><a className="db-primary-btn" href="#matches">Explore matches <ArrowRight size={16}/></a></div>
+        <div><div className="db-eyebrow">DERBYBET · MULTI-SPORTS</div><h1>Feel every<br/><em>moment.</em></h1><p>Explore sports, international competitions and current market prices from connected data providers.</p><a className="db-primary-btn" href="#matches">Explore matches <ArrowRight size={16}/></a></div>
         <div className="db-hero-score">
           <div className="db-score-top"><span>UPCOMING MATCH</span><span>LIVE FEED</span></div>
           {featured ? <><div className="db-score-league">{featured.flag} {featured.league.toUpperCase()}</div><div className="db-score-teams"><div><b>{featured.home.slice(0, 3).toUpperCase()}</b><span>{featured.home}</span></div><strong>VS</strong><div><b>{featured.away.slice(0, 3).toUpperCase()}</b><span>{featured.away}</span></div></div><div className="db-score-bottom"><span><Clock3 size={14}/> {featured.time} CET</span><span>{formatDay(featured.kickoff)}</span></div></> : <div className="db-score-loading">{loading ? "Loading live fixtures…" : "No upcoming match available"}</div>}
@@ -147,12 +164,12 @@ export default function PartnerHome() {
       </section>
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Live sports information and market prices. No deposits, real-money bets or payouts are available on this preview.</div>
       <section className="db-book-layout" id="matches">
-        <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div><button className="selected"><span>⚽</span>Football</button><div className="db-side-title db-side-leagues">COMPETITIONS</div>{leagues.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{item}</button>)}</aside>
+        <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{group}</button>)}<div className="db-side-title db-side-leagues">COMPETITIONS</div>{competitions.map((item) => <button key={item.key} className={selectedSportKey === item.key ? "selected" : ""} onClick={() => { setSelectedSportKey(item.key); setLeague("All matches"); setGames([]); }}><span>☆</span>{item.title || item.key}</button>)}</aside>
         <section className="db-fixtures-main">
-          <div className="db-main-head"><div><div className="db-eyebrow">FOOTBALL / LIVE DATA</div><h2>Upcoming matches</h2></div><div className="db-search"><Search size={15}/><input placeholder="Search teams or leagues" value={search} onChange={(e) => setSearch(e.target.value)}/></div></div>
+          <div className="db-main-head"><div><div className="db-eyebrow">{selectedGroup.toUpperCase()} / LIVE DATA</div><h2>Upcoming matches</h2></div><div className="db-search"><Search size={15}/><input placeholder="Search teams or leagues" value={search} onChange={(e) => setSearch(e.target.value)}/></div></div>
           <div className="db-data-status"><span>{loading ? "Updating live data…" : error ? error : "Connected to The Odds API"}</span><button onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Loading" : "Refresh"}</button></div>
           <div className="db-date-tabs"><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>Today</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>Tomorrow</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>All dates</b><small>Available events</small></button></div>
-          <div className="db-market-head"><span>COMPETITION / MATCH</span><div><span>1</span><span>X</span><span>2</span></div></div>
+          <div className="db-market-head"><span>COMPETITION / MATCH</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
           {shown.map((game) => <article className="db-match-row" key={game.id}>
             <div className="db-match-league"><span>{game.flag}</span><b>{game.league}</b><small>{game.date}</small></div>
             <div className="db-match-detail"><span className="db-match-time">{game.time}</span><div className="db-match-clubs"><b>{game.home}</b><b>{game.away}</b></div></div>
@@ -160,7 +177,7 @@ export default function PartnerHome() {
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No live events match your filters."}</div>}
           <div className="db-section-foot"><CircleHelp size={14}/> Match data and prices are supplied by The Odds API and may change. Display only; not a betting service.</div>
-          <div className="db-popular" id="competitions"><div className="db-popular-head"><div><div className="db-eyebrow">EXPLORE</div><h2>Competitions</h2></div></div><div className="db-league-cards">{leagues.slice(1, 5).map((item) => <button key={item} onClick={() => setLeague(item)}><span>⚽</span><b>{item}</b><small>Live provider feed</small><ArrowRight size={14}/></button>)}</div></div>
+          <div className="db-popular" id="competitions"><div className="db-popular-head"><div><div className="db-eyebrow">EXPLORE</div><h2>Competitions</h2></div></div><div className="db-league-cards">{competitions.slice(0, 8).map((item) => <button key={item.key} onClick={() => { setSelectedSportKey(item.key); setLeague("All matches"); }}><span>{/soccer|football/i.test(selectedGroup) ? "⚽" : /basketball/i.test(selectedGroup) ? "🏀" : "🎾"}</span><b>{item.title || item.key}</b><small>Live provider feed</small><ArrowRight size={14}/></button>)}</div></div>
         </section>
         <aside className="db-slip"><div className="db-slip-head"><span>PREVIEW SLIP</span><span className="db-slip-count">{slip.length}</span></div><div className="db-slip-tabs"><b>Selections</b></div>{slip.length ? <div className="db-slip-items">{slip.map((item) => <div className="db-slip-item" key={item.id}><button onClick={() => setSlip((old) => old.filter((entry) => entry.id !== item.id))}>×</button><b>{item.match}</b><span>{item.selection}<strong>{item.odd}</strong></span></div>)}</div> : <div className="db-slip-empty"><div>＋</div><b>Your slip is empty</b><span>Select a price to preview your selections.</span></div>}<div className="db-slip-total"><span>Combined prices</span><b>{slip.length ? slip.reduce((total, item) => total * Number(item.odd), 1).toFixed(2) : "—"}</b></div><button className="db-slip-cta" disabled>Preview only · Betting unavailable</button><p>Selections stay in this browser preview and are never submitted.</p></aside>
       </section>
