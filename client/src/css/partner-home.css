@@ -42,4 +42,4 @@
 .db-data-status:has(button:disabled){color:#e4c47f}
 @media(max-width:680px){.db-live-status{font-size:8px;margin-right:0}.db-data-status{align-items:flex-start}.db-data-status span{flex:1}}
 
-.db-live-status .db-dot{animation:db-live-pulse 1.8s ease-out infinite}@keyframes db-live-pulse{0%{box-shadow:0 0 0 0 #48c78e55}70%{box-shadow:0 0 0 6px #48c78e00}100%{box-shadow:0 0 0 0 #48c78e00}}
+.db-live-status .db-dot{animation:db-live-pulse 1.7s ease-out infinite}@keyframes db-live-pulse{0%{box-shadow:0 0 0 0 #48c78e55}70%{box-shadow:0 0 0 6px #48c78e00}100%{box-shadow:0 0 0 0 #48c78e00}}
