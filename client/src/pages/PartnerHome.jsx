@@ -48,7 +48,7 @@ async function apiRequest(path) {
 }
 
 function mapEvents(events, leagueName) {
-  return (Array.isArray(events) ? events : []).map((event) => {
+  return (Array.isArray(events) ? events : []).filter((event) => { const status=String(event.status||"").toLowerCase(); return !["finished","complete","completed","ended","ft","aet","pen","cancelled","canceled","postponed","abandoned"].includes(status); }).map((event) => {
     const best = {};
     (event.bookmakers || []).forEach((bookmaker) => {
       (bookmaker.markets || []).filter((market) => market.key === "h2h").forEach((market) => {
@@ -218,7 +218,7 @@ export default function PartnerHome() {
         combinedOdds,
         profit: Math.round(stake * (combinedOdds - 1)),
         returnAmount: Math.round(stake * combinedOdds),
-        selections: slip.map((item) => ({ match: item.match, selection: item.selection, odd: Number(item.odd) })),
+        selections: slip.map((item) => ({ matchId: item.id, match: item.match, home: games.find((game) => game.id === item.id)?.home, away: games.find((game) => game.id === item.id)?.away, marketKey: "1x2", selection: item.selection, odd: Number(item.odd) })),
         status: "ثبت آزمایشی"
       };
       const previous = JSON.parse(window.localStorage.getItem("derbybet_demo_history") || "[]");
