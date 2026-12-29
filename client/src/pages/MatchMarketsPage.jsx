@@ -7,9 +7,9 @@ const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 
 async function loadMatch(matchId, sportKey, signal) {
-  if (!/^[a-zA-Z0-9-]+$/.test(String(matchId || ""))) throw new Error("شناسه مسابقه معتبر نیست. لطفاً از فهرست مسابقات دوباره وارد شوید.");
+  if (!/^[a-zA-Z0-9_-]+$/.test(String(matchId || ""))) throw new Error("شناسه مسابقه معتبر نیست. لطفاً از فهرست مسابقات دوباره وارد شوید.");
   const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "football" });
-  const response = await fetch(SUPABASE_URL + "/functions/v1/sportsapipro-preview?" + params.toString(), {
+  const response = await fetch(SUPABASE_URL + "/functions/v1/oddsgrid-preview?" + params.toString(), {
     headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
     signal
   });
@@ -80,8 +80,8 @@ export default function MatchMarketsPage() {
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Market prices are for display and comparison only. No bets or payments are accepted.</div>
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>ESPN feed</span></div>
-          {data?.notice && <div className="db-section-foot">{data.notice} <a href="https://www.espn.com/" target="_blank" rel="noreferrer">Source: ESPN</a></div>}
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>OddsGrid feed</span></div>
+          {data?.notice && <div className="db-section-foot">{data.notice} <a href="https://oddsgrid.dev/" target="_blank" rel="noreferrer">Source: OddsGrid</a></div>}
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>Try again</button></div></div>}
           {!loading && !error && data?.markets?.map((market) => {
