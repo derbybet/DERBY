@@ -3,7 +3,7 @@ import { Clock3, ReceiptText, ShieldCheck } from "lucide-react";
 import "@/css/partner-home.css";
 
 const HISTORY_KEY = "derbybet_demo_history";
-const money = (value) => Number(value || 0).toLocaleString("en-US") + " ریال";
+const money = (value) => Number(value || 0).toLocaleString("en-US").replace(/,/g, "/") + " ریال";
 
 export default function DemoBetHistory() {
   const [records, setRecords] = useState([]);
