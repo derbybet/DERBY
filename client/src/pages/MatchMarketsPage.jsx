@@ -80,7 +80,8 @@ export default function MatchMarketsPage() {
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Market prices are for display and comparison only. No bets or payments are accepted.</div>
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>SportScore feed</span></div>\n          {data?.notice && <div className="db-section-foot">{data.notice} <a href="https://sportscore.com/" target="_blank" rel="noreferrer">Powered by SportScore</a></div>}
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>SportScore feed</span></div>
+          {data?.notice && <div className="db-section-foot">{data.notice} <a href="https://sportscore.com/" target="_blank" rel="noreferrer">Powered by SportScore</a></div>}
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>Try again</button></div></div>}
           {!loading && !error && data?.markets?.map((market) => {
