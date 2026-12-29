@@ -1,7 +1,7 @@
 export const IRR_PER_UNIT = { IRR: 1, USD: 2914000, EUR: 3113000, GBP: 3728500, TRY: 56500, AED: 793500 };
 
 export const parseCurrencyAmount = (value) => {
-  const normalized = String(value ?? "").replace(/[\\s,،/٬]/g, "").replace(/[^0-9.]/g, "");
+  const normalized = String(value ?? "").replace(/[\s,،/٬]/g, "").replace(/[^0-9.]/g, "");
   const number = Number(normalized);
   return Number.isFinite(number) ? number : NaN;
 };
@@ -28,7 +28,10 @@ export const formatCurrencyFromIRR = (amountIrr, currency = "IRR") => {
 };
 
 export const formatCurrencyInput = (value, currency = "IRR") => {
-  const number = parseCurrencyAmount(value);
-  if (!Number.isFinite(number)) return "";
-  return formatGrouped(number, currency === "IRR" ? 0 : 2);
+  const raw = String(value ?? "").replace(/[^\d.]/g, "");
+  const [whole = "", ...fractionParts] = raw.split(".");
+  const grouped = whole ? new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(whole)).replace(/,/g, "/") : "";
+  if (currency === "IRR") return grouped;
+  const fraction = fractionParts.join("").slice(0, 2);
+  return raw.includes(".") ? grouped + "." + fraction : grouped;
 };
