@@ -86,7 +86,7 @@ export default function PartnerHome() {
       try {
         const catalog = await apiRequest("/sports-odds?mode=sports");
         const activeSoccer = (catalog.sports || []).filter((item) =>
-          item.active === true && String(item.group || "").toLowerCase().includes("soccer")
+          item.active === true && /soccer|football/i.test(String(item.group || ""))
         );
         const preferred = ["soccer_germany_bundesliga", "soccer_uefa_champs_league", "soccer_epl"];
         const selected = preferred.map((key) => activeSoccer.find((item) => item.key === key)).find(Boolean) || activeSoccer[0];
