@@ -10,7 +10,7 @@ const HomePage = () => {
     <div className="w-full h-screen">
       <Navbar />
       <BetsProvider>
-      <main className="min-w-[1024px] h-full w-full pt-[75px] grid grid-cols-8 lg:grid-cols-9 ">
+      <main className="min-w-[1024px] h-full w-full pt-[25px] grid grid-cols-8 lg:grid-cols-9 ">
         <section className="col-span-2 lg:col-span-2">
           <LeftPanel />
         </section>
