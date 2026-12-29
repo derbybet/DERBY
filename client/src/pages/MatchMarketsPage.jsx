@@ -61,6 +61,7 @@ export default function MatchMarketsPage() {
     setSelected((old) => old.some((entry) => entry.id === item.id)
       ? old.filter((entry) => entry.id !== item.id)
       : [...old, item]);
+    setSlipOpen(true);
   };
 
   return <div className="db-site db-book db-match-centre">
