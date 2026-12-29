@@ -86,6 +86,7 @@ export default function DemoDepositCryptoPage(){
         <button type="button" className="db-admin-submit-request" disabled={submitting||submitted} onClick={submitDepositRequest}>{submitting?"در حال ثبت درخواست…":submitted?"درخواست ثبت شد":"ثبت درخواست واریز آزمایشی"}</button>
         {submitMessage&&<div className="db-wallet-success">{submitMessage}</div>}
         {submitError&&<div className="db-wallet-error">{submitError}</div>}
+        <p className="db-deposit-deadline">لطفاً حداکثر تا ۵ دقیقهٔ دیگر، مبلغ نهایی را به آدرس کیف پول بالا واریز کنید.</p>
         <p className="db-crypto-warning">فقط {chosen.symbol} را از طریق شبکهٔ {chosen.network} ارسال کنید. انتخاب شبکهٔ اشتباه ممکن است باعث از دست رفتن دارایی شود. مقدار نمایش‌داده‌شده تخمینی است و پیش از هر انتقال باید دوباره بررسی شود.</p>
       </section>}
       <div className="db-crypto-ratebar"><span>{lastUpdated?"آخرین به‌روزرسانی: "+lastUpdated.toLocaleTimeString("fa-IR"):"در حال دریافت قیمت‌ها…"}</span><button type="button" onClick={refreshPrices} disabled={loading}><RefreshCw size={14}/> {loading?"در حال دریافت":"به‌روزرسانی نرخ"}</button></div>
