@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, ShieldCheck, Copy, RefreshCw } from "lucide-react";
 import "@/css/account-pages.css";
+import { getSupabase } from "@/services/supabaseClient";
+import { formatCurrencyFromIRR } from "@/utils/currency";
 
 const coins = [
   { name:"تتر", symbol:"USDT", id:"tether", network:"TRC20", address:"TQivgYm9C2pSabWULjaanMBVmsM7UL8qhe", image:"https://assets.coingecko.com/coins/images/325/large/Tether.png" },
@@ -11,7 +13,7 @@ const coins = [
   { name:"سولانا", symbol:"SOL", id:"solana", network:"Solana", address:"3H1khHW8xxX7ZTW5vxroW6RxRytx7HpbdVHv8eRc9wCP", image:"https://assets.coingecko.com/coins/images/4128/large/solana.png" },
   { name:"ریپل", symbol:"XRP", id:"ripple", network:"XRP Ledger", address:"rBWpYJhuJWBPAkzJ4kYQqHShSkkF3rgeD", memo:"3963403103", image:"https://assets.coingecko.com/coins/images/44/large/xrp-symbol-white-128.png" }
 ];
-const fmt=(n,digits=6)=>Number(n).toLocaleString("en-US",{maximumFractionDigits:digits});
+const fmt=(n,digits=6)=>Number(n).toLocaleString("en-US",{maximumFractionDigits:digits}).replace(/,/g,"/");
 
 export default function DemoDepositCryptoPage(){
   const [params]=useSearchParams();
@@ -23,6 +25,7 @@ export default function DemoDepositCryptoPage(){
   const [priceError,setPriceError]=useState("");
   const [copied,setCopied]=useState("");
   const [loading,setLoading]=useState(false);
+  const [currency,setCurrency]=useState("EUR");
 
   const refreshPrices=async()=>{
     setLoading(true);setPriceError("");
@@ -37,7 +40,7 @@ export default function DemoDepositCryptoPage(){
     }catch(e){setPriceError("نرخ بازار ریالی فعلاً در دسترس نیست؛ لطفاً دوباره تلاش کنید.");}
     finally{setLoading(false);}
   };
-  useEffect(()=>{refreshPrices();const timer=setInterval(refreshPrices,60000);return()=>clearInterval(timer);},[]);
+  useEffect(()=>{let alive=true;(async()=>{try{const supabase=getSupabase();const {data:{user}}=await supabase.auth.getUser();if(!user)return;const {data}=await supabase.from("profiles").select("currency").eq("id",user.id).maybeSingle();if(alive)setCurrency(data?.currency||"EUR");}catch{}})();refreshPrices();const timer=setInterval(refreshPrices,60000);return()=>{alive=false;clearInterval(timer);};},[]);
   const chosen=coins.find(c=>c.symbol===selected);
   const cryptoAmount=useMemo(()=>!chosen||!prices?.[chosen.symbol]?null:amount/prices[chosen.symbol],[chosen,prices,amount]);
   const copyValue=async(label,value)=>{try{await navigator.clipboard.writeText(value);setCopied(label);setTimeout(()=>setCopied(""),1800);}catch{setCopied("error");}};
@@ -45,7 +48,7 @@ export default function DemoDepositCryptoPage(){
   return <main className="db-account-page" dir="rtl">
     <div className="db-account-page-head"><div><span className="db-account-eyebrow">DERBYBET / DEMO DEPOSIT</span><h1>انتخاب ارز دیجیتال</h1><p>ارز و شبکهٔ موردنظر را با دقت انتخاب کنید.</p></div><Link to="/balance" className="db-account-back"><ArrowLeft size={14}/> بازگشت</Link></div>
     {!valid?<div className="db-wallet-error">مبلغ معتبر نیست. لطفاً از صفحه واریز، مبلغی بین ۳ تا ۵۰۰ میلیون ریال انتخاب کنید.</div>:<>
-      <div className="db-crypto-amount"><span>مبلغ انتخاب‌شده</span><strong>{amount.toLocaleString("en-US")} ریال</strong></div>
+      <div className="db-crypto-amount"><span>مبلغ انتخاب‌شده</span><strong>{formatCurrencyFromIRR(amount,currency)}</strong></div>
       <div className="db-crypto-grid">{coins.map(coin=><button type="button" key={coin.symbol} onClick={()=>setSelected(coin.symbol)} className={"db-crypto-card "+(selected===coin.symbol?"selected":"")}><img src={coin.image} alt={coin.name} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span><b>{coin.name}</b><small>{coin.symbol}</small></span><i>{selected===coin.symbol?"انتخاب شد":"انتخاب"}</i></button>)}</div>
       {chosen&&<section className="db-crypto-wallet">
         <div className="db-crypto-wallet-head"><div><span>کیف پول مقصد</span><h2>{chosen.name} ({chosen.symbol})</h2></div><span className="db-crypto-network">{chosen.network}</span></div>
