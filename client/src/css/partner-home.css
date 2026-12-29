@@ -301,3 +301,10 @@
 .db-demo-history-selections>div.is-lost .db-demo-selection-result{background:#73343d;color:#ffd2d4}
 .db-demo-history-top>span.is-lost{color:#ff9298}
 .db-demo-history-top>span.is-won{color:#7be0ad}
+
+
+/* Homepage bet-history navigation action */
+.db-header-nav a.db-history-nav-link{padding:9px 13px;border:1px solid #826b42;border-radius:5px;background:linear-gradient(135deg,#1b3047,#10243a);color:#f0cc83;font-size:10px;font-weight:800;white-space:nowrap}
+.db-header-nav a.db-history-nav-link:hover{border-color:#e8bd68;background:#203b56;color:#ffe1a0}
+.db-header-nav a.db-history-nav-link:after{display:none}
+@media(max-width:680px){.db-header-nav a.db-history-nav-link{padding:8px 11px;font-size:10px}}
