@@ -198,8 +198,8 @@ export default function PartnerHome() {
     </header>
     <main id="home">
       <section className="db-poster-slider" aria-label="Featured posters">
-        <div className="db-poster-track" style={{ transform: "translateX(-" + (posterIndex * 100) + "%)" }}>
-          {posterSlides.map((poster, index) => <div className={"db-poster-slide db-poster-slide-" + ((index % 3) + 1)} key={poster || index}>
+        <div className="db-poster-track" style={{ width: (posterSlides.length * 100) + "%", transform: "translateX(-" + (posterIndex * (100 / posterSlides.length)) + "%)" }}>
+          {posterSlides.map((poster, index) => <div className={"db-poster-slide db-poster-slide-" + ((index % 3) + 1)} style={{ flex: "0 0 " + (100 / posterSlides.length) + "%" }} key={poster || index}>
             {poster ? <img className="db-poster-image" src={poster} alt={"پوستر شماره " + (index + 1)} loading={index === 0 ? "eager" : "lazy"} /> : <div className="db-poster-placeholder"><span>DERBYBET</span><b>جایگاه پوستر {index + 1}</b><small>تصویر پوستر در این قسمت قرار می‌گیرد</small></div>}
           </div>)}
         </div>
