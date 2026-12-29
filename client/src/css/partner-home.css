@@ -30,3 +30,14 @@
  .db-extra-markets button{flex:1;justify-content:space-between;min-width:82px;padding:9px 8px}
  .db-more-market{display:none}
 }
+
+
+/* Live sports data status */
+.db-live-status{display:flex;align-items:center;gap:7px;color:#8fb6a3;font-size:9px;font-weight:800;letter-spacing:1px;margin-right:8px}
+.db-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#48c78e;box-shadow:0 0 0 4px #48c78e20}
+.db-score-loading{padding:42px 8px;text-align:center;color:#8fa4ba;font-size:11px}
+.db-data-status{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;margin-bottom:12px;border:1px solid #24415b;border-radius:4px;background:#0c1e32;color:#9eb2c7;font-size:9px;line-height:1.6}
+.db-data-status button{flex:none;padding:6px 10px;border:1px solid #51647a;border-radius:3px;background:#142b44;color:#e8c16d;font-size:9px;font-weight:700;cursor:pointer}
+.db-data-status button:disabled{opacity:.55;cursor:wait}
+.db-data-status:has(button:disabled){color:#e4c47f}
+@media(max-width:680px){.db-live-status{font-size:8px;margin-right:0}.db-data-status{align-items:flex-start}.db-data-status span{flex:1}}
