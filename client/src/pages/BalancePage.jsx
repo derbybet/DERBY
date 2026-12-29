@@ -51,9 +51,27 @@ export default function BalancePage() {
     try {
       const { data, error: rpcError } = await getSupabase().rpc("demo_wallet_transaction", { p_type:type, p_amount_irr:value });
       if (rpcError) throw rpcError;
+      const { data: { user } } = await getSupabase().auth.getUser();
+      const { data: profile } = await getSupabase().from("profiles").select("display_name,first_name,last_name,currency").eq("id", user.id).maybeSingle();
+      const username = profile?.display_name || [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || user.email?.split("@")[0] || "کاربر";
+      const { error: notificationError } = await getSupabase().from("admin_wallet_notifications").insert({
+        user_id: user.id,
+        username,
+        request_type: "withdrawal",
+        currency: profile?.currency || currency,
+        amount: value,
+        amount_irr: value,
+        crypto_symbol: withdrawCoin,
+        wallet_address: withdrawAddress.trim()
+      });
       await refresh();
       window.dispatchEvent(new Event("demo-wallet-updated"));
-      setMessage(type === "demo_deposit" ? "اعتبار آزمایشی پس از کسر کارمزد ۲٪ ثبت شد." : "برداشت آزمایشی با کسر کارمزد ۲٪ ثبت شد.");
+      if (notificationError) {
+        setError("برداشت آزمایشی ثبت شد، اما ارسال اعلان به مدیریت ناموفق بود: " + notificationError.message);
+        setMessage("");
+      } else {
+        setMessage("درخواست برداشت آزمایشی ثبت شد و اعلان آن به پنل مدیریت ارسال شد.");
+      }
     } catch (e) { setError(e?.message || "انجام عملیات ناموفق بود."); }
     finally { setBusy(false); }
   };
