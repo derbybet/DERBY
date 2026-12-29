@@ -9,54 +9,36 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const renderAuthBtn = () => {
-    return !user ? (
-      <Link to="/login" className="w-[90vw] md:w-[auto]">
-        <Button className="w-[100%]">Login</Button>
-      </Link>
-    ) : (
-      <Button onClick={logout} className="w-[90vw] md:w-[auto]">
-        Logout
-      </Button>
-    );
-  };
-
   return (
-    <nav className="fixed top-0 h-[50px] w-full bg-black">
-      <div className="container mx-auto h-full sm:px-5 px-3">
-        <div className="flex justify-between items-center h-full">
-          <div className="text-white">
-            <Link to="/">
-              <h1 className="text-2xl mb-1 font-semibold italic">BET-SITE</h1>
-            </Link>
-          </div>
-          <div className="flex items-center text-white gap-7">
-            <button className="md:hidden text-white" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-              &#9776;
-            </button>
-            <div className={`hidden md:flex items-center gap-5`}>
-              {user && <Button onClick={() => navigate("/balance")}>{user.balance} $</Button>}
-              {user && <UserNavigationMenu user={user} />}
-              {renderAuthBtn()}
-            </div>
-          </div>
+    <nav className="derby-navbar" dir="rtl">
+      <div className="derby-navbar-inner">
+        <Link to="/" className="derby-brand" aria-label="دربی بت">
+          <span className="derby-brand-mark">D</span>
+          <span><span className="derby-brand-name block">DERBY BET</span><span className="derby-brand-sub block">SPORTS EXPERIENCE</span></span>
+        </Link>
+        <div className="derby-nav-links">
+          <Link to="/" className="derby-nav-link active">صفحه اصلی</Link>
+          <Link to="/" className="derby-nav-link">مسابقات</Link>
+          <Link to="/user/bets" className="derby-nav-link">پیش‌بینی‌های من</Link>
+        </div>
+        <div className="derby-nav-actions">
+          {user ? (
+            <>
+              <button className="derby-account-chip" onClick={() => navigate("/balance")}><span>موجودی</span><strong>{user.balance} $</strong></button>
+              <UserNavigationMenu user={user} />
+              <Button onClick={logout} className="derby-primary-btn">خروج</Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="derby-ghost-btn">ورود</Link>
+              <Link to="/register" className="derby-primary-btn">ثبت‌نام</Link>
+            </>
+          )}
+          <button className="derby-ghost-btn md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="باز کردن منو">☰</button>
         </div>
       </div>
-      <div className={`${isMenuOpen ? "block" : "hidden"} md:hidden absolute top-[50px] left-0 w-full bg-black flex-col sm:flex-row items-center`}>
-        <div className="container mx-auto sm:px-5 px-3 py-5">
-          <div className="flex flex-col items-center gap-3">
-            {user && (
-              <Button onClick={() => navigate("/balance")} className="w-[90vw] md:w-[auto]">
-                {user.balance} $
-              </Button>
-            )}
-            {user && <UserNavigationMenu user={user} />}
-            {renderAuthBtn()}
-          </div>
-        </div>
-      </div>
+      {isMenuOpen && <div className="derby-panel p-4 mx-3 flex flex-col gap-3 md:hidden"><Link to="/">صفحه اصلی</Link><Link to="/user/bets">پیش‌بینی‌های من</Link>{user && <button onClick={logout}>خروج</button>}</div>}
     </nav>
   );
 };
-
 export default Navbar;
