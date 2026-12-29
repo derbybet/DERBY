@@ -182,11 +182,14 @@ export default function PartnerHome() {
     (!search || [game.home, game.away, game.league].join(" ").toLowerCase().includes(search.toLowerCase()))
   ), [games, league, activeDate, search]);
 
-  const choose = (game, market) => setSlip((old) =>
-    old.some((item) => item.id === game.id)
-      ? old.map((item) => item.id === game.id ? { id: game.id, match: game.home + " – " + game.away, selection: market[0], odd: market[1] } : item)
-      : [...old, { id: game.id, match: game.home + " – " + game.away, selection: market[0], odd: market[1] }]
-  );
+  const choose = (game, market) => {
+    setSlip((old) =>
+      old.some((item) => item.id === game.id)
+        ? old.map((item) => item.id === game.id ? { id: game.id, match: game.home + " – " + game.away, selection: market[0], odd: market[1] } : item)
+        : [...old, { id: game.id, match: game.home + " – " + game.away, selection: market[0], odd: market[1] }]
+    );
+    setSlipOpen(true);
+  };
 
   return <div className="db-site db-book">
     <header className="db-header db-pro-header">
