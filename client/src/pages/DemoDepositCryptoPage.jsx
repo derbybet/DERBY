@@ -31,8 +31,9 @@ export default function DemoDepositCryptoPage(){
       if(!response.ok)throw new Error("rate fetch failed");
       const data=await response.json();
       const next=data?.prices;
-      if(!next||coins.some(coin=>!Number.isFinite(Number(next[coin.symbol]))||Number(next[coin.symbol])<=0))throw new Error("coin price missing");
+      if(!next||!Object.values(next).some(value=>Number.isFinite(Number(value))&&Number(value)>0))throw new Error("no market prices");
       setPrices(next);setLastUpdated(data.updatedAt?new Date(data.updatedAt):new Date());
+      if(data.unavailable?.length)setPriceError("قیمت زندهٔ "+data.unavailable.join("، ")+" فعلاً از بازار دریافت نشد.");
     }catch(e){setPriceError("نرخ بازار ریالی فعلاً در دسترس نیست؛ لطفاً دوباره تلاش کنید.");}
     finally{setLoading(false);}
   };
@@ -48,7 +49,7 @@ export default function DemoDepositCryptoPage(){
       <div className="db-crypto-grid">{coins.map(coin=><button type="button" key={coin.symbol} onClick={()=>setSelected(coin.symbol)} className={"db-crypto-card "+(selected===coin.symbol?"selected":"")}><img src={coin.image} alt={coin.name} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span><b>{coin.name}</b><small>{coin.symbol}</small></span><i>{selected===coin.symbol?"انتخاب شد":"انتخاب"}</i></button>)}</div>
       {chosen&&<section className="db-crypto-wallet">
         <div className="db-crypto-wallet-head"><div><span>کیف پول مقصد</span><h2>{chosen.name} ({chosen.symbol})</h2></div><span className="db-crypto-network">{chosen.network}</span></div>
-        <div className="db-crypto-estimate"><small>مقدار تقریبی رمزارز برای مبلغ انتخابی</small><strong>{cryptoAmount===null?"در انتظار دریافت نرخ":fmt(cryptoAmount,chosen.symbol==="PEPE"?2:8)+" "+chosen.symbol}</strong></div>
+        <div className="db-crypto-estimate"><small>مقدار تقریبی رمزارز برای مبلغ انتخابی</small><strong>{cryptoAmount===null?"قیمت این ارز فعلاً در دسترس نیست":fmt(cryptoAmount,chosen.symbol==="PEPE"?2:8)+" "+chosen.symbol}</strong></div>
         <label className="db-crypto-field"><span>آدرس کیف پول</span><div className="db-crypto-copyrow" dir="ltr"><code>{chosen.address}</code><button type="button" onClick={()=>copyValue(chosen.symbol+"-address",chosen.address)} aria-label="کپی آدرس"><Copy size={16}/></button></div></label>
         {chosen.memo&&<label className="db-crypto-field"><span>Memo / Destination Tag (الزامی برای این آدرس)</span><div className="db-crypto-copyrow" dir="ltr"><code>{chosen.memo}</code><button type="button" onClick={()=>copyValue("XRP-memo",chosen.memo)} aria-label="کپی ممو"><Copy size={16}/></button></div></label>}
         <p className="db-crypto-copy-status" aria-live="polite">{copied==="error"?"کپی خودکار ممکن نیست؛ متن را دستی کپی کنید.":copied?"کپی شد":""}</p>
