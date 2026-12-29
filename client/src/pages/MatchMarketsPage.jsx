@@ -7,7 +7,7 @@ const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 
 async function loadMatch(matchId, sportKey, signal) {
-  if (!/^\d+$/.test(String(matchId || ""))) throw new Error("شناسه مسابقه معتبر نیست. لطفاً از فهرست مسابقات دوباره وارد شوید.");
+  if (!/^[a-zA-Z0-9-]+$/.test(String(matchId || ""))) throw new Error("شناسه مسابقه معتبر نیست. لطفاً از فهرست مسابقات دوباره وارد شوید.");
   const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "football" });
   const response = await fetch(SUPABASE_URL + "/functions/v1/sportsapipro-preview?" + params.toString(), {
     headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
