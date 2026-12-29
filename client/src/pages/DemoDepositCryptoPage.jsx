@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, ShieldCheck, Copy, RefreshCw } from "lucide-react";
 import "@/css/account-pages.css";
 import { getSupabase } from "@/services/supabaseClient";
-import { formatCurrencyFromIRR, IRR_PER_UNIT, demoFeeIRR, demoNetAfterFeeIRR } from "@/utils/currency";
+import { formatCurrencyFromIRR, isDemoDepositAmountInRange, demoFeeIRR, demoNetAfterFeeIRR } from "@/utils/currency";
 
 const coins = [
   { name:"تتر", symbol:"USDT", id:"tether", network:"TRC20", address:"TQivgYm9C2pSabWULjaanMBVmsM7UL8qhe", image:"https://assets.coingecko.com/coins/images/325/large/Tether.png" },
@@ -18,7 +18,7 @@ const fmt=(n,digits=6)=>Number(n).toLocaleString("en-US",{maximumFractionDigits:
 export default function DemoDepositCryptoPage(){
   const [params]=useSearchParams();
   const amount=Number(params.get("amount"));
-  const valid=Number.isSafeInteger(amount)&&amount>=5*IRR_PER_UNIT.USD&&amount<=500*IRR_PER_UNIT.USD;
+  const valid=Number.isSafeInteger(amount)&&isDemoDepositAmountInRange(amount,"IRR");
   const [selected,setSelected]=useState("");
   const [prices,setPrices]=useState(null);
   const [lastUpdated,setLastUpdated]=useState(null);
@@ -47,7 +47,7 @@ export default function DemoDepositCryptoPage(){
 
   return <main className="db-account-page" dir="rtl">
     <div className="db-account-page-head"><div><span className="db-account-eyebrow">DERBYBET / DEMO DEPOSIT</span><h1>انتخاب ارز دیجیتال</h1><p>ارز و شبکهٔ موردنظر را با دقت انتخاب کنید.</p></div><Link to="/balance" className="db-account-back"><ArrowLeft size={14}/> بازگشت</Link></div>
-    {!valid?<div className="db-wallet-error">مبلغ معتبر نیست. مبلغ واریز باید معادل ۵ تا ۵۰۰ دلار و متناسب با واحد پول حساب باشد.</div>:<>
+    {!valid?<div className="db-wallet-error">مبلغ معتبر نیست. مبلغ واریز باید معادل ۲ تا ۵۰۰ دلار و متناسب با واحد پول حساب باشد.</div>:<>
       <div className="db-crypto-amount"><span>مبلغ واریز آزمایشی</span><strong>{formatCurrencyFromIRR(amount,currency)}</strong></div><div className="db-fee-breakdown"><div><span>مبلغ واردشده</span><strong>{formatCurrencyFromIRR(amount,currency)}</strong></div><div><span>کارمزد ۲٪</span><strong>− {formatCurrencyFromIRR(feeIRR,currency)}</strong></div><div className="db-fee-net"><span>مبلغ خالص پس از کارمزد</span><strong>{formatCurrencyFromIRR(netIRR,currency)}</strong></div></div>
       <div className="db-crypto-grid">{coins.map(coin=><button type="button" key={coin.symbol} onClick={()=>setSelected(coin.symbol)} className={"db-crypto-card "+(selected===coin.symbol?"selected":"")}><img src={coin.image} alt={coin.name} onError={e=>{e.currentTarget.style.visibility="hidden";}}/><span><b>{coin.name}</b><small>{coin.symbol}</small></span><i>{selected===coin.symbol?"انتخاب شد":"انتخاب"}</i></button>)}</div>
       {chosen&&<section className="db-crypto-wallet">
