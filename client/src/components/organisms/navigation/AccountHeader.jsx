@@ -17,7 +17,14 @@ export default function AccountHeader() {
 
   useEffect(() => {
     let alive = true;
-    const supabase = getSupabase();
+    let supabase;
+    try {
+      supabase = getSupabase();
+    } catch (error) {
+      console.error("Account header auth initialization:", error);
+      if (alive) setReady(true);
+      return () => { alive = false; };
+    }
     const load = async (session) => {
       if (!session?.user) {
         if (alive) setAccount(null);
