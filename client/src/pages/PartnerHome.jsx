@@ -21,17 +21,29 @@ const formatDay = (value) => dateKey(new Date(value)) === dateKey(new Date()) ? 
   dateKey(new Date(value)) === tomorrowKey() ? "TOMORROW" : dateKey(new Date(value));
 
 async function apiRequest(path) {
-  const response = await fetch(FUNCTIONS_URL + path, {
-    headers: { apikey: SUPABASE_KEY, Accept: "application/json" }
-  });
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error(payload?.details?.message || payload?.error || payload?.errors?.provider || "Sports data request failed (" + response.status + ")");
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(FUNCTIONS_URL + path, {
+      headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
+      signal: controller.signal
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload?.details?.message || payload?.error || payload?.errors?.provider || "Sports data request failed (" + response.status + ")");
+    }
+    if (payload?.error || payload?.errors?.provider || payload?.errors?.config) {
+      throw new Error(payload?.details?.message || payload?.error || payload?.errors?.provider || payload?.errors?.config);
+    }
+    return payload;
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw new Error("پاسخ سرور بیش از ۲۰ ثانیه طول کشید. اتصال را بررسی و دوباره تلاش کنید.");
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
   }
-  if (payload?.error || payload?.errors?.provider || payload?.errors?.config) {
-    throw new Error(payload?.details?.message || payload?.error || payload?.errors?.provider || payload?.errors?.config);
-  }
-  return payload;
 }
 
 function mapEvents(events, leagueName) {
@@ -94,8 +106,16 @@ export default function PartnerHome() {
       const initialGroup = groups.find((group) => /soccer|football/i.test(group)) || groups[0];
       const initial = available.find((item) => item.group === initialGroup);
       if (initial) { setSelectedGroup(initialGroup); setSelectedSportKey(initial.key); }
-      if (!available.length) setError("No active sports are currently available from the provider.");
-    }).catch((e) => { if (alive) setError(e?.message || "Could not load sports catalog."); });
+      if (!available.length) {
+        setError("No active sports are currently available from the provider.");
+        setLoading(false);
+      }
+    }).catch((e) => {
+      if (alive) {
+        setError(e?.message || "Could not load sports catalog.");
+        setLoading(false);
+      }
+    });
     return () => { alive = false; };
   }, []);
 
