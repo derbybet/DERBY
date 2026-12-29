@@ -123,3 +123,5 @@ body{padding-top:54px}
 .db-admin-submit-request{width:100%;margin-top:16px;padding:13px}
 .db-admin-mark-read:disabled,.db-admin-submit-request:disabled{opacity:.6;cursor:not-allowed}
 @media(max-width:480px){.db-admin-notification{padding:13px}.db-admin-notification-top{align-items:flex-start;flex-direction:column}}
+
+.db-deposit-deadline{margin:12px 0 0;padding:12px 14px;border:1px solid #6b512b;border-radius:10px;background:linear-gradient(135deg,#2c2417,#171f2b);color:#f0cc87;font-size:12px;font-weight:700;line-height:1.9;text-align:center}
