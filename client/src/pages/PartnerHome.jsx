@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router";
-import { getSupabase } from "@/services/supabaseClient";
 import { useNavigate } from "react-router";
 import "../css/partner-home.css";
-import { Activity, ArrowRight, CircleHelp, Clock3, Search, ShieldCheck, UserRound, Wallet } from "lucide-react";
+import { Activity, ArrowRight, CircleHelp, Clock3, Search, ShieldCheck } from "lucide-react";
 
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
@@ -11,17 +9,6 @@ const FUNCTIONS_URL = SUPABASE_URL + "/functions/v1";
 const dateKey = (value) => new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"
 }).format(value);
-// Indicative IRR-per-unit rates for demo display only (snapshot: 29 Dec 2026).
-const DEMO_IRR_RATES = { IRR: 1, USD: 2914000, EUR: 3113000, GBP: 3728500, TRY: 56500, AED: 793500 };
-const formatDemoBalance = (balanceIrr, currency) => {
-  const rate = DEMO_IRR_RATES[currency] || 1;
-  const amount = Number(balanceIrr || 0) / rate;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency", currency,
-    minimumFractionDigits: currency === "IRR" ? 0 : 2,
-    maximumFractionDigits: currency === "IRR" ? 0 : 2
-  }).format(amount);
-};
 const tomorrowKey = () => {
   const d = new Date(dateKey(new Date()) + "T12:00:00Z");
   d.setUTCDate(d.getUTCDate() + 1);
@@ -108,38 +95,6 @@ export default function PartnerHome() {
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [account, setAccount] = useState(null);
-  const [accountLoading, setAccountLoading] = useState(true);
-
-  useEffect(() => {
-    let alive = true;
-    const supabase = getSupabase();
-    const loadAccount = async (session) => {
-      if (!session?.user) { if (alive) setAccount(null); return; }
-      const [profileResult, walletResult] = await Promise.all([
-        supabase.from("profiles").select("first_name,last_name,currency").eq("id", session.user.id).maybeSingle(),
-        supabase.from("demo_wallets").select("balance_irr").eq("user_id", session.user.id).maybeSingle()
-      ]);
-      const profile = profileResult.data;
-      const currency = profile?.currency || session.user.user_metadata?.currency || "EUR";
-      if (alive) setAccount({
-        email: session.user.email || "",
-        name: [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || session.user.email || "My account",
-        currency,
-        balanceIrr: Number(walletResult.data?.balance_irr || 0)
-      });
-    };
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!alive) return;
-      await loadAccount(data.session);
-      if (alive) setAccountLoading(false);
-    }).catch(() => { if (alive) setAccountLoading(false); });
-    const auth = supabase.auth.onAuthStateChange((_event, session) => {
-      loadAccount(session);
-      if (alive) setAccountLoading(false);
-    });
-    return () => { alive = false; auth.data.subscription?.unsubscribe(); };
-  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -216,22 +171,7 @@ export default function PartnerHome() {
         <a href="#competitions">Competitions</a>
         <a href="#about">About</a>
       </nav>
-      <div className="db-account db-pro-account">
-        <span className="db-live-status"><i className="db-dot"/> DATA FEED</span>
-        {account ? <div className="db-signed-in">
-          <button className="db-login" type="button" onClick={async () => { await getSupabase().auth.signOut(); setAccount(null); }}>
-            <UserRound size={15}/> {account.name}
-          </button>
-          <div className="db-wallet-balance" title="Indicative demo conversion only; not real money">
-            <span className="db-wallet-label">DEMO CREDIT</span>
-            <b>{formatDemoBalance(account.balanceIrr, account.currency)}</b>
-            <small>{account.currency === "IRR" ? "5,000,000 IRR" : "≈ " + account.balanceIrr.toLocaleString("en-US") + " IRR"}</small>
-          </div>
-        </div> : accountLoading ? <span className="db-login" aria-live="polite">Checking account…</span> : <>
-          <Link className="db-login" to="/login"><UserRound size={15}/> Log in</Link>
-          <Link className="db-register" to="/register">Create account <ArrowRight size={14}/></Link>
-        </>}
-      </div>
+
     </header>
     <main id="home">
       <section className="db-book-hero">
