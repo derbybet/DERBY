@@ -1,8 +1,7 @@
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
-import { createContext, useState, useEffect, useLayoutEffect, useCallback } from "react";
+import { createContext, useState, useEffect, useLayoutEffect } from "react";
 import { RequestInterceptor, ResponseInterceptor } from "@/utils/axiosInterceptors";
-import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { authAdapter, apiService } from "@/services/api";
 
 const AuthContext = createContext();
@@ -10,70 +9,72 @@ const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [accessToken, setAccessToken] = useState(null);
   const [user, setUser] = useState(null);
-  const { handleError } = useErrorHandler();
 
   useEffect(() => {
-    apiService.setupTokenHandlers(
-      () => accessToken,
-      (newToken) => setAccessToken(newToken)
-    );
+    apiService.setupTokenHandlers(() => accessToken, (newToken) => setAccessToken(newToken));
   }, [accessToken]);
 
   const login = (token) => {
-    setAccessToken(token);
-    setUser(jwtDecode(token));
+    try {
+      setAccessToken(token);
+      setUser(jwtDecode(token));
+    } catch (error) {
+      setAccessToken(null);
+      setUser(null);
+      throw error;
+    }
   };
 
-  const logout = () => {
+  const logout = async () => {
     setAccessToken(null);
     setUser(null);
-    authAdapter.logout();
+    // Logging out locally must work even when the API server is not connected.
+    try {
+      await authAdapter.logout();
+    } catch (error) {
+      console.info("Remote logout skipped because the API is unavailable.", error);
+    }
   };
 
   const handleSetBalance = (amount) => {
-    if (typeof amount === "string") {
-      amount = parseFloat(amount);
-    }
-    setUser((prev) => ({ ...prev, balance: amount.toFixed(2) }));
+    const numericAmount = typeof amount === "string" ? parseFloat(amount) : amount;
+    setUser((prev) => prev ? ({ ...prev, balance: Number(numericAmount).toFixed(2) }) : prev);
   };
 
   useEffect(() => {
+    let active = true;
     const fetchUser = async () => {
       try {
         const response = await authAdapter.refreshToken();
-        login(response.accessToken);
-      } catch (err) {
-        handleError(err, false);
-        logout();
+        if (active && response?.accessToken) login(response.accessToken);
+      } catch (error) {
+        // A missing backend is expected in the static preview; show the public site anyway.
+        if (active) {
+          setAccessToken(null);
+          setUser(null);
+          console.info("Account service is not connected yet.", error);
+        }
       }
     };
     fetchUser();
+    return () => { active = false; };
   }, []);
 
   useLayoutEffect(() => {
     const authInterceptor = RequestInterceptor(accessToken);
-
-    return () => {
-      axios.interceptors.request.eject(authInterceptor);
-    };
+    return () => axios.interceptors.request.eject(authInterceptor);
   }, [accessToken]);
 
   useLayoutEffect(() => {
     const refreshInterceptor = ResponseInterceptor(setAccessToken);
-
-    return () => {
-      axios.interceptors.response.eject(refreshInterceptor);
-    };
+    return () => axios.interceptors.response.eject(refreshInterceptor);
   }, []);
 
-  const context = {
-    user,
-    login,
-    logout,
-    handleSetBalance,
-  };
-
-  return <AuthContext.Provider value={context}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, login, logout, handleSetBalance }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 export default AuthContext;
