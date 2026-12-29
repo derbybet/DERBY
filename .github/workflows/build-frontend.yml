@@ -1,0 +1,39 @@
+name: Build DERBY frontend for PythonAnywhere
+
+on:
+  push:
+    branches:
+      - feature/pythonanywhere-react-frontend
+    paths:
+      - "client/**"
+      - ".github/workflows/build-frontend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install dependencies
+        working-directory: client
+        run: npm ci
+      - name: Build React frontend
+        working-directory: client
+        run: npm run build
+      - name: Upload frontend build
+        uses: actions/upload-artifact@v4
+        with:
+          name: derby-frontend-dist
+          path: client/dist/
+          if-no-files-found: error
+          retention-days: 7
