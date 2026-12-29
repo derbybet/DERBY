@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/pythonanywhere-react-frontend
+      - design/navy-pro-sportsbook
     paths:
       - "client/**"
       - ".github/workflows/build-frontend.yml"
