@@ -170,3 +170,8 @@
 
 .db-poster-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .db-poster-slide{overflow:hidden}
+
+/* Give real poster images a defined carousel height (placeholders already had one). */
+.db-poster-slide{height:clamp(190px,29vw,365px)}
+.db-poster-image{width:100%;height:100%;object-fit:cover;border-radius:12px}
+@media(max-width:680px){.db-poster-slide{height:190px}.db-poster-image{border-radius:9px}}
