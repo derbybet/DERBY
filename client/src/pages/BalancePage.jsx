@@ -10,7 +10,7 @@ const fmtDate = (v) => new Date(v).toLocaleString("fa-IR", { dateStyle:"medium",
 
 export default function BalancePage() {
   const [section, setSection] = useState("deposit");
-  const [amount, setAmount] = useState("3000000");
+  const [amount, setAmount] = useState("5828000");
   const [currency, setCurrency] = useState("EUR");
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState([]);
@@ -35,7 +35,7 @@ export default function BalancePage() {
     ]);
     const userCurrency = p.data?.currency || user.user_metadata?.currency || "EUR";
     setCurrency(userCurrency);
-    setAmount(formatCurrencyInput(demoAmountBounds(userCurrency).min, userCurrency));
+    setAmount(formatCurrencyInput(demoDepositAmountBounds(userCurrency).min, userCurrency));
     setBalance(Number(w.data?.balance_irr || 0));
     setTransactions(t.data || []);
   };
