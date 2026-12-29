@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import "../css/partner-home.css";
-import { Activity, ArrowRight, CircleHelp, Clock3, Search, ShieldCheck, Wallet } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, CircleHelp, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
@@ -95,6 +95,7 @@ export default function PartnerHome() {
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [posterIndex, setPosterIndex] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -162,7 +163,6 @@ export default function PartnerHome() {
       : [...old, { id: game.id, match: game.home + " – " + game.away, selection: market[0], odd: market[1] }]
   );
 
-  const featured = games[0];
   return <div className="db-site db-book">
     <header className="db-header db-pro-header">
       <a className="db-brand db-pro-brand" href="#home" aria-label="DerbyBet home"><span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small></a>
@@ -173,11 +173,15 @@ export default function PartnerHome() {
       </nav>
     </header>
     <main id="home">
-      <section className="db-book-hero">
-        <div className="db-hero-score">
-          <div className="db-score-top"><span>UPCOMING MATCH</span><span>LIVE FEED</span></div>
-          {featured ? <><div className="db-score-league">{featured.flag} {featured.league.toUpperCase()}</div><div className="db-score-teams"><div><b>{featured.home.slice(0, 3).toUpperCase()}</b><span>{featured.home}</span></div><strong>VS</strong><div><b>{featured.away.slice(0, 3).toUpperCase()}</b><span>{featured.away}</span></div></div><div className="db-score-bottom"><span><Clock3 size={14}/> {featured.time} CET</span><span>{formatDay(featured.kickoff)}</span></div></> : <div className="db-score-loading">{loading ? "Loading live fixtures…" : "No upcoming match available"}</div>}
+      <section className="db-poster-slider" aria-label="Featured posters">
+        <div className="db-poster-track" style={{ transform: "translateX(-" + (posterIndex * 100) + "%)" }}>
+          {[1, 2, 3].map((number) => <div className={"db-poster-slide db-poster-slide-" + number} key={number}>
+            <div className="db-poster-placeholder"><span>DERBYBET</span><b>جایگاه پوستر {number}</b><small>تصویر پوستر در این قسمت قرار می‌گیرد</small></div>
+          </div>)}
         </div>
+        <button className="db-poster-arrow db-poster-prev" aria-label="Previous poster" onClick={() => setPosterIndex((index) => (index + 2) % 3)}><ArrowLeft size={19}/></button>
+        <button className="db-poster-arrow db-poster-next" aria-label="Next poster" onClick={() => setPosterIndex((index) => (index + 1) % 3)}><ArrowRight size={19}/></button>
+        <div className="db-poster-dots">{[0, 1, 2].map((index) => <button key={index} aria-label={"Show poster " + (index + 1)} className={posterIndex === index ? "active" : ""} onClick={() => setPosterIndex(index)}/>)}</div>
       </section>
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.</div>
       <section className="db-book-layout" id="matches">
