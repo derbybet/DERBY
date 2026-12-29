@@ -13,6 +13,21 @@ export const LANGUAGES = [
 ];
 
 const dictionaries = {
+  fa: {
+    "My account": "حساب کاربری من", "Account settings": "تنظیمات حساب", "DEMO BALANCE": "اعتبار آزمایشی",
+    "Home": "صفحه اصلی", "Sports": "ورزش‌ها", "Football": "فوتبال", "Matches": "مسابقات",
+    "Sign in": "ورود", "Sign up": "ثبت‌نام", "Create account": "ایجاد حساب",
+    "Email": "ایمیل", "Password": "رمز عبور", "Username": "نام کاربری",
+    "Back": "بازگشت", "Refresh": "به‌روزرسانی", "Loading…": "در حال بارگذاری…",
+    "Loading": "در حال بارگذاری", "Today": "امروز", "Tomorrow": "فردا",
+    "Live": "زنده", "All": "همه", "Search": "جستجو", "Search teams or leagues": "جستجوی تیم یا لیگ",
+    "Profile": "پروفایل", "My profile": "پروفایل من", "Sign out": "خروج از حساب",
+    "Wallet": "کیف پول", "Deposit": "واریز", "Withdraw": "برداشت", "Transactions": "تراکنش‌ها",
+    "DEMO BALANCE": "موجودی آزمایشی", "Account": "حساب کاربری",
+    "Member ID:": "شناسه کاربر:", "ID:": "شناسه:", "No matches found": "مسابقه‌ای پیدا نشد",
+    "No data available": "اطلاعاتی برای نمایش وجود ندارد"
+  },
+
   en: {
     "شناسه:": "ID:", "حساب کاربری من": "My account", "پروفایل و مدیریت حساب": "Profile and account settings",
     "حساب کاربری": "Account", "پروفایل من": "My profile", "تنظیمات اعلان": "Notification settings",
