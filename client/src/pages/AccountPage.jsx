@@ -22,7 +22,7 @@ export default function AccountPage() {
       if(!alive)return;
       if(loadError)setError(loadError.message);
       setEmail(user.email||"");
-      if(data)setForm({first_name:data.first_name||"",last_name:data.last_name||"",phone:data.phone||"",currency:data.currency||"EUR"});
+      if(data)setForm({first_name:data.first_name||"",last_name:data.last_name||"",phone:data.phone||"",currency:data.currency||user.user_metadata?.currency||"EUR"});
       setBusy(false);
     })();
     return()=>{alive=false;};
