@@ -219,3 +219,19 @@
  .db-slip-modal-total{margin:12px 12px 0;padding:13px}
  .db-slip-modal-close{width:calc(100% - 24px);margin:14px 12px 12px}
 }
+
+
+/* Demo stake calculator and confirmation receipt */
+.db-slip-stake-label{display:block;margin:18px 16px 7px;color:#b9cde0;font-size:11px;font-weight:700}
+.db-slip-stake-input{display:block;width:calc(100% - 32px);margin:0 16px;padding:13px 14px;border:1px solid #3b5d7a;border-radius:9px;outline:none;background:#071a2c;color:#f5f8fc;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.db-slip-stake-input:focus{border-color:#6db7ed;box-shadow:0 0 0 3px #398ac329}
+.db-slip-stake-input:disabled{opacity:.7}
+.db-slip-calculation{display:grid;gap:10px;margin:12px 14px 0;padding:14px;border:1px solid #2c4963;border-radius:10px;background:#0a1c2e}
+.db-slip-calculation>div{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#9eb4c9;font-size:10px}
+.db-slip-calculation b{color:#eaf2f9;font-size:12px;font-variant-numeric:tabular-nums;text-align:left}
+.db-slip-calculation .db-slip-return{padding-top:11px;border-top:1px solid #ffffff18}
+.db-slip-calculation .db-slip-return b{color:#f0c66f;font-size:18px}
+.db-slip-modal-close:disabled{opacity:.45;cursor:not-allowed}
+.db-slip-confirmed{display:grid;gap:6px;margin:14px;padding:14px;border:1px solid #387a67;border-radius:10px;background:#12392f;color:#a8e7d0}
+.db-slip-confirmed b{font-size:13px}
+.db-slip-confirmed span{font-size:10px;line-height:1.8;color:#b8d7cb}
