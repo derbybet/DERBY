@@ -82,6 +82,7 @@ export default function DemoDepositCryptoPage(){
         {chosen.memo&&<label className="db-crypto-field"><span>Memo / Destination Tag (الزامی برای این آدرس)</span><div className="db-crypto-copyrow" dir="ltr"><code>{chosen.memo}</code><button type="button" onClick={()=>copyValue("XRP-memo",chosen.memo)} aria-label="کپی ممو"><Copy size={16}/></button></div></label>}
         <p className="db-crypto-copy-status" aria-live="polite">{copied==="error"?"کپی خودکار ممکن نیست؛ متن را دستی کپی کنید.":copied?"کپی شد":""}</p>
         <button type="button" className="db-admin-submit-request" disabled={submitting||submitted} onClick={submitDepositRequest}>{submitting?"در حال ثبت درخواست…":submitted?"درخواست ثبت شد":"ثبت درخواست واریز آزمایشی"}</button>
+        {submitted&&<div className="db-wallet-success">درخواست واریز شما ثبت شد و برای بررسی به پنل مدیریت ارسال شد. پس از تأیید مدیر، مبلغ پایه به موجودی آزمایشی شما اضافه می‌شود.</div>}
         {submitError&&<div className="db-wallet-error">{submitError}</div>}
         <p className="db-deposit-deadline">لطفاً حداکثر تا ۵ دقیقهٔ دیگر، مبلغ نهایی را به آدرس کیف پول بالا واریز کنید.</p>
         <p className="db-crypto-warning">فقط {chosen.symbol} را از طریق شبکهٔ {chosen.network} ارسال کنید. انتخاب شبکهٔ اشتباه ممکن است باعث از دست رفتن دارایی شود. مقدار نمایش‌داده‌شده تخمینی است و پیش از هر انتقال باید دوباره بررسی شود.</p>
