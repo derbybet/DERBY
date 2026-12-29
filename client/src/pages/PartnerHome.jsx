@@ -173,16 +173,9 @@ export default function PartnerHome() {
         <a href="#competitions">Competitions</a>
         <a href="#about">About</a>
       </nav>
-      <label className="db-language-switch" aria-label="Website language">
-        <Languages size={15}/>
-        <select value={language} onChange={(event) => setLanguage(event.target.value)}>
-          {LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.code.toUpperCase()} · {item.label}</option>)}
-        </select>
-      </label>
     </header>
     <main id="home">
       <section className="db-book-hero">
-        <div><div className="db-eyebrow">DERBYBET · MULTI-SPORTS</div><h1>Feel every<br/><em>moment.</em></h1><p>Explore international competitions, fixtures and live scores from connected sports data.</p><a className="db-primary-btn" href="#matches">Explore matches <ArrowRight size={16}/></a></div>
         <div className="db-hero-score">
           <div className="db-score-top"><span>UPCOMING MATCH</span><span>LIVE FEED</span></div>
           {featured ? <><div className="db-score-league">{featured.flag} {featured.league.toUpperCase()}</div><div className="db-score-teams"><div><b>{featured.home.slice(0, 3).toUpperCase()}</b><span>{featured.home}</span></div><strong>VS</strong><div><b>{featured.away.slice(0, 3).toUpperCase()}</b><span>{featured.away}</span></div></div><div className="db-score-bottom"><span><Clock3 size={14}/> {featured.time} CET</span><span>{formatDay(featured.kickoff)}</span></div></> : <div className="db-score-loading">{loading ? "Loading live fixtures…" : "No upcoming match available"}</div>}
