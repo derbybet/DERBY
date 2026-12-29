@@ -1,17 +1,9 @@
 import React from "react";
-import { Button } from "@/components/ui/button";
 
-const BetButton = ({ title, odds, isSelected, onClick }) => {
-  return (
-    <Button variant="destructive" onClick={onClick} className={`flex flex-col text-xs gap-0 w-[90px] lg:w-[105px] xl:w-[130px] h-[40px] ${isSelected && "bg-primary"}`}>
-      <span style={{ lineHeight: "1.2" }} className="font-semibold">
-        {title}
-      </span>
-      <span style={{ lineHeight: "1.2" }} className="font-bold lg:text-lg">
-        {odds}
-      </span>
-    </Button>
-  );
-};
-
+const BetButton = ({ title, odds, isSelected, onClick }) => (
+  <button type="button" onClick={onClick} className={`derby-odds-btn ${isSelected ? "selected" : ""}`}>
+    <span className="derby-odds-label">{title}</span>
+    <strong className="derby-odds-value">{Number(odds).toFixed(2)}</strong>
+  </button>
+);
 export default BetButton;
