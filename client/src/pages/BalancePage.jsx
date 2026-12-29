@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Link } from "react-router";
 import { getSupabase } from "@/services/supabaseClient";
-import { ArrowDownToLine, ArrowUpFromLine, History, Wallet, CheckCircle2 } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, History, Wallet, CheckCircle2, Copy, RefreshCw, ArrowLeft } from "lucide-react";
 import "@/css/account-pages.css";
 
 const RATE = { IRR: 1, USD: 2914000, EUR: 3113000, GBP: 3728500, TRY: 56500, AED: 793500 };
@@ -19,6 +19,11 @@ export default function BalancePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [withdrawCoin, setWithdrawCoin] = useState("USDT");
+  const [withdrawAddress, setWithdrawAddress] = useState("");
+  const [prices, setPrices] = useState(null);
+  const [ratesLoading, setRatesLoading] = useState(false);
+  const [ratesUpdated, setRatesUpdated] = useState(null);
   const navigate = useNavigate();
 
   const refresh = async () => {
@@ -35,6 +40,7 @@ export default function BalancePage() {
     setTransactions(t.data || []);
   };
   useEffect(() => { refresh(); }, []);
+  useEffect(() => { let alive=true; const load=async()=>{setRatesLoading(true);try{const res=await fetch("/api/crypto-prices");if(!res.ok)throw new Error();const data=await res.json();if(alive){setPrices(data.prices||null);setRatesUpdated(new Date(data.updatedAt||Date.now()));}}catch{if(alive)setPrices(null);}finally{if(alive)setRatesLoading(false);}};load();const timer=setInterval(load,60000);return()=>{alive=false;clearInterval(timer);};}, []);
 
   const runTransaction = async (type) => {
     const value = Number(String(amount).replace(/[,،\s]/g, ""));
@@ -69,7 +75,7 @@ export default function BalancePage() {
       <section className="db-wallet-content">
         <div className="db-wallet-summary"><span>موجودی فعلی</span><strong>{fmt(balance,currency)}</strong><small>معادل نمایشی: {balance.toLocaleString("en-US")} IRR</small></div>
         {section === "deposit" && <div className="db-wallet-panel"><span className="db-wallet-panel-icon"><ArrowDownToLine/></span><h2>واریز آزمایشی</h2><p>مبلغ اعتبار آزمایشی را انتخاب کنید. در مرحله بعد، یکی از شش ارز دیجیتال نمایشی را انتخاب می‌کنید.</p><label>مبلغ پیشنهادی (ریال)</label><div className="db-deposit-presets">{DEPOSIT_PRESETS.map(value=><button type="button" key={value} className={Number(amount)===value*1000000?"chosen":""} onClick={()=>{setAmount(String(value*1000000));setError("");}}>{value.toLocaleString("en-US")}٬۰۰۰٬۰۰۰</button>)}</div><label>یا مبلغ دلخواه (۳ تا ۵۰۰ میلیون ریال)</label><input inputMode="numeric" type="number" min="3000000" max="500000000" step="100000" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="مبلغ دلخواه به ریال"/><button disabled={busy} onClick={()=>{const value=Number(String(amount).replace(/[,،\\s]/g,""));if(!Number.isSafeInteger(value)||value<3000000||value>500000000){setError("مبلغ باید بین ۳٬۰۰۰٬۰۰۰ تا ۵۰۰٬۰۰۰٬۰۰۰ ریال باشد.");setMessage("");return;}setError("");navigate(`/balance/deposit?amount=${value}`);}}>ادامه و انتخاب ارز دیجیتال</button></div>}
-        {section === "withdraw" && <div className="db-wallet-panel"><span className="db-wallet-panel-icon"><ArrowUpFromLine/></span><h2>برداشت آزمایشی</h2><p>این عملیات فقط از اعتبار مجازی کم می‌کند و هیچ پرداختی انجام نمی‌شود.</p><label>مبلغ به ریال</label><input inputMode="numeric" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="مثلاً 1000000"/><button disabled={busy} onClick={()=>runTransaction("demo_withdrawal")}>{busy?"در حال ثبت…":"ثبت برداشت آزمایشی"}</button></div>}
+        {section === "withdraw" && <div className="db-wallet-panel db-withdraw-panel"><span className="db-wallet-panel-icon"><ArrowUpFromLine/></span><h2>برداشت آزمایشی</h2><p>مبلغ و ارز موردنظر را انتخاب کنید و آدرس کیف پول خودتان را وارد کنید. این فرایند فقط نمایشی است و هیچ رمزارزی ارسال نمی‌شود.</p><div className="db-withdraw-balance"><span>موجودی قابل استفاده آزمایشی</span><strong>{balance.toLocaleString("en-US")} ریال</strong></div><label>مبلغ برداشت (ریال)</label><input inputMode="numeric" type="number" min="1000" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="مبلغ به ریال"/><label>ارز دیجیتال</label><select value={withdrawCoin} onChange={e=>setWithdrawCoin(e.target.value)}><option value="USDT">تتر (USDT) — TRC20</option><option value="TRX">ترون (TRX)</option><option value="PEPE">پپه (PEPE) — ERC20</option><option value="BNB">بایننس کوین (BNB)</option><option value="SOL">سولانا (SOL)</option><option value="XRP">ریپل (XRP)</option></select><div className="db-withdraw-estimate"><span>مقدار تقریبی قابل برداشت</span><strong>{prices?.[withdrawCoin]&&Number(amount)>0?(Number(amount)/Number(prices[withdrawCoin])).toLocaleString("en-US",{maximumFractionDigits:withdrawCoin==="PEPE"?2:8})+" "+withdrawCoin:"نرخ این ارز فعلاً در دسترس نیست"}</strong><small>{ratesUpdated?"آخرین نرخ: "+ratesUpdated.toLocaleTimeString("fa-IR"):""} {ratesLoading?" · در حال به‌روزرسانی…":""}</small></div><label>آدرس کیف پول مقصد</label><input dir="ltr" value={withdrawAddress} onChange={e=>setWithdrawAddress(e.target.value)} placeholder="آدرس کیف پول خود را وارد کنید"/><button disabled={busy} onClick={()=>{const value=Number(String(amount).replace(/[,،\\s]/g,""));if(!Number.isSafeInteger(value)||value<1000){setError("مبلغ برداشت معتبر نیست.");setMessage("");return;}if(value>balance){setError("مبلغ برداشت از موجودی آزمایشی بیشتر است.");setMessage("");return;}if(!withdrawAddress.trim()){setError("لطفاً آدرس کیف پول مقصد را وارد کنید.");setMessage("");return;}if(!prices?.[withdrawCoin]){setError("نرخ این ارز در حال حاضر در دسترس نیست.");setMessage("");return;}runTransaction("demo_withdrawal");}}>{busy?"در حال ثبت…":"ثبت درخواست برداشت آزمایشی"}</button><div className="db-withdraw-disclaimer">ثبت این درخواست فقط از موجودی مجازی کم می‌کند؛ انتقال واقعی به آدرس واردشده انجام نمی‌شود.</div></div>}
         {section === "history" && <div className="db-wallet-history"><h2>سابقه تراکنش‌ها</h2>{transactions.length===0?<p className="db-wallet-empty">هنوز تراکنشی ثبت نشده است.</p>:<div className="db-wallet-table-wrap"><table><thead><tr><th>نوع تراکنش</th><th>مبلغ</th><th>موجودی پس از عملیات</th><th>تاریخ</th></tr></thead><tbody>{transactions.map(tx=><tr key={tx.id}><td>{labels[tx.type]||tx.type}</td><td className={tx.type==="demo_withdrawal"?"negative":"positive"}>{tx.type==="demo_withdrawal"?"−":"+"}{fmt(tx.amount_irr,currency)}</td><td>{fmt(tx.balance_after_irr,currency)}</td><td>{fmtDate(tx.created_at)}</td></tr>)}</tbody></table></div>}</div>}
         {message && <div className="db-wallet-success"><CheckCircle2 size={17}/>{message}</div>}
         {error && <div className="db-wallet-error">{error}</div>}
