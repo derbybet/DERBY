@@ -7,80 +7,70 @@ const STORAGE_KEY = "selectedBets";
 
 export const BetsProvider = ({ children }) => {
   const [selectedBets, setSelectedBets] = useState(() => {
-    // Initialize selectedBets from localStorage if available
-    const storedBets = localStorage.getItem(STORAGE_KEY);
-    if (storedBets) {
-      return JSON.parse(storedBets);
+    // A damaged or blocked browser-storage entry must never prevent the site from opening.
+    try {
+      const storedBets = window.localStorage.getItem(STORAGE_KEY);
+      const parsed = storedBets ? JSON.parse(storedBets) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      console.warn("Could not restore saved predictions; starting with an empty slip.", error);
+      return {};
     }
-    return {};
   });
 
   useEffect(() => {
-    // Save selected bets to localStorage whenever they change
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedBets));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(selectedBets));
     } catch (err) {
-      console.error("Error saving bets to localStorage", err);
+      console.warn("Could not save predictions in browser storage.", err);
     }
   }, [selectedBets]);
 
   useEffect(() => {
-    // Validate bets on component mount and remove any unavailable bets
     const validateBets = async () => {
       const matchIds = Object.keys(selectedBets);
-
       if (matchIds.length === 0) return;
-
       try {
         const availableMatches = await sportsAdapter.validateBetsAvailability({ matchIds });
         const availableMatchIds = new Set(availableMatches.map(match => match.id.toString()));
         const unavailableMatchIds = matchIds.filter(id => !availableMatchIds.has(id));
-
         if (unavailableMatchIds.length > 0) {
-          unavailableMatchIds.forEach((id) => {
-            removeBet(id);
-          });
+          setSelectedBets(prev => unavailableMatchIds.reduce((next, id) => {
+            const { [id]: _removed, ...rest } = next;
+            return rest;
+          }, prev));
         }
       } catch (err) {
-        console.error("Error validating bets", err);
+        // The frontend remains usable when the Django API is offline.
+        console.info("Prediction validation is unavailable until the API is connected.", err);
       }
     };
-
     validateBets();
   }, []);
 
   const clearBets = () => setSelectedBets({});
-
   const removeBet = (matchId) => {
     setSelectedBets((prev) => {
-      const { [matchId]: _, ...rest } = prev;
+      const { [matchId]: _removed, ...rest } = prev;
       return rest;
     });
   };
 
   const toggleBet = (matchId, betOption, matchDetails) => {
     setSelectedBets((prev) => {
-      // betOption: {id, value, odds,betType}
       if (prev[matchId] && prev[matchId].betOptionId === betOption.id) {
-        const { [matchId]: _, ...rest } = prev;
+        const { [matchId]: _removed, ...rest } = prev;
         return rest;
       }
-
-      return {
-        ...prev,
-        [matchId]: formatBet(betOption, matchDetails),
-      };
+      return { ...prev, [matchId]: formatBet(betOption, matchDetails) };
     });
   };
 
-  const context = {
-    selectedBets,
-    clearBets,
-    toggleBet,
-    removeBet,
-  };
-
-  return <BetsContext.Provider value={context}>{children}</BetsContext.Provider>;
+  return (
+    <BetsContext.Provider value={{ selectedBets, clearBets, toggleBet, removeBet }}>
+      {children}
+    </BetsContext.Provider>
+  );
 };
 
 export const useBets = () => useContext(BetsContext);
