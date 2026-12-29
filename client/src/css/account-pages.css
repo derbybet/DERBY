@@ -95,3 +95,11 @@ body{padding-top:54px}
 @media(max-width:420px){.db-withdraw-coin-grid{gap:7px}.db-withdraw-coin-card{gap:8px;min-height:69px;padding:9px}.db-withdraw-coin-mark{width:34px;height:34px;flex-basis:34px;font-size:18px}.db-withdraw-coin-copy strong{font-size:11px}.db-withdraw-coin-copy em{font-size:7px}}
 
 .db-wallet-amount-hint{display:block;margin:-4px 0 10px;color:#aab8cf;font-size:12px;line-height:1.8}
+
+/* Clear fee breakdown for demo wallet operations */
+.db-fee-breakdown{display:grid;gap:9px;margin:14px 0;padding:14px;border:1px solid #344b64;border-radius:8px;background:linear-gradient(145deg,#10263b,#091a2b)}
+.db-fee-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:#aabbd0}
+.db-fee-breakdown strong{color:#e8edf4;font-size:12px;direction:ltr;white-space:nowrap}
+.db-fee-breakdown .db-fee-net{margin-top:3px;padding-top:10px;border-top:1px solid #344b64;color:#f1d18c;font-weight:800}
+.db-fee-breakdown .db-fee-net strong{color:#f5d58d;font-size:14px}
+@media(max-width:420px){.db-fee-breakdown{padding:11px}.db-fee-breakdown>div{font-size:10px}.db-fee-breakdown strong{font-size:11px}}
