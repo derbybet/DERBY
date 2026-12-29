@@ -8,6 +8,7 @@ import RegisterPage from "./pages/RegisterPage";
 import { Toaster } from "./components/ui/toaster";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import BalancePage from "./pages/BalancePage";
+import DemoDepositCryptoPage from "./pages/DemoDepositCryptoPage";
 import BetsPage from "./pages/BetsPage";
 import LeaguePage from "./pages/LeaguePage";
 import AdminPage from "./pages/AdminPage";
@@ -33,6 +34,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/admin/*" element={<AdminPage />} />
           <Route path="/balance" element={<BalancePage />} />
+          <Route path="/balance/deposit" element={<DemoDepositCryptoPage />} />
           <Route path="/user/bets" element={<BetsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
