@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import "../css/partner-home.css";
-import { Activity, ArrowRight, CircleHelp, Clock3, Search, ShieldCheck, Wallet, Languages } from "lucide-react";
-import { useLanguage, LANGUAGES } from "@/context/languageContext";
+import { Activity, ArrowRight, CircleHelp, Clock3, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
@@ -84,7 +83,6 @@ function mapEvents(events, leagueName) {
 
 export default function PartnerHome() {
   const navigate = useNavigate();
-  const { language, setLanguage } = useLanguage();
   const [league, setLeague] = useState("All matches");
   const [sports, setSports] = useState([]);
   const [selectedGroup, setSelectedGroup] = useState("Soccer");
