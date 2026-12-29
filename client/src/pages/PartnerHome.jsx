@@ -147,8 +147,8 @@ export default function PartnerHome() {
   }, [refreshKey, selectedSportKey, sports]);
 
   const groups = useMemo(() => [...new Set(sports.map((item) => item.group || "Other"))], [sports]);
-  const competitions = useMemo(() => leagues.slice(1), [leagues]);
   const leagues = useMemo(() => ["All matches", ...new Set(games.map((game) => game.league))], [games]);
+  const competitions = useMemo(() => leagues.slice(1), [leagues]);
   const shown = useMemo(() => games.filter((game) =>
     (league === "All matches" || game.league === league) &&
     (activeDate === "ALL" || game.date === activeDate) &&
