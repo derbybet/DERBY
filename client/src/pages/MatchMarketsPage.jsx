@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Clock3, ShieldCheck } from "lucide-react";
+import { getSupabase } from "@/services/supabaseClient";
 import "../css/partner-home.css";
 
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
