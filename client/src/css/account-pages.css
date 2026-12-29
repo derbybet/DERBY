@@ -154,3 +154,24 @@ body{padding-top:54px}
 .db-language-switch select option{background:#102238;color:#edf3fa}
 .db-language-switch:focus-within{border-color:#e8b95c;box-shadow:0 0 0 2px #e8b95c22}
 @media(max-width:600px){.db-language-switch{min-height:32px;gap:4px;padding:4px 6px}.db-language-switch select{max-width:83px;font-size:9px}.db-global-accountbar{gap:5px}}
+
+
+/* Homepage poster administration */
+.db-poster-admin-help{color:#9eafc3;font-size:13px;line-height:1.9;margin:8px 0 18px}
+.db-poster-upload{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;padding:22px;border:1px dashed rgba(226,184,99,.58);border-radius:16px;background:linear-gradient(145deg,rgba(232,185,92,.09),rgba(17,39,62,.58));color:#f4f6fb;cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.db-poster-upload:hover{border-color:#e8b95c;background:rgba(232,185,92,.13)}
+.db-poster-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.db-poster-upload-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(232,185,92,.15);color:#e8b95c;font-size:27px;line-height:1}
+.db-poster-upload strong{font-size:14px}
+.db-poster-upload small{font-size:11px;color:#91a5ba}
+.db-poster-upload.is-uploading{opacity:.65;cursor:progress}
+.db-poster-success{margin-top:12px;padding:11px 13px;border:1px solid rgba(80,190,145,.3);border-radius:10px;background:rgba(42,151,111,.1);color:#9be2c4;font-size:12px}
+.db-poster-admin-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px;color:#e9eef5;font-size:13px}
+.db-poster-admin-head span{color:#9eafc3;font-size:11px}
+.db-poster-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.db-poster-admin-card{overflow:hidden;border:1px solid rgba(139,162,187,.18);border-radius:12px;background:#0d2034}
+.db-poster-admin-card img{display:block;width:100%;height:145px;object-fit:cover;background:#091728}
+.db-poster-admin-card>div{display:flex;flex-direction:column;gap:8px;padding:10px}
+.db-poster-admin-card>div span{overflow:hidden;color:#c5d0dc;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.db-poster-admin-card button{min-height:34px;border:1px solid rgba(218,105,124,.35);border-radius:8px;background:rgba(137,44,62,.2);color:#ffc4ce;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
+@media(max-width:560px){.db-poster-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.db-poster-admin-card img{height:125px}}
