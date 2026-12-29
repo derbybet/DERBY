@@ -174,7 +174,7 @@ const dictionaries = {
   }
 };
 
-const clean = (value) => value?.replace(/\\s+/g, " ").trim();
+const clean = (value) => value?.replace(/\s+/g, " ").trim();
 export const LanguageProvider = ({ children }) => {
   const [language, setLanguageState] = useState(() => {
     try { return localStorage.getItem("derbybet-language") || "fa"; } catch { return "fa"; }
