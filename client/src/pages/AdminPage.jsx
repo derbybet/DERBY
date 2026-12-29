@@ -1,10 +1,74 @@
 import Navbar from "@/components/organisms/navigation/Navbar";
 import React, { useCallback, useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import { Bell, RefreshCw, Check, X, ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
 import { getSupabase } from "@/services/supabaseClient";
 import { formatCurrencyFromIRR } from "@/utils/currency";
 import "@/css/account-pages.css";
+
+const POSTER_BUCKET = "homepage-posters";
+
+function PosterManager() {
+  const [posters, setPosters] = useState([]);
+  const [loadingPosters, setLoadingPosters] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [posterError, setPosterError] = useState("");
+  const [posterMessage, setPosterMessage] = useState("");
+  const supabase = getSupabase();
+  const loadPosters = useCallback(async () => {
+    setLoadingPosters(true);
+    try {
+      const { data, error } = await supabase.storage.from(POSTER_BUCKET).list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } });
+      if (error) throw error;
+      setPosters((data || []).filter(file => file.name && !file.name.startsWith(".")).map(file => ({ ...file, url: supabase.storage.from(POSTER_BUCKET).getPublicUrl(file.name).data.publicUrl })));
+      setPosterError("");
+    } catch (e) { setPosterError(e?.message || "دریافت پوسترها ناموفق بود."); }
+    finally { setLoadingPosters(false); }
+  }, [supabase]);
+  useEffect(() => { loadPosters(); }, [loadPosters]);
+  const uploadPosters = async (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!files.length) return;
+    setUploading(true); setPosterError(""); setPosterMessage("");
+    try {
+      for (const file of files) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("فقط فایل‌های JPG، PNG و WEBP مجاز هستند.");
+        if (file.size > 8 * 1024 * 1024) throw new Error("حجم هر پوستر باید کمتر از ۸ مگابایت باشد.");
+        const cleanName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "") || "poster";
+        const path = Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + cleanName;
+        const { error } = await supabase.storage.from(POSTER_BUCKET).upload(path, file, { cacheControl: "3600", contentType: file.type, upsert: false });
+        if (error) throw error;
+      }
+      setPosterMessage("پوسترها با موفقیت اضافه شدند و در صفحه اصلی نمایش داده می‌شوند.");
+      await loadPosters();
+    } catch (e) { setPosterError(e?.message || "آپلود پوستر ناموفق بود."); }
+    finally { setUploading(false); }
+  };
+  const deletePoster = async (name) => {
+    if (!window.confirm("این پوستر از اسلایدر صفحه اصلی حذف شود؟")) return;
+    const { error } = await supabase.storage.from(POSTER_BUCKET).remove([name]);
+    if (error) { setPosterError(error.message); return; }
+    setPosters(old => old.filter(item => item.name !== name));
+    setPosterMessage("پوستر حذف شد.");
+  };
+  return <section className="db-wallet-content db-poster-admin">
+    <div className="db-wallet-history">
+      <h2>مدیریت پوسترهای صفحه اصلی</h2>
+      <p className="db-poster-admin-help">پوسترها را اینجا بارگذاری کن؛ بلافاصله در اسلایدر صفحه اصلی نمایش داده می‌شوند. فرمت JPG، PNG یا WEBP و حداکثر حجم هر فایل ۸ مگابایت است.</p>
+      <label className={"db-poster-upload "+(uploading ? "is-uploading" : "")}>
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={uploading} onChange={uploadPosters}/>
+        <span className="db-poster-upload-icon">＋</span>
+        <strong>{uploading ? "در حال بارگذاری پوسترها…" : "افزودن پوستر جدید"}</strong>
+        <small>برای انتخاب یک یا چند تصویر لمس کن</small>
+      </label>
+      {posterMessage && <div className="db-poster-success">{posterMessage}</div>}
+      {posterError && <div className="db-wallet-error">{posterError}</div>}
+      <div className="db-poster-admin-head"><strong>پوسترهای بارگذاری‌شده</strong><span>{posters.length.toLocaleString("en-US")} تصویر</span></div>
+      {loadingPosters ? <p className="db-wallet-empty">در حال دریافت پوسترها…</p> : posters.length === 0 ? <p className="db-wallet-empty">هنوز پوستری بارگذاری نشده است.</p> : <div className="db-poster-admin-grid">{posters.map(poster => <article className="db-poster-admin-card" key={poster.name}><img src={poster.url} alt={poster.name}/><div><span title={poster.name}>{poster.name}</span><button type="button" onClick={() => deletePoster(poster.name)}>حذف پوستر</button></div></article>)}</div>}
+    </div>
+  </section>;
+}
 
 const memberIdText = (value) => {
   const number = Number(value);
@@ -15,6 +79,7 @@ const memberIdText = (value) => {
 
 const AdminPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -96,13 +161,14 @@ const AdminPage = () => {
       <div className="db-wallet-layout">
         <aside className="db-wallet-sidebar">
           <div className="db-wallet-side-title"><Bell size={18}/> منوی مدیریت</div>
-          <NavLink to="/admin" className="active">اعلان‌های مالی</NavLink>
+          <NavLink to="/admin" className={location.pathname === "/admin" ? "active" : ""}>اعلان‌های مالی</NavLink>
+          <NavLink to="/admin/posters" className={location.pathname.startsWith("/admin/posters") ? "active" : ""}>مدیریت پوسترها</NavLink>
           <NavLink to="/admin/sports">Sports</NavLink>
           <NavLink to="/admin/leagues">Leagues</NavLink>
           <NavLink to="/admin/matches">Matches</NavLink>
           <NavLink to="/admin/odds">Odds</NavLink>
         </aside>
-        <section className="db-wallet-content">
+        {location.pathname.startsWith("/admin/posters") ? <PosterManager /> : <section className="db-wallet-content">
           <div className="db-wallet-summary"><span>در انتظار بررسی: {pending.toLocaleString("en-US")}</span><strong>{unread.toLocaleString("en-US")}</strong><small>اعلان خوانده‌نشده · بروزرسانی خودکار هر ۱۵ ثانیه</small></div>
           <div className="db-wallet-history">
             <h2>درخواست‌های کاربران</h2>
@@ -134,7 +200,7 @@ const AdminPage = () => {
               </article>)}</div>}
             {error && <div className="db-wallet-error">{error}</div>}
           </div>
-        </section>
+        </section>}
       </div>
     </main>
   </>;
