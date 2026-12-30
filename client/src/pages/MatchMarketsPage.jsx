@@ -99,9 +99,9 @@ export default function MatchMarketsPage() {
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
   const marketCategories = [
     { id: "all", label: language === "fa" ? "همه بازارها" : "All markets", keys: null },
-    { id: "result", label: language === "fa" ? "نتیجه" : "Match result", keys: ["h2h","h2h_h1"] },
-    { id: "goals", label: language === "fa" ? (sportKey === "basketball" ? "امتیازها" : sportKey === "tennis" ? "گیم‌ها" : "گل‌ها") : "Totals", keys: ["totals","alternate_totals","team_totals","totals_h1"] },
-    { id: "handicap", label: language === "fa" ? "هندیکپ" : "Handicap", keys: ["spreads","alternate_spreads","spreads_h1"] },
+    { id: "result", label: language === "fa" ? "نتیجه" : "Match result", keys: ["h2h"] },
+    { id: "goals", label: language === "fa" ? (sportKey === "basketball" ? "امتیازها" : sportKey === "tennis" ? "گیم‌ها" : "گل‌ها") : "Totals", keys: ["totals","alternate_totals","team_totals"] },
+    { id: "handicap", label: language === "fa" ? "هندیکپ" : "Handicap", keys: ["spreads","alternate_spreads"] },
     { id: "first", label: language === "fa" ? "نیمه اول" : "First half", keys: ["h2h_h1","totals_h1","spreads_h1"] }
   ];
   const visibleMarkets = (data?.markets || []).filter((market) => {
@@ -181,7 +181,10 @@ export default function MatchMarketsPage() {
         <section className="db-market-list">
           <div className="db-market-page-heading"><div><div className="db-eyebrow">{t("MATCH INFORMATION")}</div><h1>{t("Match centre")}</h1></div><span>{liveMatch ? (language === "fa" ? "● زنده · " : "● LIVE · ") : ""}{language === "fa" ? "ضرایب واقعی · ParlayAPI" : "Verified source quotes · ParlayAPI"}</span></div>
           {match && <div className="db-market-category-nav" role="tablist" aria-label="دسته‌بندی بازارها">
-            {marketCategories.map((category) => <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.label}{category.id === "all" ? <small>{(data?.markets || []).length.toLocaleString(language === "fa" ? "fa-IR" : "en-US")}</small> : null}</button>)}
+            {marketCategories.map((category) => {
+              const count = (data?.markets || []).filter((market) => !category.keys || category.keys.includes(market.key)).length;
+              return <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.label}<small>{count.toLocaleString(language === "fa" ? "fa-IR" : "en-US")}</small></button>;
+            })}
           </div>}
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
           {data?.notice && <div className="db-section-foot">{language === "fa" ? "ضرایب از ParlayAPI دریافت می‌شوند. موجود بودن بازارها و دفعات به‌روزرسانی به ورزش، بازار و ارائه‌دهنده ضریب بستگی دارد." : data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://parlay-api.com/"} target="_blank" rel="noreferrer">{language === "fa" ? "منبع: ParlayAPI" : "Source: ParlayAPI"}</a><small>{language === "fa" ? "به‌روزرسانی خودکار اطلاعات هر ۶۰ ثانیه انجام می‌شود." : "Data refreshes automatically every 60 seconds."}</small></div>}
