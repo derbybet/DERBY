@@ -544,3 +544,11 @@
 /* Homepage now focuses on match discovery; no competitions or preview-slip columns. */
 .db-book-layout{grid-template-columns:190px minmax(0,1fr)!important}
 @media(min-width:761px){.db-book-layout{grid-template-columns:190px minmax(0,1fr)!important}}
+
+.db-poster-open{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.db-poster-open .db-poster-image{display:block}
+.db-poster-match-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:12px 16px;background:#211e18;border:1px solid #493b22;border-top:0;color:#e9dfc8;text-align:center}
+.db-poster-match-teams{display:flex;align-items:center;gap:12px;font-size:15px}
+.db-poster-match-teams span{color:#d8b45b;font-weight:800}
+.db-poster-match-info>small{color:#a99d85}
+.db-poster-match-info>button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid #9a7837;border-radius:8px;background:#3a2e19;color:#f1ce78;font:inherit;font-size:12px;cursor:pointer}
