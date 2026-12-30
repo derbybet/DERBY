@@ -221,6 +221,56 @@ export async function onRequestGet({ request, env }) {
       return json({ sports, meta: { provider: "PropLine", count: sports.length, quota: quotaMeta(result.headers) } });
     }
     if (mode === "team-logos") return json({ logos: [], source: "PropLine", supported: true });
+    if (mode === "summary") {
+      const reportDate = url.searchParams.get("date") || "2027-01-02";
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(reportDate) || !Number.isFinite(Date.parse(reportDate + "T00:00:00Z"))) {
+        return json({ error: "Invalid date. Use YYYY-MM-DD.", code: "invalid_date" }, 400);
+      }
+      // Iran local day (UTC+03:30): from 20:30 UTC on the previous date to 20:30 UTC on reportDate.
+      const start = Date.parse(reportDate + "T00:00:00+03:30");
+      const end = start + 24 * 60 * 60 * 1000;
+      const markets = marketList(sport).join(",");
+      const oddsResult = await upstream(
+        "/sports/" + encodeURIComponent(sport) + "/odds?markets=" + encodeURIComponent(markets) + "&max_age=900",
+        key,
+        120
+      );
+      const events = list(oddsResult.body).filter((event) => {
+        if (event?.is_outright || !event?.home_team || !event?.away_team) return false;
+        const kickoff = Date.parse(event.commence_time || event.start_time || "");
+        return Number.isFinite(kickoff) && kickoff >= start && kickoff < end;
+      });
+      const rows = events.map((event) => {
+        const marketsForEvent = normalizeMarkets(event, sport);
+        return {
+          home_team: String(event.home_team || ""),
+          away_team: String(event.away_team || ""),
+          markets: marketsForEvent.length
+        };
+      });
+      const priced = rows.filter((event) => event.markets > 0);
+      const totalMarkets = rows.reduce((sum, event) => sum + event.markets, 0);
+      const marketTypes = [...new Set(events.flatMap((event) =>
+        normalizeMarkets(event, sport).map((market) => market.key)
+      ))];
+      return json({
+        report: {
+          provider: "PropLine",
+          sport,
+          date: reportDate,
+          timezone: "Asia/Tehran",
+          fixtures: rows.length,
+          priced_events: priced.length,
+          events_without_markets: rows.length - priced.length,
+          total_markets: totalMarkets,
+          average_markets_per_priced_event: priced.length ? Number((totalMarkets / priced.length).toFixed(2)) : 0,
+          market_types_available: marketTypes,
+          sample: rows.slice(0, 5),
+          upstream_requests: 1,
+          quota: quotaMeta(oddsResult.headers)
+        }
+      });
+    }
     if (mode === "events") {
       const markets = marketList(sport).join(",");
       const [oddsResult, scoresResult] = await Promise.all([
