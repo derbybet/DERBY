@@ -581,3 +581,10 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 
 /* Match centre now uses the full width after removing the preview slip panel. */
 .db-match-centre .db-market-page-layout { grid-template-columns: minmax(0, 1fr); }
+
+/* Public homepage authentication actions */
+.db-pro-account{display:flex;align-items:center;gap:9px;margin-left:0;flex:none}
+.db-pro-account a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 15px;border-radius:7px;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}
+.db-pro-account .db-login{border:1px solid #6c6045;background:#24211b;color:#eee2c6}
+.db-pro-account .db-register{border:1px solid #d8b45b;background:linear-gradient(135deg,#f0cf75,#c0923e);color:#17120a}
+@media(max-width:760px){.db-book .db-header{gap:10px}.db-book .db-pro-account{margin-left:auto;gap:6px}.db-pro-account a{min-height:35px;padding:0 11px;font-size:10px}}
