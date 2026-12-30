@@ -279,13 +279,7 @@ export default function PartnerHome() {
       </section>
       <section className="db-about-band" id="about"><div><div className="db-eyebrow">THE DERBYBET EXPERIENCE</div><h2>Designed around<br/>the matchday.</h2></div><p>Live fixture discovery and current market information, presented in a responsive sports platform concept. Regulated services will only be introduced after formal partner and compliance approval.</p><div className="db-about-points"><span><ShieldCheck/> Transparent information display</span><span><Activity/> Mobile-first match centre</span><span><Wallet/> No real-money transactions</span></div></section>
     </main>
-    <nav className="db-mobile-dock" aria-label="میانبرها">
-      <a href="#home"><span>♙</span><b>حساب کاربری</b></a>
-      <a href="#matches"><span>◉</span><b>زنده</b></a>
-      <a className="db-dock-main" href="#matches"><span>▦</span><b>ورزش</b></a>
-      <a href="#matches"><span>♛</span><b>بیشتر</b></a>
-      <a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}><span>◷</span><b>سابقه شرط</b></a>
-    </nav>
+nav>
 
       {slipOpen && <div className="db-slip-modal-backdrop" role="presentation" onClick={() => setSlipOpen(false)}><section className="db-slip-modal" role="dialog" aria-modal="true" aria-label="برگه ثبت آزمایشی" onClick={(e) => e.stopPropagation()}>
       <div className="db-slip-modal-head"><div><small>DERBYBET · برگه آزمایشی</small><h2>{slipConfirmed ? "رسید ثبت آزمایشی" : "برگه انتخاب‌ها"}</h2></div><button onClick={() => setSlipOpen(false)} aria-label="بستن">×</button></div>
