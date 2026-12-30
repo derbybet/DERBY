@@ -69,7 +69,9 @@ export default function DemoBetHistory() {
   }, []);
 
   const classify = (record) => {
-    if (record.settlementStatus || ["برنده", "بازنده", "لغو شد"].some((word) => String(record.status || "").includes(word))) return "settled";
+    const settlement = String(record.settlementStatus || "").toLowerCase();
+    const isFinalSettlement = ["won", "lost", "void", "cancelled", "canceled"].includes(settlement);
+    if (isFinalSettlement || ["برنده", "بازنده", "لغو شد"].some((word) => String(record.status || "").includes(word))) return "settled";
     const times = (record.selections || []).map((s) => new Date(s.kickoff || record.createdAt).getTime()).filter(Number.isFinite);
     return times.length && times.some((time) => time <= Date.now()) ? "live" : "open";
   };
