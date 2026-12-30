@@ -44,9 +44,8 @@
   let session=null;
   try{
    const auth=await client.auth.getSession();session=auth.data?.session||null;
-   if(session?.access_token&&closed){
-    const scoreQuery=isSportScore?"?mode=score&provider=sportscore&match_id="+encodeURIComponent(matchId):"?mode=score&fixture_id="+encodeURIComponent(fixtureId);
-    fetch(API+scoreQuery,{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}}).catch(()=>{});
+   if(session?.access_token&&closed&&!isSportScore){
+    fetch(API+"?mode=score&fixture_id="+encodeURIComponent(fixtureId),{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}}).catch(()=>{});
    }
    if(session?.user&&closed&&match.goals?.home!=null&&match.goals?.away!=null){
     try{
