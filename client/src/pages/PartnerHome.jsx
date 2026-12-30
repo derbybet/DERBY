@@ -191,11 +191,12 @@ export default function PartnerHome() {
     let alive = true;
     apiRequest("/sharpapi?mode=sports").then((catalog) => {
       if (!alive) return;
-      const available = (catalog.sports || []).filter((item) => item.active === true && item.key);
+      const available = (catalog.sports || []).filter((item) => item.active !== false && item.key);
       setSports(available);
       const groups = [...new Set(available.map((item) => item.group || "Other"))];
-      const initialGroup = groups.find((group) => /soccer|football/i.test(group)) || groups[0];
-      const initial = available.find((item) => item.group === initialGroup);
+      const soccer = available.find((item) => /soccer|football/i.test(item.key + " " + item.title) && Number(item.eventCount || 0) > 0);
+      const initial = soccer || [...available].sort((a, b) => Number(b.eventCount || 0) - Number(a.eventCount || 0))[0];
+      const initialGroup = initial?.group || groups[0];
       if (initial) { setSelectedGroup(initialGroup); setSelectedSportKey(initial.key); }
       if (!available.length) {
         setError("No active sports are currently available from the provider.");
@@ -219,8 +220,8 @@ export default function PartnerHome() {
       try {
         const selected = sports.find((item) => item.key === selectedSportKey);
         if (!selected) throw new Error("Selected competition is unavailable.");
-        const selectedDate = activeDate === "TOMORROW" ? tomorrowKey() : dateKey(new Date());
-        const data = await apiRequest("/sharpapi?mode=odds&sport_key=" + encodeURIComponent(selected.key) + "&date=" + selectedDate);
+        const dateFilter = activeDate === "ALL" ? "date_range=week" : "date_range=" + (activeDate === "TOMORROW" ? "tomorrow" : "today");
+        const data = await apiRequest("/sharpapi?mode=odds&sport_key=" + encodeURIComponent(selected.key) + "&" + dateFilter);
         const nextGames = mapEvents(data.events, selected.title || selected.key)
           .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
         if (!alive) return;
