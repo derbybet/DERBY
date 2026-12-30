@@ -238,7 +238,6 @@ export default function PartnerHome() {
       <a className="db-brand db-pro-brand" href="#home" aria-label="DerbyBet home"><span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small></a>
       <nav className="db-header-nav" aria-label="Main navigation">
         <a className="active" href="#matches">Matches</a>
-        <a href="#competitions">Competitions</a>
         <a href="#about">About</a>
         <a className="db-history-nav-link" href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}>سابقه شرط</a>
       </nav>
@@ -274,9 +273,9 @@ export default function PartnerHome() {
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No live events match your filters."}</div>}
           <div className="db-section-foot"><CircleHelp size={14}/> Pre-match prices are supplied by SharpAPI and may be delayed by 60 seconds on the free plan. <a href="https://sharpapi.io/" target="_blank" rel="noreferrer">Source: SharpAPI</a>.</div>
-          <div className="db-popular" id="competitions"><div className="db-popular-head"><div><div className="db-eyebrow">EXPLORE</div><h2>Competitions</h2></div></div><div className="db-league-cards">{competitions.slice(0, 8).map((item) => <button key={item} onClick={() => setLeague(item)}><span>{/soccer|football/i.test(selectedGroup) ? "⚽" : /basketball/i.test(selectedGroup) ? "🏀" : /baseball/i.test(selectedGroup) ? "⚾" : /hockey/i.test(selectedGroup) ? "🏒" : "🏈"}</span><b>{item}</b><small>SharpAPI sports odds feed</small><ArrowRight size={14}/></button>)}</div></div>
+
         </section>
-        <aside className="db-slip"><div className="db-slip-head"><span>PREVIEW SLIP</span><span className="db-slip-count">{slip.length}</span></div><div className="db-slip-tabs"><b>Selections</b></div>{slip.length ? <div className="db-slip-items">{slip.map((item) => <div className="db-slip-item" key={item.id}><button onClick={() => setSlip((old) => old.filter((entry) => entry.id !== item.id))}>×</button><b>{item.match}</b><span>{item.selection}<strong>{item.odd}</strong></span></div>)}</div> : <div className="db-slip-empty"><div>＋</div><b>Your slip is empty</b><span>Select a price to preview your selections.</span></div>}<div className="db-slip-total"><span>Combined prices</span><b>{slip.length ? slip.reduce((total, item) => total * Number(item.odd), 1).toFixed(2) : "—"}</b></div><button className="db-slip-cta" disabled={!slip.length} onClick={() => setSlipOpen(true)}>مشاهده برگه انتخاب‌ها</button><p>Selections stay in this browser preview and are never submitted.</p></aside>
+
       </section>
       <section className="db-about-band" id="about"><div><div className="db-eyebrow">THE DERBYBET EXPERIENCE</div><h2>Designed around<br/>the matchday.</h2></div><p>Live fixture discovery and current market information, presented in a responsive sports platform concept. Regulated services will only be introduced after formal partner and compliance approval.</p><div className="db-about-points"><span><ShieldCheck/> Transparent information display</span><span><Activity/> Mobile-first match centre</span><span><Wallet/> No real-money transactions</span></div></section>
     </main>
@@ -284,7 +283,7 @@ export default function PartnerHome() {
       <a href="#home"><span>♙</span><b>حساب کاربری</b></a>
       <a href="#matches"><span>◉</span><b>زنده</b></a>
       <a className="db-dock-main" href="#matches"><span>▦</span><b>ورزش</b></a>
-      <a href="#competitions"><span>♛</span><b>لیگ‌ها</b></a>
+      <a href="#matches"><span>♛</span><b>بیشتر</b></a>
       <a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}><span>◷</span><b>سابقه شرط</b></a>
     </nav>
 
