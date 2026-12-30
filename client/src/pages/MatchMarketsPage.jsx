@@ -150,7 +150,6 @@ export default function MatchMarketsPage() {
         <div className="db-match-hero-time"><Clock3 size={14}/> {match.matchDate ? new Date(match.matchDate).toLocaleString("en-GB", { timeZone:"Europe/Berlin", dateStyle:"medium", timeStyle:"short" }) : match.time || "Scheduled"}</div>
         {match.homeScore != null && match.awayScore != null && <div className="db-match-hero-score">{match.scoreText || (match.homeScore + " : " + match.awayScore)}<small>{match.statusText || match.status}</small></div>}
       </section>}
-      <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Market prices are for display and comparison only. No bets or payments are accepted.</div>
       <div className="db-market-page-layout">
         <section className="db-market-list">
           <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>{provider === "sportscore" ? "SportScore feed" : "SharpAPI odds feed"}</span></div>
@@ -176,15 +175,6 @@ export default function MatchMarketsPage() {
           })}
           {!loading && !error && !data?.markets?.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر برای این مسابقه بازار یا ضریب قابل‌نمایشی از فید OddsGrid دریافت نشده است."}</div>}
         </section>
-        <aside className="db-market-preview-slip">
-          <div className="db-slip-head"><span>PREVIEW SELECTIONS</span><span className="db-slip-count">{selected.length}</span></div>
-          {selected.length ? selected.map((item) => <div className="db-preview-selection" key={item.id}>
-            <button onClick={() => setSelected((old) => old.filter((entry) => entry.id !== item.id))}>×</button>
-            <b>{item.title}</b><span>{item.selection}<strong>{Number(item.price).toFixed(2)}</strong></span><small>{item.bookmaker}</small>
-          </div>) : <div className="db-slip-empty"><div>＋</div><b>No selections yet</b><span>Choose an available price to add it to this local preview.</span></div>}
-          <button className="db-slip-cta" disabled={!selected.length} onClick={() => setSlipOpen(true)}>مشاهده برگه انتخاب‌ها</button>
-          <p>Preview only. Nothing is submitted and no real-money betting is available.</p>
-        </aside>
       </div>
     </main>
 
