@@ -62,13 +62,17 @@ function normalizeMarkets(event) {
       });
     }
   }
-  return [...byMarket.entries()].map(([key, quotes], i) => ({
+  const priority = ["h2h","totals","spreads","h2h_h1","totals_h1","spreads_h1","team_totals","alternate_totals","alternate_spreads"];
+  return [...byMarket.entries()].map(([key, quotes]) => ({
     id: String(event.id) + "-" + key,
     key,
-    name: ({h2h:"Match winner",spreads:"Handicap",totals:"Over/Under"})[key] || key,
+    name: ({h2h:"برد / مساوی / باخت",spreads:"هندیکپ",totals:"مجموع گل",alternate_spreads:"هندیکپ جایگزین",alternate_totals:"مجموع گل جایگزین",spreads_h1:"هندیکپ نیمه اول",totals_h1:"مجموع گل نیمه اول",h2h_h1:"نتیجه نیمه اول",team_totals:"مجموع گل تیم"})[key] || key,
     prematch: quotes,
     inplay: []
-  }));
+  })).sort((a,b) => {
+    const ai = priority.indexOf(a.key), bi = priority.indexOf(b.key);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
+  });
 }
 export async function onRequestGet({ request, env }) {
   const key = env.PARLAY_API_KEY;
@@ -110,7 +114,8 @@ export async function onRequestGet({ request, env }) {
     if (mode === "match-detail") {
       const id = url.searchParams.get("match_id");
       if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return json({ error: "Invalid match_id" }, 400);
-      const payload = await upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=global&markets=h2h,spreads,totals`, key);
+      // Prioritize the most useful real match markets. Unsupported markets are ignored by ParlayAPI; no odds are fabricated.
+      const payload = await upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=global&markets=h2h,totals,spreads,alternate_totals,alternate_spreads,h2h_h1,totals_h1,spreads_h1,team_totals`, key);
       const item = Array.isArray(payload) ? payload[0] : payload.event || payload;
       return json({
         match: {
