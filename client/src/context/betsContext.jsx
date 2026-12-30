@@ -53,7 +53,8 @@ export const BetsProvider = ({ children }) => {
 
   const removeBet = (matchId) => {
     setSelectedBets((prev) => {
-      const { [matchId]: _, ...rest } = prev;
+      const rest = { ...prev };
+      delete rest[matchId];
       return rest;
     });
   };
@@ -62,7 +63,8 @@ export const BetsProvider = ({ children }) => {
     setSelectedBets((prev) => {
       // betOption: {id, value, odds,betType}
       if (prev[matchId] && prev[matchId].betOptionId === betOption.id) {
-        const { [matchId]: _, ...rest } = prev;
+        const rest = { ...prev };
+        delete rest[matchId];
         return rest;
       }
 
