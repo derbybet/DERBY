@@ -1,6 +1,7 @@
 const BASE = "https://live2sport.com/api/v1";
 const CACHE_SECONDS = 60;
 let upstreamQueue = Promise.resolve();
+let lastUpstreamRequestAt = 0;
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -71,6 +72,9 @@ async function getUpstream(url) {
   const task = upstreamQueue.then(async () => {
     const secondCheck = await cache.match(cacheKey);
     if (secondCheck) return secondCheck.json();
+    const waitMs = Math.max(0, 5000 - (Date.now() - lastUpstreamRequestAt));
+    if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
+    lastUpstreamRequestAt = Date.now();
     const response = await fetch(url, { headers: { Accept: "application/json" }, cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true } });
     if (!response.ok) throw Object.assign(new Error("Live2Sport request failed (" + response.status + ")"), { status: response.status });
     const payload = await response.json();
