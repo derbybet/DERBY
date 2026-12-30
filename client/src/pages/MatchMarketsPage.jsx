@@ -110,11 +110,6 @@ export default function MatchMarketsPage() {
       const { data: { user }, error: userError } = await supabase.auth.getUser();
       if (userError) throw userError;
       if (!user) throw new Error("برای ثبت شرط آزمایشی ابتدا وارد حساب شوید.");
-      const { error: walletError } = await supabase.rpc("demo_wallet_transaction", {
-        p_type: "demo_bet",
-        p_amount_irr: stake
-      });
-      if (walletError) throw walletError;
       const record = {
         id: "DB-" + Date.now(),
         userId: user.id,
@@ -126,10 +121,10 @@ export default function MatchMarketsPage() {
         selections: selected.map((item) => ({ matchId, match: (match?.homeTeam || match?.home || "مسابقه") + " – " + (match?.awayTeam || match?.away || ""), market: item.title, marketKey: item.marketKey, home: match?.homeTeam || match?.home, away: match?.awayTeam || match?.away, kickoff: match?.matchDate || match?.kickoff || null, selection: item.selection, odd: Number(item.price), bookmaker: item.bookmaker })),
         status: "ثبت آزمایشی"
       };
-      const previous = JSON.parse(window.localStorage.getItem("derbybet_demo_history") || "[]");
-      window.localStorage.setItem("derbybet_demo_history", JSON.stringify([record, ...(Array.isArray(previous) ? previous : [])]));
-      window.dispatchEvent(new Event("derbybet-history-updated"));
+      const { error: placeError } = await supabase.rpc("demo_bet_place", { p_record: record });
+      if (placeError) throw placeError;
       window.dispatchEvent(new Event("demo-wallet-updated"));
+      window.dispatchEvent(new Event("derbybet-history-updated"));
       setSlipConfirmed(true);
     } catch (error) {
       console.error("Could not place demo selection:", error);
