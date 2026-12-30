@@ -10,7 +10,7 @@ const money = (value) => Number(value || 0).toLocaleString("en-US").replace(/,/g
 const isFinal = (status) => /^(finished|complete|completed|ended|ft|aet|pen|awarded)$/i.test(String(status || "").trim());
 
 const resultCache = new Map();
-const normalizeTeam = (value) => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const normalizeTeam = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 async function loadFootballDataDay(date) {
   if (resultCache.has(date)) return resultCache.get(date);
   const task = (async () => {
