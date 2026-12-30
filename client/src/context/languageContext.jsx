@@ -228,7 +228,7 @@ const dictionaries = {
 
 const sharedTranslations = {
   "fa": {
-    "Home": "صفحه اصلی",
+    "Home": "میزبان",
     "Matches": "مسابقات",
     "Sports": "ورزش‌ها",
     "Football": "فوتبال",
@@ -265,8 +265,8 @@ const sharedTranslations = {
     "Markets": "بازارها",
     "Odds": "ضرایب",
     "All markets": "همه بازارها",
-    "Match winner": "برنده مسابقه",
-    "Over/Under": "مجموع گل/امتیاز",
+    "Match winner": "نتیجه مسابقه",
+    "Over/Under": "مجموع گل / امتیاز",
     "Handicap": "هندیکپ",
     "Home team": "تیم میزبان",
     "Away team": "تیم میهمان",
@@ -286,7 +286,23 @@ const sharedTranslations = {
     "Status": "وضعیت",
     "Information only": "صرفاً اطلاع‌رسانی",
     "Demo balance": "اعتبار آزمایشی",
-    "Preview only": "صرفاً نمایشی"
+    "Preview only": "صرفاً نمایشی",
+    "Match centre": "مرکز مسابقه",
+    "Back to matches": "بازگشت به مسابقات",
+    "MATCH CENTRE": "مرکز مسابقه",
+    "MATCH INFORMATION": "اطلاعات مسابقه",
+    "DATA FEED": "فید اطلاعات",
+    "ParlayAPI odds feed": "منبع ضرایب ParlayAPI",
+    "Source: ParlayAPI": "منبع: ParlayAPI",
+    "Full time": "کل مسابقه",
+    "LIVE": "زنده",
+    "prices": "ضریب",
+    "No prices available": "ضریبی موجود نیست",
+    "Draw": "مساوی",
+    "Away": "میهمان",
+    "Scheduled": "برنامه‌ریزی‌شده",
+    "Loading match markets and prices…": "در حال دریافت بازارها و ضرایب مسابقه…",
+    "VS": "مقابل"
   },
   "en": {
     "صفحه اصلی": "Home",
@@ -419,7 +435,19 @@ const sharedTranslations = {
     "وضعیت": "Status",
     "Status": "Status",
     "اعتبار آزمایشی": "Demo-Guthaben",
-    "Demo balance": "Demo-Guthaben"
+    "Demo balance": "Demo-Guthaben",
+    "Match centre": "Spielzentrum",
+    "Back to matches": "Zurück zu den Spielen",
+    "MATCH CENTRE": "SPIELZENTRUM",
+    "MATCH INFORMATION": "SPIELINFORMATIONEN",
+    "Full time": "Gesamtes Spiel",
+    "LIVE": "LIVE",
+    "prices": "Quoten",
+    "No prices available": "Keine Quoten verfügbar",
+    "Draw": "Unentschieden",
+    "Scheduled": "Geplant",
+    "Loading match markets and prices…": "Spielmärkte und Quoten werden geladen…",
+    "VS": "GEGEN"
   },
   "fr": {
     "صفحه اصلی": "Accueil",
@@ -495,7 +523,19 @@ const sharedTranslations = {
     "وضعیت": "Statut",
     "Status": "Statut",
     "اعتبار آزمایشی": "Solde démo",
-    "Demo balance": "Solde démo"
+    "Demo balance": "Solde démo",
+    "Match centre": "Centre du match",
+    "Back to matches": "Retour aux matchs",
+    "MATCH CENTRE": "CENTRE DU MATCH",
+    "MATCH INFORMATION": "INFORMATIONS DU MATCH",
+    "Full time": "Temps réglementaire",
+    "LIVE": "EN DIRECT",
+    "prices": "cotes",
+    "No prices available": "Aucune cote disponible",
+    "Draw": "Match nul",
+    "Scheduled": "Programmé",
+    "Loading match markets and prices…": "Chargement des marchés et des cotes…",
+    "VS": "CONTRE"
   },
   "es": {
     "صفحه اصلی": "Inicio",
@@ -571,7 +611,19 @@ const sharedTranslations = {
     "وضعیت": "Estado",
     "Status": "Estado",
     "اعتبار آزمایشی": "Saldo demo",
-    "Demo balance": "Saldo demo"
+    "Demo balance": "Saldo demo",
+    "Match centre": "Centro del partido",
+    "Back to matches": "Volver a los partidos",
+    "MATCH CENTRE": "CENTRO DEL PARTIDO",
+    "MATCH INFORMATION": "INFORMACIÓN DEL PARTIDO",
+    "Full time": "Tiempo completo",
+    "LIVE": "EN DIRECTO",
+    "prices": "cuotas",
+    "No prices available": "No hay cuotas disponibles",
+    "Draw": "Empate",
+    "Scheduled": "Programado",
+    "Loading match markets and prices…": "Cargando mercados y cuotas…",
+    "VS": "CONTRA"
   },
   "tr": {
     "صفحه اصلی": "Ana sayfa",
@@ -647,7 +699,19 @@ const sharedTranslations = {
     "وضعیت": "Durum",
     "Status": "Durum",
     "اعتبار آزمایشی": "Demo bakiye",
-    "Demo balance": "Demo bakiye"
+    "Demo balance": "Demo bakiye",
+    "Match centre": "Maç merkezi",
+    "Back to matches": "Maçlara dön",
+    "MATCH CENTRE": "MAÇ MERKEZİ",
+    "MATCH INFORMATION": "MAÇ BİLGİLERİ",
+    "Full time": "Maç sonu",
+    "LIVE": "CANLI",
+    "prices": "oran",
+    "No prices available": "Oran bulunamadı",
+    "Draw": "Beraberlik",
+    "Scheduled": "Planlandı",
+    "Loading match markets and prices…": "Maç piyasaları ve oranları yükleniyor…",
+    "VS": "KARŞI"
   },
   "ar": {
     "صفحه اصلی": "الرئيسية",
@@ -723,7 +787,19 @@ const sharedTranslations = {
     "وضعیت": "الحالة",
     "Status": "الحالة",
     "اعتبار آزمایشی": "الرصيد التجريبي",
-    "Demo balance": "الرصيد التجريبي"
+    "Demo balance": "الرصيد التجريبي",
+    "Match centre": "مركز المباراة",
+    "Back to matches": "العودة إلى المباريات",
+    "MATCH CENTRE": "مركز المباراة",
+    "MATCH INFORMATION": "معلومات المباراة",
+    "Full time": "كامل المباراة",
+    "LIVE": "مباشر",
+    "prices": "أسعار",
+    "No prices available": "لا توجد أسعار متاحة",
+    "Draw": "تعادل",
+    "Scheduled": "مجدول",
+    "Loading match markets and prices…": "جارٍ تحميل أسواق المباراة والأسعار…",
+    "VS": "ضد"
   }
 };
 
