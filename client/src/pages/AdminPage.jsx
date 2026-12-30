@@ -45,7 +45,7 @@ function PosterManager() {
     if (!sportKey) return;
     let alive = true;
     setLoadingMatches(true); setMatchId(""); setMatches([]);
-    fetch("/api/sportdb?mode=odds&sport_key="+encodeURIComponent(sportKey)+"&market=moneyline&date_range=week", { headers: { Accept: "application/json" } })
+    fetch("/api/sportdb?mode=events&sport_key="+encodeURIComponent(sportKey)+"&date_range=week", { headers: { Accept: "application/json" } })
       .then(r => r.json().then(data => ({ r, data }))).then(({ r, data }) => {
         if (!r.ok || data.error) throw new Error(data.error || "دریافت مسابقات ناموفق بود.");
         const list = (data.events || []).map(event => ({ id:String(event.id), home:event.home_team || "میزبان", away:event.away_team || "میهمان", kickoff:event.commence_time, league:event.sport_title || sportKey, markets:event.markets || [] }));
