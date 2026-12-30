@@ -351,3 +351,13 @@
  .db-bet-history-tabs button{gap:5px;min-height:44px;font-size:11px}
  .db-bet-history-tabs button b{min-width:19px;padding:2px 5px}
 }
+
+
+/* Three-step compact featured posters */
+.db-poster-slider{max-width:980px!important;padding-left:4.5%;padding-right:4.5%;margin-top:16px;margin-bottom:18px}
+.db-poster-slide{max-width:100%}
+.db-poster-image{width:100%;height:auto;max-height:none;object-fit:contain}
+@media(max-width:680px){
+ .db-poster-slider{width:82%;max-width:620px;padding-left:0;padding-right:0;margin:12px auto 15px}
+ .db-poster-arrow{width:30px;height:30px}
+}
