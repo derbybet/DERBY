@@ -129,9 +129,9 @@ export default function MatchMarketsPage() {
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
   const marketCategories = [
     { id: "all", label: language === "fa" ? "همه بازارها" : "All markets", keys: null },
-    { id: "result", label: language === "fa" ? "نتیجه" : "Match result", keys: ["h2h"] },
-    { id: "goals", label: language === "fa" ? (sportKey === "basketball" ? "امتیازها" : sportKey === "tennis" ? "گیم‌ها" : "گل‌ها") : "Totals", keys: ["totals","alternate_totals","team_totals"] },
-    { id: "handicap", label: language === "fa" ? "هندیکپ" : "Handicap", keys: ["spreads","alternate_spreads"] },
+    { id: "result", label: language === "fa" ? "نتیجه" : "Match result", keys: ["h2h","double_chance","draw_no_bet","both_teams_to_score","correct_score","first_team_to_score"] },
+    { id: "goals", label: language === "fa" ? (sportKey.startsWith("basketball") ? "امتیازها" : sportKey === "tennis" ? "گیم‌ها" : "گل‌ها") : "Totals", keys: ["totals","alternate_totals","team_totals"] },
+    { id: "handicap", label: language === "fa" ? "هندیکپ" : "Handicap", keys: ["spreads","alternate_spreads","european_handicap","corners_spread"] },
     { id: "first", label: language === "fa" ? "نیمه اول" : "First half", keys: ["h2h_h1","totals_h1","spreads_h1"] }
   ];
   const visibleMarkets = (data?.markets || []).filter((market) => {
