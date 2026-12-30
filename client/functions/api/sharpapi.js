@@ -94,14 +94,38 @@ function normalizeMarkets(event) {
   }).filter((market) => market.prematch[0]?.outcomes.length || market.inplay[0]?.outcomes.length);
 }
 
-async function requestApi(path, headers) {
+async function requestApi(path, headers, ttlSeconds = 600) {
+  // Cache provider responses at the edge so browser refreshes and multiple visitors
+  // share one upstream request during the provider's free-tier update window.
+  const cache = caches.default;
+  const cacheKey = new Request("https://derbybet-edge-cache.invalid/" + encodeURIComponent(path));
+  try {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const payload = await cached.json().catch(() => ({}));
+      return { ok: true, status: 200, payload, cached: true };
+    }
+  } catch (error) {
+    console.warn("Edge cache read failed:", error);
+  }
+
   const response = await fetch(BASE + path, { headers, signal: AbortSignal.timeout(25000) });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = payload?.message || payload?.error || "FieldFunded API request failed";
     return { ok: false, status: response.status, payload, message };
   }
-  return { ok: true, status: response.status, payload };
+  try {
+    await cache.put(cacheKey, new Response(JSON.stringify(payload), {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "public, max-age=" + Math.max(30, ttlSeconds)
+      }
+    }));
+  } catch (error) {
+    console.warn("Edge cache write failed:", error);
+  }
+  return { ok: true, status: response.status, payload, cached: false };
 }
 
 export async function onRequestGet({ request, env }) {
@@ -123,7 +147,7 @@ export async function onRequestGet({ request, env }) {
 
   try {
     if (mode === "sports") {
-      const result = await requestApi("/sports", headers);
+      const result = await requestApi("/sports", headers, 3600);
       if (!result.ok) return json({ error: result.message, code: result.payload?.error || "provider_error" }, result.status);
       const sports = (result.payload.sports || []).map((sport) => ({
         key: sport.key,
@@ -146,7 +170,7 @@ export async function onRequestGet({ request, env }) {
       const range = eventRange(incoming.searchParams.get("date_range"));
       if (range.from) params.set("from", range.from);
       if (range.to) params.set("to", range.to);
-      const result = await requestApi("/events?" + params.toString(), headers);
+      const result = await requestApi("/events?" + params.toString(), headers, 600);
       if (!result.ok) return json({ error: result.message, code: result.payload?.error || "provider_error" }, result.status);
       const events = (result.payload.events || []).map(normalizeEvent).filter((event) => event.id);
       return json({ events, source: "FieldFunded", total: result.payload.total || events.length, updatedAt: new Date().toISOString() });
@@ -157,7 +181,7 @@ export async function onRequestGet({ request, env }) {
       if (!id || id.length > 180 || !/^[a-zA-Z0-9_-]+$/.test(id)) {
         return json({ error: "شناسه مسابقه معتبر نیست.", code: "invalid_match_id" }, 400);
       }
-      const result = await requestApi("/events/" + encodeURIComponent(id) + "?odds_format=decimal", headers);
+      const result = await requestApi("/events/" + encodeURIComponent(id) + "?odds_format=decimal", headers, 120);
       if (!result.ok) return json({ error: result.message, code: result.payload?.error || "provider_error" }, result.status);
       const event = result.payload.event || result.payload;
       const score = event.score || {};
