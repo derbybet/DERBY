@@ -75,12 +75,31 @@ function mapEvents(events, leagueName, liveEvents = []) {
     });
     const home = event.home_team || live?.home_team || "Home";
     const away = event.away_team || live?.away_team || "Away";
-    const hasDraw = Boolean(best.Draw || best.draw);
-    const offers = [
-      ["1", best[home]],
-      ...(hasDraw ? [["X", best.Draw || best.draw]] : []),
-      ["2", best[away]]
-    ].filter((item) => item[1]);
+    // Collect every current, validated market quote, not just 1X2.
+    // Live fixtures are restricted to bookmaker quotes explicitly marked in-play.
+    const quoteMap = new Map();
+    (event.markets || []).forEach((market) => {
+      const quotes = isLive ? (market.inplay || []) : [...(market.prematch || []), ...(market.inplay || [])];
+      quotes.forEach((quote) => {
+        (quote.outcomes || []).forEach((outcome) => {
+          const price = Number(outcome.price);
+          if (!Number.isFinite(price) || price <= 1 || price > 1000) return;
+          const line = quote.line ? " " + quote.line : "";
+          const outcomeName = String(outcome.name || "").trim();
+          if (!outcomeName) return;
+          const selection = market.name + line + " · " + outcomeName;
+          const key = [market.key, line, outcomeName].join("|");
+          const previous = quoteMap.get(key);
+          if (!previous || price > previous.price) quoteMap.set(key, {
+            selection, price, bookmaker: quote.bookmaker || "ParlayAPI",
+            marketName: market.name, outcomeName
+          });
+        });
+      });
+    });
+    const offers = [...quoteMap.values()].map((quote) => [
+      quote.selection, quote.price.toFixed(2), quote.bookmaker, quote.marketName, quote.outcomeName
+    ]);
     const gameState = live?.game_state || {};
     const lastSeen = live?.last_seen || {};
     const state = gameState.game_score || gameState || lastSeen;
@@ -408,7 +427,7 @@ export default function PartnerHome() {
               <div className="db-concept-one-score">{game.status === "live" && game.homeScore != null && game.awayScore != null ? <><strong>{game.homeScore} - {game.awayScore}</strong><small>{game.statusText || "در جریان"}</small></> : <><strong>VS</strong><small>{game.time}</small></>}</div>
               <div className="db-concept-one-team"><span className="db-concept-one-crest">{logoForTeam(game.away, game.awayLogo) ? <img src={logoForTeam(game.away, game.awayLogo)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : teamName(game.away).slice(0,1)}</span><b>{teamName(game.away)}</b></div>
             </div>
-            <div className="db-concept-one-markets">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0] === "1" ? "برد میزبان" : market[0] === "X" ? "مساوی" : market[0] === "2" ? "برد مهمان" : market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{t("Match details")}</span>}</div>
+            <div className="db-concept-one-markets">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={market[0] + " · " + t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[3]} · {market[4]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{game.status === "live" ? "ضرایب زنده فعلاً در دسترس نیست" : "ضریب در دسترس نیست"}</span>}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? t("Loading live matches…") : error || t("No events match your filters.")}</div>}
           <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by ParlayAPI; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: ParlayAPI")}</a>.</div>
