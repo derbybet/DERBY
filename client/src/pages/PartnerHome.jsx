@@ -20,18 +20,6 @@ const formatTime = (value) => new Date(value).toLocaleTimeString("en-GB", {
 });
 const formatDay = (value) => dateKey(new Date(value)) === dateKey(new Date()) ? "TODAY" :
   dateKey(new Date(value)) === tomorrowKey() ? "TOMORROW" : dateKey(new Date(value));
-const SCORE_SPORTS = [
-  { key: "football", label: "فوتبال", icon: "⚽" },
-  { key: "basketball", label: "بسکتبال", icon: "🏀" },
-  { key: "cricket", label: "کریکت", icon: "🏏" },
-  { key: "tennis", label: "تنیس", icon: "🎾" }
-];
-const scoreStatus = (status) => ({
-  live: "زنده", finished: "پایان‌یافته", upcoming: "پیش‌رو",
-  postponed: "به‌تعویق‌افتاده", interrupted: "متوقف", abandoned: "ناتمام",
-  cancelled: "لغوشده", unknown: "نامشخص"
-})[String(status || "unknown").toLowerCase()] || "نامشخص";
-
 async function apiRequest(path) {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 50000);
@@ -113,11 +101,7 @@ export default function PartnerHome() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [posterIndex, setPosterIndex] = useState(0);
   const [posters, setPosters] = useState([]);
-  const [scoreSport, setScoreSport] = useState("football");
-  const [scoreMatches, setScoreMatches] = useState([]);
-  const [scoreLoading, setScoreLoading] = useState(true);
-  const [scoreError, setScoreError] = useState("");
-  const [scoreRefreshKey, setScoreRefreshKey] = useState(0);
+
 
   useEffect(() => {
     let alive = true;
@@ -135,52 +119,6 @@ export default function PartnerHome() {
   }, []);
 
   const posterSlides = posters.length ? posters : [null, null, null];
-
-  useEffect(() => {
-    let alive = true;
-    const controller = new AbortController();
-    const loadScoreboard = async () => {
-      setScoreLoading(true);
-      setScoreError("");
-      try {
-        const utcDate = new Date().toISOString().slice(0, 10);
-        const params = new URLSearchParams({ sport: scoreSport, date: utcDate, limit: "200" });
-        const response = await fetch("https://sportscore.com/api/v1/fixtures/?" + params.toString(), {
-          headers: { Accept: "application/json" }, cache: "no-store", signal: controller.signal
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok || payload?.error) throw new Error(payload?.error || "SportScore request failed (" + response.status + ")");
-        const rows = Array.isArray(payload?.matches) ? payload.matches : [];
-        const normalized = rows.map((item) => ({
-          id: String(item.id || item.slug || ""),
-          home: item.home || "میزبان",
-          away: item.away || "میهمان",
-          homeLogo: item.home_logo || "",
-          awayLogo: item.away_logo || "",
-          homeScore: item.home_score,
-          awayScore: item.away_score,
-          homeScoreText: item.home_score_text || "",
-          awayScoreText: item.away_score_text || "",
-          resultText: item.result_text || "",
-          status: String(item.status || "unknown").toLowerCase(),
-          statusText: item.status_text || "",
-          time: item.time || "",
-          competition: item.competition || item.competition_slug || scoreSport
-        })).filter((item) => item.id);
-        if (alive) setScoreMatches(normalized);
-      } catch (error) {
-        if (alive && error?.name !== "AbortError") {
-          setScoreError(error?.message || "دریافت مسابقات SportScore ناموفق بود.");
-          setScoreMatches([]);
-        }
-      } finally {
-        if (alive) setScoreLoading(false);
-      }
-    };
-    loadScoreboard();
-    const timer = window.setInterval(loadScoreboard, 60000);
-    return () => { alive = false; controller.abort(); window.clearInterval(timer); };
-  }, [scoreSport, scoreRefreshKey]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setPosterIndex((index) => (index + 1) % posterSlides.length), 5000);
@@ -317,27 +255,6 @@ export default function PartnerHome() {
         <div className="db-poster-dots">{posterSlides.map((_, index) => <button key={index} aria-label={"Show poster " + (index + 1)} className={posterIndex === index ? "active" : ""} onClick={() => setPosterIndex(index)}/>)}</div>
       </section>
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.</div>
-      <section className="db-scoreboard-panel" aria-label="مسابقات و نتایج زنده">
-        <div className="db-scoreboard-heading"><div><div className="db-eyebrow">SPORTSCORE · LIVE FIXTURES & RESULTS</div><h2>نتایج و مسابقات چهار ورزش</h2></div><button type="button" onClick={() => setScoreRefreshKey((key) => key + 1)} disabled={scoreLoading}>{scoreLoading ? "در حال بروزرسانی…" : "بروزرسانی"}</button></div>
-        <div className="db-scoreboard-sports">{SCORE_SPORTS.map((sport) => <button type="button" key={sport.key} className={scoreSport === sport.key ? "active" : ""} onClick={() => setScoreSport(sport.key)}><span>{sport.icon}</span>{sport.label}</button>)}</div>
-        {scoreLoading && !scoreMatches.length ? <div className="db-scoreboard-empty">در حال دریافت مسابقات از SportScore…</div> : scoreError ? <div className="db-scoreboard-empty">{scoreError}</div> : !scoreMatches.length ? <div className="db-scoreboard-empty">برای امروز مسابقه‌ای در این ورزش ثبت نشده است.</div> :
-          <div className="db-scoreboard-list">{scoreMatches.map((game) => {
-            const started = ["live", "finished"].includes(game.status);
-            const score = scoreSport === "cricket" && (game.homeScoreText || game.awayScoreText)
-              ? (game.homeScoreText || "—") + " : " + (game.awayScoreText || "—")
-              : game.homeScore != null && game.awayScore != null
-                ? game.homeScore + " : " + game.awayScore : "";
-            const kickoff = game.time ? formatTime(game.time) : "زمان نامشخص";
-            return <button type="button" className="db-scoreboard-row" key={game.id} onClick={() => navigate("/match-centre/" + encodeURIComponent(game.id) + "?provider=sportscore&sport=" + encodeURIComponent(scoreSport), { state: { provider: "sportscore", sportKey: scoreSport, match: { homeTeam: game.home, awayTeam: game.away, leagueName: game.competition, matchDate: game.time, status: game.status, homeScore: game.homeScore, awayScore: game.awayScore, scoreText: score } } })}>
-              <span className="db-scoreboard-competition">{game.competition}</span>
-              <span className="db-scoreboard-team">{game.homeLogo ? <img src={game.homeLogo} alt="" loading="lazy"/> : null}<b>{game.home}</b></span>
-              <strong className="db-scoreboard-score">{started ? score || "—" : kickoff}</strong>
-              <span className="db-scoreboard-team away">{game.awayLogo ? <img src={game.awayLogo} alt="" loading="lazy"/> : null}<b>{game.away}</b></span>
-              <small className={"db-scoreboard-status "+(game.status==="live"?"is-live":"")}>{scoreStatus(game.status)}</small>
-            </button>;
-          })}</div>}
-        <p className="db-scoreboard-attribution">Powered by <a href="https://sportscore.com/" target="_blank" rel="noreferrer">SportScore</a></p>
-      </section>
       <section className="db-book-layout" id="matches">
         <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{group}</button>)}<div className="db-side-title db-side-leagues">COMPETITIONS</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>All competitions</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{item}</button>)}</aside>
         <section className="db-fixtures-main">
