@@ -241,7 +241,7 @@ export async function onRequestGet({ request, env }) {
       const [eventsPayload, oddsPayload, scoresPayload] = await Promise.all([
         upstream(`/sports/${encodeURIComponent(sport)}/events`, key),
         upstream(`/sports/${encodeURIComponent(sport)}/odds?regions=eu&markets=h2h,spreads,totals`, key).catch(error => ({ _odds_error: error.message, events: [] })),
-        upstream(`/sports/${encodeURIComponent(sport)}/scores`, key, 30).catch(error => ({ _scores_error: error.message, events: [] }))
+        upstream(`/sports/${encodeURIComponent(sport)}/scores`, key, 60).catch(error => ({ _scores_error: error.message, events: [] }))
       ]);
       const events = list(eventsPayload);
       const odds = list(oddsPayload);
@@ -276,7 +276,7 @@ export async function onRequestGet({ request, env }) {
       // Prioritize the most useful real match markets. Unsupported markets are ignored by ParlayAPI; no odds are fabricated.
       const [payload, scoresPayload] = await Promise.all([
         upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=eu&markets=h2h,totals,spreads,alternate_totals,alternate_spreads,h2h_h1,totals_h1,spreads_h1,team_totals`, key),
-        upstream(`/sports/${encodeURIComponent(sport)}/scores`, key, 30).catch(() => [])
+        upstream(`/sports/${encodeURIComponent(sport)}/scores`, key, 60).catch(() => [])
       ]);
       const item = Array.isArray(payload) ? payload[0] : payload.event || payload;
       if (!item || typeof item !== "object" || String(item.id || "") !== String(id)) {
