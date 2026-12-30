@@ -57,13 +57,17 @@ export default function MatchMarketsPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selected, setSelected] = useState([]);
+  const [selected, setSelected] = useState(() => { try { const saved = JSON.parse(localStorage.getItem("derbybet-slip-v1") || "[]"); return Array.isArray(saved) ? saved.filter((item) => item && item.price != null) : []; } catch { return []; } });
   const [slipOpen, setSlipOpen] = useState(false);
   const [slipStake, setSlipStake] = useState("");
   const [slipConfirmed, setSlipConfirmed] = useState(false);
   const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [activeCategory, setActiveCategory] = useState("all");
+
+  useEffect(() => {
+    try { localStorage.setItem("derbybet-slip-v1", JSON.stringify(selected)); } catch (error) { console.warn("Could not persist bet slip:", error); }
+  }, [selected]);
 
   useEffect(() => {
     let alive = true;
@@ -119,9 +123,7 @@ export default function MatchMarketsPage() {
       selection: outcome.name,
       price: outcome.price
     };
-    setSelected((old) => old.some((entry) => entry.id === item.id)
-      ? old.filter((entry) => entry.id !== item.id)
-      : [...old, item]);
+    setSelected((old) => { const next = old.some((entry) => entry.id === item.id) ? old.filter((entry) => entry.id !== item.id) : [...old, { ...item, matchId, match: (match?.homeTeam || match?.home || "مسابقه") + " – " + (match?.awayTeam || match?.away || ""), home: match?.homeTeam || match?.home, away: match?.awayTeam || match?.away, kickoff: match?.matchDate || match?.kickoff || null }]; return next; });
     setSlipConfirmed(false);
     setSlipOpen(true);
   };
@@ -152,6 +154,7 @@ export default function MatchMarketsPage() {
       if (placeError) throw placeError;
       window.dispatchEvent(new Event("demo-wallet-updated"));
       window.dispatchEvent(new Event("derbybet-history-updated"));
+      try { localStorage.removeItem("derbybet-slip-v1"); } catch (error) { console.warn("Could not clear persisted bet slip:", error); }
       setSlipConfirmed(true);
     } catch (error) {
       console.error("Could not place demo selection:", error);
