@@ -572,3 +572,8 @@
 .db-casino-line{width:64px;height:2px;margin:26px auto;background:linear-gradient(90deg,transparent,#d9b45f,transparent)}
 .db-casino-card>button{padding:11px 20px;border:1px solid #8e713b;border-radius:9px;background:#302718;color:#f0ce7b;font:inherit;cursor:pointer}
 @media(min-width:761px){.db-mobile-dock{left:50%;right:auto;width:min(600px,calc(100% - 40px));transform:translateX(-50%)}}
+
+
+/* Hide the browser's vertical scrollbar indicator while keeping normal touch scrolling. */
+html, body { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
