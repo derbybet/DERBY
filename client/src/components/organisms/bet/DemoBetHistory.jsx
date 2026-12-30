@@ -5,8 +5,6 @@ import "@/css/partner-home.css";
 
 const HISTORY_KEY = "derbybet_demo_history";
 const REMOVED_LEGACY_BETS = new Set(["DB-1798575816531","DB-1798575456964","DB-1798575079651","DB-1798575041864"]);
-const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
-const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 const money = (value) => Number(value || 0).toLocaleString("en-US").replace(/,/g, "/") + " ریال";
 const isFinal = (status) => /^(finished|complete|completed|ended|ft|aet|pen|awarded)$/i.test(String(status || "").trim());
 
