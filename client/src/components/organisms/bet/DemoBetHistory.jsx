@@ -79,131 +79,59 @@ export default function DemoBetHistory() {
 
   useEffect(() => {
     let alive = true;
-    const load = () => {
-      try {
-        const value = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
-        const cleaned = Array.isArray(value) ? value.filter((record) => !REMOVED_LEGACY_BETS.has(record.id)) : [];
-        if (cleaned.length !== (Array.isArray(value) ? value.length : 0)) window.localStorage.setItem(HISTORY_KEY, JSON.stringify(cleaned));
-        if (alive) setRecords(cleaned);
-      } catch { if (alive) setRecords([]); }
-      if (alive) setReady(true);
-    };
-
-    const settle = async () => {
+    const load = async () => {
       try {
         const supabase = getSupabase();
-        const { data: { user }, error: userError } = await supabase.auth.getUser();
-        if (userError || !user) return;
-        const current = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
-        if (!Array.isArray(current) || !current.length) return;
-        let changed = false;
-        const updated = await Promise.all(current.map(async (record) => {
-          if (record.userId !== user.id) return record;
-
-          // A winning record whose credit call previously failed is retried safely.
-          if ((record.settlementStatus === "won" || record.settlementStatus === "void") && record.payoutStatus !== "credited") {
-            try {
-              const { error } = await supabase.rpc("demo_wallet_settle_bet", {
-                p_record_id: record.id,
-                p_amount_irr: Math.round(Number(record.settlementStatus === "void" ? record.actualReturn : record.returnAmount) || 0)
-              });
-              if (error) throw error;
-              changed = true;
-              return { ...record, payoutStatus: "credited", payoutCreditedAt: new Date().toISOString() };
-            } catch (error) {
-              console.warn("Demo bet payout will retry", error);
-              return { ...record, payoutStatus: "pending" };
-            }
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        let remote = [];
+        if (user) {
+          const legacy = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
+          if (Array.isArray(legacy) && legacy.length) {
+            const { error: importError } = await supabase.rpc("demo_bet_import_legacy", { p_records: legacy });
+            if (importError) console.warn("Legacy bet history import skipped", importError);
           }
-
-          if (record.settlementStatus || !(record.selections || []).length || (record.selections || []).some((s) => !s.matchId)) return record;
-          const outcomes = await Promise.all(record.selections.map(async (selection) => {
-            // OddsGrid removes finished events from its free odds feed. Resolve final
-            // scores from the football results feed using the stored team names/date.
-            const finalMatch = await resolveFinalMatch(selection, record);
-            if (!finalMatch) return null;
-            return evaluate(selection, finalMatch.homeScore, finalMatch.awayScore);
+          const { data, error } = await supabase.from("demo_bets")
+            .select("id,user_id,record,settlement_status,selection_results,payout_irr,payout_status,created_at,settled_at")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(300);
+          if (error) throw error;
+          remote = (data || []).map((row) => ({
+            ...(row.record || {}),
+            id: row.id,
+            userId: row.user_id,
+            createdAt: row.record?.createdAt || row.created_at,
+            settlementStatus: row.settlement_status,
+            selectionResults: row.selection_results,
+            payoutStatus: row.payout_status,
+            actualReturn: Number(row.payout_irr || 0),
+            settledAt: row.settled_at,
+            status: row.settlement_status === "won" ? "برنده" : row.settlement_status === "lost" ? "بازنده" : "ثبت آزمایشی"
           }));
-          if (outcomes.some((value) => value === null)) {
-            // Give the results provider time to publish a final score. If no
-            // official result is available 24 hours after kickoff, void the
-            // demo slip and refund its original stake exactly once.
-            const kickoffs = (record.selections || []).map((s) => new Date(s.kickoff || record.createdAt).getTime());
-            const latestKickoff = Math.max(...kickoffs);
-            const refundDue = Number.isFinite(latestKickoff) && Date.now() >= latestKickoff + 24 * 60 * 60 * 1000;
-            if (!refundDue) return record;
-            const refundAmount = Math.round(Number(record.stake) || 0);
-            if (refundAmount < 1) return record;
-            const voidRecord = {
-              ...record,
-              settlementStatus: "void",
-              status: "لغو شد · مبلغ برگشت خورد",
-              settledAt: new Date().toISOString(),
-              selectionResults: (record.selections || []).map(() => "void"),
-              actualReturn: refundAmount,
-              payoutStatus: "pending"
-            };
-            try {
-              const { error } = await supabase.rpc("demo_wallet_settle_bet", {
-                p_record_id: record.id,
-                p_amount_irr: refundAmount
-              });
-              if (error) throw error;
-              changed = true;
-              return { ...voidRecord, payoutStatus: "credited", payoutCreditedAt: new Date().toISOString() };
-            } catch (error) {
-              console.warn("Demo bet refund will retry", error);
-              changed = true;
-              return voidRecord;
-            }
-          }
-
-          const won = outcomes.every(Boolean);
-          let next = {
-            ...record,
-            settlementStatus: won ? "won" : "lost",
-            status: won ? "برنده" : "بازنده",
-            settledAt: new Date().toISOString(),
-            selectionResults: outcomes.map((value) => value ? "won" : "lost"),
-            actualReturn: won ? Math.round(Number(record.returnAmount) || 0) : 0,
-            payoutStatus: won ? "pending" : "not_required"
-          };
-          changed = true;
-          if (won) {
-            try {
-              const { error } = await supabase.rpc("demo_wallet_settle_bet", {
-                p_record_id: record.id,
-                p_amount_irr: next.actualReturn
-              });
-              if (error) throw error;
-              next = { ...next, payoutStatus: "credited", payoutCreditedAt: new Date().toISOString() };
-            } catch (error) {
-              console.warn("Demo bet payout will retry", error);
-            }
-          }
-          return next;
-        }));
-        if (alive && changed) {
-          window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-          setRecords(updated);
-          window.dispatchEvent(new Event("derbybet-history-updated"));
-          if (updated.some((r) => r.userId === user.id && r.payoutStatus === "credited")) {
-            window.dispatchEvent(new Event("demo-wallet-updated"));
-          }
+        }
+        const local = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
+        const remoteIds = new Set(remote.map((item) => item.id));
+        const legacyOnly = (Array.isArray(local) ? local : []).filter((item) => item.userId === user?.id && !remoteIds.has(item.id));
+        if (alive) {
+          setRecords([...remote, ...legacyOnly]);
+          setReady(true);
         }
       } catch (error) {
-        console.warn("Could not settle demo bet history", error);
+        console.warn("Could not load demo bet history", error);
+        if (alive) {
+          try { setRecords(JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]")); } catch { setRecords([]); }
+          setReady(true);
+        }
       }
     };
-
     load();
-    settle();
-    const settlementTimer = window.setInterval(settle, 90000);
+    const timer = window.setInterval(load, 30000);
     window.addEventListener("derbybet-history-updated", load);
     window.addEventListener("storage", load);
     return () => {
       alive = false;
-      window.clearInterval(settlementTimer);
+      window.clearInterval(timer);
       window.removeEventListener("derbybet-history-updated", load);
       window.removeEventListener("storage", load);
     };
