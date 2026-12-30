@@ -14,9 +14,14 @@ async function upstream(path, key) {
     cf: { cacheTtl: 0, cacheEverything: false }
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok || (Array.isArray(body.errors) && body.errors.length)) {
-    const detail = Array.isArray(body.errors) ? body.errors.join(", ") : body.message || body.error || "SportDB request failed";
-    throw Object.assign(new Error(detail), { status: response.status || 502, provider: body });
+  if (!response.ok || (Array.isArray(body.errors) && body.errors.length) || body.error) {
+    const items = Array.isArray(body.errors) ? body.errors : [body.error || body.message || "SportDB request failed"];
+    const detail = items.map(item => {
+      if (typeof item === "string") return item;
+      if (item && typeof item === "object") return item.message || item.detail || item.description || item.code || JSON.stringify(item);
+      return String(item);
+    }).filter(Boolean).join("; ");
+    throw Object.assign(new Error(detail || "SportDB request failed"), { status: response.status || 502, provider: body });
   }
   return body;
 }
@@ -117,7 +122,9 @@ export async function onRequestGet({ request, env }) {
     return json({
       error: error.message || "SportDB request failed",
       code: error.status === 401 ? "invalid_api_key" : error.status === 403 ? "plan_not_entitled" : error.status === 429 ? "rate_limited" : "provider_error",
-      provider_status: error.status || 502
+      provider_status: error.status || 502,
+      provider_code: error.provider?.error?.code || error.provider?.code || error.provider?.errors?.[0]?.code || null,
+      provider_message: error.provider?.error?.message || error.provider?.errors?.[0]?.message || error.provider?.message || null
     }, error.status && error.status >= 400 && error.status < 600 ? error.status : 502);
   }
 }
