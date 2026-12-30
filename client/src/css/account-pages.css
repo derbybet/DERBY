@@ -207,3 +207,17 @@ body{padding-top:108px}
  .db-site-mobile-link b{margin-right:auto;color:#7f99b2;font-size:22px;font-weight:400}
  .db-site-mobile-link:hover,.db-site-mobile-link.is-active{background:#1b3853;border-color:#405b75;color:#f2cc7d}
 }
+
+/* Keep every navigation item inside the hamburger menu on all screen sizes */
+.db-site-nav-inner{justify-content:flex-start}
+.db-site-menu-toggle{display:grid;order:0;flex:0 0 auto}
+.db-site-brand{order:1}
+.db-site-links{display:none!important}
+.db-site-menu-backdrop{display:block;position:fixed;z-index:1098;inset:56px 0 0;border:0;background:#02091499;cursor:pointer}
+.db-site-mobile-menu{display:flex;position:fixed;z-index:1099;top:56px;right:4.5%;bottom:auto;width:min(330px,88vw);max-height:calc(100vh - 75px);overflow-y:auto;padding:17px 13px;flex-direction:column;gap:7px;background:linear-gradient(160deg,#102943,#071426 70%);border:1px solid #38516d;border-radius:0 0 12px 12px;box-shadow:0 16px 35px #0008;transform:translateY(-8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility .2s}
+.db-site-mobile-menu.is-open{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto}
+@media(max-width:760px){
+ .db-site-menu-backdrop{inset:54px 0 0}
+ .db-site-mobile-menu{top:54px;right:0;bottom:0;width:min(82vw,330px);max-height:none;border-radius:0 0 0 0;transform:translateX(110%);opacity:1}
+ .db-site-mobile-menu.is-open{transform:translateX(0)}
+}
