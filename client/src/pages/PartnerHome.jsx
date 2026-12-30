@@ -79,10 +79,12 @@ function mapEvents(events, leagueName, liveEvents = []) {
       ...(hasDraw ? [["X", best.Draw || best.draw]] : []),
       ["2", best[away]]
     ].filter((item) => item[1]);
-    const state = live?.game_state?.game_score || live?.last_seen || {};
+    const gameState = live?.game_state || {};
+    const lastSeen = live?.last_seen || {};
+    const state = gameState.game_score || gameState || lastSeen;
     const result = live?.result || {};
-    const homeScore = state.home_score ?? state.home ?? result.final_home_score ?? null;
-    const awayScore = state.away_score ?? state.away ?? result.final_away_score ?? null;
+    const homeScore = state.home_score ?? state.home ?? live?.home_score ?? result.final_home_score ?? null;
+    const awayScore = state.away_score ?? state.away ?? live?.away_score ?? result.final_away_score ?? null;
     const isLive = String(live?.status || event.status || "").toLowerCase() === "live" || event.status === "live";
     const kickoff = event.commence_time || event.event_start_time || live?.start_time || live?.commence_time || null;
     return {
@@ -95,7 +97,7 @@ function mapEvents(events, leagueName, liveEvents = []) {
       date: kickoff ? formatDay(kickoff) : "TODAY",
       status: isLive ? "live" : "upcoming",
       homeScore, awayScore,
-      statusText: live?.last_seen?.game_period || live?.last_seen?.game_clock || "",
+      statusText: [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · "),
       markets: offers.map(([label, offer]) => [label, offer.price.toFixed(2), offer.bookmaker]),
       source: "SharpAPI"
     };
