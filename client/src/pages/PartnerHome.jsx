@@ -98,7 +98,9 @@ function mapEvents(events, leagueName, liveEvents = []) {
       date: kickoff ? formatDay(kickoff) : "TODAY",
       status: isLive ? "live" : "upcoming",
       homeScore, awayScore,
-      statusText: [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · "),
+      statusText: [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · ") || live?.status_text || event.status_text || (isLive ? "در جریان" : ""),
+      homeLogo: event.home_team_logo || event.home_logo || live?.home_team_logo || null,
+      awayLogo: event.away_team_logo || event.away_logo || live?.away_team_logo || null,
       markets: offers.map(([label, offer]) => [label, offer.price.toFixed(2), offer.bookmaker]),
       source: "ParlayAPI"
     };
@@ -126,6 +128,11 @@ export default function PartnerHome() {
     };
     return names[raw] || raw;
   };
+  const logoForTeam = (name, directLogo) => {
+    if (directLogo) return directLogo;
+    const key = String(name || "").trim().toLowerCase();
+    return teamLogos[key] || teamLogos[key.replace(/\s+(fc|afc|cf|sc)$/i, "")] || "";
+  };
   const sportName = (name) => {
     const raw = String(name || "");
     const fa = { Soccer:"فوتبال", Football:"فوتبال", Basketball:"بسکتبال", Tennis:"تنیس", Volleyball:"والیبال", Cricket:"کریکت", "All matches":"همه مسابقات", Other:"سایر ورزش‌ها" };
@@ -139,6 +146,7 @@ export default function PartnerHome() {
   const dateName = (value) => value === "TODAY" ? t("Today") : value === "TOMORROW" ? t("Tomorrow") : value;
   const [league, setLeague] = useState("All matches");
   const [sports, setSports] = useState([]);
+  const [teamLogos, setTeamLogos] = useState({});
   const [selectedGroup, setSelectedGroup] = useState("Soccer");
   const [selectedSportKey, setSelectedSportKey] = useState("");
   const [slip, setSlip] = useState(() => { try { const saved = JSON.parse(localStorage.getItem("derbybet-slip-v1") || "[]"); return Array.isArray(saved) ? saved.map((item) => ({ ...item, id: item.matchId || item.id, odd: Number(item.odd ?? item.price), match: item.match || [item.home, item.away].filter(Boolean).join(" – ") })) : []; } catch { return []; } });
@@ -240,6 +248,23 @@ export default function PartnerHome() {
     });
     return () => { alive = false; };
   }, []);
+
+  useEffect(() => {
+    if (!selectedSportKey) return;
+    let alive = true;
+    apiRequest("/sportdb?mode=team-logos&sport_key=" + encodeURIComponent(selectedSportKey))
+      .then((payload) => {
+        if (!alive) return;
+        const map = {};
+        (payload.logos || []).forEach((team) => {
+          const logo = team.logo;
+          [team.name, team.shortName, team.abbreviation].filter(Boolean).forEach((name) => { map[String(name).trim().toLowerCase()] = logo; });
+        });
+        setTeamLogos(map);
+      })
+      .catch(() => { if (alive) setTeamLogos({}); });
+    return () => { alive = false; };
+  }, [selectedSportKey]);
 
   useEffect(() => {
     if (!selectedSportKey) return;
@@ -379,9 +404,9 @@ export default function PartnerHome() {
           {shown.map((game) => <article className={"db-match-row db-match-row-clickable db-concept-one-card " + (game.status === "live" ? "is-live" : "is-prematch")} key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-concept-one-top"><span className="db-concept-one-league">{leagueName(game.league)}</span><span className={"db-concept-one-status " + (game.status === "live" ? "live" : "")}>{game.status === "live" ? "● زنده" : dateName(game.date) + " · " + game.time}</span></div>
             <div className="db-concept-one-teams">
-              <div className="db-concept-one-team"><span className="db-concept-one-crest">{teamName(game.home).slice(0,1)}</span><b>{teamName(game.home)}</b></div>
+              <div className="db-concept-one-team"><span className="db-concept-one-crest">{logoForTeam(game.home, game.homeLogo) ? <img src={logoForTeam(game.home, game.homeLogo)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : teamName(game.home).slice(0,1)}</span><b>{teamName(game.home)}</b></div>
               <div className="db-concept-one-score">{game.status === "live" && game.homeScore != null && game.awayScore != null ? <><strong>{game.homeScore} - {game.awayScore}</strong><small>{game.statusText || "در جریان"}</small></> : <><strong>VS</strong><small>{game.time}</small></>}</div>
-              <div className="db-concept-one-team"><span className="db-concept-one-crest">{teamName(game.away).slice(0,1)}</span><b>{teamName(game.away)}</b></div>
+              <div className="db-concept-one-team"><span className="db-concept-one-crest">{logoForTeam(game.away, game.awayLogo) ? <img src={logoForTeam(game.away, game.awayLogo)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : teamName(game.away).slice(0,1)}</span><b>{teamName(game.away)}</b></div>
             </div>
             <div className="db-concept-one-markets">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0] === "1" ? "برد میزبان" : market[0] === "X" ? "مساوی" : market[0] === "2" ? "برد مهمان" : market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{t("Match details")}</span>}</div>
           </article>)}
