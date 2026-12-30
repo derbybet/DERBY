@@ -103,8 +103,8 @@ function normalizeMarkets(event, sport) {
     for (const market of (Array.isArray(book.markets) ? book.markets : [])) {
       const key = String(market.key || "");
       if (!marketList(sport).includes(key) || market.suspended_at) continue;
-      if (key === "totals" && market.team) continue;
-      const updated = Date.parse(market.last_update || book.last_update || "");
+      
+      const updated = Date.parse(market.last_update || "");
       if (!Number.isFinite(updated)) continue;
       const ageSeconds = Math.max(0, (Date.now() - updated) / 1000);
       if (ageSeconds > (liveEvent ? 180 : 900)) continue;
@@ -130,7 +130,7 @@ function normalizeMarkets(event, sport) {
       const team = String(market.team || "");
       const descriptor = String(market.description || "");
       const marketId = [key, period, line, team, descriptor].join("|");
-      const live = liveEvent;
+      const live = liveEvent || book.live === true || market.live === true || market.in_play === true;
       const offer = {
         bookmaker, bookmakerKey, period, live, ageSeconds,
         lastUpdate: market.last_update || null, delayed: false, line,
