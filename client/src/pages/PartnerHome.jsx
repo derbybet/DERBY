@@ -221,7 +221,9 @@ export default function PartnerHome() {
         const selected = sports.find((item) => item.key === selectedSportKey);
         if (!selected) throw new Error("Selected competition is unavailable.");
         const dateFilter = activeDate === "ALL" ? "date_range=week" : "date_range=" + (activeDate === "TOMORROW" ? "tomorrow" : "today");
-        const data = await apiRequest("/sharpapi?mode=odds&sport_key=" + encodeURIComponent(selected.key) + "&" + dateFilter);
+        const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
+        const leagueFilter = isBasketball ? "&league=nba" : "";
+        const data = await apiRequest("/sharpapi?mode=odds&sport_key=" + encodeURIComponent(selected.key) + "&market=moneyline" + leagueFilter + "&" + dateFilter);
         const nextGames = mapEvents(data.events, selected.title || selected.key)
           .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
         if (!alive) return;
