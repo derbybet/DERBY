@@ -111,7 +111,7 @@ function mapEvents(events, leagueName, liveEvents = [], translateTeam = (name) =
     });
     const offers = [...quoteMap.values()]
       .sort((a, b) => a.marketKey === "h2h" && b.marketKey === "h2h" ? a.outcomeOrder - b.outcomeOrder : 0)
-      .map((quote) => [quote.selection, quote.price.toFixed(2), quote.bookmaker, quote.marketName, quote.outcomeName]);
+      .map((quote) => [quote.selection, quote.price.toFixed(2), quote.bookmaker, quote.marketName, quote.outcomeName, quote.marketKey, quote.outcomeOrder]);
     const gameState = live?.game_state || {};
     const lastSeen = live?.last_seen || {};
     const state = gameState.game_score || gameState || lastSeen;
@@ -431,7 +431,7 @@ export default function PartnerHome() {
           <label className="db-match-search"><Search size={16}/><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search teams or leagues")} aria-label={t("Search teams or leagues")}/></label>
           {error && <div className="db-feed-error">{error}</div>}
           <div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>{t("Live")}</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>{t("Today")}</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>{t("Tomorrow")}</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>{t("All dates")}</b><small>{t("Available events")}</small></button></div>
-          <div className="db-market-head"><span>{t("COMPETITION / MATCH")}</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
+          <div className="db-market-head"><span>{t("COMPETITION / MATCH")}</span><div><span>۱ · برد میزبان</span><span>X · مساوی</span><span>۲ · برد مهمان</span></div></div>
           {shown.map((game) => <article className={"db-match-row db-match-row-clickable db-concept-one-card " + (game.status === "live" ? "is-live" : "is-prematch")} key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-concept-one-top"><span className="db-concept-one-league">{leagueName(game.league)}</span><span className={"db-concept-one-status " + (game.status === "live" ? "live" : "")}>{game.status === "live" ? "● زنده" : dateName(game.date) + " · " + game.time}</span></div>
             <div className="db-concept-one-teams">
@@ -439,7 +439,7 @@ export default function PartnerHome() {
               <div className="db-concept-one-score">{game.status === "live" && game.homeScore != null && game.awayScore != null ? <><strong>{game.homeScore} - {game.awayScore}</strong><small>{game.statusText || "در جریان"}</small></> : <><strong>مقابل</strong></>}</div>
               <div className="db-concept-one-team"><span className="db-concept-one-crest">{logoForTeam(game.away, game.awayLogo) ? <img src={logoForTeam(game.away, game.awayLogo)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : teamName(game.away).slice(0,1)}</span><b>{teamName(game.away)}</b></div>
             </div>
-            <div className="db-concept-one-markets">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={market[0] + " · " + t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[3] || market[4]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{game.status === "live" ? "ضرایب زنده فعلاً در دسترس نیست" : "ضریب در دسترس نیست"}</span>}</div>
+            <div className="db-concept-one-markets">{game.markets.filter((market) => market[5] === "h2h").length ? game.markets.filter((market) => market[5] === "h2h").map((market) => <button key={market[0]} title={market[0] + " · " + t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[4]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{game.status === "live" ? "ضرایب زنده برد/مساوی/باخت فعلاً در دسترس نیست" : "ضرایب نتیجه مسابقه در دسترس نیست"}</span>}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? t("Loading live matches…") : error || t("No events match your filters.")}</div>}
           <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by PropLine; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: PropLine")}</a>.</div>
