@@ -127,7 +127,7 @@ function mapEvents(events, leagueName, liveEvents = [], translateTeam = (name) =
       statusText: [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · ") || live?.status_text || event.status_text || (isLive ? "در جریان" : ""),
       homeLogo: event.home_team_logo || event.home_logo || live?.home_team_logo || null,
       awayLogo: event.away_team_logo || event.away_logo || live?.away_team_logo || null,
-      markets: offers.map(([label, price, bookmaker]) => [label, price, bookmaker]),
+      markets: offers.map(([label, price, bookmaker, marketName, outcomeName]) => [label, price, bookmaker, marketName, outcomeName]),
       source: "ParlayAPI"
     };
   });
