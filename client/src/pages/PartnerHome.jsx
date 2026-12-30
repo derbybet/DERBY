@@ -343,6 +343,6 @@ export default function PartnerHome() {
       <a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}><span>▤</span><b>سابقه شرط</b></a>
       <a href="#more" onClick={(event) => event.preventDefault()}><span>☷</span><b>بیشتر</b></a>
     </nav>
-    <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">About</a><a href="#matches">Matches</a></div><div className="db-footer-note">© 2026 DerbyBet · Sports information preview<br/><span>No real-money gambling or wagering services are provided.</span></div></footer>
+    <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">About</a><a href="#matches">Matches</a></div><div className="db-footer-note"><b>DERBYBET</b><br/><span>2026 کلیه حقوق این سایت محفوظ می‌باشد</span></div></footer>
   </div>;
 }
