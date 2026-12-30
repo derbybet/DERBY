@@ -101,7 +101,7 @@ function mapEvents(events, leagueName, liveEvents = [], translateTeam = (name) =
           const key = [market.key, line, outcomeName].join("|");
           const previous = quoteMap.get(key);
           if (!previous || price > previous.price) quoteMap.set(key, {
-            selection, price, bookmaker: quote.bookmaker || "ParlayAPI",
+            selection, price, bookmaker: quote.bookmaker || "PropLine",
             marketName: market.key === "h2h" ? "" : market.name,
             outcomeName: market.key === "h2h" ? selection : outcomeName,
             marketKey: market.key, outcomeOrder: market.key === "h2h" ? (isDraw ? 1 : (outcomeName === translateTeam(home) ? 0 : 2)) : 99
@@ -133,7 +133,7 @@ function mapEvents(events, leagueName, liveEvents = [], translateTeam = (name) =
       homeLogo: event.home_team_logo || event.home_logo || live?.home_team_logo || null,
       awayLogo: event.away_team_logo || event.away_logo || live?.away_team_logo || null,
       markets: offers.map(([label, price, bookmaker, marketName, outcomeName]) => [label, price, bookmaker, marketName, outcomeName]),
-      source: "ParlayAPI"
+      source: "PropLine"
     };
   });
 }
@@ -240,7 +240,7 @@ export default function PartnerHome() {
     if (!poster?.matchId) { setPosterMatchData(null); return; }
     let alive = true;
     setPosterMatchData(null);
-    fetch("/api/sportdb?mode=match-detail&match_id="+encodeURIComponent(poster.matchId)+"&sport_key="+encodeURIComponent(poster.sportKey), { headers:{Accept:"application/json"} })
+    fetch("/api/prop-line?mode=match-detail&match_id="+encodeURIComponent(poster.matchId)+"&sport_key="+encodeURIComponent(poster.sportKey), { headers:{Accept:"application/json"} })
       .then(response => response.json().then(data => ({response,data})))
       .then(({response,data}) => { if (!response.ok || data.error) throw new Error(data.error || "Odds unavailable"); if (alive) setPosterMatchData(data); })
       .catch(() => { if (alive) setPosterMatchData(null); });
@@ -310,7 +310,7 @@ export default function PartnerHome() {
         const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
         const leagueFilter = isBasketball ? "&league=nba" : "";
         const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
-        // ParlayAPI returns the fixtures and available market odds in one events response.
+        // PropLine returns the fixtures and available market odds in one events response.
         // Keep this to one provider request per refresh to protect the free monthly quota.
         const eventData = await apiRequest("/sportdb?mode=events" + query);
         const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events, teamName)
@@ -442,7 +442,7 @@ export default function PartnerHome() {
             <div className="db-concept-one-markets">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={market[0] + " · " + t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[3] || market[4]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{game.status === "live" ? "ضرایب زنده فعلاً در دسترس نیست" : "ضریب در دسترس نیست"}</span>}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? t("Loading live matches…") : error || t("No events match your filters.")}</div>}
-          <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by ParlayAPI; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: ParlayAPI")}</a>.</div>
+          <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by PropLine; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: PropLine")}</a>.</div>
 
         </section>
 
