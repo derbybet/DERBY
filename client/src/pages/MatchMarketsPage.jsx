@@ -78,7 +78,8 @@ export default function MatchMarketsPage() {
       clearTimeout(timeout);
       if (alive) setLoading(false);
     });
-    return () => { alive = false; clearTimeout(timeout); controller.abort(); };
+    const refresh = window.setInterval(() => setReloadKey((value) => value + 1), 60 * 1000);
+    return () => { alive = false; clearTimeout(timeout); window.clearInterval(refresh); controller.abort(); };
   }, [matchId, sportKey, provider, reloadKey]);
 
   const match = data?.match || location.state?.match;
@@ -152,7 +153,7 @@ export default function MatchMarketsPage() {
       </section>}
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>{provider === "sportscore" ? "SportScore feed" : "SharpAPI odds feed"}</span></div>
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>{match?.status === "live" ? "🔴 LIVE · " : ""}{provider === "sportscore" ? "SportScore feed" : "SharpAPI odds feed"}</span></div>
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
           {data?.notice && <div className="db-section-foot">{data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://sharpapi.io/"} target="_blank" rel="noreferrer">{provider === "sportscore" ? "Powered by SportScore" : "Source: SharpAPI"}</a></div>}
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
