@@ -2,9 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Link } from "react-router";
 import { getSupabase } from "@/services/supabaseClient";
-import { ArrowDownToLine, ArrowUpFromLine, History, Wallet, CheckCircle2, Copy, RefreshCw, ArrowLeft } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, History, Wallet, CheckCircle2 } from "lucide-react";
 import "@/css/account-pages.css";
-import { formatCurrencyFromIRR, formatCurrencyInput, parseCurrencyAmount, toIRR, demoAmountBounds, demoDepositAmountBounds, isDemoDepositAmountInRange, isDemoAmountInRange, demoFeeIRR, demoNetAfterFeeIRR } from "@/utils/currency";
+import { formatCurrencyFromIRR, formatCurrencyInput, parseCurrencyAmount, toIRR, demoAmountBounds, demoDepositAmountBounds, isDemoDepositAmountInRange, demoFeeIRR, demoNetAfterFeeIRR } from "@/utils/currency";
 
 const fmtDate = (v) => new Date(v).toLocaleString("fa-IR", { dateStyle:"medium", timeStyle:"short" });
 
