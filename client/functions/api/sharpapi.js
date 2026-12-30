@@ -20,7 +20,7 @@ function marketLabel(key) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const key = env.SHARPAPI_KEY;
+  const key = String(env.SHARPAPI_KEY || "").trim();
   if (!key) return json({ error: "SHARPAPI_KEY در تنظیمات سرور ثبت نشده است." }, 503, { "cache-control": "no-store" });
   const incoming = new URL(request.url);
   const mode = incoming.searchParams.get("mode") || "sports";
