@@ -5,71 +5,7 @@ import { getSupabase } from "@/services/supabaseClient";
 import "@/css/partner-home.css";
 
 const HISTORY_KEY = "derbybet_demo_history";
-const REMOVED_LEGACY_BETS = new Set(["DB-1798575816531","DB-1798575456964","DB-1798575079651","DB-1798575041864"]);
 const money = (value) => Number(value || 0).toLocaleString("en-US").replace(/,/g, "/") + " ریال";
-const isFinal = (status) => /^(finished|complete|completed|ended|ft|aet|pen|awarded)$/i.test(String(status || "").trim());
-
-const resultCache = new Map();
-const normalizeTeam = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-async function loadFootballDataDay(date) {
-  if (resultCache.has(date)) return resultCache.get(date);
-  const task = (async () => {
-    const params = new URLSearchParams({ sport: "football", date, limit: "200" });
-    const response = await fetch("https://sportscore.com/api/v1/fixtures/?" + params.toString(), {
-      headers: { Accept: "application/json" },
-      cache: "no-store"
-    });
-    if (!response.ok) return [];
-    const payload = await response.json();
-    return Array.isArray(payload?.matches) ? payload.matches : [];
-  })().catch(() => []);
-  resultCache.set(date, task);
-  const rows = await task;
-  resultCache.set(date, rows);
-  return rows;
-}
-async function resolveFinalMatch(selection, record) {
-  const created = new Date(selection.kickoff || record.createdAt);
-  if (Number.isNaN(created.getTime())) return null;
-  const date = created.toISOString().slice(0, 10);
-  const rows = await loadFootballDataDay(date);
-  const home = normalizeTeam(selection.home);
-  const away = normalizeTeam(selection.away);
-  const found = rows.find((row) => {
-    const rowHome = normalizeTeam(row?.home);
-    const rowAway = normalizeTeam(row?.away);
-    return rowHome && rowAway && (
-      (rowHome === home && rowAway === away) ||
-      (rowHome.includes(home) && rowAway.includes(away)) ||
-      (home.includes(rowHome) && away.includes(rowAway))
-    );
-  });
-  if (!found || !isFinal(found?.status)) return null;
-  const homeScore = found?.home_score;
-  const awayScore = found?.away_score;
-  if (homeScore == null || awayScore == null || !Number.isFinite(Number(homeScore)) || !Number.isFinite(Number(awayScore))) return null;
-  return { homeScore: Number(homeScore), awayScore: Number(awayScore), status: "FT" };
-}
-
-function evaluate(selection, homeScore, awayScore) {
-  const key = String(selection.marketKey || "").toLowerCase();
-  const pick = String(selection.selection || "").trim().toLowerCase();
-  const home = Number(homeScore), away = Number(awayScore), total = home + away;
-  if (!Number.isFinite(home) || !Number.isFinite(away)) return null;
-  const homeName = String(selection.home || "").trim().toLowerCase();
-  const awayName = String(selection.away || "").trim().toLowerCase();
-  const homeWin = home > away, awayWin = away > home, draw = home === away;
-  if (key === "1x2" || key === "h2h") return (pick === "1" || pick === homeName) ? homeWin : (pick === "2" || pick === awayName) ? awayWin : (pick === "x" || pick === "draw") ? draw : null;
-  if (key === "double_chance") return /home or draw|1x/.test(pick) ? homeWin || draw : /draw or away|x2/.test(pick) ? awayWin || draw : /home or away|12/.test(pick) ? homeWin || awayWin : null;
-  if (key === "btts") return /^(yes|true)$/.test(pick) ? home > 0 && away > 0 : /^(no|false)$/.test(pick) ? home === 0 || away === 0 : null;
-  if (key === "totals") {
-    const line = Number((pick.match(/[0-9]+(?:\.[0-9]+)?/) || [])[0]);
-    if (!Number.isFinite(line)) return null;
-    return /over/.test(pick) ? total > line : /under/.test(pick) ? total < line : null;
-  }
-  if (key === "draw_no_bet") return /draw/.test(pick) ? null : pick === homeName ? homeWin : pick === awayName ? awayWin : null;
-  return null;
-}
 
 export default function DemoBetHistory() {
   const [records, setRecords] = useState([]);
