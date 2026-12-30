@@ -12,7 +12,7 @@ on:
       - ".github/workflows/client-quality.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: client-quality-${{ github.ref }}
@@ -35,6 +35,8 @@ jobs:
           cache-dependency-path: client/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Apply non-breaking dependency security fixes
+        run: npm audit fix || true
       - name: Audit dependency vulnerabilities
         run: |
           npm audit --json > /tmp/npm-audit.json || true
@@ -43,3 +45,13 @@ jobs:
         run: npm run lint
       - name: Build client
         run: npm run build
+      - name: Commit tested lockfile security updates
+        if: success()
+        run: |
+          if ! git diff --quiet -- client/package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add client/package-lock.json
+            git commit -m "chore: patch non-breaking dependency vulnerabilities [skip ci]"
+            git push
+          fi
