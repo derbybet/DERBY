@@ -102,7 +102,19 @@ export default function PartnerHome() {
   const [posterIndex, setPosterIndex] = useState(0);
   const [posters, setPosters] = useState([]);
   const [posterMatchData, setPosterMatchData] = useState(null);
+  const [showAuthActions, setShowAuthActions] = useState(false);
 
+  useEffect(() => {
+    const supabase = getSupabase();
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (alive) setShowAuthActions(!data?.session?.user);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (alive) setShowAuthActions(!session?.user);
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -262,10 +274,10 @@ export default function PartnerHome() {
         <a href="#about">About</a>
         <a className="db-history-nav-link" href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}>سابقه شرط</a>
       </nav>
-      <div className="db-pro-account" aria-label="ورود و ثبت‌نام">
+      {showAuthActions && <div className="db-pro-account" aria-label="ورود و ثبت‌نام">
         <a className="db-login" href="/login" onClick={(event) => { event.preventDefault(); navigate("/login"); }}>ورود</a>
         <a className="db-register" href="/register" onClick={(event) => { event.preventDefault(); navigate("/register"); }}>ثبت‌نام</a>
-      </div>
+      </div>}
     </header>
     <nav className="db-sport-rail" aria-label="انتخاب ورزش">
       {groups.map((group) => <button key={group} className={selectedGroup === group ? "active" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}>
