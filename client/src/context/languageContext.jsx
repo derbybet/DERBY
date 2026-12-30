@@ -46,9 +46,6 @@ const dictionaries = {
     "Best available price": "بهترین ضریب موجود",
     "Live scores and event status are supplied by SportDB; odds availability depends on your plan and sportsbook coverage.": "نتایج زنده و وضعیت مسابقات از SportDB دریافت می‌شود؛ نمایش ضرایب به طرح اشتراک و پوشش سایت‌های ارائه‌دهنده بستگی دارد.",
     "Source: SportDB": "منبع: SportDB",
-    "All dates": "همه تاریخ‌ها",
-    "INFORMATION ONLY": "صرفاً جهت اطلاع‌رسانی",
-    "Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.": "اطلاعات ورزشی، برنامه مسابقات و نتایج زنده. در این نسخه امکان واریز، شرط‌بندی با پول واقعی یا پرداخت وجود ندارد.",
     "Fixtures and decimal prices are supplied by OddsGrid. Prices may change.": "برنامه مسابقات و ضرایب اعشاری توسط OddsGrid ارائه می‌شود و ممکن است تغییر کند.",
     "Source: OddsGrid": "منبع: OddsGrid",
     "EXPLORE": "کاوش",
@@ -73,12 +70,11 @@ const dictionaries = {
     "Website language": "زبان سایت",
     "Sports information preview": "پیش‌نمایش اطلاعات ورزشی",
     "No real-money gambling or wagering services are provided.": "هیچ‌گونه خدمات قمار یا شرط‌بندی با پول واقعی ارائه نمی‌شود.",
-    "My account": "حساب کاربری من", "Account settings": "تنظیمات حساب", "DEMO BALANCE": "اعتبار آزمایشی",
-    "Home": "صفحه اصلی", "Sports": "ورزش‌ها", "Football": "فوتبال", "Matches": "مسابقات",
+    "My account": "حساب کاربری من", "Account settings": "تنظیمات حساب",
+    "Home": "صفحه اصلی", "Sports": "ورزش‌ها", "Football": "فوتبال",
     "Sign in": "ورود", "Sign up": "ثبت‌نام", "Create account": "ایجاد حساب",
     "Email": "ایمیل", "Password": "رمز عبور", "Username": "نام کاربری",
-    "Back": "بازگشت", "Refresh": "به‌روزرسانی", "Loading…": "در حال بارگذاری…",
-    "Loading": "در حال بارگذاری", "Today": "امروز", "Tomorrow": "فردا",
+    "Back": "بازگشت", "Loading…": "در حال بارگذاری…",
     "Live": "زنده", "All": "همه", "Search": "جستجو", "Search teams or leagues": "جستجوی تیم یا لیگ",
     "Profile": "پروفایل", "My profile": "پروفایل من", "Sign out": "خروج از حساب",
     "Wallet": "کیف پول", "Deposit": "واریز", "Withdraw": "برداشت", "Transactions": "تراکنش‌ها",
@@ -817,7 +813,7 @@ export const LanguageProvider = ({ children }) => {
   });
   const setLanguage = (next) => {
     setLanguageState(next);
-    try { localStorage.setItem("derbybet-language", next); } catch {}
+    try { localStorage.setItem("derbybet-language", next); } catch { /* Keep the current language if browser storage is unavailable. */ }
   };
   const activeDictionary = language === "en-GB" ? { ...sharedTranslations.en, ...dictionaries.en } : { ...(sharedTranslations[language] || {}), ...(dictionaries[language] || {}) };
   const t = (value) => activeDictionary[clean(value)] || value;
