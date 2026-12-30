@@ -46,8 +46,20 @@ async function apiRequest(path) {
   }
 }
 
-function mapEvents(events, leagueName) {
-  return (Array.isArray(events) ? events : []).filter((event) => { const status=String(event.status||"").toLowerCase(); return !["finished","complete","completed","ended","ft","aet","pen","cancelled","canceled","postponed","abandoned"].includes(status); }).map((event) => {
+function mapEvents(events, leagueName, liveEvents = []) {
+  const liveById = new Map((Array.isArray(liveEvents) ? liveEvents : []).map((event) => [String(event.id), event]));
+  const source = new Map((Array.isArray(events) ? events : []).map((event) => [String(event.id), event]));
+  for (const event of liveById.values()) {
+    if (String(event.status || "").toLowerCase() === "live" && !source.has(String(event.id))) {
+      source.set(String(event.id), { id: event.id, home_team: event.home_team, away_team: event.away_team, sport_title: event.league || event.sport, commence_time: event.start_time || event.commence_time || event.event_start_time, bookmakers: [] });
+    }
+  }
+  return [...source.values()].filter((event) => {
+    const live = liveById.get(String(event.id));
+    const status = String(live?.status || event.status || "").toLowerCase();
+    return !["finished","complete","completed","ended","ft","aet","pen","final","cancelled","canceled","postponed","abandoned"].includes(status);
+  }).map((event) => {
+    const live = liveById.get(String(event.id));
     const best = {};
     (event.bookmakers || []).forEach((bookmaker) => {
       (bookmaker.markets || []).filter((market) => ["h2h", "moneyline", "moneyline_3-way"].includes(market.key)).forEach((market) => {
@@ -59,22 +71,31 @@ function mapEvents(events, leagueName) {
         });
       });
     });
-    const home = event.home_team || "Home";
-    const away = event.away_team || "Away";
+    const home = event.home_team || live?.home_team || "Home";
+    const away = event.away_team || live?.away_team || "Away";
     const hasDraw = Boolean(best.Draw || best.draw);
     const offers = [
       ["1", best[home]],
       ...(hasDraw ? [["X", best.Draw || best.draw]] : []),
       ["2", best[away]]
     ].filter((item) => item[1]);
+    const state = live?.game_state?.game_score || live?.last_seen || {};
+    const result = live?.result || {};
+    const homeScore = state.home_score ?? state.home ?? result.final_home_score ?? null;
+    const awayScore = state.away_score ?? state.away ?? result.final_away_score ?? null;
+    const isLive = String(live?.status || event.status || "").toLowerCase() === "live" || event.status === "live";
+    const kickoff = event.commence_time || event.event_start_time || live?.start_time || live?.commence_time || null;
     return {
       id: String(event.id),
-      league: event.sport_title || leagueName || "Sports",
+      league: event.sport_title || event.league || live?.league || leagueName || "Sports",
       flag: "🌐",
-      time: formatTime(event.commence_time),
-      kickoff: event.commence_time,
+      time: isLive ? "LIVE" : (kickoff ? formatTime(kickoff) : "—"),
+      kickoff,
       home, away,
-      date: formatDay(event.commence_time),
+      date: kickoff ? formatDay(kickoff) : "TODAY",
+      status: isLive ? "live" : "upcoming",
+      homeScore, awayScore,
+      statusText: live?.last_seen?.game_period || live?.last_seen?.game_clock || "",
       markets: offers.map(([label, offer]) => [label, offer.price.toFixed(2), offer.bookmaker]),
       source: "SharpAPI"
     };
@@ -191,12 +212,16 @@ export default function PartnerHome() {
       try {
         const selected = sports.find((item) => item.key === selectedSportKey);
         if (!selected) throw new Error("Selected competition is unavailable.");
-        const dateFilter = activeDate === "ALL" ? "date_range=week" : "date_range=" + (activeDate === "TOMORROW" ? "tomorrow" : "today");
+        const dateFilter = "date_range=" + (activeDate === "TOMORROW" ? "tomorrow" : "week");
         const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
         const leagueFilter = isBasketball ? "&league=nba" : "";
-        const data = await apiRequest("/sharpapi?mode=odds&sport_key=" + encodeURIComponent(selected.key) + "&market=moneyline" + leagueFilter + "&" + dateFilter);
-        const nextGames = mapEvents(data.events, selected.title || selected.key)
-          .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
+        const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
+        const [oddsData, eventData] = await Promise.all([
+          apiRequest("/sharpapi?mode=odds" + query + "&market=moneyline"),
+          apiRequest("/sharpapi?mode=events" + query)
+        ]);
+        const nextGames = mapEvents(oddsData.events, selected.title || selected.key, eventData.events)
+          .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         if (!alive) return;
         setGames(nextGames);
         setUpdatedAt(new Date());
@@ -208,7 +233,7 @@ export default function PartnerHome() {
       }
     };
     load();
-    const timer = window.setInterval(load, 5 * 60 * 1000);
+    const timer = window.setInterval(load, 60 * 1000);
     return () => { alive = false; window.clearInterval(timer); };
   }, [refreshKey, selectedSportKey, sports, activeDate]);
 
@@ -217,7 +242,8 @@ export default function PartnerHome() {
   const competitions = useMemo(() => leagues.slice(1), [leagues]);
   const shown = useMemo(() => games.filter((game) =>
     (league === "All matches" || game.league === league) &&
-    (activeDate === "ALL" || game.date === activeDate) &&
+    (activeDate === "ALL" || activeDate === "LIVE" || game.date === activeDate) &&
+    (activeDate !== "LIVE" || game.status === "live") &&
     (!search || [game.home, game.away, game.league].join(" ").toLowerCase().includes(search.toLowerCase()))
   ), [games, league, activeDate, search]);
 
@@ -308,17 +334,17 @@ export default function PartnerHome() {
       <section className="db-book-layout" id="matches">
         <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{group}</button>)}<div className="db-side-title db-side-leagues">COMPETITIONS</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>All competitions</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{item}</button>)}</aside>
         <section className="db-fixtures-main">
-          <div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۵ دقیقه</small></div>
+          <div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۶۰ ثانیه</small></div>
           {error && <div className="db-feed-error">{error}</div>}
-          <div className="db-date-tabs"><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>Today</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>Tomorrow</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>All dates</b><small>Available events</small></button></div>
+          <div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>Live</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>Today</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>Tomorrow</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>All dates</b><small>Available events</small></button></div>
           <div className="db-market-head"><span>COMPETITION / MATCH</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
           {shown.map((game) => <article className="db-match-row db-match-row-clickable" key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-match-league"><span>{game.flag}</span><b>{game.league}</b><small>{game.date}</small></div>
-            <div className="db-match-detail"><span className="db-match-time">{game.time}</span><div className="db-match-clubs"><b>{game.home}</b><b>{game.away}</b></div></div>
+            <div className="db-match-detail"><span className={"db-match-time " + (game.status === "live" ? "db-live-match-time" : "")}>{game.time}</span><div className="db-match-clubs"><b>{game.home}</b><b>{game.away}</b></div>{game.status === "live" && game.homeScore != null && game.awayScore != null && <span className="db-live-score">{game.homeScore} - {game.awayScore}{game.statusText ? " · " + game.statusText : ""}</span>}</div>
             <div className="db-market-buttons">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={"Best available price · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">Match details</span>}</div>
           </article>)}
-          {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No live events match your filters."}</div>}
-          <div className="db-section-foot"><CircleHelp size={14}/> Pre-match prices are supplied by SharpAPI and may be delayed by 60 seconds on the free plan. <a href="https://sharpapi.io/" target="_blank" rel="noreferrer">Source: SharpAPI</a>.</div>
+          {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No events match your filters."}</div>}
+          <div className="db-section-foot"><CircleHelp size={14}/> Live scores and event status are supplied by SharpAPI; odds availability depends on your plan and sportsbook coverage. <a href="https://sharpapi.io/" target="_blank" rel="noreferrer">Source: SharpAPI</a>.</div>
 
         </section>
 
@@ -338,7 +364,7 @@ export default function PartnerHome() {
     </section></div>}
     <nav className="db-mobile-dock" aria-label="ناوبری اصلی">
       <a href="#matches" onClick={(event) => { event.preventDefault(); document.getElementById("matches")?.scrollIntoView({behavior:"smooth"}); }}><span>⚽</span><b>مسابقات</b></a>
-      <a href="#matches" onClick={(event) => { event.preventDefault(); setActiveDate("ALL"); document.getElementById("matches")?.scrollIntoView({behavior:"smooth"}); }}><span>🔴</span><b>زنده</b></a>
+      <a href="#matches" onClick={(event) => { event.preventDefault(); setActiveDate("LIVE"); document.getElementById("matches")?.scrollIntoView({behavior:"smooth"}); }}><span>🔴</span><b>زنده</b></a>
       <a href="/casino" onClick={(event) => { event.preventDefault(); navigate("/casino"); }}><span>♛</span><b>کازینو</b></a>
       <a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}><span>▤</span><b>سابقه شرط</b></a>
       <a href="#more" onClick={(event) => event.preventDefault()}><span>☷</span><b>بیشتر</b></a>
