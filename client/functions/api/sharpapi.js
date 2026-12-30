@@ -1,4 +1,5 @@
-const BASE = "https://fieldfunded-sports-api.p.rapidapi.com/v1";
+const RAPIDAPI_BASE = "https://fieldfunded-sports-api.p.rapidapi.com/v1";
+const DIRECT_BASE = "https://api.fieldfunded.com/v1";
 const RAPIDAPI_HOST = "fieldfunded-sports-api.p.rapidapi.com";
 
 function json(body, status = 200) {
@@ -94,90 +95,135 @@ function normalizeMarkets(event) {
   }).filter((market) => market.prematch[0]?.outcomes.length || market.inplay[0]?.outcomes.length);
 }
 
-async function requestApi(path, headers, ttlSeconds = 600) {
-  // Cache provider responses at the edge so browser refreshes and multiple visitors
-  // share one upstream request during the provider's free-tier update window.
+async function requestApi(path, env, ttlSeconds = 600) {
+  // Keep RapidAPI as the primary route. If its gateway returns the known upstream
+  // SSL error (526), retry through FieldFunded's direct API when a direct key exists.
+  const rapidKey = String(env.RAPIDAPI_KEY || env.SHARPAPI_KEY || "").trim();
+  const directKey = String(env.FIELDFUNDED_API_KEY || "").trim();
+  const providers = [];
+  if (rapidKey) providers.push({
+    name: "RapidAPI",
+    base: RAPIDAPI_BASE,
+    headers: {
+      "X-RapidAPI-Key": rapidKey,
+      "X-RapidAPI-Host": RAPIDAPI_HOST,
+      "Accept": "application/json"
+    }
+  });
+  if (directKey) providers.push({
+    name: "FieldFunded Direct",
+    base: DIRECT_BASE,
+    headers: { "X-API-Key": directKey, "Accept": "application/json" }
+  });
+  if (!providers.length) {
+    return {
+      ok: false, status: 503, payload: { error: "missing_api_key" },
+      message: "کلید RapidAPI یا کلید مستقیم FieldFunded در تنظیمات Production ثبت نشده است."
+    };
+  }
+
   const cache = caches.default;
-  const cacheKey = new Request("https://derbybet-edge-cache.invalid/" + encodeURIComponent(path));
+  const cacheKey = new Request("https://derbybet-edge-cache.invalid/" +
+    encodeURIComponent(providers.map(p => p.name).join("+") + path));
   try {
     const cached = await cache.match(cacheKey);
     if (cached) {
       const payload = await cached.json().catch(() => ({}));
-      return { ok: true, status: 200, payload, cached: true };
+      return { ok: true, status: 200, payload, cached: true, provider: "edge-cache" };
     }
   } catch (error) {
     console.warn("Edge cache read failed:", error);
   }
 
-  const response = await fetch(BASE + path, { headers, signal: AbortSignal.timeout(25000) });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = response.status === 526
-      ? "خطای SSL در سرور مبدأ سرویس RapidAPI (HTTP 526)؛ این خطا به‌تنهایی نامعتبر بودن کلید را ثابت نمی‌کند."
-      : (payload?.message || payload?.error || "FieldFunded API request failed");
-    return { ok: false, status: response.status, payload, message };
-  }
-  try {
-    await cache.put(cacheKey, new Response(JSON.stringify(payload), {
-      headers: {
-        "content-type": "application/json; charset=utf-8",
-        "cache-control": "public, max-age=" + Math.max(30, ttlSeconds)
+  let lastFailure = null;
+  for (const provider of providers) {
+    try {
+      const response = await fetch(provider.base + path, {
+        headers: provider.headers,
+        signal: AbortSignal.timeout(25000)
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (response.ok) {
+        try {
+          await cache.put(cacheKey, new Response(JSON.stringify(payload), {
+            headers: {
+              "content-type": "application/json; charset=utf-8",
+              "cache-control": "public, max-age=" + Math.max(30, ttlSeconds)
+            }
+          }));
+        } catch (error) {
+          console.warn("Edge cache write failed:", error);
+        }
+        return { ok: true, status: response.status, payload, cached: false, provider: provider.name };
       }
-    }));
-  } catch (error) {
-    console.warn("Edge cache write failed:", error);
+
+      lastFailure = {
+        ok: false, status: response.status, payload, provider: provider.name,
+        message: response.status === 526
+          ? "درگاه RapidAPI خطای SSL سرور مبدأ (HTTP 526) برگرداند."
+          : (payload?.message || payload?.error || "FieldFunded API request failed")
+      };
+      // Only switch routes for the specific RapidAPI upstream certificate failure.
+      if (!(provider.name === "RapidAPI" && response.status === 526 && directKey)) {
+        return lastFailure;
+      }
+    } catch (error) {
+      lastFailure = {
+        ok: false, status: 502, payload: { error: "network_error" },
+        provider: provider.name, message: error?.message || "ارتباط با سرویس برقرار نشد."
+      };
+      if (!(provider.name === "RapidAPI" && directKey)) return lastFailure;
+    }
   }
-  return { ok: true, status: response.status, payload, cached: false };
+  return lastFailure || {
+    ok: false, status: 502, payload: { error: "provider_error" },
+    message: "ارتباط با ارائه‌دهنده داده برقرار نشد."
+  };
 }
 
 export async function onRequestGet({ request, env }) {
-  // Accept either variable name so the existing secret can be retained during migration.
-  const key = String(env.RAPIDAPI_KEY || env.SHARPAPI_KEY || "").trim();
-  if (!key) return json({
-    error: "کلید RapidAPI در تنظیمات Production ثبت نشده است.",
+  // Existing RapidAPI secret remains supported. A separate direct FieldFunded
+  // secret is optional and is used only as a fallback after RapidAPI HTTP 526.
+  const rapidKey = String(env.RAPIDAPI_KEY || env.SHARPAPI_KEY || "").trim();
+  const directKey = String(env.FIELDFUNDED_API_KEY || "").trim();
+  if (!rapidKey && !directKey) return json({
+    error: "کلید RapidAPI یا کلید مستقیم FieldFunded در تنظیمات Production ثبت نشده است.",
     code: "missing_api_key",
-    expected_variable: "RAPIDAPI_KEY"
+    expected_variables: ["RAPIDAPI_KEY", "FIELDFUNDED_API_KEY"]
   }, 503);
 
   const incoming = new URL(request.url);
   const mode = incoming.searchParams.get("mode") || "sports";
-  const headers = {
-    "X-RapidAPI-Key": key,
-    "X-RapidAPI-Host": RAPIDAPI_HOST,
-    "Accept": "application/json"
-  };
 
   try {
     if (mode === "verify-key") {
-      // Deliberately bypass edge cache so this confirms the currently stored secret.
-      const response = await fetch(BASE + "/sports", {
-        headers,
-        signal: AbortSignal.timeout(25000)
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
+      // Bypass cache. This verifies the active route and falls back to the direct
+      // endpoint only when RapidAPI reports the upstream SSL certificate error.
+      const result = await requestApi("/sports", env, 30);
+      if (!result.ok) {
         return json({
           authenticated: false,
-          provider_status: response.status,
-          error: response.status === 526
-            ? "RapidAPI gateway could not validate the upstream server SSL certificate (HTTP 526). This is not evidence that the API key is invalid."
-            : (payload?.message || payload?.error || "RapidAPI request failed"),
-          code: response.status === 526 ? "upstream_ssl_certificate_error" : (payload?.error || "provider_error")
-        }, response.status);
+          provider_status: result.status,
+          provider: result.provider || null,
+          error: result.message,
+          code: result.status === 526 ? "upstream_ssl_certificate_error" : (result.payload?.error || "provider_error"),
+          direct_key_configured: Boolean(directKey)
+        }, result.status);
       }
-      const sports = Array.isArray(payload.sports) ? payload.sports : [];
+      const sports = Array.isArray(result.payload.sports) ? result.payload.sports : [];
       return json({
         authenticated: true,
-        provider: "FieldFunded via RapidAPI",
+        provider: result.provider,
+        direct_key_configured: Boolean(directKey),
         sports_count: sports.length,
         active_events: sports.reduce((sum, item) => sum + Number(item.active_events || 0), 0),
         sports: sports.slice(0, 12).map(item => item.name || item.key),
-        total: payload.total ?? sports.length
+        total: result.payload.total ?? sports.length
       });
     }
 
     if (mode === "sports") {
-      const result = await requestApi("/sports", headers, 3600);
+      const result = await requestApi("/sports", env, 3600);
       if (!result.ok) return json({ error: result.message, code: result.payload?.error || "provider_error" }, result.status);
       const sports = (result.payload.sports || []).map((sport) => ({
         key: sport.key,
@@ -188,7 +234,7 @@ export async function onRequestGet({ request, env }) {
         liveCount: Number(sport.live_events || 0),
         leagues: []
       }));
-      return json({ sports, source: "FieldFunded", total: result.payload.total || sports.length });
+      return json({ sports, source: result.provider || "FieldFunded", total: result.payload.total || sports.length });
     }
 
     const sport = incoming.searchParams.get("sport_key") || "";
@@ -200,10 +246,10 @@ export async function onRequestGet({ request, env }) {
       const range = eventRange(incoming.searchParams.get("date_range"));
       if (range.from) params.set("from", range.from);
       if (range.to) params.set("to", range.to);
-      const result = await requestApi("/events?" + params.toString(), headers, 600);
+      const result = await requestApi("/events?" + params.toString(), env, 600);
       if (!result.ok) return json({ error: result.message, code: result.payload?.error || "provider_error" }, result.status);
       const events = (result.payload.events || []).map(normalizeEvent).filter((event) => event.id);
-      return json({ events, source: "FieldFunded", total: result.payload.total || events.length, updatedAt: new Date().toISOString() });
+      return json({ events, source: result.provider || "FieldFunded", total: result.payload.total || events.length, updatedAt: new Date().toISOString() });
     }
 
     if (mode === "match-detail") {
@@ -211,7 +257,7 @@ export async function onRequestGet({ request, env }) {
       if (!id || id.length > 180 || !/^[a-zA-Z0-9_-]+$/.test(id)) {
         return json({ error: "شناسه مسابقه معتبر نیست.", code: "invalid_match_id" }, 400);
       }
-      const result = await requestApi("/events/" + encodeURIComponent(id) + "?odds_format=decimal", headers, 120);
+      const result = await requestApi("/events/" + encodeURIComponent(id) + "?odds_format=decimal", env, 120);
       if (!result.ok) return json({ error: result.message, code: result.payload?.error || "provider_error" }, result.status);
       const event = result.payload.event || result.payload;
       const score = event.score || {};
@@ -232,7 +278,7 @@ export async function onRequestGet({ request, env }) {
         },
         markets: normalizeMarkets(event),
         notice: "اطلاعات مسابقه، نتایج و ضرایب از FieldFunded دریافت می‌شود. ضرایب ممکن است در جریان مسابقه تغییر کنند.",
-        source: "FieldFunded",
+        source: result.provider || "FieldFunded",
         updatedAt: event.updated_at || new Date().toISOString()
       });
     }
