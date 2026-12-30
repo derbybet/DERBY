@@ -7,7 +7,48 @@ const HISTORY_KEY = "derbybet_demo_history";
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 const money = (value) => Number(value || 0).toLocaleString("en-US").replace(/,/g, "/") + " ریال";
-const isFinal = (status) => /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(status || ""));
+const isFinal = (status) => /^(finished|complete|completed|ended|ft|aet|pen|awarded)$/i.test(String(status || "").trim());
+
+const resultCache = new Map();
+const normalizeTeam = (value) => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+async function loadFootballDataDay(date) {
+  if (resultCache.has(date)) return resultCache.get(date);
+  const task = (async () => {
+    const params = new URLSearchParams({ mode: "daily", date });
+    const response = await fetch(SUPABASE_URL + "/functions/v1/football-data?" + params.toString(), {
+      headers: { apikey: SUPABASE_KEY, Accept: "application/json" }
+    });
+    if (!response.ok) return [];
+    const payload = await response.json();
+    return Array.isArray(payload?.response) ? payload.response : [];
+  })().catch(() => []);
+  resultCache.set(date, task);
+  const rows = await task;
+  resultCache.set(date, rows);
+  return rows;
+}
+async function resolveFinalMatch(selection, record) {
+  const created = new Date(record.createdAt);
+  if (Number.isNaN(created.getTime())) return null;
+  const date = created.toISOString().slice(0, 10);
+  const rows = await loadFootballDataDay(date);
+  const home = normalizeTeam(selection.home);
+  const away = normalizeTeam(selection.away);
+  const found = rows.find((row) => {
+    const rowHome = normalizeTeam(row?.teams?.home?.name);
+    const rowAway = normalizeTeam(row?.teams?.away?.name);
+    return rowHome && rowAway && (
+      (rowHome === home && rowAway === away) ||
+      (rowHome.includes(home) && rowAway.includes(away)) ||
+      (home.includes(rowHome) && away.includes(rowAway))
+    );
+  });
+  if (!found || !isFinal(found?.fixture?.status?.short) && !isFinal(found?.fixture?.status?.long)) return null;
+  const homeScore = found?.goals?.home;
+  const awayScore = found?.goals?.away;
+  if (homeScore == null || awayScore == null || !Number.isFinite(Number(homeScore)) || !Number.isFinite(Number(awayScore))) return null;
+  return { homeScore: Number(homeScore), awayScore: Number(awayScore), status: "FT" };
+}
 
 function evaluate(selection, homeScore, awayScore) {
   const key = String(selection.marketKey || "").toLowerCase();
@@ -71,21 +112,13 @@ export default function DemoBetHistory() {
           }
 
           if (record.settlementStatus || !(record.selections || []).length || (record.selections || []).some((s) => !s.matchId)) return record;
-          const ids = [...new Set(record.selections.map((s) => String(s.matchId)))];
-          const results = await Promise.all(ids.map(async (id) => {
-            try {
-              const response = await fetch(SUPABASE_URL + "/functions/v1/oddsgrid-preview?mode=match-detail&match_id=" + encodeURIComponent(id) + "&sport_key=football", { headers: { apikey: SUPABASE_KEY, Accept: "application/json" } });
-              if (!response.ok) return null;
-              const payload = await response.json();
-              return payload?.match || null;
-            } catch { return null; }
+          const outcomes = await Promise.all(record.selections.map(async (selection) => {
+            // OddsGrid removes finished events from its free odds feed. Resolve final
+            // scores from the football results feed using the stored team names/date.
+            const finalMatch = await resolveFinalMatch(selection, record);
+            if (!finalMatch) return null;
+            return evaluate(selection, finalMatch.homeScore, finalMatch.awayScore);
           }));
-          const byId = new Map(ids.map((id, index) => [id, results[index]]));
-          const outcomes = record.selections.map((selection) => {
-            const result = byId.get(String(selection.matchId));
-            if (!result || !isFinal(result.status)) return null;
-            return evaluate(selection, result.homeScore, result.awayScore);
-          });
           if (outcomes.some((value) => value === null)) return record;
 
           const won = outcomes.every(Boolean);
