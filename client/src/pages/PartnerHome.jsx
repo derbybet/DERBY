@@ -175,7 +175,7 @@ export default function PartnerHome() {
       }
     };
     load();
-    const timer = window.setInterval(load, 15 * 60 * 1000);
+    const timer = window.setInterval(load, 5 * 60 * 1000);
     return () => { alive = false; window.clearInterval(timer); };
   }, [refreshKey, selectedSportKey, sports, activeDate]);
 
@@ -263,8 +263,8 @@ export default function PartnerHome() {
       <section className="db-book-layout" id="matches">
         <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{group}</button>)}<div className="db-side-title db-side-leagues">COMPETITIONS</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>All competitions</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{item}</button>)}</aside>
         <section className="db-fixtures-main">
-          <div className="db-main-head"><div><div className="db-eyebrow">{selectedGroup.toUpperCase()} / LIVE DATA</div><h2>Upcoming matches</h2></div><div className="db-search"><Search size={15}/><input placeholder="Search teams or leagues" value={search} onChange={(e) => setSearch(e.target.value)}/></div></div>
-          <div className="db-data-status"><span>{loading ? "Updating live data…" : error ? error : "Connected to SharpAPI"}</span><button onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Loading" : "Refresh"}</button></div>
+          <div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۵ دقیقه</small></div>
+          {error && <div className="db-feed-error">{error}</div>}
           <div className="db-date-tabs"><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>Today</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>Tomorrow</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>All dates</b><small>Available events</small></button></div>
           <div className="db-market-head"><span>COMPETITION / MATCH</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
           {shown.map((game) => <article className="db-match-row db-match-row-clickable" key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
