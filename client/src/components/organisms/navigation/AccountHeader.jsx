@@ -6,14 +6,6 @@ import "@/css/account-pages.css";
 import { formatCurrencyFromIRR } from "@/utils/currency";
 import { useLanguage, LANGUAGES } from "@/context/languageContext";
 
-const RATES = { IRR: 1, USD: 2914000, EUR: 3113000, GBP: 3728500, TRY: 56500, AED: 793500 };
-const formatBalance = (irr, currency) => new Intl.NumberFormat("en-US", {
-  style: "currency", currency,
-  minimumFractionDigits: currency === "IRR" ? 0 : 2,
-  maximumFractionDigits: currency === "IRR" ? 0 : 2
-}).format(Number(irr || 0) / (RATES[currency] || 1));
-
-
 export default function AccountHeader() {
   const [account, setAccount] = useState(null);
   const [ready, setReady] = useState(false);
