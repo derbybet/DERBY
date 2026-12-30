@@ -20,7 +20,7 @@ const HomeContent = () => {
       }
     };
     handleFetchMatches();
-  }, []);
+  }, [handleError]);
 
   return (
     <>
