@@ -107,6 +107,11 @@ export default function MatchMarketsPage() {
   const match = data?.match ? {
     ...location.state?.match,
     ...data.match,
+    matchDate: data.match.matchDate || location.state?.match?.matchDate || location.state?.match?.kickoff || null,
+    status: data.match.status && data.match.status !== "unknown" ? data.match.status : (location.state?.match?.status || data.match.status),
+    statusText: data.match.statusText || location.state?.match?.statusText || "",
+    homeScore: data.match.homeScore ?? location.state?.match?.homeScore ?? null,
+    awayScore: data.match.awayScore ?? location.state?.match?.awayScore ?? null,
     homeLogo: data.match.homeLogo || location.state?.match?.homeLogo || null,
     awayLogo: data.match.awayLogo || location.state?.match?.awayLogo || null
   } : location.state?.match;
