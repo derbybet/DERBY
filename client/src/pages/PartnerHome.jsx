@@ -189,7 +189,7 @@ export default function PartnerHome() {
     setSlip((old) =>
       old.some((item) => item.id === game.id)
         ? old.map((item) => item.id === game.id ? { id: game.id, match: game.home + " – " + game.away, home: game.home, away: game.away, kickoff: game.kickoff, selection: market[0], odd: market[1] } : item)
-        : [...old, { id: game.id, match: game.home + " – " + game.away, selection: market[0], odd: market[1] }]
+        : [...old, { id: game.id, match: game.home + " – " + game.away, home: game.home, away: game.away, kickoff: game.kickoff, selection: market[0], odd: market[1] }]
     );
     setSlipConfirmed(false);
     setSlipOpen(true);
