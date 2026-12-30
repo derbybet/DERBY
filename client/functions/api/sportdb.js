@@ -117,15 +117,17 @@ function normalizeMarkets(event, sport) {
         const uniqueNames = new Set(names);
         if (uniqueNames.size !== names.length) continue;
         if (key === "h2h" || key === "h2h_h1") {
-          const hasHome = lineOutcomes.some(o => same(o.baseName, home));
-          const hasAway = lineOutcomes.some(o => same(o.baseName, away));
+          const hasHome = lineOutcomes.some(o => same(o.baseName, home) || /^home$/i.test(o.baseName));
+          const hasAway = lineOutcomes.some(o => same(o.baseName, away) || /^away$/i.test(o.baseName));
           const hasDraw = lineOutcomes.some(o => /^(draw|tie|x)$/i.test(o.baseName));
           const twoWaySport = sport.startsWith("basketball") || sport.startsWith("tennis") || sport.startsWith("icehockey");
           if (!hasHome || !hasAway || (!twoWaySport && !hasDraw)) continue;
         } else if (key.includes("totals")) {
           if (!lineOutcomes.some(o => /^over$/i.test(o.baseName)) || !lineOutcomes.some(o => /^under$/i.test(o.baseName))) continue;
         } else if (key.includes("spreads")) {
-          if (lineOutcomes.length < 2) continue;
+          const hasHome = lineOutcomes.some(o => same(o.baseName, home) || /^home$/i.test(o.baseName));
+          const hasAway = lineOutcomes.some(o => same(o.baseName, away) || /^away$/i.test(o.baseName));
+          if (!hasHome || !hasAway) continue;
         }
         const period = String(market.period || "کل مسابقه");
         const lineLabel = line === "main" || line === "no-line" ? "" : line.split("|")[0];
