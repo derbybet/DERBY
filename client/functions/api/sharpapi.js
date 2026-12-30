@@ -38,6 +38,28 @@ export async function onRequestGet({ request, env }) {
       return json({ sports, source: "SharpAPI", updatedAt: payload.updated_at });
     }
 
+    if (mode === "events") {
+      const eventsUrl = new URL(BASE + "/events");
+      const sport = incoming.searchParams.get("sport_key");
+      const league = incoming.searchParams.get("league");
+      const range = incoming.searchParams.get("date_range");
+      if (sport) eventsUrl.searchParams.set("sport", sport);
+      if (league) eventsUrl.searchParams.set("league", league);
+      if (range && ["today", "tomorrow", "week"].includes(range)) eventsUrl.searchParams.set("date_range", range);
+      eventsUrl.searchParams.set("limit", "200");
+      const response = await fetch(eventsUrl.toString(), { headers });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) return json({ error: payload?.error?.message || "SharpAPI events request failed", code: payload?.error?.code }, response.status, { "cache-control": "no-store" });
+      const events = (Array.isArray(payload.data) ? payload.data : []).map((event) => ({
+        id: event.id, sport: event.sport, league: event.league,
+        home_team: event.home_team, away_team: event.away_team,
+        status: event.status || (event.is_live ? "live" : "upcoming"),
+        game_state: event.game_state || null, last_seen: event.last_seen || null,
+        result: event.result || null, updated_at: event.updated_at || null
+      })).filter((event) => event.id);
+      return json({ events, source: "SharpAPI", updatedAt: payload.updated_at });
+    }
+
     const upstream = new URL(BASE + "/odds");
     if (mode === "match-detail") {
       const id = incoming.searchParams.get("match_id");
@@ -56,7 +78,6 @@ export async function onRequestGet({ request, env }) {
       if (range && ["today", "tomorrow", "week"].includes(range)) upstream.searchParams.set("date_range", range);
       else if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) upstream.searchParams.set("date", date);
       else upstream.searchParams.set("date_range", "week");
-      upstream.searchParams.set("is_live", "false");
       upstream.searchParams.set("limit", "200");
     }
     upstream.searchParams.set("view", "full");
@@ -67,6 +88,20 @@ export async function onRequestGet({ request, env }) {
     const rows = Array.isArray(payload.data) ? payload.data : [];
     if (mode === "match-detail") {
       const first = rows[0] || {};
+      let eventState = null;
+      try {
+        const eventResponse = await fetch(BASE + "/events/" + encodeURIComponent(incoming.searchParams.get("match_id")), { headers });
+        if (eventResponse.ok) {
+          const eventPayload = await eventResponse.json().catch(() => ({}));
+          eventState = eventPayload.data || null;
+        }
+      } catch (_) {}
+      const score = eventState?.last_seen || eventState?.game_state?.game_score || eventState?.result || {};
+      const homeScore = score.home_score ?? score.home ?? eventState?.result?.final_home_score ?? null;
+      const awayScore = score.away_score ?? score.away ?? eventState?.result?.final_away_score ?? null;
+      const isFinished = eventState?.result?.final_home_score != null || eventState?.result?.final_away_score != null;
+      const isLive = Boolean(eventState?.last_seen || eventState?.game_state) || rows.some((row) => row.is_live === true);
+
       const groups = new Map();
       for (const row of rows) {
         const marketKey = row.market_type || "moneyline";
@@ -88,8 +123,15 @@ export async function onRequestGet({ request, env }) {
         match: first.event_id ? {
           id: first.event_id, homeTeam: first.home_team || "میزبان", awayTeam: first.away_team || "میهمان",
           leagueName: first.league || first.sport || "مسابقه", matchDate: first.event_start_time || null,
-          status: first.is_live ? "live" : "upcoming"
-        } : null,
+          status: isFinished ? "finished" : (isLive ? "live" : (first.is_live ? "live" : "upcoming")),
+          homeScore, awayScore,
+          statusText: eventState?.last_seen?.game_period || eventState?.last_seen?.game_clock || ""
+        } : (eventState ? {
+          id: incoming.searchParams.get("match_id"), homeTeam: eventState.home_team || "میزبان",
+          awayTeam: eventState.away_team || "میهمان", leagueName: eventState.league || eventState.sport || "مسابقه",
+          status: isFinished ? "finished" : (isLive ? "live" : "upcoming"), homeScore, awayScore,
+          statusText: eventState?.last_seen?.game_period || eventState?.last_seen?.game_clock || ""
+        } : null),
         markets: [...groups.values()],
         notice: "ضرایب پیش از مسابقه در پلن رایگان با تأخیر ۶۰ ثانیه ارائه می‌شوند. منبع: SharpAPI."
       });
