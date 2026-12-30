@@ -41,7 +41,6 @@ export async function onRequestGet() {
         const ids = { TRX:"tron", PEPE:"pepe", BNB:"binancecoin", SOL:"solana", XRP:"ripple" };
         const fallbackSymbols = missing.filter(symbol => ids[symbol] && symbol !== "USDT");
         if (fallbackSymbols.length) {
-          const idList = fallbackSymbols.map(symbol => ids[symbol]).join(",");
           const symbolToId = { TRX:"tron", PEPE:"pepe", BNB:"binancecoin", SOL:"solana", XRP:"ripple" };
           // PEPE is not a Nobitex rial market. Resolve it by its exact Ethereum
           // contract address rather than relying on a ticker/coin-id lookup.
