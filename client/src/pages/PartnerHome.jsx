@@ -3,10 +3,8 @@ import { useNavigate } from "react-router";
 import "../css/partner-home.css";
 import { getSupabase } from "@/services/supabaseClient";
 import { useLanguage } from "@/context/languageContext";
-import { Activity, ArrowLeft, ArrowRight, CircleHelp, Search, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleHelp, Search, ShieldCheck } from "lucide-react";
 
-const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
-const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 const FUNCTIONS_URL = "/api";
 const dateKey = (value) => new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"
@@ -26,7 +24,7 @@ async function apiRequest(path) {
   const timeout = window.setTimeout(() => controller.abort(), 50000);
   try {
     const response = await fetch(FUNCTIONS_URL + path, {
-      headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
+      headers: { Accept: "application/json" },
       signal: controller.signal
     });
     const payload = await response.json().catch(() => ({}));
@@ -153,8 +151,6 @@ export default function PartnerHome() {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [updatedAt, setUpdatedAt] = useState(null);
-  const [refreshKey, setRefreshKey] = useState(0);
   const [posterIndex, setPosterIndex] = useState(0);
   const [posters, setPosters] = useState([]);
   const [posterMatchData, setPosterMatchData] = useState(null);
@@ -261,7 +257,6 @@ export default function PartnerHome() {
           .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         if (!alive) return;
         setGames(nextGames);
-        setUpdatedAt(new Date());
         if (!nextGames.length) setError("The provider has no upcoming events with available prices for this competition right now.");
       } catch (e) {
         if (alive) setError(e?.message || "Could not load live sports data.");
@@ -272,7 +267,7 @@ export default function PartnerHome() {
     load();
     const timer = window.setInterval(load, 60 * 1000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [refreshKey, selectedSportKey, sports, activeDate]);
+  }, [selectedSportKey, sports, activeDate]);
 
   const groups = useMemo(() => [...new Set(sports.map((item) => item.group || "Other"))], [sports]);
   const leagues = useMemo(() => ["All matches", ...new Set(games.map((game) => game.league))], [games]);
@@ -372,6 +367,7 @@ export default function PartnerHome() {
         <aside className="db-sports-sidebar"><div className="db-side-title">{t("SPORTS")}</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{sportName(group)}</button>)}<div className="db-side-title db-side-leagues">{t("COMPETITIONS")}</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>{t("All competitions")}</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{leagueName(item)}</button>)}</aside>
         <section className="db-fixtures-main">
           <div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۶۰ ثانیه</small></div>
+          <label className="db-match-search"><Search size={16}/><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search teams or leagues")} aria-label={t("Search teams or leagues")}/></label>
           {error && <div className="db-feed-error">{error}</div>}
           <div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>{t("Live")}</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>{t("Today")}</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>{t("Tomorrow")}</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>{t("All dates")}</b><small>{t("Available events")}</small></button></div>
           <div className="db-market-head"><span>{t("COMPETITION / MATCH")}</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
