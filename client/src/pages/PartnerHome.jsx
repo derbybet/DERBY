@@ -45,7 +45,7 @@ async function apiRequest(path) {
   }
 }
 
-function mapEvents(events, leagueName, liveEvents = []) {
+function mapEvents(events, leagueName, liveEvents = [], translateTeam = (name) => name) {
   const liveById = new Map((Array.isArray(liveEvents) ? liveEvents : []).map((event) => [String(event.id), event]));
   const source = new Map((Array.isArray(events) ? events : []).map((event) => [String(event.id), event]));
   for (const event of liveById.values()) {
@@ -88,11 +88,12 @@ function mapEvents(events, leagueName, liveEvents = []) {
           const rawOutcomeName = String(outcome.name || "").trim();
           if (!rawOutcomeName) return;
           const normalizedOutcome = rawOutcomeName.toLowerCase().replace(/[_-]+/g, " ").trim();
-          const outcomeName = market.key === "h2h"
+          const actualOutcomeName = market.key === "h2h"
             ? (["home", "home team", "1", "team 1"].includes(normalizedOutcome) ? home
               : ["away", "away team", "2", "team 2"].includes(normalizedOutcome) ? away
               : rawOutcomeName)
             : rawOutcomeName;
+          const outcomeName = market.key === "h2h" ? translateTeam(actualOutcomeName) : actualOutcomeName;
           const selection = market.name + line + " · " + outcomeName;
           const key = [market.key, line, outcomeName].join("|");
           const previous = quoteMap.get(key);
@@ -307,7 +308,7 @@ export default function PartnerHome() {
         // ParlayAPI returns the fixtures and available market odds in one events response.
         // Keep this to one provider request per refresh to protect the free monthly quota.
         const eventData = await apiRequest("/sportdb?mode=events" + query);
-        const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events)
+        const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events, teamName)
           .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         if (!alive) return;
         setGames(nextGames);
