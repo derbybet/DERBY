@@ -325,7 +325,7 @@ export default function PartnerHome() {
       }
     };
     load();
-    const timer = window.setInterval(load, 8.5 * 60 * 1000);
+    const timer = window.setInterval(load, 10 * 60 * 1000);
     return () => { alive = false; window.clearInterval(timer); };
   }, [selectedSportKey, sports, activeDate]);
 
