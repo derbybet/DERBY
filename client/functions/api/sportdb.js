@@ -43,7 +43,24 @@ function normalizeEvent(event, sport) {
     bookmakers: Array.isArray(event.bookmakers) ? event.bookmakers : []
   };
 }
-function normalizeMarkets(event) {
+function marketTitle(key, sport) {
+  const basketball = sport.startsWith("basketball");
+  const tennis = sport.startsWith("tennis");
+  const hockey = sport.startsWith("icehockey");
+  const titles = {
+    h2h: basketball || tennis || hockey ? "برنده مسابقه" : "نتیجه مسابقه (۱X۲)",
+    totals: basketball ? "مجموع امتیاز" : tennis ? "مجموع گیم" : "مجموع گل",
+    spreads: basketball ? "هندیکپ امتیازی" : tennis ? "هندیکپ گیم" : hockey ? "هندیکپ گل" : "هندیکپ",
+    alternate_spreads: "هندیکپ جایگزین",
+    alternate_totals: basketball ? "مجموع امتیاز جایگزین" : tennis ? "مجموع گیم جایگزین" : "مجموع گل جایگزین",
+    spreads_h1: "هندیکپ نیمه اول",
+    totals_h1: "مجموع گل نیمه اول",
+    h2h_h1: "نتیجه نیمه اول",
+    team_totals: basketball ? "مجموع امتیاز تیم" : tennis ? "مجموع گیم بازیکن" : "مجموع گل تیم"
+  };
+  return titles[key] || key;
+}
+function normalizeMarkets(event, sport) {
   const books = Array.isArray(event.bookmakers) ? event.bookmakers : [];
   const byMarket = new Map();
   for (const book of books) {
@@ -53,12 +70,18 @@ function normalizeMarkets(event) {
       byMarket.get(key).push({
         bookmaker: book.title || book.key || "Sportsbook",
         bookmakerKey: book.key || "",
-        period: "Full time",
-        outcomes: (market.outcomes || []).map(o => ({
-          name: o.name || o.description || o.label || "",
-          price: Number(o.price ?? o.odds ?? o.decimal_odds),
-          point: o.point ?? null
-        })).filter(o => o.name && Number.isFinite(o.price) && o.price > 1)
+        period: market.period || market.description || "Full time",
+        live: Boolean(event.is_live || event.in_play || event.status === "live" || book.is_live || book.in_play || market.is_live || market.in_play),
+        outcomes: (market.outcomes || []).map(o => {
+          const baseName = String(o.name || o.description || o.label || "").trim();
+          const point = o.point ?? null;
+          const hasPoint = point !== null && baseName.includes(String(point));
+          return {
+            name: baseName && point !== null && !hasPoint ? baseName + " " + point : baseName,
+            price: Number(o.price ?? o.odds ?? o.decimal_odds),
+            point
+          };
+        }).filter(o => o.name && Number.isFinite(o.price) && o.price > 1)
       });
     }
   }
@@ -66,9 +89,9 @@ function normalizeMarkets(event) {
   return [...byMarket.entries()].map(([key, quotes]) => ({
     id: String(event.id) + "-" + key,
     key,
-    name: ({h2h:"برد / مساوی / باخت",spreads:"هندیکپ",totals:"مجموع گل",alternate_spreads:"هندیکپ جایگزین",alternate_totals:"مجموع گل جایگزین",spreads_h1:"هندیکپ نیمه اول",totals_h1:"مجموع گل نیمه اول",h2h_h1:"نتیجه نیمه اول",team_totals:"مجموع گل تیم"})[key] || key,
-    prematch: quotes,
-    inplay: []
+    name: marketTitle(key, sport),
+    prematch: quotes.filter(quote => !quote.live),
+    inplay: quotes.filter(quote => quote.live)
   })).sort((a,b) => {
     const ai = priority.indexOf(a.key), bi = priority.indexOf(b.key);
     return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi);
@@ -123,7 +146,7 @@ export async function onRequestGet({ request, env }) {
           awayTeam: item.away_team || "Away", leagueName: item.sport_title || sport,
           matchDate: item.commence_time || null, status: item.status || "unknown"
         },
-        markets: normalizeMarkets(item),
+        markets: normalizeMarkets(item, sport),
         notice: "Odds supplied by ParlayAPI. Availability and update frequency vary by sport, market and bookmaker."
       });
     }
