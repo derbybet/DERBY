@@ -96,11 +96,11 @@ export default function DemoBetHistory() {
           if (record.userId !== user.id) return record;
 
           // A winning record whose credit call previously failed is retried safely.
-          if (record.settlementStatus === "won" && record.payoutStatus !== "credited") {
+          if ((record.settlementStatus === "won" || record.settlementStatus === "void") && record.payoutStatus !== "credited") {
             try {
               const { error } = await supabase.rpc("demo_wallet_settle_bet", {
                 p_record_id: record.id,
-                p_amount_irr: Math.round(Number(record.returnAmount) || 0)
+                p_amount_irr: Math.round(Number(record.settlementStatus === "void" ? record.actualReturn : record.returnAmount) || 0)
               });
               if (error) throw error;
               changed = true;
