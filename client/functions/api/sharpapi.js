@@ -53,7 +53,7 @@ export async function onRequestGet({ request, env }) {
       const events = (Array.isArray(payload.data) ? payload.data : []).map((event) => ({
         id: event.id, sport: event.sport, league: event.league,
         home_team: event.home_team, away_team: event.away_team,
-        status: event.status || (event.is_live ? "live" : "upcoming"),
+        status: event.status || (event.is_live === true || event.game_state?.is_live === true ? "live" : "upcoming"),
         game_state: event.game_state || null, last_seen: event.last_seen || null,
         result: event.result || null, updated_at: event.updated_at || null
       })).filter((event) => event.id);
