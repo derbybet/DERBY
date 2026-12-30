@@ -686,3 +686,48 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 }
 .db-match-search input::placeholder{color:#71869b}
 .db-match-search input::-webkit-search-cancel-button{cursor:pointer}
+
+
+/* Selected Concept 01 — actual homepage match card component */
+.db-book .db-match-row.db-concept-one-card{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:0!important;min-height:0!important;margin:0 0 13px!important;padding:15px 16px 14px!important;
+  border:1px solid #2b4563!important;border-right:3px solid #378bd1!important;
+  border-radius:15px!important;background:linear-gradient(145deg,#172b43 0%,#122238 58%,#0e1c2e 100%)!important;
+  box-shadow:0 9px 24px #02081255!important;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;
+}
+.db-book .db-match-row.db-concept-one-card:hover{background:linear-gradient(145deg,#1b3552,#13263d)!important;border-color:#4a78a6!important;transform:translateY(-2px);box-shadow:0 13px 28px #02081277!important}
+.db-concept-one-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.db-concept-one-league{font-size:11px;font-weight:800;color:#a8d1f6;background:#1a3551;border:1px solid #2c5277;border-radius:30px;padding:5px 10px}
+.db-concept-one-status{font-size:10px;font-weight:700;color:#b5c5d8}
+.db-concept-one-status.live{color:#ff8797;background:#452033;border:1px solid #87344f;border-radius:30px;padding:4px 10px}
+.db-concept-one-teams{display:grid;grid-template-columns:minmax(0,1fr) 82px minmax(0,1fr);align-items:center;gap:8px;text-align:center;padding:2px 0 7px}
+.db-concept-one-team{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;color:#f1f6fc}
+.db-concept-one-team b{font-size:13px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+.db-concept-one-crest{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;border:1px solid #456789;background:linear-gradient(145deg,#2b4a6b,#192d46);color:#eaf5ff;font-size:19px;font-weight:900;box-shadow:0 5px 14px #0004,inset 0 1px #ffffff18}
+.db-concept-one-score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}
+.db-concept-one-score strong{font-size:21px;font-weight:900;line-height:1.2;color:#f1f7ff;white-space:nowrap}
+.db-concept-one-score small{font-size:9px;color:#91a9c2;line-height:1.4}
+.db-concept-one-card.is-live .db-concept-one-score strong{color:#77c3ff}
+.db-concept-one-markets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:13px;border-top:1px solid #2b4560}
+.db-concept-one-markets button{min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:7px 4px;background:linear-gradient(180deg,#1d3550,#172b42)!important;border:1px solid #355575!important;border-radius:10px!important;color:#d9e8f8!important;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.db-concept-one-markets button:hover{background:#24486a!important;border-color:#65b5f5!important;transform:translateY(-1px)}
+.db-concept-one-markets button.picked{background:#17466b!important;border-color:#69bdff!important;box-shadow:inset 0 0 0 1px #69bdff33!important}
+.db-concept-one-markets button small{font-size:10px;color:#b7c9dc!important;text-align:center;line-height:1.35}
+.db-concept-one-markets button b{font-size:16px;font-weight:900;color:#70c1ff!important}
+.db-concept-one-markets .db-no-prices{grid-column:1/-1;text-align:center;padding:12px;color:#9bb0c6;font-size:11px}
+@media(max-width:680px){
+ .db-book .db-match-row.db-concept-one-card{padding:13px 11px!important;margin-bottom:11px!important}
+ .db-concept-one-top{margin-bottom:12px}
+ .db-concept-one-league{font-size:10px;padding:4px 8px}
+ .db-concept-one-status{font-size:9px}
+ .db-concept-one-teams{grid-template-columns:minmax(0,1fr) 55px minmax(0,1fr);gap:4px}
+ .db-concept-one-team b{font-size:11px}
+ .db-concept-one-crest{width:36px;height:36px;font-size:16px}
+ .db-concept-one-score strong{font-size:18px}
+ .db-concept-one-score small{font-size:8px}
+ .db-concept-one-markets{gap:5px;margin-top:11px;padding-top:11px}
+ .db-concept-one-markets button{min-height:48px;padding:6px 3px}
+ .db-concept-one-markets button small{font-size:9px}
+ .db-concept-one-markets button b{font-size:14px}
+}
