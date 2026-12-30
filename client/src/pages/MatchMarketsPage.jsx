@@ -64,10 +64,25 @@ export default function MatchMarketsPage() {
   const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [activeCategory, setActiveCategory] = useState("all");
+  const [teamLogos, setTeamLogos] = useState({});
 
   useEffect(() => {
     try { localStorage.setItem("derbybet-slip-v1", JSON.stringify(selected)); } catch (error) { console.warn("Could not persist bet slip:", error); }
   }, [selected]);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/sportdb?mode=team-logos&sport_key=" + encodeURIComponent(sportKey), { headers: { Accept: "application/json" } })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Team logos unavailable")))
+      .then(payload => {
+        if (!alive) return;
+        const map = {};
+        (payload.logos || []).forEach(team => [team.name, team.shortName, team.abbreviation].filter(Boolean).forEach(name => { map[String(name).trim().toLowerCase()] = team.logo; }));
+        setTeamLogos(map);
+      })
+      .catch(() => { if (alive) setTeamLogos({}); });
+    return () => { alive = false; };
+  }, [sportKey]);
 
   useEffect(() => {
     let alive = true;
@@ -89,7 +104,13 @@ export default function MatchMarketsPage() {
     return () => { alive = false; clearTimeout(timeout); window.clearInterval(refresh); controller.abort(); };
   }, [matchId, sportKey, provider, reloadKey]);
 
-  const match = data?.match || location.state?.match;
+  const match = data?.match ? {
+    ...location.state?.match,
+    ...data.match,
+    homeLogo: data.match.homeLogo || location.state?.match?.homeLogo || null,
+    awayLogo: data.match.awayLogo || location.state?.match?.awayLogo || null
+  } : location.state?.match;
+  const logoForTeam = (name, directLogo) => directLogo || teamLogos[String(name || "").trim().toLowerCase()] || "";
   const teamNamesFa = {"Coventry City":"کاونتری سیتی","Fulham":"فولام","Brentford":"برنتفورد","Manchester City":"منچسترسیتی","Manchester United":"منچستریونایتد","Liverpool":"لیورپول","Arsenal":"آرسنال","Chelsea":"چلسی","Tottenham":"تاتنهام","Newcastle United":"نیوکاسل یونایتد","Aston Villa":"استون ویلا","Brighton":"برایتون","West Ham United":"وستهم یونایتد","Everton":"اورتون","Real Madrid":"رئال مادرید","Barcelona":"بارسلونا","Atletico Madrid":"اتلتیکو مادرید","Bayern Munich":"بایرن مونیخ","Borussia Dortmund":"بوروسیا دورتموند","Juventus":"یوونتوس","Inter":"اینتر","AC Milan":"آث میلان","Paris Saint-Germain":"پاری سن ژرمن","PSG":"پاری سن ژرمن"};
   const displayTeam = (name) => language === "fa" ? (teamNamesFa[name] || name) : name;
   const formatQuoteAge = (seconds) => {
@@ -176,7 +197,11 @@ export default function MatchMarketsPage() {
       <button className="db-back-link" onClick={() => navigate(-1)}><ArrowLeft size={16}/> {t("Back to matches")}</button>
       {match && <section className="db-match-hero-card">
         <div className="db-eyebrow">{match.leagueName || match.league || sportKey} · {t("MATCH CENTRE")}</div>
-        <div className="db-match-hero-teams"><b>{displayTeam(match.homeTeam || match.home)}</b><span>{t("VS")}</span><b>{displayTeam(match.awayTeam || match.away)}</b></div>
+        <div className="db-match-hero-teams">
+          <div className="db-match-hero-side">{logoForTeam(match.homeTeam || match.home, match.homeLogo) && <img src={logoForTeam(match.homeTeam || match.home, match.homeLogo)} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}<b>{displayTeam(match.homeTeam || match.home)}</b></div>
+          <span>{t("VS")}</span>
+          <div className="db-match-hero-side">{logoForTeam(match.awayTeam || match.away, match.awayLogo) && <img src={logoForTeam(match.awayTeam || match.away, match.awayLogo)} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}<b>{displayTeam(match.awayTeam || match.away)}</b></div>
+        </div>
         <div className="db-match-hero-time"><Clock3 size={14}/> {match.matchDate ? new Date(match.matchDate).toLocaleString("en-GB", { timeZone:"Europe/Berlin", dateStyle:"medium", timeStyle:"short" }) : match.time || "Scheduled"}</div>
         {match.homeScore != null && match.awayScore != null && <div className="db-match-hero-score">{match.scoreText || (match.homeScore + " : " + match.awayScore)}<small>{match.statusText || match.status}</small></div>}
       </section>}
@@ -194,7 +219,7 @@ export default function MatchMarketsPage() {
           {loading && <div className="db-empty">{t("Loading match markets and prices…")}</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>{t("Try again")}</button></div></div>}
           {!loading && !error && visibleMarkets.map((market) => {
-            const offers = [...(market.prematch || []), ...(market.inplay || [])];
+            const offers = liveMatch ? [...(market.inplay || [])] : [...(market.prematch || []), ...(market.inplay || [])];
             return <section className="db-market-card" key={market.id}>
               <div className="db-market-card-head"><h2>{t(market.name)}</h2><span>{offers.length ? (language === "fa" ? offers.length.toLocaleString("fa-IR") + " ارائه‌دهنده ضریب" : offers.length + " price providers") : t("No prices available")}</span></div>
               {offers.length ? offers.map((offer, index) => <div className="db-market-offer" key={market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + index}>
