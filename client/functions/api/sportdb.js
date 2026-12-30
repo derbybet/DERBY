@@ -8,10 +8,10 @@ const aliases = {
   tennis: "tennis_atp",
   hockey: "icehockey_nhl"
 };
-async function upstream(path, key) {
+async function upstream(path, key, cacheTtl = 0) {
   const response = await fetch(BASE + path, {
     headers: { "X-API-Key": key, "Accept": "application/json" },
-    cf: { cacheTtl: 0, cacheEverything: false }
+    cf: { cacheTtl, cacheEverything: cacheTtl > 0 }
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -41,8 +41,38 @@ function normalizeEvent(event, sport) {
     home_score: event.home_score ?? event.scores?.home ?? null,
     away_score: event.away_score ?? event.scores?.away ?? null,
     status_text: event.status_text || "",
+    status_text: event.status_text || "",
+    home_team_logo: event.home_team_logo || event.home_logo || event.homeTeamLogo || null,
+    away_team_logo: event.away_team_logo || event.away_logo || event.awayTeamLogo || null,
     bookmakers: Array.isArray(event.bookmakers) ? event.bookmakers : []
   };
+}
+function mergeScore(event, score) {
+  if (!score) return event;
+  const byName = new Map((Array.isArray(score.scores) ? score.scores : []).map(row => [
+    String(row.name || "").trim().toLowerCase(), row.score
+  ]));
+  const homeName = String(event.home_team || "").trim().toLowerCase();
+  const awayName = String(event.away_team || "").trim().toLowerCase();
+  const homeScore = byName.get(homeName) ?? score.home_score ?? null;
+  const awayScore = byName.get(awayName) ?? score.away_score ?? null;
+  const hasScore = homeScore !== null && homeScore !== undefined && awayScore !== null && awayScore !== undefined;
+  const completed = score.completed === true;
+  const cancelled = /^(canceled|cancelled|postponed|suspended|abandoned)$/i.test(String(score.status || ""));
+  return {
+    ...event,
+    home_score: hasScore ? homeScore : event.home_score,
+    away_score: hasScore ? awayScore : event.away_score,
+    status: completed ? "finished" : cancelled ? score.status : (hasScore ? "live" : event.status),
+    status_text: completed ? "پایان مسابقه" : cancelled ? score.status : (hasScore ? "در جریان" : event.status_text),
+    score_updated_at: score.last_update || null
+  };
+}
+function findScore(scores, event) {
+  const id = String(event.id || "");
+  return (Array.isArray(scores) ? scores : []).find(row =>
+    String(row.canonical_event_id || "") === id || String(row.id || "") === id
+  ) || null;
 }
 function marketTitle(key, sport) {
   const basketball = sport.startsWith("basketball");
@@ -178,15 +208,17 @@ export async function onRequestGet({ request, env }) {
       return json({ sports, meta: { provider: "ParlayAPI", count: sports.length } });
     }
     if (mode === "events") {
-      const [eventsPayload, oddsPayload] = await Promise.all([
+      const [eventsPayload, oddsPayload, scoresPayload] = await Promise.all([
         upstream(`/sports/${encodeURIComponent(sport)}/events`, key),
-        upstream(`/sports/${encodeURIComponent(sport)}/odds?regions=eu&markets=h2h,spreads,totals`, key).catch(error => ({ _odds_error: error.message, events: [] }))
+        upstream(`/sports/${encodeURIComponent(sport)}/odds?regions=eu&markets=h2h,spreads,totals`, key).catch(error => ({ _odds_error: error.message, events: [] })),
+        upstream(`/sports/${encodeURIComponent(sport)}/scores`, key, 30).catch(error => ({ _scores_error: error.message, events: [] }))
       ]);
       const events = list(eventsPayload);
       const odds = list(oddsPayload);
+      const scores = list(scoresPayload);
       const oddsById = new Map(odds.map(item => [String(item.id || item.event_id || ""), item]));
       const merged = events.map(item => {
-        const base = normalizeEvent(item, sport);
+        const base = mergeScore(normalizeEvent(item, sport), findScore(scores, item));
         const priced = oddsById.get(base.id);
         if (priced) {
           const quoteEvent = {
@@ -205,14 +237,17 @@ export async function onRequestGet({ request, env }) {
       });
       return json({
         events: merged,
-        meta: { provider: "ParlayAPI", sport, fixtures: events.length, priced_events: merged.filter(e => (e.markets || []).some(market => (market.prematch || []).length || (market.inplay || []).length)).length, odds_error: oddsPayload._odds_error || null }
+        meta: { provider: "ParlayAPI", sport, fixtures: events.length, priced_events: merged.filter(e => (e.markets || []).some(market => (market.prematch || []).length || (market.inplay || []).length)).length, live_score_events: merged.filter(e => e.status === "live" && e.home_score != null && e.away_score != null).length, odds_error: oddsPayload._odds_error || null, scores_error: scoresPayload._scores_error || null }
       });
     }
     if (mode === "match-detail") {
       const id = url.searchParams.get("match_id");
       if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return json({ error: "Invalid match_id" }, 400);
       // Prioritize the most useful real match markets. Unsupported markets are ignored by ParlayAPI; no odds are fabricated.
-      const payload = await upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=eu&markets=h2h,totals,spreads,alternate_totals,alternate_spreads,h2h_h1,totals_h1,spreads_h1,team_totals`, key);
+      const [payload, scoresPayload] = await Promise.all([
+        upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=eu&markets=h2h,totals,spreads,alternate_totals,alternate_spreads,h2h_h1,totals_h1,spreads_h1,team_totals`, key),
+        upstream(`/sports/${encodeURIComponent(sport)}/scores`, key, 30).catch(() => [])
+      ]);
       const item = Array.isArray(payload) ? payload[0] : payload.event || payload;
       if (!item || typeof item !== "object" || String(item.id || "") !== String(id)) {
         return json({ error: "ParlayAPI returned a different or unidentified event; odds were blocked.", code: "event_identity_mismatch" }, 502);
@@ -223,13 +258,18 @@ export async function onRequestGet({ request, env }) {
       if (!String(item.home_team || "").trim() || !String(item.away_team || "").trim()) {
         return json({ error: "ParlayAPI did not confirm both teams; odds were blocked.", code: "missing_event_teams" }, 502);
       }
+      const scored = mergeScore(normalizeEvent(item, sport), findScore(list(scoresPayload), item));
       return json({
         match: {
           id: String(item.id), homeTeam: item.home_team,
           awayTeam: item.away_team, leagueName: item.sport_title || sport,
-          matchDate: item.commence_time || null, status: item.status || "unknown"
+          matchDate: item.commence_time || null, status: scored.status || "unknown",
+          statusText: scored.status_text || "", homeScore: scored.home_score ?? null,
+          awayScore: scored.away_score ?? null,
+          homeLogo: scored.home_team_logo || null, awayLogo: scored.away_team_logo || null,
+          scoreUpdatedAt: scored.score_updated_at || null
         },
-        markets: normalizeMarkets(item, sport),
+        markets: normalizeMarkets({ ...item, status: scored.status, is_live: scored.status === "live" }, sport),
         notice: "Only source quotes with a market-level timestamp inside the freshness limit are shown. Re-served and delayed quotes are hidden."
       });
     }
