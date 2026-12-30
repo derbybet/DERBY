@@ -7,12 +7,12 @@ const STORAGE_KEY = "selectedBets";
 
 export const BetsProvider = ({ children }) => {
   const [selectedBets, setSelectedBets] = useState(() => {
-    // Initialize selectedBets from localStorage if available
-    const storedBets = localStorage.getItem(STORAGE_KEY);
-    if (storedBets) {
-      return JSON.parse(storedBets);
+    try {
+      const storedBets = localStorage.getItem(STORAGE_KEY);
+      return storedBets ? JSON.parse(storedBets) : {};
+    } catch {
+      return {};
     }
-    return {};
   });
 
   useEffect(() => {
@@ -37,8 +37,10 @@ export const BetsProvider = ({ children }) => {
         const unavailableMatchIds = matchIds.filter(id => !availableMatchIds.has(id));
 
         if (unavailableMatchIds.length > 0) {
-          unavailableMatchIds.forEach((id) => {
-            removeBet(id);
+          setSelectedBets((previous) => {
+            const next = { ...previous };
+            unavailableMatchIds.forEach((id) => delete next[id]);
+            return next;
           });
         }
       } catch (err) {
@@ -47,7 +49,7 @@ export const BetsProvider = ({ children }) => {
     };
 
     validateBets();
-  }, []);
+  }, [selectedBets]);
 
   const clearBets = () => setSelectedBets({});
 
