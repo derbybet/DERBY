@@ -68,18 +68,26 @@ export default function DemoBetHistory() {
     };
   }, []);
 
-  const classify = (record) => {
+  const isSettled = (record) => {
     const settlement = String(record.settlementStatus || "").toLowerCase();
-    const isFinalSettlement = ["won", "lost", "void", "cancelled", "canceled"].includes(settlement);
-    if (isFinalSettlement || ["برنده", "بازنده", "لغو شد"].some((word) => String(record.status || "").includes(word))) return "settled";
-    const times = (record.selections || []).map((s) => new Date(s.kickoff || record.createdAt).getTime()).filter(Number.isFinite);
-    return times.length && times.some((time) => time <= Date.now()) ? "live" : "open";
+    return ["won", "lost", "void", "cancelled", "canceled"].includes(settlement) ||
+      ["برنده", "بازنده", "لغو شد"].some((word) => String(record.status || "").includes(word));
   };
-  const visibleRecords = records.filter((record) => classify(record) === activeTab);
+  const isLive = (record) => {
+    const times = (record.selections || []).map((s) => new Date(s.kickoff || record.createdAt).getTime()).filter(Number.isFinite);
+    return times.length > 0 && times.some((time) => time <= Date.now());
+  };
+  // شرط تا زمان تسویه نهایی در «شرط باز» باقی می‌ماند؛ مسابقات شروع‌شده علاوه بر آن در «زنده» هم دیده می‌شوند.
+  const visibleRecords = records.filter((record) => {
+    if (activeTab === "settled") return isSettled(record);
+    if (isSettled(record)) return false;
+    if (activeTab === "live") return isLive(record);
+    return activeTab === "open";
+  });
   const tabs = [
-    { id: "open", label: "شرط باز", count: records.filter((r) => classify(r) === "open").length },
-    { id: "live", label: "زنده", count: records.filter((r) => classify(r) === "live").length },
-    { id: "settled", label: "تسویه‌شده", count: records.filter((r) => classify(r) === "settled").length }
+    { id: "open", label: "شرط باز", count: records.filter((r) => !isSettled(r)).length },
+    { id: "live", label: "زنده", count: records.filter((r) => !isSettled(r) && isLive(r)).length },
+    { id: "settled", label: "تسویه‌شده", count: records.filter(isSettled).length }
   ];
 
   return <section className="db-demo-history" dir="rtl">
