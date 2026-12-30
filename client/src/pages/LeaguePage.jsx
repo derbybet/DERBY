@@ -1,4 +1,3 @@
-import HomeContent from '@/components/organisms/HomeContent'
 import LeagueContent from '@/components/organisms/league/LeagueContent'
 import Navbar from '@/components/organisms/navigation/Navbar'
 import LeftPanel from '@/components/organisms/panels/LeftPanel'
