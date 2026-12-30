@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { Clock3, ReceiptText, ShieldCheck } from "lucide-react";
 import { getSupabase } from "@/services/supabaseClient";
 import "@/css/partner-home.css";
@@ -74,6 +75,7 @@ export default function DemoBetHistory() {
   const [records, setRecords] = useState([]);
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState("open");
+  const navigate = useNavigate();
 
   useEffect(() => {
     let alive = true;
@@ -220,7 +222,7 @@ export default function DemoBetHistory() {
   ];
 
   return <section className="db-demo-history" dir="rtl">
-    <header><div><span>DERBYBET / BETTING CENTER</span><h2>مرکز مدیریت شرط‌ها</h2><p>وضعیت و جزئیات تمام شرط‌های آزمایشی شما</p></div><b>{records.length} شرط</b></header>
+    <header><div><span>DERBYBET / BETTING CENTER</span><h2>مرکز مدیریت شرط‌ها</h2><p>وضعیت و جزئیات تمام شرط‌های آزمایشی شما</p></div><div className="db-history-header-actions"><b>{records.length} شرط</b><button type="button" className="db-history-back" onClick={() => navigate("/")}> <span aria-hidden="true">←</span> بازگشت به صفحه اصلی</button></div></header>
     <nav className="db-bet-history-tabs" aria-label="دسته‌بندی شرط‌ها">
       {tabs.map((tab) => <button type="button" key={tab.id} className={activeTab === tab.id ? "active" : ""} onClick={() => setActiveTab(tab.id)}>
         <span>{tab.label}</span><b>{tab.count}</b>
