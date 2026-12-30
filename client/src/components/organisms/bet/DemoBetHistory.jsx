@@ -86,11 +86,6 @@ export default function DemoBetHistory() {
         if (authError) throw authError;
         let remote = [];
         if (user) {
-          const legacy = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
-          if (Array.isArray(legacy) && legacy.length) {
-            const { error: importError } = await supabase.rpc("demo_bet_import_legacy", { p_records: legacy });
-            if (importError) console.warn("Legacy bet history import skipped", importError);
-          }
           const { data, error } = await supabase.from("demo_bets")
             .select("id,user_id,record,settlement_status,selection_results,payout_irr,payout_status,created_at,settled_at")
             .eq("user_id", user.id)
