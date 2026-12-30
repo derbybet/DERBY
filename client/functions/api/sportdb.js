@@ -129,7 +129,7 @@ function normalizeMarkets(event, sport) {
     for (const market of (Array.isArray(book.markets) ? book.markets : [])) {
       const key = String(market.key || market.market_key || "");
       if (!allowed.has(key)) continue;
-      const live = Boolean(eventLive || book.is_live || book.in_play || market.is_live || market.in_play);
+      const live = Boolean(book.is_live || book.in_play || market.is_live || market.in_play);
       const ageSeconds = ageOf(market);
       const maxAge = live ? 120 : 600;
       // Do not substitute the bookmaker timestamp: it can be newer than this market's prices.
