@@ -70,7 +70,7 @@ function normalizeMarkets(event, sport) {
       byMarket.get(key).push({
         bookmaker: book.title || book.key || "Sportsbook",
         bookmakerKey: book.key || "",
-        period: market.period || market.description || "Full time",
+        period: market.period || "Full time",
         live: Boolean(event.is_live || event.in_play || event.status === "live" || book.is_live || book.in_play || market.is_live || market.in_play),
         outcomes: (market.outcomes || []).map(o => {
           const baseName = String(o.name || o.description || o.label || "").trim();
