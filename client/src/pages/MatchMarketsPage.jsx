@@ -87,12 +87,19 @@ export default function MatchMarketsPage() {
   const match = data?.match || location.state?.match;
   const teamNamesFa = {"Coventry City":"کاونتری سیتی","Fulham":"فولام","Brentford":"برنتفورد","Manchester City":"منچسترسیتی","Manchester United":"منچستریونایتد","Liverpool":"لیورپول","Arsenal":"آرسنال","Chelsea":"چلسی","Tottenham":"تاتنهام","Newcastle United":"نیوکاسل یونایتد","Aston Villa":"استون ویلا","Brighton":"برایتون","West Ham United":"وستهم یونایتد","Everton":"اورتون","Real Madrid":"رئال مادرید","Barcelona":"بارسلونا","Atletico Madrid":"اتلتیکو مادرید","Bayern Munich":"بایرن مونیخ","Borussia Dortmund":"بوروسیا دورتموند","Juventus":"یوونتوس","Inter":"اینتر","AC Milan":"آث میلان","Paris Saint-Germain":"پاری سن ژرمن","PSG":"پاری سن ژرمن"};
   const displayTeam = (name) => language === "fa" ? (teamNamesFa[name] || name) : name;
+  const formatQuoteAge = (seconds) => {
+    const age = Number(seconds);
+    if (!Number.isFinite(age) || age < 0) return language === "fa" ? "زمان نامشخص" : "Time unknown";
+    if (age < 60) return language === "fa" ? "همین لحظات" : "Just now";
+    const minutes = Math.floor(age / 60);
+    return language === "fa" ? "حدود " + minutes.toLocaleString("fa-IR") + " دقیقه پیش" : "About " + minutes + " min ago";
+  };
   const displayOutcome = (name) => { const raw = String(name || ""); if (language === "fa") { if (/^(draw|tie|x)$/i.test(raw)) return "مساوی"; if (/^home$/i.test(raw)) return "میزبان"; if (/^away$/i.test(raw)) return "میهمان"; if (/^over\\s*/i.test(raw)) return raw.replace(/^Over/i, "بیشتر از"); if (/^under\\s*/i.test(raw)) return raw.replace(/^Under/i, "کمتر از"); if (match?.homeTeam && raw === match.homeTeam) return displayTeam(raw); if (match?.awayTeam && raw === match.awayTeam) return displayTeam(raw); } return raw; };
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
   const choose = (market, offer, outcome) => {
     const item = {
-      id: market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + outcome.name,
-      title: market.name + " · " + offer.period,
+      id: market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + outcome.name,
+      title: market.name + (offer.line ? " · " + offer.line : "") + " · " + offer.period,
       marketKey: market.key || String(market.id || "").split("-").slice(1).join("-"),
       bookmaker: offer.bookmaker,
       selection: outcome.name,
@@ -167,10 +174,10 @@ export default function MatchMarketsPage() {
             const offers = [...(market.prematch || []), ...(market.inplay || [])];
             return <section className="db-market-card" key={market.id}>
               <div className="db-market-card-head"><h2>{t(market.name)}</h2><span>{offers.length ? (language === "fa" ? offers.length.toLocaleString("fa-IR") + " ارائه‌دهنده ضریب" : offers.length + " price providers") : t("No prices available")}</span></div>
-              {offers.length ? offers.map((offer, index) => <div className="db-market-offer" key={market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + index}>
-                <div className="db-market-offer-meta"><b>{offer.bookmaker}</b><small>{t(offer.period)}{offer.live ? " · " + t("LIVE") : ""}</small></div>
+              {offers.length ? offers.map((offer, index) => <div className="db-market-offer" key={market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + index}>
+                <div className="db-market-offer-meta"><b>{offer.bookmaker}</b><small>{t(offer.period)}{offer.line ? " · " + offer.line : ""}{offer.live ? " · " + t("LIVE") : ""} · {formatQuoteAge(offer.ageSeconds)}</small></div>
                 <div className="db-market-outcomes">{offer.outcomes.map((outcome) => {
-                  const id = market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + outcome.name;
+                  const id = market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + outcome.name;
                   const active = selected.some((item) => item.id === id);
                   return <button key={outcome.name} disabled={matchFinished} className={active ? "picked" : ""} onClick={() => choose(market, offer, outcome)}>
                     <small>{displayOutcome(outcome.name)}</small><b>{Number(outcome.price).toFixed(2)}</b>
