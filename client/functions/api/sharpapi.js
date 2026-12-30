@@ -112,7 +112,9 @@ async function requestApi(path, headers, ttlSeconds = 600) {
   const response = await fetch(BASE + path, { headers, signal: AbortSignal.timeout(25000) });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = payload?.message || payload?.error || "FieldFunded API request failed";
+    const message = response.status === 526
+      ? "خطای SSL در سرور مبدأ سرویس RapidAPI (HTTP 526)؛ این خطا به‌تنهایی نامعتبر بودن کلید را ثابت نمی‌کند."
+      : (payload?.message || payload?.error || "FieldFunded API request failed");
     return { ok: false, status: response.status, payload, message };
   }
   try {
@@ -157,8 +159,10 @@ export async function onRequestGet({ request, env }) {
         return json({
           authenticated: false,
           provider_status: response.status,
-          error: payload?.message || payload?.error || "RapidAPI authentication failed",
-          code: payload?.error || "provider_error"
+          error: response.status === 526
+            ? "RapidAPI gateway could not validate the upstream server SSL certificate (HTTP 526). This is not evidence that the API key is invalid."
+            : (payload?.message || payload?.error || "RapidAPI request failed"),
+          code: response.status === 526 ? "upstream_ssl_certificate_error" : (payload?.error || "provider_error")
         }, response.status);
       }
       const sports = Array.isArray(payload.sports) ? payload.sports : [];
