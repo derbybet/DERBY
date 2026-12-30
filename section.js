@@ -157,7 +157,7 @@
        const rawStatus=String(item.status||"unknown").toLowerCase();
        const short=rawStatus==="live"?"LIVE":rawStatus==="finished"?"FT":rawStatus==="postponed"?"PST":rawStatus==="interrupted"?"INT":rawStatus==="abandoned"?"ABD":rawStatus==="cancelled"?"CANC":rawStatus==="upcoming"?"NS":"TBD";
        const homeScore=item.home_score==null?null:Number(item.home_score),awayScore=item.away_score==null?null:Number(item.away_score);
-       const scoreText=selectedSport==="cricket"?(String(item.home_score_text||homeScore??"—")+" : "+String(item.away_score_text||awayScore??"—")):"";
+       const scoreText=selectedSport==="cricket"?(String(item.home_score_text||(homeScore??"—"))+" : "+String(item.away_score_text||(awayScore??"—"))):"";
        return {fixture:{id:matchId,date:item.time,status:{short,long:item.status_text||rawStatus,elapsed:null}},league:{id:item.competition_slug||item.competition||"other",name:item.competition||item.competition_slug||sportNames[selectedSport],country:item.country||""},teams:{home:{name:item.home||"میزبان",logo:item.home_logo||""},away:{name:item.away||"میهمان",logo:item.away_logo||""}},goals:{home:homeScore,away:awayScore},score:{},sportscore:true,sport:selectedSport,sportscoreText:scoreText};
       }).filter(item=>item.fixture.id);
       const updated=document.getElementById("liveUpdated");if(updated)updated.textContent="آخرین بروزرسانی: "+new Date().toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
