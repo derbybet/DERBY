@@ -62,27 +62,86 @@ function marketTitle(key, sport) {
 }
 function normalizeMarkets(event, sport) {
   const books = Array.isArray(event.bookmakers) ? event.bookmakers : [];
+  const allowed = new Set(["h2h","totals","spreads","alternate_totals","alternate_spreads","h2h_h1","totals_h1","spreads_h1","team_totals"]);
   const byMarket = new Map();
+  const eventLive = Boolean(event.is_live || event.in_play || /^(live|in_play|in-play)$/i.test(String(event.status || "")));
+  const home = String(event.home_team || "").trim();
+  const away = String(event.away_team || "").trim();
+  if (!home || !away) return [];
+  const same = (a,b) => String(a || "").trim().toLocaleLowerCase() === String(b || "").trim().toLocaleLowerCase();
+  const ageOf = (market) => {
+    const age = Number(market.age_seconds);
+    if (market.age_seconds !== undefined && market.age_seconds !== null && Number.isFinite(age) && age >= 0) return age;
+    const oldest = Number(market.oldest_price_ms);
+    if (Number.isFinite(oldest) && oldest > 0) return Math.max(0, (Date.now() - oldest) / 1000);
+    const stamp = Date.parse(market.last_update || "");
+    if (Number.isFinite(stamp)) return Math.max(0, (Date.now() - stamp) / 1000);
+    return null;
+  };
   for (const book of books) {
-    for (const market of (book.markets || [])) {
-      const key = market.key || market.market_key || "market";
-      if (!byMarket.has(key)) byMarket.set(key, []);
-      byMarket.get(key).push({
-        bookmaker: book.title || book.key || "Sportsbook",
-        bookmakerKey: book.key || "",
-        period: market.period || "Full time",
-        live: Boolean(event.is_live || event.in_play || event.status === "live" || book.is_live || book.in_play || market.is_live || market.in_play),
-        outcomes: (market.outcomes || []).map(o => {
-          const baseName = String(o.name || o.description || o.label || "").trim();
-          const point = o.point ?? null;
-          const hasPoint = point !== null && baseName.includes(String(point));
-          return {
-            name: baseName && point !== null && !hasPoint ? baseName + " " + point : baseName,
-            price: Number(o.price ?? o.odds ?? o.decimal_odds),
-            point
-          };
-        }).filter(o => o.name && Number.isFinite(o.price) && o.price > 1)
-      });
+    const bookmakerKey = String(book.key || "").trim();
+    const bookmaker = String(book.title || "").trim();
+    if (!bookmakerKey || !bookmaker || book.topped_up === true || book.delayed === true) continue;
+    for (const market of (Array.isArray(book.markets) ? book.markets : [])) {
+      const key = String(market.key || market.market_key || "");
+      if (!allowed.has(key)) continue;
+      const live = Boolean(eventLive || book.is_live || book.in_play || market.is_live || market.in_play);
+      const ageSeconds = ageOf(market);
+      const maxAge = live ? 120 : 600;
+      // Do not substitute the bookmaker timestamp: it can be newer than this market's prices.
+      if (ageSeconds === null || ageSeconds > maxAge || market.topped_up === true) continue;
+      const rawOutcomes = Array.isArray(market.outcomes) ? market.outcomes : [];
+      const outcomes = rawOutcomes.map(o => {
+        const baseName = String(o.name || "").trim();
+        const price = Number(o.price);
+        const point = o.point === null || o.point === undefined ? null : Number(o.point);
+        if (!baseName || !Number.isFinite(price) || price <= 1 || price > 1000) return null;
+        if (point !== null && !Number.isFinite(point)) return null;
+        const name = point !== null && !baseName.includes(String(point)) ? baseName + " " + point : baseName;
+        return { name, baseName, price, point, description: String(o.description || "").trim() };
+      }).filter(Boolean);
+      if (!outcomes.length) continue;
+      // Keep each alternate total or handicap line separate.
+      const lineGroups = new Map();
+      for (const outcome of outcomes) {
+        const line = key === "h2h" || key === "h2h_h1"
+          ? "main"
+          : key.startsWith("team_totals")
+            ? String(outcome.point ?? "no-line") + "|" + outcome.description
+            : outcome.point === null ? "no-line" : String(Math.abs(outcome.point));
+        if (!lineGroups.has(line)) lineGroups.set(line, []);
+        lineGroups.get(line).push(outcome);
+      }
+      for (const [line, lineOutcomes] of lineGroups) {
+        const names = lineOutcomes.map(o => o.baseName.toLowerCase());
+        const uniqueNames = new Set(names);
+        if (uniqueNames.size !== names.length) continue;
+        if (key === "h2h" || key === "h2h_h1") {
+          const hasHome = lineOutcomes.some(o => same(o.baseName, home));
+          const hasAway = lineOutcomes.some(o => same(o.baseName, away));
+          const hasDraw = lineOutcomes.some(o => /^(draw|tie|x)$/i.test(o.baseName));
+          const twoWaySport = sport.startsWith("basketball") || sport.startsWith("tennis") || sport.startsWith("icehockey");
+          if (!hasHome || !hasAway || (!twoWaySport && !hasDraw)) continue;
+        } else if (key.includes("totals")) {
+          if (!lineOutcomes.some(o => /^over$/i.test(o.baseName)) || !lineOutcomes.some(o => /^under$/i.test(o.baseName))) continue;
+        } else if (key.includes("spreads")) {
+          if (lineOutcomes.length < 2) continue;
+        }
+        const period = String(market.period || "کل مسابقه");
+        const lineLabel = line === "main" || line === "no-line" ? "" : line.split("|")[0];
+        const offer = {
+          bookmaker, bookmakerKey, period, live, ageSeconds,
+          lastUpdate: market.last_update || null,
+          delayed: false,
+          outcomes: lineOutcomes.map(o => ({
+            name: o.point !== null && !o.baseName.includes(String(o.point)) ? o.baseName + " " + o.point : o.name,
+            price: o.price, point: o.point, description: o.description
+          })),
+          line: lineLabel
+        };
+        if (!byMarket.has(key)) byMarket.set(key, []);
+        byMarket.get(key).push(offer);
+      }
     }
   }
   const priority = ["h2h","totals","spreads","h2h_h1","totals_h1","spreads_h1","team_totals","alternate_totals","alternate_spreads"];
@@ -140,14 +199,23 @@ export async function onRequestGet({ request, env }) {
       // Prioritize the most useful real match markets. Unsupported markets are ignored by ParlayAPI; no odds are fabricated.
       const payload = await upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=eu&markets=h2h,totals,spreads,alternate_totals,alternate_spreads,h2h_h1,totals_h1,spreads_h1,team_totals`, key);
       const item = Array.isArray(payload) ? payload[0] : payload.event || payload;
+      if (!item || typeof item !== "object" || String(item.id || "") !== String(id)) {
+        return json({ error: "ParlayAPI returned a different or unidentified event; odds were blocked.", code: "event_identity_mismatch" }, 502);
+      }
+      if (item.sport_key && String(item.sport_key) !== sport) {
+        return json({ error: "ParlayAPI returned an event from a different sport; odds were blocked.", code: "sport_identity_mismatch" }, 502);
+      }
+      if (!String(item.home_team || "").trim() || !String(item.away_team || "").trim()) {
+        return json({ error: "ParlayAPI did not confirm both teams; odds were blocked.", code: "missing_event_teams" }, 502);
+      }
       return json({
         match: {
-          id: String(item.id || id), homeTeam: item.home_team || "Home",
-          awayTeam: item.away_team || "Away", leagueName: item.sport_title || sport,
+          id: String(item.id), homeTeam: item.home_team,
+          awayTeam: item.away_team, leagueName: item.sport_title || sport,
           matchDate: item.commence_time || null, status: item.status || "unknown"
         },
         markets: normalizeMarkets(item, sport),
-        notice: "Odds supplied by ParlayAPI. Availability and update frequency vary by sport, market and bookmaker."
+        notice: "Only source quotes with a market-level timestamp inside the freshness limit are shown. Re-served and delayed quotes are hidden."
       });
     }
     if (mode === "account") {
