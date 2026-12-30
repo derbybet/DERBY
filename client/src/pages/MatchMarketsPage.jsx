@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Clock3, ShieldCheck } from "lucide-react";
 import { getSupabase } from "@/services/supabaseClient";
 import "../css/partner-home.css";
+import { useLanguage } from "@/context/languageContext";
 
 
 
@@ -47,6 +48,7 @@ async function loadMatch(matchId, sportKey, signal, provider) {
 
 export default function MatchMarketsPage() {
   const { matchId } = useParams();
+  const { language, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
@@ -83,6 +85,9 @@ export default function MatchMarketsPage() {
   }, [matchId, sportKey, provider, reloadKey]);
 
   const match = data?.match || location.state?.match;
+  const teamNamesFa = {"Coventry City":"کاونتری سیتی","Brentford":"برنتفورد","Manchester City":"منچسترسیتی","Manchester United":"منچستریونایتد","Liverpool":"لیورپول","Arsenal":"آرسنال","Chelsea":"چلسی","Tottenham":"تاتنهام","Newcastle United":"نیوکاسل یونایتد","Aston Villa":"استون ویلا","Brighton":"برایتون","West Ham United":"وستهم یونایتد","Everton":"اورتون","Real Madrid":"رئال مادرید","Barcelona":"بارسلونا","Atletico Madrid":"اتلتیکو مادرید","Bayern Munich":"بایرن مونیخ","Borussia Dortmund":"بوروسیا دورتموند","Juventus":"یوونتوس","Inter":"اینتر","AC Milan":"آث میلان","Paris Saint-Germain":"پاری سن ژرمن","PSG":"پاری سن ژرمن"};
+  const displayTeam = (name) => language === "fa" ? (teamNamesFa[name] || name) : name;
+  const displayOutcome = (name) => { const raw = String(name || ""); if (language === "fa") { if (/^(draw|tie|x)$/i.test(raw)) return "مساوی"; if (/^over\\s*/i.test(raw)) return raw.replace(/^Over/i, "بیشتر از"); if (/^under\\s*/i.test(raw)) return raw.replace(/^Under/i, "کمتر از"); if (match?.homeTeam && raw === match.homeTeam) return displayTeam(raw); if (match?.awayTeam && raw === match.awayTeam) return displayTeam(raw); } return raw; };
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
   const choose = (market, offer, outcome) => {
     const item = {
@@ -140,35 +145,35 @@ export default function MatchMarketsPage() {
       <a className="db-brand db-pro-brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>
         <span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small>
       </a>
-      <nav className="db-header-nav"><a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>Matches</a><a className="active">Match centre</a></nav>
+      <nav className="db-header-nav"><a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>{t("Matches")}</a><a className="active">{t("Match centre")}</a></nav>
       <div className="db-account db-pro-account"><span className="db-live-status"><i className="db-dot"/> DATA FEED</span></div>
     </header>
     <main className="db-match-centre-main">
-      <button className="db-back-link" onClick={() => navigate(-1)}><ArrowLeft size={16}/> Back to matches</button>
+      <button className="db-back-link" onClick={() => navigate(-1)}><ArrowLeft size={16}/> {t("Back to matches")}</button>
       {match && <section className="db-match-hero-card">
-        <div className="db-eyebrow">{match.leagueName || match.league || sportKey} · MATCH CENTRE</div>
-        <div className="db-match-hero-teams"><b>{match.homeTeam || match.home}</b><span>VS</span><b>{match.awayTeam || match.away}</b></div>
+        <div className="db-eyebrow">{match.leagueName || match.league || sportKey} · {t("MATCH CENTRE")}</div>
+        <div className="db-match-hero-teams"><b>{displayTeam(match.homeTeam || match.home)}</b><span>{t("VS")}</span><b>{displayTeam(match.awayTeam || match.away)}</b></div>
         <div className="db-match-hero-time"><Clock3 size={14}/> {match.matchDate ? new Date(match.matchDate).toLocaleString("en-GB", { timeZone:"Europe/Berlin", dateStyle:"medium", timeStyle:"short" }) : match.time || "Scheduled"}</div>
         {match.homeScore != null && match.awayScore != null && <div className="db-match-hero-score">{match.scoreText || (match.homeScore + " : " + match.awayScore)}<small>{match.statusText || match.status}</small></div>}
       </section>}
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>{match?.status === "live" ? "🔴 LIVE · " : ""}{"ParlayAPI odds feed"}</span></div>
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">{t("MATCH INFORMATION")}</div><h1>{t("Match centre")}</h1></div><span>{match?.status === "live" ? "🔴 LIVE · " : ""}{"ParlayAPI odds feed"}</span></div>
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
           {data?.notice && <div className="db-section-foot">{data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://parlay-api.com/"} target="_blank" rel="noreferrer">{"Source: ParlayAPI"}</a></div>}
-          {loading && <div className="db-empty">Loading match markets and prices…</div>}
-          {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>Try again</button></div></div>}
+          {loading && <div className="db-empty">{t("Loading match markets and prices…")}</div>}
+          {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>{t("Try again")}</button></div></div>}
           {!loading && !error && data?.markets?.map((market) => {
             const offers = [...(market.prematch || []), ...(market.inplay || [])];
             return <section className="db-market-card" key={market.id}>
-              <div className="db-market-card-head"><h2>{market.name}</h2><span>{offers.length ? offers.length + " prices" : "No prices available"}</span></div>
+              <div className="db-market-card-head"><h2>{t(market.name)}</h2><span>{offers.length ? offers.length + " " + t("prices") : t("No prices available")}</span></div>
               {offers.length ? offers.map((offer, index) => <div className="db-market-offer" key={market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + index}>
-                <div className="db-market-offer-meta"><b>{offer.bookmaker}</b><small>{offer.period}{offer.live ? " · LIVE" : ""}</small></div>
+                <div className="db-market-offer-meta"><b>{offer.bookmaker}</b><small>{t(offer.period)}{offer.live ? " · " + t("LIVE") : ""}</small></div>
                 <div className="db-market-outcomes">{offer.outcomes.map((outcome) => {
                   const id = market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + outcome.name;
                   const active = selected.some((item) => item.id === id);
                   return <button key={outcome.name} disabled={matchFinished} className={active ? "picked" : ""} onClick={() => choose(market, offer, outcome)}>
-                    <small>{outcome.name}</small><b>{Number(outcome.price).toFixed(2)}</b>
+                    <small>{displayOutcome(outcome.name)}</small><b>{Number(outcome.price).toFixed(2)}</b>
                   </button>;
                 })}</div>
               </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
