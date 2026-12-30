@@ -14,6 +14,11 @@ const tomorrowKey = () => {
   d.setUTCDate(d.getUTCDate() + 1);
   return dateKey(d);
 };
+const providerDateKey = (offsetDays = 0) => {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-").map(Number);
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + offsetDays));
+  return date.toISOString().slice(0, 10);
+};
 const formatTime = (value) => new Date(value).toLocaleTimeString("en-GB", {
   timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit"
 });
@@ -100,7 +105,7 @@ function mapEvents(events, leagueName, liveEvents = []) {
       homeScore, awayScore,
       statusText: [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · "),
       markets: offers.map(([label, offer]) => [label, offer.price.toFixed(2), offer.bookmaker]),
-      source: "ParlayAPI"
+      source: "Live2Sport (aggregated)"
     };
   });
 }
@@ -201,7 +206,7 @@ export default function PartnerHome() {
     if (!poster?.matchId) { setPosterMatchData(null); return; }
     let alive = true;
     setPosterMatchData(null);
-    fetch("/api/sportdb?mode=match-detail&match_id="+encodeURIComponent(poster.matchId)+"&sport_key="+encodeURIComponent(poster.sportKey), { headers:{Accept:"application/json"} })
+    fetch("/api/live2sport?mode=match-detail&match_id="+encodeURIComponent(poster.matchId)+"&sport_key="+encodeURIComponent(poster.sportKey), { headers:{Accept:"application/json"} })
       .then(response => response.json().then(data => ({response,data})))
       .then(({response,data}) => { if (!response.ok || data.error) throw new Error(data.error || "Odds unavailable"); if (alive) setPosterMatchData(data); })
       .catch(() => { if (alive) setPosterMatchData(null); });
@@ -216,15 +221,15 @@ export default function PartnerHome() {
 
   useEffect(() => {
     let alive = true;
-    apiRequest("/sportdb?mode=sports").then((catalog) => {
+    apiRequest("/live2sport?mode=sports").then((catalog) => {
       if (!alive) return;
       const available = (catalog.sports || []).filter((item) => item.active !== false && item.key);
       setSports(available);
       const groups = [...new Set(available.map((item) => item.group || "Other"))];
       // The provider catalog reports eventCount=0 even when event fixtures are available.
       // Prefer the main soccer league instead of sorting by this unreliable catalog field.
-      const initial = available.find((item) => item.key === "soccer_epl")
-        || available.find((item) => (item.group || "").toLowerCase() === "soccer")
+      const initial = available.find((item) => item.key === "soccer")
+        || available.find((item) => /soccer|football/i.test((item.group || "") + " " + (item.title || "")))
         || available[0];
       const initialGroup = initial?.group || groups[0];
       if (initial) { setSelectedGroup(initialGroup); setSelectedSportKey(initial.key); }
@@ -250,13 +255,11 @@ export default function PartnerHome() {
       try {
         const selected = sports.find((item) => item.key === selectedSportKey);
         if (!selected) throw new Error("Selected competition is unavailable.");
-        const dateFilter = "date_range=" + (activeDate === "TOMORROW" ? "tomorrow" : "week");
-        const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
-        const leagueFilter = isBasketball ? "&league=nba" : "";
-        const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
-        // ParlayAPI returns the fixtures and available market odds in one events response.
-        // Keep this to one provider request per refresh to protect the free monthly quota.
-        const eventData = await apiRequest("/sportdb?mode=events" + query);
+        const dateFilter = activeDate === "TOMORROW" ? "&date=" + encodeURIComponent(providerDateKey(1)) : activeDate === "TODAY" ? "&date=" + encodeURIComponent(providerDateKey(0)) : "";
+        const statusFilter = activeDate === "LIVE" ? "&status=live" : "";
+        const query = "&sport_key=" + encodeURIComponent(selected.key) + dateFilter + statusFilter;
+        // Live2Sport returns scores and aggregated market odds in a single cached request.
+        const eventData = await apiRequest("/live2sport?mode=events" + query);
         const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events)
           .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         if (!alive) return;
