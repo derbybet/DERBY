@@ -381,7 +381,7 @@ export default function PartnerHome() {
             <div className="db-market-buttons">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={t("Best available price") + " · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{t("Match details")}</span>}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? t("Loading live matches…") : error || t("No events match your filters.")}</div>}
-          <div className="db-section-foot"><CircleHelp size={14}/> {t("Live scores and event status are supplied by SportDB; odds availability depends on your plan and sportsbook coverage.")} <a href="https://sportdb.io/" target="_blank" rel="noreferrer">{t("Source: SportDB")}</a>.</div>
+          <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by ParlayAPI; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: ParlayAPI")}</a>.</div>
 
         </section>
 
