@@ -101,6 +101,7 @@ export default function PartnerHome() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [posterIndex, setPosterIndex] = useState(0);
   const [posters, setPosters] = useState([]);
+  const [posterMatchData, setPosterMatchData] = useState(null);
 
 
   useEffect(() => {
@@ -127,6 +128,18 @@ export default function PartnerHome() {
 
   const posterSlides = posters.length ? posters : [null, null, null];
   const activePoster = posterSlides[posterIndex] || null;
+  useEffect(() => {
+    const poster = posterSlides[posterIndex];
+    if (!poster?.matchId) { setPosterMatchData(null); return; }
+    let alive = true;
+    setPosterMatchData(null);
+    fetch("/api/sharpapi?mode=match-detail&match_id="+encodeURIComponent(poster.matchId)+"&sport_key="+encodeURIComponent(poster.sportKey), { headers:{Accept:"application/json"} })
+      .then(response => response.json().then(data => ({response,data})))
+      .then(({response,data}) => { if (!response.ok || data.error) throw new Error(data.error || "Odds unavailable"); if (alive) setPosterMatchData(data); })
+      .catch(() => { if (alive) setPosterMatchData(null); });
+    return () => { alive = false; };
+  }, [posterSlides, posterIndex]);
+
 
   useEffect(() => {
     const timer = window.setInterval(() => setPosterIndex((index) => (index + 1) % posterSlides.length), 5000);
@@ -269,8 +282,13 @@ export default function PartnerHome() {
       {activePoster?.matchId && <div className="db-poster-match-info">
         <div className="db-poster-match-teams"><b>{activePoster.home}</b><span>VS</span><b>{activePoster.away}</b></div>
         <small>{activePoster.kickoff ? new Date(activePoster.kickoff).toLocaleString("fa-IR") : activePoster.sportKey}</small>
-        <button type="button" onClick={() => navigate("/match-centre/"+encodeURIComponent(activePoster.matchId)+"?sport="+encodeURIComponent(activePoster.sportKey), { state:{ provider:"oddsgrid", sportKey:activePoster.sportKey, match:{ id:activePoster.matchId, homeTeam:activePoster.home, awayTeam:activePoster.away, leagueName:activePoster.sportKey, matchDate:activePoster.kickoff || null } } })}>مشاهده جزئیات و ضرایب مسابقه <ArrowRight size={14}/></button>
-      </div>}
+        <div className="db-poster-odds">
+          {(posterMatchData?.markets || []).slice(0,1).flatMap(market => (market.prematch || []).slice(0,1).flatMap(offer => offer.outcomes || [])).slice(0,3).map((outcome,index) => <div key={index}><small>{outcome.name}</small><b>{Number(outcome.price).toFixed(2)}</b></div>)}
+          {!posterMatchData && <small>در حال دریافت ضرایب مسابقه…</small>}
+          {posterMatchData && !posterMatchData.markets?.length && <small>برای این مسابقه ضریب موجود نیست.</small>}
+        </div>
+        <button type="button" onClick={() => navigate("/match-centre/"+encodeURIComponent(activePoster.matchId)+"?sport="+encodeURIComponent(activePoster.sportKey), { state:{ provider:"oddsgrid", sportKey:activePoster.sportKey, match:{ id:activePoster.matchId, homeTeam:activePoster.home, awayTeam:activePoster.away, leagueName:activePoster.sportKey, matchDate:activePoster.kickoff || null } } })}>مشاهده جزئیات و همه ضرایب <ArrowRight size={14}/></button>
+      </div>
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.</div>
       <section className="db-book-layout" id="matches">
         <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{group}</button>)}<div className="db-side-title db-side-leagues">COMPETITIONS</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>All competitions</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{item}</button>)}</aside>
