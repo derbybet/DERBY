@@ -22,7 +22,7 @@ const LeftPanel = () => {
       }
     };
     handleFetchData();
-  }, []);
+  }, [handleError]);
 
   return (
     <div className="max-w-[350px] mx-auto">
