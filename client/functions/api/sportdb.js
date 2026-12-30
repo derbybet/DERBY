@@ -38,6 +38,7 @@ async function upstream(path, key, cacheTtl = 0) {
 function list(payload) {
   if (Array.isArray(payload)) return payload;
   if (Array.isArray(payload?.events)) return payload.events;
+  if (Array.isArray(payload?.scores)) return payload.scores;
   if (Array.isArray(payload?.data)) return payload.data;
   return [];
 }
