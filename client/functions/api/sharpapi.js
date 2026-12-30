@@ -50,7 +50,7 @@ export async function onRequestGet({ request, env }) {
       const range = incoming.searchParams.get("date_range");
       const date = incoming.searchParams.get("date");
       if (range && ["today", "tomorrow", "week"].includes(range)) upstream.searchParams.set("date_range", range);
-      else if (date && /^\\d{4}-\\d{2}-\\d{2}$/.test(date)) upstream.searchParams.set("date", date);
+      else if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) upstream.searchParams.set("date", date);
       else upstream.searchParams.set("date_range", "week");
       upstream.searchParams.set("is_live", "false");
       upstream.searchParams.set("limit", "200");
