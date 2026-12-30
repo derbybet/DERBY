@@ -190,7 +190,7 @@ export default function PartnerHome() {
     return () => { alive = false; window.clearInterval(refresh); };
   }, []);
 
-  const posterSlides = posters.length ? posters : [null, null, null];
+  const posterSlides = useMemo(() => posters.length ? posters : [null, null, null], [posters]);
   const activePoster = posterSlides[posterIndex] || null;
   useEffect(() => {
     const poster = posterSlides[posterIndex];
