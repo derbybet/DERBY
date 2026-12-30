@@ -1,130 +1,138 @@
-const BASE = "https://sportdb.io/v1";
-const SPORTS = ["football", "basketball", "tennis", "hockey"];
+const BASE = "https://parlay-api.com/v1";
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
-function rows(payload) {
-  if (Array.isArray(payload?.data)) return payload.data;
-  if (Array.isArray(payload?.response)) return payload.response;
-  return [];
-}
+const aliases = {
+  football: "soccer_epl",
+  basketball: "basketball_nba",
+  tennis: "tennis_atp",
+  hockey: "icehockey_nhl"
+};
 async function upstream(path, key) {
   const response = await fetch(BASE + path, {
     headers: { "X-API-Key": key, "Accept": "application/json" },
     cf: { cacheTtl: 0, cacheEverything: false }
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok || (Array.isArray(body.errors) && body.errors.length) || body.error) {
-    const items = Array.isArray(body.errors) ? body.errors : [body.error || body.message || "SportDB request failed"];
-    const detail = items.map(item => {
-      if (typeof item === "string") return item;
-      if (item && typeof item === "object") return item.message || item.detail || item.description || item.code || JSON.stringify(item);
-      return String(item);
-    }).filter(Boolean).join("; ");
-    throw Object.assign(new Error(detail || "SportDB request failed"), { status: response.status || 502, provider: body });
+  if (!response.ok) {
+    const detail = body.detail || body.message || body.error || body.errors?.[0]?.message || "ParlayAPI request failed";
+    throw Object.assign(new Error(typeof detail === "string" ? detail : JSON.stringify(detail)), {
+      status: response.status, provider: body
+    });
   }
   return body;
 }
-const lower = value => String(value || "").trim().toLowerCase();
-function eventKey(home, away) { return lower(home) + "|" + lower(away); }
-function normalizeFixture(item, sport) {
-  const f = item.fixture || item;
-  const teams = item.teams || {};
-  const goals = item.goals || item.score || {};
-  const home = teams.home?.name || item.home || item.home_team || "Home";
-  const away = teams.away?.name || item.away || item.away_team || "Away";
-  const status = f.status?.short || f.status?.long || item.status || "NS";
-  const isLive = /1H|2H|HT|ET|P|Q[1-4]|OT|inprogress|live/i.test(String(status));
+function list(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.events)) return payload.events;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
+}
+function normalizeEvent(event, sport) {
+  const live = Boolean(event.is_live || event.in_play || event.status === "live");
   return {
-    id: String(f.id || item.id || item.fixture_id || item.event_id || ""),
-    home_team: home, away_team: away,
-    sport_title: item.league?.name || item.league || item.tournament || sport,
-    commence_time: f.date || item.kickoff || item.start_time || null,
-    status: isLive ? "live" : status,
-    home_score: goals.home ?? item.score?.home ?? null,
-    away_score: goals.away ?? item.score?.away ?? null,
-    status_text: f.status?.long || item.status_detail || "",
-    bookmakers: []
+    id: String(event.id || event.event_id || ""),
+    home_team: event.home_team || event.home || "Home",
+    away_team: event.away_team || event.away || "Away",
+    sport_title: event.sport_title || event.sport_key || sport,
+    commence_time: event.commence_time || event.start_time || null,
+    status: live ? "live" : (event.status || "NS"),
+    home_score: event.home_score ?? event.scores?.home ?? null,
+    away_score: event.away_score ?? event.scores?.away ?? null,
+    status_text: event.status_text || "",
+    bookmakers: Array.isArray(event.bookmakers) ? event.bookmakers : []
   };
 }
-function attachOdds(event, odds) {
-  const best = odds.best || {};
-  const outcomes = [];
-  const home = best.home?.odd ?? best.home;
-  const draw = best.draw?.odd ?? best.draw;
-  const away = best.away?.odd ?? best.away;
-  if (Number(home) > 1) outcomes.push({ name: event.home_team, price: Number(home) });
-  if (Number(draw) > 1) outcomes.push({ name: "Draw", price: Number(draw) });
-  if (Number(away) > 1) outcomes.push({ name: event.away_team, price: Number(away) });
-  if (outcomes.length) event.bookmakers = [{ key: "best", title: "Best available", markets: [{ key: "h2h", outcomes }] }];
-  return event;
+function normalizeMarkets(event) {
+  const books = Array.isArray(event.bookmakers) ? event.bookmakers : [];
+  const byMarket = new Map();
+  for (const book of books) {
+    for (const market of (book.markets || [])) {
+      const key = market.key || market.market_key || "market";
+      if (!byMarket.has(key)) byMarket.set(key, []);
+      byMarket.get(key).push({
+        bookmaker: book.title || book.key || "Sportsbook",
+        bookmakerKey: book.key || "",
+        period: "Full time",
+        outcomes: (market.outcomes || []).map(o => ({
+          name: o.name || o.description || o.label || "",
+          price: Number(o.price ?? o.odds ?? o.decimal_odds),
+          point: o.point ?? null
+        })).filter(o => o.name && Number.isFinite(o.price) && o.price > 1)
+      });
+    }
+  }
+  return [...byMarket.entries()].map(([key, quotes], i) => ({
+    id: String(event.id) + "-" + key,
+    key,
+    name: ({h2h:"Match winner",spreads:"Handicap",totals:"Over/Under"})[key] || key,
+    prematch: quotes,
+    inplay: []
+  }));
 }
 export async function onRequestGet({ request, env }) {
-  const key = env.SPORTDB_API_KEY;
-  if (!key) return json({ error: "SPORTDB_API_KEY is missing from Cloudflare Secrets.", code: "missing_api_key" }, 503);
+  const key = env.PARLAY_API_KEY;
+  if (!key) return json({ error: "PARLAY_API_KEY is missing from Cloudflare Secrets.", code: "missing_api_key" }, 503);
   const url = new URL(request.url);
   const mode = url.searchParams.get("mode") || "sports";
-  const sport = url.searchParams.get("sport_key") || "football";
-  if (!SPORTS.includes(sport)) return json({ error: "Unsupported sport key." }, 400);
+  const requestedSport = url.searchParams.get("sport_key") || "football";
+  const sport = aliases[requestedSport] || requestedSport;
+  if (!/^[a-z0-9_]+$/.test(sport)) return json({ error: "Invalid sport key." }, 400);
   try {
     if (mode === "sports") {
       const payload = await upstream("/sports", key);
-      const sports = rows(payload).map(item => ({
+      const sports = list(payload).map(item => ({
         key: item.key, title: item.title || item.key,
-        group: item.title || item.key, active: true,
-        eventCount: Number(item.event_count || item.events_count || 0)
+        group: item.group || item.title || item.key,
+        active: item.active !== false, eventCount: Number(item.event_count || 0)
       }));
-      return json({ sports, meta: payload.meta || {} });
+      return json({ sports, meta: { provider: "ParlayAPI", count: sports.length } });
     }
     if (mode === "events") {
-      const [fixturesPayload, oddsPayload, livePayload] = await Promise.all([
-        upstream(`/${sport}/fixtures?hours=168&per_page=100&format=flat&timezone=Europe/Berlin`, key),
-        upstream(`/${sport}/odds?hours=168&limit=100`, key),
-        upstream(`/${sport}/scores/live`, key).catch(() => ({ data: [] }))
+      const [eventsPayload, oddsPayload] = await Promise.all([
+        upstream(`/sports/${encodeURIComponent(sport)}/events`, key),
+        upstream(`/sports/${encodeURIComponent(sport)}/odds?regions=global&markets=h2h,spreads,totals`, key).catch(error => ({ _odds_error: error.message, events: [] }))
       ]);
-      const events = rows(fixturesPayload).map(item => normalizeFixture(item, sport));
-      const odds = rows(oddsPayload);
-      const live = rows(livePayload);
-      const oddsById = new Map(odds.map(item => [String(item.fixture_id || item.id || ""), item]));
-      const oddsByTeams = new Map(odds.map(item => [eventKey(item.home, item.away), item]));
-      const liveByTeams = new Map(live.map(item => [eventKey(item.home, item.away), item]));
-      const merged = events.map(event => {
-        const price = oddsById.get(event.id) || oddsByTeams.get(eventKey(event.home_team, event.away_team));
-        const score = liveByTeams.get(eventKey(event.home_team, event.away_team));
-        if (price) attachOdds(event, price);
-        if (score) {
-          event.status = "live";
-          event.home_score = score.score?.home ?? score.home_score ?? event.home_score;
-          event.away_score = score.score?.away ?? score.away_score ?? event.away_score;
-          event.status_text = score.status_detail || "";
-        }
-        return event;
+      const events = list(eventsPayload);
+      const odds = list(oddsPayload);
+      const oddsById = new Map(odds.map(item => [String(item.id || item.event_id || ""), item]));
+      const merged = events.map(item => {
+        const base = normalizeEvent(item, sport);
+        const priced = oddsById.get(base.id);
+        if (priced) base.bookmakers = priced.bookmakers || [];
+        return base;
       });
-      return json({ events: merged, meta: { sport, fixtures: events.length, odds: odds.length, live: live.length } });
+      return json({
+        events: merged,
+        meta: { provider: "ParlayAPI", sport, fixtures: events.length, priced_events: merged.filter(e => e.bookmakers.length).length, odds_error: oddsPayload._odds_error || null }
+      });
     }
     if (mode === "match-detail") {
       const id = url.searchParams.get("match_id");
       if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return json({ error: "Invalid match_id" }, 400);
-      const payload = await upstream(`/${sport}/odds/${encodeURIComponent(id)}`, key);
-      const item = payload.response && !Array.isArray(payload.response) ? payload.response : payload.data || payload;
-      const best = item.best || {};
-      const outcomes = Object.entries(best).filter(([, value]) => Number(value?.odd ?? value) > 1).map(([name, value]) => ({
-        name, price: Number(value?.odd ?? value)
-      }));
-      const market = outcomes.length ? [{ id: String(id) + "-1x2", key: "1x2", name: "Match winner", prematch: [{
-        bookmaker: "Best available", bookmakerKey: "best", period: "Full time", outcomes
-      }], inplay: [] }] : [];
-      return json({ match: { id: String(id), homeTeam: item.home || "Home", awayTeam: item.away || "Away", leagueName: item.league || sport, matchDate: item.kickoff || null, status: "unknown" }, markets: market, notice: "Odds supplied by SportDB. Availability and freshness depend on your API plan." });
+      const payload = await upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=global&markets=h2h,spreads,totals`, key);
+      const item = Array.isArray(payload) ? payload[0] : payload.event || payload;
+      return json({
+        match: {
+          id: String(item.id || id), homeTeam: item.home_team || "Home",
+          awayTeam: item.away_team || "Away", leagueName: item.sport_title || sport,
+          matchDate: item.commence_time || null, status: item.status || "unknown"
+        },
+        markets: normalizeMarkets(item),
+        notice: "Odds supplied by ParlayAPI. Availability and update frequency vary by sport, market and bookmaker."
+      });
     }
-    if (mode === "account") return json(await upstream("/me", key));
+    if (mode === "account") {
+      const payload = await upstream("/usage", key);
+      return json({ provider: "ParlayAPI", usage: payload });
+    }
     return json({ error: "Unsupported mode." }, 400);
   } catch (error) {
     return json({
-      error: error.message || "SportDB request failed",
+      error: error.message || "ParlayAPI request failed",
       code: error.status === 401 ? "invalid_api_key" : error.status === 403 ? "plan_not_entitled" : error.status === 429 ? "rate_limited" : "provider_error",
       provider_status: error.status || 502,
-      provider_code: error.provider?.error?.code || error.provider?.code || error.provider?.errors?.[0]?.code || null,
-      provider_message: error.provider?.error?.message || error.provider?.errors?.[0]?.message || error.provider?.message || null
+      provider_code: error.provider?.code || error.provider?.detail?.code || null
     }, error.status && error.status >= 400 && error.status < 600 ? error.status : 502);
   }
 }
