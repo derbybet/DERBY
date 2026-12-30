@@ -27,7 +27,7 @@ const LeagueContent = () => {
     };
 
     fetchLeagueMatches();
-  }, [leagueSlug]);
+  }, [leagueSlug, handleError]);
 
   return (
     <div>
