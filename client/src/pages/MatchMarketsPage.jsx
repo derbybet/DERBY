@@ -95,7 +95,7 @@ export default function MatchMarketsPage() {
     const minutes = Math.floor(age / 60);
     return language === "fa" ? "حدود " + minutes.toLocaleString("fa-IR") + " دقیقه پیش" : "About " + minutes + " min ago";
   };
-  const displayOutcome = (name) => { const raw = String(name || ""); if (language === "fa") { if (/^(draw|tie|x)$/i.test(raw)) return "مساوی"; if (/^home$/i.test(raw)) return "میزبان"; if (/^away$/i.test(raw)) return "میهمان"; if (/^over\\s*/i.test(raw)) return raw.replace(/^Over/i, "بیشتر از"); if (/^under\\s*/i.test(raw)) return raw.replace(/^Under/i, "کمتر از"); if (match?.homeTeam && raw === match.homeTeam) return displayTeam(raw); if (match?.awayTeam && raw === match.awayTeam) return displayTeam(raw); } return raw; };
+  const displayOutcome = (name) => { const raw = String(name || ""); if (language === "fa") { if (/^(draw|tie|x)$/i.test(raw)) return "مساوی"; if (/^home$/i.test(raw)) return "میزبان"; if (/^away$/i.test(raw)) return "میهمان"; if (/^over\s*/i.test(raw)) return raw.replace(/^Over/i, "بیشتر از"); if (/^under\s*/i.test(raw)) return raw.replace(/^Under/i, "کمتر از"); if (match?.homeTeam && raw === match.homeTeam) return displayTeam(raw); if (match?.awayTeam && raw === match.awayTeam) return displayTeam(raw); } return raw; };
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
   const marketCategories = [
     { id: "all", label: language === "fa" ? "همه بازارها" : "All markets", keys: null },
