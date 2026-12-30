@@ -577,3 +577,7 @@
 /* Hide the browser's vertical scrollbar indicator while keeping normal touch scrolling. */
 html, body { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+
+/* Match centre now uses the full width after removing the preview slip panel. */
+.db-match-centre .db-market-page-layout { grid-template-columns: minmax(0, 1fr); }
