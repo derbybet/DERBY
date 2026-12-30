@@ -539,3 +539,8 @@
 .db-feed-error{margin:0 0 10px;padding:8px 10px;border-right:2px solid #d59a55;background:#2b2119;color:#e6c19a;font-size:10px;line-height:1.7;border-radius:5px}
 @keyframes db-auto-pulse{0%{box-shadow:0 0 0 0 #55d49a55}70%{box-shadow:0 0 0 6px #55d49a00}100%{box-shadow:0 0 0 0 #55d49a00}}
 @keyframes db-auto-spin-pulse{50%{opacity:.45;transform:scale(.8)}}
+
+
+/* Homepage now focuses on match discovery; no competitions or preview-slip columns. */
+.db-book-layout{grid-template-columns:190px minmax(0,1fr)!important}
+@media(min-width:761px){.db-book-layout{grid-template-columns:190px minmax(0,1fr)!important}}
