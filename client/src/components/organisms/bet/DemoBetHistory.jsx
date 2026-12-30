@@ -119,7 +119,39 @@ export default function DemoBetHistory() {
             if (!finalMatch) return null;
             return evaluate(selection, finalMatch.homeScore, finalMatch.awayScore);
           }));
-          if (outcomes.some((value) => value === null)) return record;
+          if (outcomes.some((value) => value === null)) {
+            // Give the results provider time to publish a final score. If no
+            // official result is available 24 hours after kickoff, void the
+            // demo slip and refund its original stake exactly once.
+            const kickoffs = (record.selections || []).map((s) => new Date(s.kickoff || record.createdAt).getTime());
+            const latestKickoff = Math.max(...kickoffs);
+            const refundDue = Number.isFinite(latestKickoff) && Date.now() >= latestKickoff + 24 * 60 * 60 * 1000;
+            if (!refundDue) return record;
+            const refundAmount = Math.round(Number(record.stake) || 0);
+            if (refundAmount < 1) return record;
+            const voidRecord = {
+              ...record,
+              settlementStatus: "void",
+              status: "لغو شد · مبلغ برگشت خورد",
+              settledAt: new Date().toISOString(),
+              selectionResults: (record.selections || []).map(() => "void"),
+              actualReturn: refundAmount,
+              payoutStatus: "pending"
+            };
+            try {
+              const { error } = await supabase.rpc("demo_wallet_settle_bet", {
+                p_record_id: record.id,
+                p_amount_irr: refundAmount
+              });
+              if (error) throw error;
+              changed = true;
+              return { ...voidRecord, payoutStatus: "credited", payoutCreditedAt: new Date().toISOString() };
+            } catch (error) {
+              console.warn("Demo bet refund will retry", error);
+              changed = true;
+              return voidRecord;
+            }
+          }
 
           const won = outcomes.every(Boolean);
           let next = {
@@ -176,18 +208,18 @@ export default function DemoBetHistory() {
     <header><div><span>DERBYBET / ACTIVITY</span><h2>سابقه ثبت‌های آزمایشی</h2><p>نتیجه هر انتخاب پس از پایان مسابقه و تأیید نتیجه رسمی مشخص می‌شود.</p></div><b>{records.length} مورد</b></header>
     {!ready ? <div className="db-demo-history-empty">در حال دریافت سابقه…</div> : !records.length ? <div className="db-demo-history-empty"><ReceiptText size={28}/><b>هنوز سابقه‌ای ثبت نشده است</b><span>پس از تأیید برگه آزمایشی، جزئیات آن در این قسمت نمایش داده می‌شود.</span></div> :
       <div className="db-demo-history-list">{records.map((record) => <article key={record.id}>
-        <div className="db-demo-history-top"><div><small>شناسه ثبت</small><b>{record.id}</b></div><span className={record.settlementStatus === "won" ? "is-won" : record.settlementStatus === "lost" ? "is-lost" : ""}><ShieldCheck size={14}/> {record.status || "ثبت آزمایشی"}</span></div>
+        <div className="db-demo-history-top"><div><small>شناسه ثبت</small><b>{record.id}</b></div><span className={record.settlementStatus === "won" ? "is-won" : record.settlementStatus === "lost" ? "is-lost" : record.settlementStatus === "void" ? "is-void" : ""}><ShieldCheck size={14}/> {record.status || "ثبت آزمایشی"}</span></div>
         <div className="db-demo-history-meta"><span><Clock3 size={13}/> {new Date(record.createdAt).toLocaleString("fa-IR")}</span><b>ضریب {Number(record.combinedOdds).toFixed(2)}</b></div>
         <div className="db-demo-history-selections">{(record.selections || []).map((item, index) => {
           const outcome = record.selectionResults?.[index];
-          return <div className={outcome === "won" ? "is-won" : outcome === "lost" ? "is-lost" : "is-pending"} key={index}>
+          return <div className={outcome === "won" ? "is-won" : outcome === "lost" ? "is-lost" : outcome === "void" ? "is-void" : "is-pending"} key={index}>
             <b>{item.match || item.market || "انتخاب"}</b>
             <span>{item.market ? item.market + " · " : ""}{item.selection} · {Number(item.odd).toFixed(2)}</span>
-            {outcome && <strong className="db-demo-selection-result">{outcome === "won" ? "✓ درست" : "✕ اشتباه"}</strong>}
+            {outcome && <strong className="db-demo-selection-result">{outcome === "won" ? "✓ درست" : outcome === "lost" ? "✕ اشتباه" : "— لغو شد"}</strong>}
           </div>;
         })}</div>
         <div className="db-demo-history-values"><div><span>مبلغ ثبت</span><b>{money(record.stake)}</b></div><div><span>سود احتمالی</span><b>{money(record.profit)}</b></div><div><span>بازگشت احتمالی</span><b>{money(record.returnAmount)}</b></div></div>
-        <p>{record.settlementStatus === "won" ? (record.payoutStatus === "credited" ? "همه انتخاب‌ها درست بود؛ مبلغ برگشت به کیف پول آزمایشی اضافه شد: " + money(record.actualReturn) + "." : "همه انتخاب‌ها درست بود؛ واریز مبلغ برگشت به کیف پول در حال تلاش مجدد است.") : record.settlementStatus === "lost" ? "حداقل یک انتخاب اشتباه بود؛ مبلغ برگشتی ندارد." : "نتیجه تا پایان مسابقه و دریافت نتیجه رسمی در انتظار است."} این مورد صرفاً آزمایشی است.</p>
+        <p>{record.settlementStatus === "won" ? (record.payoutStatus === "credited" ? "همه انتخاب‌ها درست بود؛ مبلغ برگشت به کیف پول آزمایشی اضافه شد: " + money(record.actualReturn) + "." : "همه انتخاب‌ها درست بود؛ واریز مبلغ برگشت به کیف پول در حال تلاش مجدد است.") : record.settlementStatus === "lost" ? "حداقل یک انتخاب اشتباه بود؛ مبلغ برگشتی ندارد." : record.settlementStatus === "void" ? (record.payoutStatus === "credited" ? "نتیجه رسمی در دسترس نبود؛ شرط لغو شد و مبلغ ثبت‌شده به کیف پول آزمایشی برگشت: " + money(record.actualReturn) + "." : "شرط لغو شد؛ بازگشت مبلغ به کیف پول در حال تلاش مجدد است.") : "نتیجه تا پایان مسابقه و دریافت نتیجه رسمی در انتظار است."} این مورد صرفاً آزمایشی است.</p>
       </article>)}</div>}
   </section>;
 }
