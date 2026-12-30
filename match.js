@@ -30,6 +30,7 @@
  async function setupPrediction(match){
   const run=++predictionRun,section=host.querySelector("#matchPrediction");
   if(!section)return;
+  if(match.sportscore&&match.sport!=="football"){section.innerHTML='<p class="match-detail-muted">پیش‌بینی دقیق نتیجه فعلاً فقط برای مسابقات فوتبال فعال است.</p>';return;}
   const isSportScore=!!match.sportscore,matchId=String(match.fixture?.id||""),fixtureId=Number(match.fixture?.id),home=match.teams?.home?.name||"میزبان",away=match.teams?.away?.name||"میهمان";
   const predictionTable=isSportScore?"sportscore_match_predictions":"match_predictions";
   const matchField=isSportScore?"match_id":"fixture_id";
@@ -115,7 +116,7 @@
  const render=m=>{
   if(!m){host.innerHTML='<div class="live-empty"><strong>اطلاعات این مسابقه پیدا نشد.</strong><p>از صفحه نتایج زنده دوباره بازی را انتخاب کنید.</p></div>';return;}
   const f=m.fixture||{},h=m.teams?.home||{},a=m.teams?.away||{},s=f.status||{},g=m.goals||{},started=s.elapsed!=null||["HT","FT","AET","PEN","2H","1H","ET"].includes(s.short);
-  const score='<div class="match-score-center"><time class="match-score-date">'+esc(faDate(f.date))+'</time>'+(started?'<strong class="match-detail-score">'+faNumber(g.home??0)+' <i>:</i> '+faNumber(g.away??0)+'</strong>':'<strong class="match-detail-score match-detail-time">'+esc(f.date?"ساعت "+new Date(f.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}):"—")+'</strong>')+'</div>';
+  const score='<div class="match-score-center"><time class="match-score-date">'+esc(faDate(f.date))+'</time>'+(started?'<strong class="match-detail-score">'+(m.scoreText?esc(m.scoreText):faNumber(g.home??0)+' <i>:</i> '+faNumber(g.away??0))+'</strong>':'<strong class="match-detail-score match-detail-time">'+esc(f.date?"ساعت "+new Date(f.date).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tehran"}):"—")+'</strong>')+'</div>';
   const league=m.league||{},venue=f.venue||{};
   const info=[["رقابت",league.name],["کشور",countryFa[league.country]||league.country],["مرحله",league.round],["ورزشگاه",[venue.name,venue.city].filter(Boolean).join("، ")],["داور",f.referee]].filter(x=>x[1]);
   const stats=Array.isArray(m.sportscoreStats)?m.sportscoreStats:[];
@@ -222,43 +223,36 @@
   try{cached=JSON.parse(sessionStorage.getItem("derby:match:"+id)||"null");}catch(_){}
   if(cached)render(cached);
   try{
-    const sportScore=new URLSearchParams(location.search).get("provider")==="sportscore";
-    const endpoint=sportScore
-      ? API+"?provider=sportscore&mode=match&match_id="+encodeURIComponent(id)
-      : API+"?mode=match&fixture_id="+encodeURIComponent(id);
-    let payload;
+    const query=new URLSearchParams(location.search);
+    const sportScore=query.get("provider")==="sportscore";
+    const sportKey=query.get("sport")||"football";
+    let match=null;
     if(sportScore){
-      let directError=null;
-      try{
-        const directResponse=await fetch("https://sportscore.com/api/v1/match/?sport=football&id="+encodeURIComponent(id),{
-          headers:{"Accept":"application/json"}
-        });
-        const directText=await directResponse.text();
-        try{payload=JSON.parse(directText);}catch(_){throw new Error("پاسخ جزئیات مسابقه از SportScore معتبر نیست.");}
-        if(!directResponse.ok)throw new Error(payload?.error||payload?.errors?.provider||("خطای SportScore: "+directResponse.status));
-      }catch(error){
-        directError=error;
-        const fallbackResponse=await fetch(endpoint,{headers:{apikey:KEY}});
-        const fallbackPayload=await fallbackResponse.json().catch(()=>({}));
-        if(!fallbackResponse.ok||fallbackPayload.errors?.provider||fallbackPayload.error){
-          throw new Error(fallbackPayload.errors?.provider||fallbackPayload.error||directError.message);
-        }
-        payload=fallbackPayload;
-      }
+      const response=await fetch("https://sportscore.com/api/widget/match/?sport="+encodeURIComponent(sportKey)+"&id="+encodeURIComponent(id),{
+        headers:{Accept:"application/json"},cache:"no-store"
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok||payload.error)throw new Error(payload.error||("خطای SportScore: "+response.status));
+      const x=payload.match||payload.data?.match||(Array.isArray(payload.matches)?payload.matches[0]:null)||payload;
+      if(!x||!x.id&&!x.slug)throw new Error("جزئیات این مسابقه در SportScore پیدا نشد.");
+      const rawStatus=String(x.status||"unknown").toLowerCase();
+      const short=rawStatus==="live"?"LIVE":rawStatus==="finished"?"FT":rawStatus==="postponed"?"PST":rawStatus==="interrupted"?"INT":rawStatus==="abandoned"?"ABD":rawStatus==="cancelled"?"CANC":rawStatus==="upcoming"?"NS":"TBD";
+      const numeric=(value)=>value==null||value===""?null:Number(value);
+      match={
+        fixture:{id:String(x.id||id),date:x.time||null,status:{short,long:x.status_text||rawStatus,elapsed:null},venue:null,referee:null},
+        league:{name:x.competition||x.competition_slug||sportKey,country:x.country||"",round:x.round||"",slug:x.competition_slug||""},
+        teams:{home:{name:x.home||"میزبان",logo:x.home_logo||""},away:{name:x.away||"میهمان",logo:x.away_logo||""}},
+        goals:{home:numeric(x.home_score),away:numeric(x.away_score)},
+        events:[],lineups:[],sportscoreStats:[],sportscore:true,sport:sportKey,
+        scoreText:sportKey==="cricket"?String(x.home_score_text||(x.home_score??"—"))+" : "+String(x.away_score_text||(x.away_score??"—")):""
+      };
     }else{
-      const response=await fetch(endpoint,{headers:{apikey:KEY}});
+      const response=await fetch(API+"?mode=match&fixture_id="+encodeURIComponent(id),{headers:{apikey:KEY}});
       if(!response.ok)throw new Error("دریافت اطلاعات مسابقه ناموفق بود.");
-      payload=await response.json();
-    }
-    if(payload.errors?.provider)throw new Error(payload.errors.provider);
-    if(payload.error)throw new Error(payload.error);
-    let match=payload.response;
-    if(sportScore&&payload.match){
-      const x=payload.match, status=String(x.status||"").toLowerCase(),label=String(x.status_text||"").toLowerCase();
-      const short=status==="live"?(label.includes("half time")?"HT":label.includes("1st")?"1H":"2H"):status==="finished"?"FT":"NS";
-      const lineup=(side)=>({team:{name:side==="home"?x.home:x.away,logo:side==="home"?x.home_logo:x.away_logo},formation:x.lineups?.[side+"_formation"]||"",startXI:(x.lineups?.[side+"_xi"]||[]).map(p=>({player:{name:p.name,number:p.number,photo:p.logo||"",captain:!!p.captain,rating:p.rating},position:p.position})),substitutes:(x.lineups?.[side+"_subs"]||[]).map(p=>({player:{name:p.name,number:p.number,photo:p.logo||"",captain:!!p.captain,rating:p.rating},position:p.position}))});
-      const events=(x.incidents||[]).map(e=>({time:{elapsed:e.time},player:{name:e.player||e.player_in||""},type:e.type,detail:e.is_sub?("ورود: "+(e.player_in||"")+" · خروج: "+(e.player_out||"")):e.type,team:{name:e.side==="home"?x.home:x.away}}));
-      match={fixture:{id:x.id,date:x.time,status:{short,long:x.status_text||x.status,elapsed:/^\\d+$/.test(String(x.live_minute||""))?Number(x.live_minute):null},venue:null,referee:x.referee},league:{name:x.competition,country:x.country,round:x.round,slug:x.competition_slug||x.slug||x.competition?.slug||""},teams:{home:{name:x.home,logo:x.home_logo},away:{name:x.away,logo:x.away_logo}},goals:{home:x.home_score==null?null:Number(x.home_score),away:x.away_score==null?null:Number(x.away_score)},events,lineups:[lineup("home"),lineup("away")],sportscoreStats:Array.isArray(x.stats)?x.stats:[],sportscore:true};
+      const payload=await response.json();
+      if(payload.errors?.provider)throw new Error(payload.errors.provider);
+      if(payload.error)throw new Error(payload.error);
+      match=payload.response;
     }
     if(match&&String(match.fixture?.id)===String(id)){render(match);try{sessionStorage.setItem("derby:match:"+id,JSON.stringify(match));}catch(_){}}
     else if(!cached)render(null);
