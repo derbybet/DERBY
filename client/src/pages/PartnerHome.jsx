@@ -107,6 +107,36 @@ function mapEvents(events, leagueName, liveEvents = []) {
 
 export default function PartnerHome() {
   const navigate = useNavigate();
+  const { language, t } = useLanguage();
+  const teamName = (name) => {
+    const raw = String(name || "—");
+    if (language !== "fa") return raw;
+    const shared = window.DERBY_TEAM_NAMES?.toPersian(raw);
+    if (shared && shared !== raw) return shared;
+    const names = {
+      "Coventry City":"کاونتری سیتی","Brentford":"برنتفورد","Manchester City":"منچسترسیتی",
+      "Manchester United":"منچستریونایتد","Liverpool":"لیورپول","Arsenal":"آرسنال",
+      "Chelsea":"چلسی","Tottenham":"تاتنهام","Newcastle United":"نیوکاسل یونایتد",
+      "Aston Villa":"استون ویلا","Brighton":"برایتون","West Ham United":"وستهم یونایتد",
+      "Everton":"اورتون","Real Madrid":"رئال مادرید","Barcelona":"بارسلونا",
+      "Atletico Madrid":"اتلتیکو مادرید","Bayern Munich":"بایرن مونیخ",
+      "Borussia Dortmund":"بوروسیا دورتموند","Juventus":"یوونتوس","Inter":"اینتر",
+      "AC Milan":"آث میلان","Paris Saint-Germain":"پاری سن ژرمن","PSG":"پاری سن ژرمن",
+      "Home":"میزبان","Away":"میهمان"
+    };
+    return names[raw] || raw;
+  };
+  const sportName = (name) => {
+    const raw = String(name || "");
+    const fa = { Soccer:"فوتبال", Football:"فوتبال", Basketball:"بسکتبال", Tennis:"تنیس", Volleyball:"والیبال", Cricket:"کریکت", "All matches":"همه مسابقات", Other:"سایر ورزش‌ها" };
+    return language === "fa" ? (fa[raw] || raw) : (t(raw) || raw);
+  };
+  const leagueName = (name) => {
+    const raw = String(name || "");
+    const fa = { EPL:"لیگ برتر انگلیس", "English Premier League":"لیگ برتر انگلیس", "Premier League":"لیگ برتر انگلیس", NBA:"لیگ بسکتبال NBA", "La Liga":"لالیگا اسپانیا", LaLiga:"لالیگا اسپانیا", Bundesliga:"بوندسلیگا آلمان", "Serie A":"سری آ ایتالیا", "Ligue 1":"لیگ یک فرانسه", "UEFA Champions League":"لیگ قهرمانان اروپا", "Champions League":"لیگ قهرمانان اروپا" };
+    return language === "fa" ? (fa[raw] || raw) : (t(raw) || raw);
+  };
+  const dateName = (value) => value === "TODAY" ? t("Today") : value === "TOMORROW" ? t("Tomorrow") : value;
   const [league, setLeague] = useState("All matches");
   const [sports, setSports] = useState([]);
   const [selectedGroup, setSelectedGroup] = useState("Soccer");
