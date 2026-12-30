@@ -12,6 +12,7 @@ function PosterManager() {
   const [posters, setPosters] = useState([]);
   const [loadingPosters, setLoadingPosters] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [deletingPoster, setDeletingPoster] = useState("");
   const [posterError, setPosterError] = useState("");
   const [posterMessage, setPosterMessage] = useState("");
   const [sports, setSports] = useState([]);
@@ -75,11 +76,27 @@ function PosterManager() {
     finally { setUploading(false); }
   };
   const deletePoster = async (name) => {
-    if (!window.confirm("این پوستر از اسلایدر صفحه اصلی حذف شود؟")) return;
-    const { error } = await supabase.storage.from(POSTER_BUCKET).remove([name]);
-    if (error) { setPosterError(error.message); return; }
-    setPosters(old => old.filter(item => item.name !== name));
-    setPosterMessage("پوستر حذف شد.");
+    if (deletingPoster) return;
+    if (!window.confirm("این پوستر برای همیشه از سایت حذف شود؟")) return;
+    setDeletingPoster(name);
+    setPosterError("");
+    setPosterMessage("");
+    try {
+      const { data, error } = await supabase.storage.from(POSTER_BUCKET).remove([name]);
+      if (error) throw error;
+      const { data: remaining, error: listError } = await supabase.storage.from(POSTER_BUCKET).list("", { limit: 100, search: name });
+      if (listError) throw listError;
+      const stillExists = (remaining || []).some(file => file.name === name);
+      if (stillExists) throw new Error("فایل از فضای ذخیره‌سازی حذف نشد. دسترسی حذف مدیر را بررسی کنید.");
+      setPosters(old => old.filter(item => item.name !== name));
+      setPosterMessage("پوستر با موفقیت از فضای ذخیره‌سازی و فهرست سایت حذف شد.");
+      await loadPosters();
+    } catch (e) {
+      setPosterError(e?.message || "حذف پوستر ناموفق بود.");
+      await loadPosters();
+    } finally {
+      setDeletingPoster("");
+    }
   };
   return <section className="db-wallet-content db-poster-admin">
     <div className="db-wallet-history">
@@ -105,7 +122,7 @@ function PosterManager() {
       {posterMessage && <div className="db-poster-success">{posterMessage}</div>}
       {posterError && <div className="db-wallet-error">{posterError}</div>}
       <div className="db-poster-admin-head"><strong>پوسترهای بارگذاری‌شده</strong><span>{posters.length.toLocaleString("en-US")} تصویر</span></div>
-      {loadingPosters ? <p className="db-wallet-empty">در حال دریافت پوسترها…</p> : posters.length === 0 ? <p className="db-wallet-empty">هنوز پوستری بارگذاری نشده است.</p> : <div className="db-poster-admin-grid">{posters.map(poster => <article className="db-poster-admin-card" key={poster.name}><img src={poster.url} alt={poster.name}/><div><span title={poster.name}>{poster.name}</span><button type="button" onClick={() => deletePoster(poster.name)}>حذف پوستر</button></div></article>)}</div>}
+      {loadingPosters ? <p className="db-wallet-empty">در حال دریافت پوسترها…</p> : posters.length === 0 ? <p className="db-wallet-empty">هنوز پوستری بارگذاری نشده است.</p> : <div className="db-poster-admin-grid">{posters.map(poster => <article className="db-poster-admin-card" key={poster.name}><img src={poster.url} alt={poster.name}/><div><span title={poster.name}>{poster.name}</span><button type="button" disabled={Boolean(deletingPoster)} onClick={() => deletePoster(poster.name)}>{deletingPoster === poster.name ? "در حال حذف…" : "حذف پوستر"}</button></div></article>)}</div>}
     </div>
   </section>;
 }
