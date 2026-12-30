@@ -622,3 +622,50 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 .db-match-centre .db-market-outcomes button:disabled{opacity:.5;cursor:not-allowed}
 .db-match-centre .db-market-unavailable{padding:16px;color:#9e9688;font-size:12px}
 @media(max-width:760px){.db-match-centre-main{padding:14px 10px 38px}.db-match-category-nav{top:68px;margin-left:-1px;margin-right:-1px}.db-match-centre .db-match-hero-card{padding:20px 12px}.db-match-centre .db-match-hero-teams{gap:7px}.db-match-centre .db-market-offer-meta{align-items:flex-start;flex-direction:column;gap:4px}.db-match-centre .db-market-outcomes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Match detail: premium boxed market-category selector */
+.db-match-centre .db-market-category-nav{
+  position:sticky;top:76px;z-index:25;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
+  padding:10px;margin:0 0 18px;
+  border:1px solid #55472e;border-radius:16px;
+  background:linear-gradient(145deg,#24221e,#191919);
+  box-shadow:0 12px 28px #0005;
+  overflow:visible;scrollbar-width:none;
+}
+.db-match-centre .db-market-category-nav button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  min-width:0;min-height:62px;padding:10px 7px;
+  border:1px solid #454039;border-radius:11px;
+  background:linear-gradient(180deg,#30302e,#252525);
+  color:#c9c1b2;font:inherit;font-size:12px;font-weight:800;
+  white-space:nowrap;cursor:pointer;
+  transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;
+}
+.db-match-centre .db-market-category-nav button:hover{
+  border-color:#90733d;background:#332b1e;color:#f1d58f;transform:translateY(-1px);
+}
+.db-match-centre .db-market-category-nav button.active{
+  border-color:#d5ae56;
+  background:linear-gradient(145deg,#5a4521,#342817);
+  color:#ffe19a;
+  box-shadow:inset 0 0 0 1px #d5ae5638,0 5px 15px #0004;
+}
+.db-match-centre .db-market-category-nav button small{
+  display:grid;place-items:center;min-width:22px;height:20px;padding:0 6px;
+  border:1px solid #8e713b;border-radius:20px;
+  background:#211b12;color:#f4d786;font-size:10px;font-weight:800;
+}
+.db-match-centre .db-market-list{min-width:0}
+.db-match-centre .db-market-card{animation:db-market-in .2s ease-out}
+@keyframes db-market-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+  .db-match-centre .db-market-category-nav{
+    top:68px;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+    padding:8px;margin:0 0 13px;border-radius:13px;
+  }
+  .db-match-centre .db-market-category-nav button{
+    min-height:53px;padding:8px 4px;gap:4px;font-size:11px;border-radius:9px;
+  }
+}
