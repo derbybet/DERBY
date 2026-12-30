@@ -322,6 +322,13 @@ nav>
       {slipConfirmed ? <div className="db-slip-confirmed"><b>✓ ثبت آزمایشی انجام شد</b><span>مبلغ شرط از اعتبار آزمایشی کیف پول کسر و در سابقه تراکنش‌ها ثبت شد.</span><button className="db-slip-history-link" onClick={() => navigate("/user/bets")}>مشاهده سابقه</button></div> : <button className="db-slip-modal-close" disabled={!slip.length || !(Number(slipStake)>=1000) || slipSubmitting} onClick={confirmSlip}>{slipSubmitting ? "در حال ثبت…" : "تأیید و ثبت آزمایشی"}</button>}
       <p>این عملیات فقط با اعتبار آزمایشی انجام می‌شود و ارزش پول واقعی ندارد.</p>
     </section></div>}
+    <nav className="db-mobile-dock" aria-label="ناوبری اصلی">
+      <a href="#matches" onClick={(event) => { event.preventDefault(); document.getElementById("matches")?.scrollIntoView({behavior:"smooth"}); }}><span>⚽</span><b>مسابقات</b></a>
+      <a href="#matches" onClick={(event) => { event.preventDefault(); setActiveDate("ALL"); document.getElementById("matches")?.scrollIntoView({behavior:"smooth"}); }}><span>🔴</span><b>زنده</b></a>
+      <a href="/casino" onClick={(event) => { event.preventDefault(); navigate("/casino"); }}><span>♛</span><b>کازینو</b></a>
+      <a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}><span>▤</span><b>سابقه شرط</b></a>
+      <a href="#more" onClick={(event) => event.preventDefault()}><span>☷</span><b>بیشتر</b></a>
+    </nav>
     <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">About</a><a href="#matches">Matches</a></div><div className="db-footer-note">© 2026 DerbyBet · Sports information preview<br/><span>No real-money gambling or wagering services are provided.</span></div></footer>
   </div>;
 }
