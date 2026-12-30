@@ -188,7 +188,7 @@ export default function PartnerHome() {
   const choose = (game, market) => {
     setSlip((old) =>
       old.some((item) => item.id === game.id)
-        ? old.map((item) => item.id === game.id ? { id: game.id, match: game.home + " – " + game.away, selection: market[0], odd: market[1] } : item)
+        ? old.map((item) => item.id === game.id ? { id: game.id, match: game.home + " – " + game.away, home: game.home, away: game.away, kickoff: game.kickoff, selection: market[0], odd: market[1] } : item)
         : [...old, { id: game.id, match: game.home + " – " + game.away, selection: market[0], odd: market[1] }]
     );
     setSlipConfirmed(false);
@@ -219,7 +219,7 @@ export default function PartnerHome() {
         combinedOdds,
         profit: Math.round(stake * (combinedOdds - 1)),
         returnAmount: Math.round(stake * combinedOdds),
-        selections: slip.map((item) => ({ matchId: item.id, match: item.match, home: games.find((game) => game.id === item.id)?.home, away: games.find((game) => game.id === item.id)?.away, marketKey: "1x2", selection: item.selection, odd: Number(item.odd) })),
+        selections: slip.map((item) => ({ matchId: item.id, match: item.match, home: item.home || games.find((game) => game.id === item.id)?.home, away: item.away || games.find((game) => game.id === item.id)?.away, kickoff: item.kickoff || games.find((game) => game.id === item.id)?.kickoff, marketKey: "1x2", selection: item.selection, odd: Number(item.odd) })),
         status: "ثبت آزمایشی"
       };
       const previous = JSON.parse(window.localStorage.getItem("derbybet_demo_history") || "[]");
