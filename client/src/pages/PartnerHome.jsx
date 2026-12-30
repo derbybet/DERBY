@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import "../css/partner-home.css";
 import { getSupabase } from "@/services/supabaseClient";
+import { useLanguage } from "@/context/languageContext";
 import { Activity, ArrowLeft, ArrowRight, CircleHelp, Search, ShieldCheck, Wallet } from "lucide-react";
 
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
@@ -300,8 +301,8 @@ export default function PartnerHome() {
     <header className="db-header db-pro-header">
       <a className="db-brand db-pro-brand" href="#home" aria-label="DerbyBet home"><span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small></a>
       <nav className="db-header-nav" aria-label="Main navigation">
-        <a className="active" href="#matches">Matches</a>
-        <a href="#about">About</a>
+        <a className="active" href="#matches">{t("Matches")}</a>
+        <a href="#about">{t("About")}</a>
         <a className="db-history-nav-link" href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}>سابقه شرط</a>
       </nav>
       {showAuthActions && <div className="db-pro-account" aria-label="ورود و ثبت‌نام">
@@ -311,7 +312,7 @@ export default function PartnerHome() {
     </header>
     <nav className="db-sport-rail" aria-label="انتخاب ورزش">
       {groups.map((group) => <button key={group} className={selectedGroup === group ? "active" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}>
-        <span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : /cricket/i.test(group) ? "🏏" : /volleyball/i.test(group) ? "🏐" : "🏆"}</span><b>{group}</b>
+        <span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : /cricket/i.test(group) ? "🏏" : /volleyball/i.test(group) ? "🏐" : "🏆"}</span><b>{sportName(group)}</b>
       </button>)}
     </nav>
     <main id="home">
@@ -334,21 +335,21 @@ export default function PartnerHome() {
           {posterMatchData && !posterMatchData.markets?.length && <small>برای این مسابقه ضریب موجود نیست.</small>}
         </div>
       </div>}
-      <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.</div>
+      <div className="db-demo-strip"><ShieldCheck size={16}/> <span>{t("INFORMATION ONLY")}</span> {t("Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.")}</div>
       <section className="db-book-layout" id="matches">
-        <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{group}</button>)}<div className="db-side-title db-side-leagues">COMPETITIONS</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>All competitions</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{item}</button>)}</aside>
+        <aside className="db-sports-sidebar"><div className="db-side-title">{t("SPORTS")}</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{sportName(group)}</button>)}<div className="db-side-title db-side-leagues">{t("COMPETITIONS")}</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>{t("All competitions")}</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{leagueName(item)}</button>)}</aside>
         <section className="db-fixtures-main">
           <div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۶۰ ثانیه</small></div>
           {error && <div className="db-feed-error">{error}</div>}
-          <div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>Live</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>Today</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>Tomorrow</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>All dates</b><small>Available events</small></button></div>
-          <div className="db-market-head"><span>COMPETITION / MATCH</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
+          <div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>{t("Live")}</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>{t("Today")}</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>{t("Tomorrow")}</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>{t("All dates")}</b><small>{t("Available events")}</small></button></div>
+          <div className="db-market-head"><span>{t("COMPETITION / MATCH")}</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
           {shown.map((game) => <article className="db-match-row db-match-row-clickable" key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
-            <div className="db-match-league"><span>{game.flag}</span><b>{game.league}</b><small>{game.date}</small></div>
-            <div className="db-match-detail"><span className={"db-match-time " + (game.status === "live" ? "db-live-match-time" : "")}>{game.time}</span><div className="db-match-clubs"><b>{game.home}</b><b>{game.away}</b></div>{game.status === "live" && game.homeScore != null && game.awayScore != null && <span className="db-live-score">{game.homeScore} - {game.awayScore}{game.statusText ? " · " + game.statusText : ""}</span>}</div>
-            <div className="db-market-buttons">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={"Best available price · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">Match details</span>}</div>
+            <div className="db-match-league"><span>{game.flag}</span><b>{leagueName(game.league)}</b><small>{dateName(game.date)}</small></div>
+            <div className="db-match-detail"><span className={"db-match-time " + (game.status === "live" ? "db-live-match-time" : "")}>{game.time}</span><div className="db-match-clubs"><b>{teamName(game.home)}</b><b>{teamName(game.away)}</b></div>{game.status === "live" && game.homeScore != null && game.awayScore != null && <span className="db-live-score">{game.homeScore} - {game.awayScore}{game.statusText ? " · " + game.statusText : ""}</span>}</div>
+            <div className="db-market-buttons">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={t("Best available price") + " · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{t("Match details")}</span>}</div>
           </article>)}
-          {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No events match your filters."}</div>}
-          <div className="db-section-foot"><CircleHelp size={14}/> Live scores and event status are supplied by SportDB; odds availability depends on your plan and sportsbook coverage. <a href="https://sportdb.io/" target="_blank" rel="noreferrer">Source: SportDB</a>.</div>
+          {!shown.length && <div className="db-empty">{loading ? t("Loading live matches…") : error || t("No events match your filters.")}</div>}
+          <div className="db-section-foot"><CircleHelp size={14}/> {t("Live scores and event status are supplied by SportDB; odds availability depends on your plan and sportsbook coverage.")} <a href="https://sportdb.io/" target="_blank" rel="noreferrer">{t("Source: SportDB")}</a>.</div>
 
         </section>
 
@@ -373,6 +374,6 @@ export default function PartnerHome() {
       <a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}><span>▤</span><b>سابقه شرط</b></a>
       <a href="#more" onClick={(event) => event.preventDefault()}><span>☷</span><b>بیشتر</b></a>
     </nav>
-    <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">About</a><a href="#matches">Matches</a></div><div className="db-footer-note"><b>DERBYBET</b><br/><span>2026 کلیه حقوق این سایت محفوظ می‌باشد</span></div></footer>
+    <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">{t("About")}</a><a href="#matches">{t("Matches")}</a></div><div className="db-footer-note"><b>DERBYBET</b><br/><span>2026 کلیه حقوق این سایت محفوظ می‌باشد</span></div></footer>
   </div>;
 }
