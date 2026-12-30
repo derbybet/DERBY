@@ -109,7 +109,14 @@ export default function PartnerHome() {
       try {
         const { data, error } = await getSupabase().storage.from("homepage-posters").list("", { limit: 100, sortBy: { column: "created_at", order: "desc" } });
         if (error) throw error;
-        const items = (data || []).filter(file => file.name && !file.name.startsWith(".")).map(file => getSupabase().storage.from("homepage-posters").getPublicUrl(file.name).data.publicUrl);
+        const items = (data || []).filter(file => file.name && !file.name.startsWith(".")).map(file => {
+          const parts = file.name.split("__");
+          const linked = parts[0] === "dbp" && parts.length >= 7;
+          return { url:getSupabase().storage.from("homepage-posters").getPublicUrl(file.name).data.publicUrl, name:file.name,
+            sportKey:linked ? decodeURIComponent(parts[1]) : "", matchId:linked ? decodeURIComponent(parts[2]) : "",
+            home:linked ? decodeURIComponent(parts[3]) : "", away:linked ? decodeURIComponent(parts[4]) : "",
+            kickoff:linked ? decodeURIComponent(parts[5]) : "" };
+        });
         if (alive) { setPosters(items); setPosterIndex(0); }
       } catch (error) { console.warn("Could not load homepage posters:", error); }
     };
@@ -119,6 +126,7 @@ export default function PartnerHome() {
   }, []);
 
   const posterSlides = posters.length ? posters : [null, null, null];
+  const activePoster = posterSlides[posterIndex] || null;
 
   useEffect(() => {
     const timer = window.setInterval(() => setPosterIndex((index) => (index + 1) % posterSlides.length), 5000);
@@ -251,13 +259,18 @@ export default function PartnerHome() {
       <section className="db-poster-slider" aria-label="Featured posters">
         <div className="db-poster-track">
           {posterSlides.map((poster, index) => <div className={"db-poster-slide db-poster-slide-" + ((index % 3) + 1)} style={{ display: index === posterIndex ? "block" : "none" }} key={poster || index}>
-            {poster ? <img className="db-poster-image" src={poster} alt={"پوستر شماره " + (index + 1)} loading="eager" /> : <div className="db-poster-placeholder"><span>DERBYBET</span><b>جایگاه پوستر {index + 1}</b><small>تصویر پوستر در این قسمت قرار می‌گیرد</small></div>}
+            {poster ? <button type="button" className="db-poster-open" onClick={() => poster.matchId && navigate("/match-centre/"+encodeURIComponent(poster.matchId)+"?sport="+encodeURIComponent(poster.sportKey), { state: { provider:"oddsgrid", sportKey:poster.sportKey, match:{ id:poster.matchId, homeTeam:poster.home, awayTeam:poster.away, leagueName:poster.sportKey, matchDate:poster.kickoff || null } } })} aria-label={poster.matchId ? "مشاهده جزئیات "+poster.home+" و "+poster.away : "پوستر مسابقه"}><img className="db-poster-image" src={poster.url} alt={"پوستر شماره " + (index + 1)} loading="eager" /></button> : <div className="db-poster-placeholder"><span>DERBYBET</span><b>جایگاه پوستر {index + 1}</b><small>تصویر پوستر در این قسمت قرار می‌گیرد</small></div>}
           </div>)}
         </div>
         <button className="db-poster-arrow db-poster-prev" aria-label="Previous poster" onClick={() => setPosterIndex((index) => (index + posterSlides.length - 1) % posterSlides.length)}><ArrowLeft size={19}/></button>
         <button className="db-poster-arrow db-poster-next" aria-label="Next poster" onClick={() => setPosterIndex((index) => (index + 1) % posterSlides.length)}><ArrowRight size={19}/></button>
         <div className="db-poster-dots">{posterSlides.map((_, index) => <button key={index} aria-label={"Show poster " + (index + 1)} className={posterIndex === index ? "active" : ""} onClick={() => setPosterIndex(index)}/>)}</div>
       </section>
+      {activePoster?.matchId && <div className="db-poster-match-info">
+        <div className="db-poster-match-teams"><b>{activePoster.home}</b><span>VS</span><b>{activePoster.away}</b></div>
+        <small>{activePoster.kickoff ? new Date(activePoster.kickoff).toLocaleString("fa-IR") : activePoster.sportKey}</small>
+        <button type="button" onClick={() => navigate("/match-centre/"+encodeURIComponent(activePoster.matchId)+"?sport="+encodeURIComponent(activePoster.sportKey), { state:{ provider:"oddsgrid", sportKey:activePoster.sportKey, match:{ id:activePoster.matchId, homeTeam:activePoster.home, awayTeam:activePoster.away, leagueName:activePoster.sportKey, matchDate:activePoster.kickoff || null } } })}>مشاهده جزئیات و ضرایب مسابقه <ArrowRight size={14}/></button>
+      </div>}
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.</div>
       <section className="db-book-layout" id="matches">
         <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{group}</button>)}<div className="db-side-title db-side-leagues">COMPETITIONS</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>All competitions</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{item}</button>)}</aside>
