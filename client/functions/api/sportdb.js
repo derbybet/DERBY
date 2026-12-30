@@ -187,12 +187,24 @@ export async function onRequestGet({ request, env }) {
       const merged = events.map(item => {
         const base = normalizeEvent(item, sport);
         const priced = oddsById.get(base.id);
-        if (priced) base.bookmakers = priced.bookmakers || [];
+        if (priced) {
+          const quoteEvent = {
+            ...base,
+            is_live: Boolean(priced.is_live || priced.in_play),
+            in_play: Boolean(priced.in_play),
+            bookmakers: Array.isArray(priced.bookmakers) ? priced.bookmakers : []
+          };
+          // Apply the same strict market-level freshness and outcome validation used by match details.
+          base.markets = normalizeMarkets(quoteEvent, sport);
+        } else {
+          base.markets = [];
+        }
+        delete base.bookmakers;
         return base;
       });
       return json({
         events: merged,
-        meta: { provider: "ParlayAPI", sport, fixtures: events.length, priced_events: merged.filter(e => e.bookmakers.length).length, odds_error: oddsPayload._odds_error || null }
+        meta: { provider: "ParlayAPI", sport, fixtures: events.length, priced_events: merged.filter(e => (e.markets || []).some(market => (market.prematch || []).length || (market.inplay || []).length)).length, odds_error: oddsPayload._odds_error || null }
       });
     }
     if (mode === "match-detail") {
