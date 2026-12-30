@@ -15,13 +15,14 @@ const normalizeTeam = (value) => String(value || "").normalize("NFD").replace(/[
 async function loadFootballDataDay(date) {
   if (resultCache.has(date)) return resultCache.get(date);
   const task = (async () => {
-    const params = new URLSearchParams({ mode: "daily", date });
-    const response = await fetch(SUPABASE_URL + "/functions/v1/football-data?" + params.toString(), {
-      headers: { apikey: SUPABASE_KEY, Accept: "application/json" }
+    const params = new URLSearchParams({ sport: "football", date, limit: "200" });
+    const response = await fetch("https://sportscore.com/api/v1/fixtures/?" + params.toString(), {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
     });
     if (!response.ok) return [];
     const payload = await response.json();
-    return Array.isArray(payload?.response) ? payload.response : [];
+    return Array.isArray(payload?.matches) ? payload.matches : [];
   })().catch(() => []);
   resultCache.set(date, task);
   const rows = await task;
@@ -36,17 +37,17 @@ async function resolveFinalMatch(selection, record) {
   const home = normalizeTeam(selection.home);
   const away = normalizeTeam(selection.away);
   const found = rows.find((row) => {
-    const rowHome = normalizeTeam(row?.teams?.home?.name);
-    const rowAway = normalizeTeam(row?.teams?.away?.name);
+    const rowHome = normalizeTeam(row?.home);
+    const rowAway = normalizeTeam(row?.away);
     return rowHome && rowAway && (
       (rowHome === home && rowAway === away) ||
       (rowHome.includes(home) && rowAway.includes(away)) ||
       (home.includes(rowHome) && away.includes(rowAway))
     );
   });
-  if (!found || !isFinal(found?.fixture?.status?.short) && !isFinal(found?.fixture?.status?.long)) return null;
-  const homeScore = found?.goals?.home;
-  const awayScore = found?.goals?.away;
+  if (!found || !isFinal(found?.status)) return null;
+  const homeScore = found?.home_score;
+  const awayScore = found?.away_score;
   if (homeScore == null || awayScore == null || !Number.isFinite(Number(homeScore)) || !Number.isFinite(Number(awayScore))) return null;
   return { homeScore: Number(homeScore), awayScore: Number(awayScore), status: "FT" };
 }
