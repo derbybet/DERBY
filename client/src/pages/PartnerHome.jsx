@@ -287,7 +287,6 @@ export default function PartnerHome() {
           {!posterMatchData && <small>در حال دریافت ضرایب مسابقه…</small>}
           {posterMatchData && !posterMatchData.markets?.length && <small>برای این مسابقه ضریب موجود نیست.</small>}
         </div>
-        <button type="button" onClick={() => navigate("/match-centre/"+encodeURIComponent(activePoster.matchId)+"?sport="+encodeURIComponent(activePoster.sportKey), { state:{ provider:"oddsgrid", sportKey:activePoster.sportKey, match:{ id:activePoster.matchId, homeTeam:activePoster.home, awayTeam:activePoster.away, leagueName:activePoster.sportKey, matchDate:activePoster.kickoff || null } } })}>مشاهده جزئیات و همه ضرایب <ArrowRight size={14}/></button>
       </div>}
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.</div>
       <section className="db-book-layout" id="matches">
