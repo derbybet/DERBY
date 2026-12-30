@@ -243,6 +243,11 @@ export default function PartnerHome() {
         <a className="db-history-nav-link" href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}>سابقه شرط</a>
       </nav>
     </header>
+    <nav className="db-sport-rail" aria-label="انتخاب ورزش">
+      {groups.map((group) => <button key={group} className={selectedGroup === group ? "active" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}>
+        <span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : /cricket/i.test(group) ? "🏏" : /volleyball/i.test(group) ? "🏐" : "🏆"}</span><b>{group}</b>
+      </button>)}
+    </nav>
     <main id="home">
       <section className="db-poster-slider" aria-label="Featured posters">
         <div className="db-poster-track">
@@ -275,6 +280,13 @@ export default function PartnerHome() {
       </section>
       <section className="db-about-band" id="about"><div><div className="db-eyebrow">THE DERBYBET EXPERIENCE</div><h2>Designed around<br/>the matchday.</h2></div><p>Live fixture discovery and current market information, presented in a responsive sports platform concept. Regulated services will only be introduced after formal partner and compliance approval.</p><div className="db-about-points"><span><ShieldCheck/> Transparent information display</span><span><Activity/> Mobile-first match centre</span><span><Wallet/> No real-money transactions</span></div></section>
     </main>
+    <nav className="db-mobile-dock" aria-label="میانبرها">
+      <a href="#home"><span>♙</span><b>حساب کاربری</b></a>
+      <a href="#matches"><span>◉</span><b>زنده</b></a>
+      <a className="db-dock-main" href="#matches"><span>▦</span><b>ورزش</b></a>
+      <a href="#competitions"><span>♛</span><b>لیگ‌ها</b></a>
+      <a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}><span>◷</span><b>سابقه شرط</b></a>
+    </nav>
 
       {slipOpen && <div className="db-slip-modal-backdrop" role="presentation" onClick={() => setSlipOpen(false)}><section className="db-slip-modal" role="dialog" aria-modal="true" aria-label="برگه ثبت آزمایشی" onClick={(e) => e.stopPropagation()}>
       <div className="db-slip-modal-head"><div><small>DERBYBET · برگه آزمایشی</small><h2>{slipConfirmed ? "رسید ثبت آزمایشی" : "برگه انتخاب‌ها"}</h2></div><button onClick={() => setSlipOpen(false)} aria-label="بستن">×</button></div>
