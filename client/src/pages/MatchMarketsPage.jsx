@@ -162,7 +162,7 @@ export default function MatchMarketsPage() {
         <section className="db-market-list">
           <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>{provider === "sportscore" ? "SportScore feed" : "OddsGrid feed"}</span></div>
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
-          {data?.notice && <div className="db-section-foot">{data.notice}{provider !== "sportscore" && <> <a href="https://oddsgrid.dev/" target="_blank" rel="noreferrer">Source: OddsGrid</a></>}</div>}
+          {data?.notice && <div className="db-section-foot">{data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://oddsgrid.dev/"} target="_blank" rel="noreferrer">{provider === "sportscore" ? "Powered by SportScore" : "Source: OddsGrid"}</a></div>}
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>Try again</button></div></div>}
           {!loading && !error && data?.markets?.map((market) => {
