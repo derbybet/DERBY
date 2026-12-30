@@ -23,7 +23,7 @@ function parseScore(value) {
     const away = Number(value.away ?? value.away_score ?? value[1]);
     return [Number.isFinite(home) ? home : null, Number.isFinite(away) ? away : null];
   }
-  const match = String(value).match(/(-?\\d+)\\s*[:–-]\\s*(-?\\d+)/);
+  const match = String(value).match(/(-?\d+)\s*[:–-]\s*(-?\d+)/);
   return match ? [Number(match[1]), Number(match[2])] : [null, null];
 }
 function validPrice(value) {
@@ -37,8 +37,10 @@ function normalizeMatch(raw) {
   const [liveHome, liveAway] = parseScore(score.live);
   const [finalHome, finalAway] = parseScore(score.final);
   const useLive = status === "live" && liveHome !== null && liveAway !== null;
-  const homeScore = useLive ? liveHome : finalHome;
-  const awayScore = useLive ? liveAway : finalAway;
+  const rawHomeScore = raw.home_score == null ? null : Number(raw.home_score);
+  const rawAwayScore = raw.away_score == null ? null : Number(raw.away_score);
+  const homeScore = useLive ? liveHome : (finalHome ?? (Number.isFinite(rawHomeScore) ? rawHomeScore : null));
+  const awayScore = useLive ? liveAway : (finalAway ?? (Number.isFinite(rawAwayScore) ? rawAwayScore : null));
   const home = String(raw.home_team || "").trim();
   const away = String(raw.away_team || "").trim();
   const odds = raw.market_odds && typeof raw.market_odds === "object" ? raw.market_odds : {};
@@ -65,22 +67,13 @@ function normalizeMatch(raw) {
   };
 }
 async function getUpstream(url) {
-  const cache = caches.default;
-  const cacheKey = new Request(url, { method: "GET" });
-  const cached = await cache.match(cacheKey);
-  if (cached) return cached.json();
   const task = upstreamQueue.then(async () => {
-    const secondCheck = await cache.match(cacheKey);
-    if (secondCheck) return secondCheck.json();
     const waitMs = Math.max(0, 5000 - (Date.now() - lastUpstreamRequestAt));
     if (waitMs) await new Promise((resolve) => setTimeout(resolve, waitMs));
     lastUpstreamRequestAt = Date.now();
     const response = await fetch(url, { headers: { Accept: "application/json" }, cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true } });
     if (!response.ok) throw Object.assign(new Error("Live2Sport request failed (" + response.status + ")"), { status: response.status });
-    const payload = await response.json();
-    const cachedResponse = new Response(JSON.stringify(payload), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60" } });
-    await cache.put(cacheKey, cachedResponse);
-    return payload;
+    return response.json();
   });
   upstreamQueue = task.then(() => undefined, () => undefined);
   return task;
