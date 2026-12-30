@@ -50,7 +50,8 @@ export default function MatchMarketsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
-  const provider = params.get("provider") || location.state?.provider || "oddsgrid";
+  const requestedProvider = params.get("provider") || location.state?.provider || "sharpapi";
+  const provider = requestedProvider === "sportscore" ? "sportscore" : "sharpapi";
   const sportKey = params.get("sport") || location.state?.sportKey || "football";
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -174,7 +175,7 @@ export default function MatchMarketsPage() {
               </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
             </section>;
           })}
-          {!loading && !error && !data?.markets?.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر برای این مسابقه بازار یا ضریب قابل‌نمایشی از فید OddsGrid دریافت نشده است."}</div>}
+          {!loading && !error && !data?.markets?.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر SharpAPI برای این مسابقه ضریب قابل‌نمایشی ارائه نکرده است. در پلن رایگان، ضرایب مسابقات زنده ممکن است در دسترس نباشند."}</div>}
         </section>
       </div>
     </main>
