@@ -218,11 +218,10 @@ export default function PartnerHome() {
         const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
         const leagueFilter = isBasketball ? "&league=nba" : "";
         const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
-        const [oddsData, eventData] = await Promise.all([
-          apiRequest("/sharpapi?mode=odds" + query + "&market=moneyline"),
-          apiRequest("/sharpapi?mode=events" + query)
-        ]);
-        const nextGames = mapEvents(oddsData.events, selected.title || selected.key, eventData.events)
+        // FieldFunded returns the main market odds and live scoreboard in one events response.
+        // Keep this to one provider request per refresh to protect the free monthly quota.
+        const eventData = await apiRequest("/sharpapi?mode=events" + query);
+        const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events)
           .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         if (!alive) return;
         setGames(nextGames);
