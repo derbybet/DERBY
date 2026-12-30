@@ -100,7 +100,7 @@ export default function MatchMarketsPage() {
       clearTimeout(timeout);
       if (alive) setLoading(false);
     });
-    const refresh = window.setInterval(() => setReloadKey((value) => value + 1), 60 * 1000);
+    const refresh = window.setInterval(() => setReloadKey((value) => value + 1), 8.5 * 60 * 1000);
     return () => { alive = false; clearTimeout(timeout); window.clearInterval(refresh); controller.abort(); };
   }, [matchId, sportKey, provider, reloadKey]);
 
