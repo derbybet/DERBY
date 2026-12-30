@@ -32,7 +32,7 @@ export async function onRequestGet({ request, env }) {
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) return json({ error: payload?.error?.message || "SharpAPI sports catalog request failed", code: payload?.error?.code }, response.status, { "cache-control": "no-store" });
       const sports = (payload.data || []).map((s) => ({
-        key: s.id, title: s.name, group: s.name, active: s.active === true,
+        key: s.id, title: s.name, group: s.name, active: s.active !== false,
         eventCount: Number(s.event_count || 0), leagues: s.leagues || []
       }));
       return json({ sports, source: "SharpAPI", updatedAt: payload.updated_at });
@@ -47,6 +47,12 @@ export async function onRequestGet({ request, env }) {
     } else {
       const sport = incoming.searchParams.get("sport_key");
       if (sport) upstream.searchParams.set("sport", sport);
+      const range = incoming.searchParams.get("date_range");
+      const date = incoming.searchParams.get("date");
+      if (range && ["today", "tomorrow", "week"].includes(range)) upstream.searchParams.set("date_range", range);
+      else if (date && /^\\d{4}-\\d{2}-\\d{2}$/.test(date)) upstream.searchParams.set("date", date);
+      else upstream.searchParams.set("date_range", "week");
+      upstream.searchParams.set("is_live", "false");
       upstream.searchParams.set("limit", "200");
     }
     upstream.searchParams.set("view", "full");
