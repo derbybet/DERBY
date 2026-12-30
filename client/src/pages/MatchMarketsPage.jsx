@@ -4,8 +4,7 @@ import { ArrowLeft, Clock3, ShieldCheck } from "lucide-react";
 import { getSupabase } from "@/services/supabaseClient";
 import "../css/partner-home.css";
 
-const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
-const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
+
 
 async function loadMatch(matchId, sportKey, signal, provider) {
   if (!/^[a-zA-Z0-9_-]+$/.test(String(matchId || ""))) throw new Error("شناسه مسابقه معتبر نیست. لطفاً از فهرست مسابقات دوباره وارد شوید.");
@@ -37,10 +36,9 @@ async function loadMatch(matchId, sportKey, signal, provider) {
       notice: "اطلاعات مسابقه و نتیجه از SportScore دریافت می‌شود. این منبع ضریب یا بازار شرط ارائه نمی‌کند."
     };
   }
-  const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "football" });
-  const response = await fetch(SUPABASE_URL + "/functions/v1/oddsgrid-preview?" + params.toString(), {
-    headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
-    signal
+  const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "soccer" });
+  const response = await fetch("/api/sharpapi?" + params.toString(), {
+    headers: { Accept: "application/json" }, signal
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data?.error) throw new Error(data?.details || data?.error || "دریافت اطلاعات مسابقه ناموفق بود.");
@@ -160,9 +158,9 @@ export default function MatchMarketsPage() {
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Market prices are for display and comparison only. No bets or payments are accepted.</div>
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>{provider === "sportscore" ? "SportScore feed" : "OddsGrid feed"}</span></div>
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>{provider === "sportscore" ? "SportScore feed" : "SharpAPI odds feed"}</span></div>
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
-          {data?.notice && <div className="db-section-foot">{data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://oddsgrid.dev/"} target="_blank" rel="noreferrer">{provider === "sportscore" ? "Powered by SportScore" : "Source: OddsGrid"}</a></div>}
+          {data?.notice && <div className="db-section-foot">{data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://sharpapi.io/"} target="_blank" rel="noreferrer">{provider === "sportscore" ? "Powered by SportScore" : "Source: SharpAPI"}</a></div>}
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>Try again</button></div></div>}
           {!loading && !error && data?.markets?.map((market) => {
