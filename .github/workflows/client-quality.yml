@@ -48,10 +48,10 @@ jobs:
       - name: Commit tested lockfile security updates
         if: success()
         run: |
-          if ! git diff --quiet -- client/package-lock.json; then
+          if ! git diff --quiet -- package-lock.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add client/package-lock.json
+            git add package-lock.json
             git commit -m "chore: patch non-breaking dependency vulnerabilities [skip ci]"
             git push
           fi
