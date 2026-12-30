@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router";
 import PartnerHome from "./pages/PartnerHome";
 import AccountHeader from "./components/organisms/navigation/AccountHeader";
+import SiteNavigation from "./components/organisms/navigation/SiteNavigation";
 import AccountPage from "./pages/AccountPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -19,6 +20,7 @@ import MatchMarketsPage from "./pages/MatchMarketsPage";
 function App() {
   return (
     <BrowserRouter>
+      <SiteNavigation />
       <AccountHeader />
       <Routes>
         <Route path="/" element={<PartnerHome />} />
