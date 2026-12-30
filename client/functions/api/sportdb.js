@@ -8,6 +8,19 @@ const aliases = {
   tennis: "tennis_atp",
   hockey: "icehockey_nhl"
 };
+const espnLogoLeagues = {
+  soccer_epl: ["soccer", "eng.1"],
+  soccer_spain_la_liga: ["soccer", "esp.1"],
+  soccer_germany_bundesliga: ["soccer", "ger.1"],
+  soccer_italy_serie_a: ["soccer", "ita.1"],
+  soccer_france_ligue_one: ["soccer", "fra.1"],
+  soccer_uefa_champs_league: ["soccer", "uefa.champions"],
+  soccer_usa_mls: ["soccer", "usa.1"],
+  basketball_nba: ["basketball", "nba"],
+  icehockey_nhl: ["hockey", "nhl"],
+  americanfootball_nfl: ["football", "nfl"],
+  baseball_mlb: ["baseball", "mlb"]
+};
 async function upstream(path, key, cacheTtl = 0) {
   const response = await fetch(BASE + path, {
     headers: { "X-API-Key": key, "Accept": "application/json" },
@@ -198,6 +211,22 @@ export async function onRequestGet({ request, env }) {
   const sport = aliases[requestedSport] || requestedSport;
   if (!/^[a-z0-9_]+$/.test(sport)) return json({ error: "Invalid sport key." }, 400);
   try {
+    if (mode === "team-logos") {
+      const league = espnLogoLeagues[sport];
+      if (!league) return json({ logos: [], source: "ESPN", supported: false });
+      const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${league[0]}/${league[1]}/teams?limit=1000`, {
+        headers: { Accept: "application/json" },
+        cf: { cacheTtl: 86400, cacheEverything: true }
+      });
+      if (!response.ok) return json({ logos: [], source: "ESPN", supported: true, unavailable: true });
+      const payload = await response.json().catch(() => ({}));
+      const teams = (payload.sports || []).flatMap(s => s.leagues || []).flatMap(l => l.teams || []).map(entry => entry.team || entry);
+      const logos = teams.filter(team => team.displayName && Array.isArray(team.logos) && team.logos[0]?.href).map(team => ({
+        name: team.displayName, shortName: team.shortDisplayName || team.name || "",
+        abbreviation: team.abbreviation || "", logo: team.logos[0].href
+      }));
+      return json({ logos, source: "ESPN", supported: true });
+    }
     if (mode === "sports") {
       const payload = await upstream("/sports", key);
       const sports = list(payload).map(item => ({
