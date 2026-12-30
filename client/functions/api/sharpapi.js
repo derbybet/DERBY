@@ -96,11 +96,14 @@ export async function onRequestGet({ request, env }) {
           eventState = eventPayload.data || null;
         }
       } catch (_) {}
-      const score = eventState?.last_seen || eventState?.game_state?.game_score || eventState?.result || {};
-      const homeScore = score.home_score ?? score.home ?? eventState?.result?.final_home_score ?? null;
-      const awayScore = score.away_score ?? score.away ?? eventState?.result?.final_away_score ?? null;
-      const isFinished = eventState?.result?.final_home_score != null || eventState?.result?.final_away_score != null;
-      const isLive = Boolean(eventState?.last_seen || eventState?.game_state) || rows.some((row) => row.is_live === true);
+      const gameState = eventState?.game_state || {};
+      const lastSeen = eventState?.last_seen || {};
+      const score = gameState.game_score || gameState || lastSeen || eventState?.result || {};
+      const homeScore = score.home_score ?? score.home ?? eventState?.home_score ?? eventState?.result?.final_home_score ?? null;
+      const awayScore = score.away_score ?? score.away ?? eventState?.away_score ?? eventState?.result?.final_away_score ?? null;
+      const isFinished = eventState?.status === "final" || eventState?.result?.final_home_score != null || eventState?.result?.final_away_score != null;
+      const isLive = gameState.is_live === true || lastSeen.is_live === true || eventState?.is_live === true || rows.some((row) => row.is_live === true);
+      const statusText = [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · ");
 
       const groups = new Map();
       for (const row of rows) {
@@ -125,12 +128,12 @@ export async function onRequestGet({ request, env }) {
           leagueName: first.league || first.sport || "مسابقه", matchDate: first.event_start_time || null,
           status: isFinished ? "finished" : (isLive ? "live" : (first.is_live ? "live" : "upcoming")),
           homeScore, awayScore,
-          statusText: eventState?.last_seen?.game_period || eventState?.last_seen?.game_clock || ""
+          statusText: statusText
         } : (eventState ? {
           id: incoming.searchParams.get("match_id"), homeTeam: eventState.home_team || "میزبان",
           awayTeam: eventState.away_team || "میهمان", leagueName: eventState.league || eventState.sport || "مسابقه",
           status: isFinished ? "finished" : (isLive ? "live" : "upcoming"), homeScore, awayScore,
-          statusText: eventState?.last_seen?.game_period || eventState?.last_seen?.game_clock || ""
+          statusText: statusText
         } : null),
         markets: [...groups.values()],
         notice: "ضرایب پیش از مسابقه در پلن رایگان با تأخیر ۶۰ ثانیه ارائه می‌شوند. منبع: SharpAPI."
