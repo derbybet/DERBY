@@ -99,7 +99,7 @@ function mapEvents(events, leagueName, liveEvents = []) {
       homeScore, awayScore,
       statusText: [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · "),
       markets: offers.map(([label, offer]) => [label, offer.price.toFixed(2), offer.bookmaker]),
-      source: "SportDB"
+      source: "ParlayAPI"
     };
   });
 }
@@ -188,8 +188,11 @@ export default function PartnerHome() {
       const available = (catalog.sports || []).filter((item) => item.active !== false && item.key);
       setSports(available);
       const groups = [...new Set(available.map((item) => item.group || "Other"))];
-      const soccer = available.find((item) => /soccer|football/i.test(item.key + " " + item.title) && Number(item.eventCount || 0) > 0);
-      const initial = soccer || [...available].sort((a, b) => Number(b.eventCount || 0) - Number(a.eventCount || 0))[0];
+      // The provider catalog reports eventCount=0 even when event fixtures are available.
+      // Prefer the main soccer league instead of sorting by this unreliable catalog field.
+      const initial = available.find((item) => item.key === "soccer_epl")
+        || available.find((item) => (item.group || "").toLowerCase() === "soccer")
+        || available[0];
       const initialGroup = initial?.group || groups[0];
       if (initial) { setSelectedGroup(initialGroup); setSelectedSportKey(initial.key); }
       if (!available.length) {
@@ -218,7 +221,7 @@ export default function PartnerHome() {
         const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
         const leagueFilter = isBasketball ? "&league=nba" : "";
         const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
-        // SportDB returns the main market odds and live scoreboard in one events response.
+        // ParlayAPI returns the fixtures and available market odds in one events response.
         // Keep this to one provider request per refresh to protect the free monthly quota.
         const eventData = await apiRequest("/sportdb?mode=events" + query);
         const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events)
