@@ -146,6 +146,32 @@ export async function onRequestGet({ request, env }) {
   };
 
   try {
+    if (mode === "verify-key") {
+      // Deliberately bypass edge cache so this confirms the currently stored secret.
+      const response = await fetch(BASE + "/sports", {
+        headers,
+        signal: AbortSignal.timeout(25000)
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        return json({
+          authenticated: false,
+          provider_status: response.status,
+          error: payload?.message || payload?.error || "RapidAPI authentication failed",
+          code: payload?.error || "provider_error"
+        }, response.status);
+      }
+      const sports = Array.isArray(payload.sports) ? payload.sports : [];
+      return json({
+        authenticated: true,
+        provider: "FieldFunded via RapidAPI",
+        sports_count: sports.length,
+        active_events: sports.reduce((sum, item) => sum + Number(item.active_events || 0), 0),
+        sports: sports.slice(0, 12).map(item => item.name || item.key),
+        total: payload.total ?? sports.length
+      });
+    }
+
     if (mode === "sports") {
       const result = await requestApi("/sports", headers, 3600);
       if (!result.ok) return json({ error: result.message, code: result.payload?.error || "provider_error" }, result.status);
