@@ -23,9 +23,6 @@ export default function SiteNavigation() {
         <Link to="/" className="db-site-brand" onClick={() => setOpen(false)}>
           <span className="db-site-brand-mark">D</span><span>DERBY<span className="db-site-brand-gold">BET</span></span>
         </Link>
-        <nav className="db-site-links" aria-label="منوی اصلی">
-          {items.map(({label,to,Icon,...rest}) => <Link key={label} to={to} className={`db-site-link ${active({to,...rest}) ? "is-active" : ""}`}><Icon size={17}/><span>{label}</span></Link>)}
-        </nav>
       </div>
       {open && <button className="db-site-menu-backdrop" aria-label="بستن منو" onClick={() => setOpen(false)}/>}
       <nav className={`db-site-mobile-menu ${open ? "is-open" : ""}`} aria-label="منوی موبایل">
