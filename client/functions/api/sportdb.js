@@ -29,7 +29,8 @@ function list(payload) {
   return [];
 }
 function normalizeEvent(event, sport) {
-  const live = Boolean(event.is_live || event.in_play || event.status === "live");
+  const status = String(event.status || "").toLowerCase();
+  const live = Boolean(event.is_live || event.in_play) || /^(live|in_play|in-play)$/.test(status);
   return {
     id: String(event.id || event.event_id || ""),
     home_team: event.home_team || event.home || "Home",
