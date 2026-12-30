@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { ArrowLeft, ShieldCheck, Copy, RefreshCw } from "lucide-react";
 import "@/css/account-pages.css";
 import { getSupabase } from "@/services/supabaseClient";
-import { formatCurrencyFromIRR, isDemoDepositAmountInRange, demoFeeIRR, demoNetAfterFeeIRR } from "@/utils/currency";
+import { formatCurrencyFromIRR, isDemoDepositAmountInRange, demoFeeIRR } from "@/utils/currency";
 
 const coins = [
   { name:"تتر", symbol:"USDT", id:"tether", network:"TRC20", address:"TQivgYm9C2pSabWULjaanMBVmsM7UL8qhe", image:"https://assets.coingecko.com/coins/images/325/large/Tether.png" },
