@@ -81,20 +81,22 @@ function PosterManager() {
     setDeletingPoster(name);
     setPosterError("");
     setPosterMessage("");
+    let timeoutId;
     try {
-      const { data, error } = await supabase.storage.from(POSTER_BUCKET).remove([name]);
+      const removal = supabase.storage.from(POSTER_BUCKET).remove([name]);
+      const timeout = new Promise((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error("درخواست حذف بیش از ۱۵ ثانیه طول کشید. اتصال اینترنت یا دسترسی Storage را بررسی کن و دوباره تلاش کن.")), 15000);
+      });
+      const { error } = await Promise.race([removal, timeout]);
       if (error) throw error;
-      const { data: remaining, error: listError } = await supabase.storage.from(POSTER_BUCKET).list("", { limit: 100, search: name });
-      if (listError) throw listError;
-      const stillExists = (remaining || []).some(file => file.name === name);
-      if (stillExists) throw new Error("فایل از فضای ذخیره‌سازی حذف نشد. دسترسی حذف مدیر را بررسی کنید.");
       setPosters(old => old.filter(item => item.name !== name));
-      setPosterMessage("پوستر با موفقیت از فضای ذخیره‌سازی و فهرست سایت حذف شد.");
-      await loadPosters();
+      setPosterMessage("درخواست حذف با موفقیت انجام شد.");
+      // Refresh in the background; do not keep the delete button locked while reloading the gallery.
+      loadPosters().catch(() => {});
     } catch (e) {
       setPosterError(e?.message || "حذف پوستر ناموفق بود.");
-      await loadPosters();
     } finally {
+      if (timeoutId) window.clearTimeout(timeoutId);
       setDeletingPoster("");
     }
   };
