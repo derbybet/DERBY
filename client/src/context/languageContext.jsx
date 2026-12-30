@@ -48,7 +48,7 @@ const dictionaries = {
     "Source: SportDB": "منبع: SportDB",
     "All dates": "همه تاریخ‌ها",
     "INFORMATION ONLY": "صرفاً جهت اطلاع‌رسانی",
-    "Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.": "اطلاعات ورزشی، برنامه مسابقات و نتایج زنده. در این نسخه امکان واریز، شرط‌بندی با پول واقعی یا پرداخت وجود ندارد."
+    "Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.": "اطلاعات ورزشی، برنامه مسابقات و نتایج زنده. در این نسخه امکان واریز، شرط‌بندی با پول واقعی یا پرداخت وجود ندارد.",
     "Fixtures and decimal prices are supplied by OddsGrid. Prices may change.": "برنامه مسابقات و ضرایب اعشاری توسط OddsGrid ارائه می‌شود و ممکن است تغییر کند.",
     "Source: OddsGrid": "منبع: OddsGrid",
     "EXPLORE": "کاوش",
