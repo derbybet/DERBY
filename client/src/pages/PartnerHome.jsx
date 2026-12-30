@@ -94,19 +94,24 @@ function mapEvents(events, leagueName, liveEvents = [], translateTeam = (name) =
               : rawOutcomeName)
             : rawOutcomeName;
           const outcomeName = market.key === "h2h" ? translateTeam(actualOutcomeName) : actualOutcomeName;
-          const selection = market.name + line + " · " + outcomeName;
+          const isDraw = market.key === "h2h" && /^(draw|tie|x|مساوی)$/i.test(rawOutcomeName);
+          const selection = market.key === "h2h"
+            ? (isDraw ? "مساوی" : "برد " + outcomeName)
+            : market.name + line + " · " + outcomeName;
           const key = [market.key, line, outcomeName].join("|");
           const previous = quoteMap.get(key);
           if (!previous || price > previous.price) quoteMap.set(key, {
             selection, price, bookmaker: quote.bookmaker || "ParlayAPI",
-            marketName: market.name, outcomeName
+            marketName: market.key === "h2h" ? "" : market.name,
+            outcomeName: market.key === "h2h" ? selection : outcomeName,
+            marketKey: market.key, outcomeOrder: market.key === "h2h" ? (isDraw ? 1 : (outcomeName === translateTeam(home) ? 0 : 2)) : 99
           });
         });
       });
     });
-    const offers = [...quoteMap.values()].map((quote) => [
-      quote.selection, quote.price.toFixed(2), quote.bookmaker, quote.marketName, quote.outcomeName
-    ]);
+    const offers = [...quoteMap.values()]
+      .sort((a, b) => a.marketKey === "h2h" && b.marketKey === "h2h" ? a.outcomeOrder - b.outcomeOrder : 0)
+      .map((quote) => [quote.selection, quote.price.toFixed(2), quote.bookmaker, quote.marketName, quote.outcomeName]);
     const gameState = live?.game_state || {};
     const lastSeen = live?.last_seen || {};
     const state = gameState.game_score || gameState || lastSeen;
@@ -434,7 +439,7 @@ export default function PartnerHome() {
               <div className="db-concept-one-score">{game.status === "live" && game.homeScore != null && game.awayScore != null ? <><strong>{game.homeScore} - {game.awayScore}</strong><small>{game.statusText || "در جریان"}</small></> : <><strong>VS</strong><small>{game.time}</small></>}</div>
               <div className="db-concept-one-team"><span className="db-concept-one-crest">{logoForTeam(game.away, game.awayLogo) ? <img src={logoForTeam(game.away, game.awayLogo)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : teamName(game.away).slice(0,1)}</span><b>{teamName(game.away)}</b></div>
             </div>
-            <div className="db-concept-one-markets">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={market[0] + " · " + t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[3]} · {market[4]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{game.status === "live" ? "ضرایب زنده فعلاً در دسترس نیست" : "ضریب در دسترس نیست"}</span>}</div>
+            <div className="db-concept-one-markets">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={market[0] + " · " + t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[3] || market[4]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{game.status === "live" ? "ضرایب زنده فعلاً در دسترس نیست" : "ضریب در دسترس نیست"}</span>}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? t("Loading live matches…") : error || t("No events match your filters.")}</div>}
           <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by ParlayAPI; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: ParlayAPI")}</a>.</div>
