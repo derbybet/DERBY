@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const LanguageContext = createContext({ language: "fa", setLanguage: () => {}, t: (value) => value });
 export const LANGUAGES = [
@@ -813,12 +813,15 @@ export const LanguageProvider = ({ children }) => {
   const [language, setLanguageState] = useState(() => {
     try { return localStorage.getItem("derbybet-language") || "fa"; } catch { return "fa"; }
   });
-  const setLanguage = (next) => {
+  const setLanguage = useCallback((next) => {
     setLanguageState(next);
     try { localStorage.setItem("derbybet-language", next); } catch { /* Keep the current language if browser storage is unavailable. */ }
-  };
-  const activeDictionary = language === "en-GB" ? { ...sharedTranslations.en, ...dictionaries.en } : { ...(sharedTranslations[language] || {}), ...(dictionaries[language] || {}) };
-  const t = (value) => activeDictionary[clean(value)] || value;
+  }, []);
+  const activeDictionary = useMemo(
+    () => language === "en-GB" ? { ...sharedTranslations.en, ...dictionaries.en } : { ...(sharedTranslations[language] || {}), ...(dictionaries[language] || {}) },
+    [language]
+  );
+  const t = useCallback((value) => activeDictionary[clean(value)] || value, [activeDictionary]);
   useEffect(() => {
     const meta = LANGUAGES.find((item) => item.code === language) || LANGUAGES[0];
     document.documentElement.lang = language;
@@ -832,7 +835,6 @@ export const LanguageProvider = ({ children }) => {
         if (!node.__dbOriginal) node.__dbOriginal = node.nodeValue;
         const original = clean(node.__dbOriginal);
         node.nodeValue = node.__dbOriginal;
-        const activeDictionary = language === "en-GB" ? { ...sharedTranslations.en, ...dictionaries.en } : { ...(sharedTranslations[language] || {}), ...(dictionaries[language] || {}) };
         if (activeDictionary[original]) node.nodeValue = node.__dbOriginal.replace(original, activeDictionary[original]);
       });
       root.querySelectorAll?.("input[placeholder],textarea[placeholder],button[aria-label],a[aria-label],[title]").forEach((el) => {
@@ -851,8 +853,8 @@ export const LanguageProvider = ({ children }) => {
     }));
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [language]);
-  const value = useMemo(() => ({ language, setLanguage, t }), [language]);
+  }, [language, activeDictionary]);
+  const value = useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 };
 export const useLanguage = () => useContext(LanguageContext);
