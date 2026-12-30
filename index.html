@@ -235,6 +235,144 @@ footer{border-color:#29384b!important;color:#91a2b7!important}footer .brand b{co
 .profile-cover{background:linear-gradient(120deg,#1e3653,#172332)!important;border-color:#385777!important}
 @media(max-width:850px){.utility-bar,.top.wrap,.main-nav{background:#0d1520!important}.sports-rail,.left-rail{background:#111c29!important}.center-promo{background:linear-gradient(110deg,#172b43,#111c2a)!important}}
 
+
+/* DerbyBet homepage cards — selected Concept 01 (navy live-score layout) */
+.match{
+  background:linear-gradient(145deg,#142238 0%,#101b2c 58%,#0d1726 100%)!important;
+  border:1px solid #2a4260!important;
+  border-right:3px solid #3187d5!important;
+  border-radius:17px!important;
+  padding:16px 17px!important;
+  margin-bottom:13px!important;
+  box-shadow:0 10px 28px #02081266!important;
+  cursor:default;
+}
+.match:hover{transform:translateY(-2px);border-color:#4776a5!important;box-shadow:0 14px 32px #02081288!important}
+.match:after{opacity:.035!important}
+.match-top{
+  align-items:center;
+  gap:10px;
+  color:#aabbd0!important;
+  font-size:11px!important;
+  font-weight:700;
+  margin-bottom:15px!important;
+}
+.match-top span:first-child{
+  color:#9dc9f4!important;
+  background:#1b3551;
+  border:1px solid #2c5277;
+  border-radius:30px;
+  padding:5px 10px;
+}
+.match-top .live{
+  color:#ff8797!important;
+  background:#452033;
+  border:1px solid #87344f;
+  border-radius:30px;
+  padding:4px 9px;
+}
+.match .teams{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr)!important;
+  align-items:center;
+  gap:8px!important;
+  padding:3px 0 7px;
+  text-align:center;
+}
+.match .team{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px!important;
+  color:#f2f6fc;
+  font-size:13px!important;
+  font-weight:800;
+  line-height:1.5;
+  min-width:0;
+}
+.match .team>span:last-child{max-width:100%;overflow-wrap:anywhere}
+.match .crest{
+  width:43px!important;
+  height:43px!important;
+  border-radius:50%!important;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg,#243d5b,#17283d)!important;
+  border:1px solid #456487!important;
+  color:#e7f2ff;
+  font-size:20px!important;
+  box-shadow:0 5px 14px #0004,inset 0 1px #ffffff18;
+}
+.match .vs{
+  min-width:56px;
+  padding:8px 5px;
+  border-radius:10px;
+  color:#d5e8ff!important;
+  background:#1b3048;
+  border:1px solid #355675;
+  font-size:11px!important;
+  font-weight:900;
+  letter-spacing:.8px;
+}
+.match .markets{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:8px!important;
+  margin-top:15px!important;
+  padding-top:13px;
+  border-top:1px solid #2a405a;
+}
+.match .odd{
+  min-width:0;
+  min-height:54px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:5px!important;
+  padding:8px 5px!important;
+  border:1px solid #344e6b!important;
+  border-radius:11px!important;
+  background:linear-gradient(180deg,#1c3048,#17283d)!important;
+  color:#d9e7f7!important;
+  font-size:11px!important;
+  font-weight:700;
+  text-align:center;
+}
+.match .odd span{color:#b7c9dc!important;line-height:1.35}
+.match .odd b{color:#68b9ff!important;font-size:16px!important;font-weight:900}
+.match .odd:hover{
+  background:linear-gradient(180deg,#24486a,#1a3551)!important;
+  border-color:#5ba9e8!important;
+  transform:translateY(-1px);
+}
+.match .odd.selected{
+  background:linear-gradient(180deg,#174b72,#173451)!important;
+  border-color:#67bdff!important;
+  box-shadow:inset 0 0 0 1px #67bdff33,0 0 16px #2c8dd522!important;
+}
+.match[data-sport="football"],.match[data-sport="basketball"],.match[data-sport="volleyball"],.match[data-sport="tennis"]{
+  background:linear-gradient(145deg,#142238 0%,#101b2c 58%,#0d1726 100%)!important;
+  border-right-color:#3187d5!important;
+}
+.match[data-sport] .match-top span:first-child{color:#9dc9f4!important}
+.match[data-sport="basketball"] .crest,.match[data-sport="volleyball"] .crest,.match[data-sport="tennis"] .crest{
+  border-radius:50%!important;
+  background:linear-gradient(145deg,#243d5b,#17283d)!important;
+}
+@media(max-width:520px){
+  .match{padding:13px 11px!important;border-radius:14px!important}
+  .match-top{font-size:10px!important;margin-bottom:12px!important}
+  .match .teams{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)!important;gap:4px!important}
+  .match .team{font-size:11px!important;gap:6px!important}
+  .match .crest{width:36px!important;height:36px!important;font-size:17px!important}
+  .match .vs{min-width:42px;padding:7px 3px;font-size:10px!important}
+  .match .markets{gap:5px!important;margin-top:12px!important;padding-top:11px}
+  .match .odd{min-height:49px!important;padding:7px 3px!important;font-size:10px!important}
+  .match .odd b{font-size:14px!important}
+}
+
 </style>
 </head>
 <body>
