@@ -7,7 +7,7 @@ import { useLanguage } from "@/context/languageContext";
 
 
 
-async function loadMatch(matchId, sportKey, signal, provider) {
+async function loadMatch(matchId, sportKey, date, signal, provider) {
   if (!/^[a-zA-Z0-9_-]+$/.test(String(matchId || ""))) throw new Error("شناسه مسابقه معتبر نیست. لطفاً از فهرست مسابقات دوباره وارد شوید.");
   if (provider === "sportscore") {
     const params = new URLSearchParams({ sport: sportKey || "football", id: String(matchId) });
@@ -38,6 +38,7 @@ async function loadMatch(matchId, sportKey, signal, provider) {
     };
   }
   const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "soccer" });
+  if (date) params.set("date", date);
   const response = await fetch("/api/live2sport?" + params.toString(), {
     headers: { Accept: "application/json" }, signal
   });
@@ -53,7 +54,8 @@ export default function MatchMarketsPage() {
   const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
   const provider = "live2sport";
-  const sportKey = params.get("sport") || location.state?.sportKey || "football";
+  const sportKey = params.get("sport") || location.state?.sportKey || "soccer";
+  const matchDate = params.get("date") || "";
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -75,7 +77,7 @@ export default function MatchMarketsPage() {
     const timeout = setTimeout(() => controller.abort(), 45000);
     setLoading(true);
     setError("");
-    loadMatch(matchId, sportKey, controller.signal, provider).then((result) => {
+    loadMatch(matchId, sportKey, matchDate, controller.signal, provider).then((result) => {
       if (alive) { setData(result); setError(""); }
     }).catch((e) => {
       if (alive) setError(e.name === "AbortError"
@@ -87,14 +89,14 @@ export default function MatchMarketsPage() {
     });
     const refresh = window.setInterval(() => setReloadKey((value) => value + 1), 60 * 1000);
     return () => { alive = false; clearTimeout(timeout); window.clearInterval(refresh); controller.abort(); };
-  }, [matchId, sportKey, provider, reloadKey]);
+  }, [matchId, sportKey, matchDate, provider, reloadKey]);
 
   const match = data?.match || location.state?.match;
   const teamNamesFa = {"Coventry City":"کاونتری سیتی","Fulham":"فولام","Brentford":"برنتفورد","Manchester City":"منچسترسیتی","Manchester United":"منچستریونایتد","Liverpool":"لیورپول","Arsenal":"آرسنال","Chelsea":"چلسی","Tottenham":"تاتنهام","Newcastle United":"نیوکاسل یونایتد","Aston Villa":"استون ویلا","Brighton":"برایتون","West Ham United":"وستهم یونایتد","Everton":"اورتون","Real Madrid":"رئال مادرید","Barcelona":"بارسلونا","Atletico Madrid":"اتلتیکو مادرید","Bayern Munich":"بایرن مونیخ","Borussia Dortmund":"بوروسیا دورتموند","Juventus":"یوونتوس","Inter":"اینتر","AC Milan":"آث میلان","Paris Saint-Germain":"پاری سن ژرمن","PSG":"پاری سن ژرمن"};
   const displayTeam = (name) => language === "fa" ? (teamNamesFa[name] || name) : name;
   const formatQuoteAge = (seconds) => {
     const age = Number(seconds);
-    if (!Number.isFinite(age) || age < 0) return language === "fa" ? "زمان نامشخص" : "Time unknown";
+    if (seconds === null || seconds === undefined || seconds === "" || !Number.isFinite(age) || age < 0) return language === "fa" ? "زمان انتشار قیمت از منبع اعلام نشده" : "Source timestamp unavailable";
     if (age < 60) return language === "fa" ? "همین لحظات" : "Just now";
     const minutes = Math.floor(age / 60);
     return language === "fa" ? "حدود " + minutes.toLocaleString("fa-IR") + " دقیقه پیش" : "About " + minutes + " min ago";
