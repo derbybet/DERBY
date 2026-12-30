@@ -63,6 +63,7 @@ export default function MatchMarketsPage() {
   const [slipConfirmed, setSlipConfirmed] = useState(false);
   const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [activeCategory, setActiveCategory] = useState("all");
 
   useEffect(() => {
     let alive = true;
@@ -96,6 +97,19 @@ export default function MatchMarketsPage() {
   };
   const displayOutcome = (name) => { const raw = String(name || ""); if (language === "fa") { if (/^(draw|tie|x)$/i.test(raw)) return "مساوی"; if (/^home$/i.test(raw)) return "میزبان"; if (/^away$/i.test(raw)) return "میهمان"; if (/^over\\s*/i.test(raw)) return raw.replace(/^Over/i, "بیشتر از"); if (/^under\\s*/i.test(raw)) return raw.replace(/^Under/i, "کمتر از"); if (match?.homeTeam && raw === match.homeTeam) return displayTeam(raw); if (match?.awayTeam && raw === match.awayTeam) return displayTeam(raw); } return raw; };
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
+  const marketCategories = [
+    { id: "all", label: language === "fa" ? "همه بازارها" : "All markets", keys: null },
+    { id: "result", label: language === "fa" ? "نتیجه" : "Match result", keys: ["h2h","h2h_h1"] },
+    { id: "goals", label: language === "fa" ? (sportKey === "basketball" ? "امتیازها" : sportKey === "tennis" ? "گیم‌ها" : "گل‌ها") : "Totals", keys: ["totals","alternate_totals","team_totals","totals_h1"] },
+    { id: "handicap", label: language === "fa" ? "هندیکپ" : "Handicap", keys: ["spreads","alternate_spreads","spreads_h1"] },
+    { id: "first", label: language === "fa" ? "نیمه اول" : "First half", keys: ["h2h_h1","totals_h1","spreads_h1"] }
+  ];
+  const visibleMarkets = (data?.markets || []).filter((market) => {
+    if (activeCategory === "all") return true;
+    const category = marketCategories.find((item) => item.id === activeCategory);
+    return Boolean(category?.keys?.includes(market.key));
+  });
+  const liveMatch = /^(live|in_play|in-play)$/i.test(String(match?.status || ""));
   const choose = (market, offer, outcome) => {
     const item = {
       id: market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + outcome.name,
@@ -165,12 +179,15 @@ export default function MatchMarketsPage() {
       </section>}
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">{t("MATCH INFORMATION")}</div><h1>{t("Match centre")}</h1></div><span>{match?.status === "live" ? (language === "fa" ? "🔴 زنده · " : "🔴 LIVE · ") : ""}{language === "fa" ? "منبع ضرایب: ParlayAPI" : "ParlayAPI odds feed"}</span></div>
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">{t("MATCH INFORMATION")}</div><h1>{t("Match centre")}</h1></div><span>{liveMatch ? (language === "fa" ? "● زنده · " : "● LIVE · ") : ""}{language === "fa" ? "ضرایب واقعی · ParlayAPI" : "Verified source quotes · ParlayAPI"}</span></div>
+          {match && <div className="db-market-category-nav" role="tablist" aria-label="دسته‌بندی بازارها">
+            {marketCategories.map((category) => <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.label}{category.id === "all" ? <small>{(data?.markets || []).length.toLocaleString(language === "fa" ? "fa-IR" : "en-US")}</small> : null}</button>)}
+          </div>}
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
           {data?.notice && <div className="db-section-foot">{language === "fa" ? "ضرایب از ParlayAPI دریافت می‌شوند. موجود بودن بازارها و دفعات به‌روزرسانی به ورزش، بازار و ارائه‌دهنده ضریب بستگی دارد." : data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://parlay-api.com/"} target="_blank" rel="noreferrer">{language === "fa" ? "منبع: ParlayAPI" : "Source: ParlayAPI"}</a><small>{language === "fa" ? "به‌روزرسانی خودکار اطلاعات هر ۶۰ ثانیه انجام می‌شود." : "Data refreshes automatically every 60 seconds."}</small></div>}
           {loading && <div className="db-empty">{t("Loading match markets and prices…")}</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>{t("Try again")}</button></div></div>}
-          {!loading && !error && data?.markets?.map((market) => {
+          {!loading && !error && visibleMarkets.map((market) => {
             const offers = [...(market.prematch || []), ...(market.inplay || [])];
             return <section className="db-market-card" key={market.id}>
               <div className="db-market-card-head"><h2>{t(market.name)}</h2><span>{offers.length ? (language === "fa" ? offers.length.toLocaleString("fa-IR") + " ارائه‌دهنده ضریب" : offers.length + " price providers") : t("No prices available")}</span></div>
@@ -186,7 +203,7 @@ export default function MatchMarketsPage() {
               </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
             </section>;
           })}
-          {!loading && !error && !data?.markets?.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر ParlayAPI برای این مسابقه ضریب قابل‌نمایشی ارائه نکرده است. در پلن رایگان، ضرایب مسابقات زنده ممکن است در دسترس نباشند."}</div>}
+          {!loading && !error && !visibleMarkets.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر ParlayAPI برای این مسابقه ضریب قابل‌نمایشی ارائه نکرده است. در پلن رایگان، ضرایب مسابقات زنده ممکن است در دسترس نباشند."}</div>}
         </section>
       </div>
     </main>
