@@ -99,7 +99,7 @@ function mapEvents(events, leagueName, liveEvents = []) {
       homeScore, awayScore,
       statusText: [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · "),
       markets: offers.map(([label, offer]) => [label, offer.price.toFixed(2), offer.bookmaker]),
-      source: "SharpAPI"
+      source: "SportDB"
     };
   });
 }
@@ -168,7 +168,7 @@ export default function PartnerHome() {
     if (!poster?.matchId) { setPosterMatchData(null); return; }
     let alive = true;
     setPosterMatchData(null);
-    fetch("/api/sharpapi?mode=match-detail&match_id="+encodeURIComponent(poster.matchId)+"&sport_key="+encodeURIComponent(poster.sportKey), { headers:{Accept:"application/json"} })
+    fetch("/api/sportdb?mode=match-detail&match_id="+encodeURIComponent(poster.matchId)+"&sport_key="+encodeURIComponent(poster.sportKey), { headers:{Accept:"application/json"} })
       .then(response => response.json().then(data => ({response,data})))
       .then(({response,data}) => { if (!response.ok || data.error) throw new Error(data.error || "Odds unavailable"); if (alive) setPosterMatchData(data); })
       .catch(() => { if (alive) setPosterMatchData(null); });
@@ -183,7 +183,7 @@ export default function PartnerHome() {
 
   useEffect(() => {
     let alive = true;
-    apiRequest("/sharpapi?mode=sports").then((catalog) => {
+    apiRequest("/sportdb?mode=sports").then((catalog) => {
       if (!alive) return;
       const available = (catalog.sports || []).filter((item) => item.active !== false && item.key);
       setSports(available);
@@ -218,9 +218,9 @@ export default function PartnerHome() {
         const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
         const leagueFilter = isBasketball ? "&league=nba" : "";
         const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
-        // FieldFunded returns the main market odds and live scoreboard in one events response.
+        // SportDB returns the main market odds and live scoreboard in one events response.
         // Keep this to one provider request per refresh to protect the free monthly quota.
-        const eventData = await apiRequest("/sharpapi?mode=events" + query);
+        const eventData = await apiRequest("/sportdb?mode=events" + query);
         const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events)
           .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         if (!alive) return;
@@ -345,7 +345,7 @@ export default function PartnerHome() {
             <div className="db-market-buttons">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={"Best available price · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">Match details</span>}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No events match your filters."}</div>}
-          <div className="db-section-foot"><CircleHelp size={14}/> Live scores and event status are supplied by SharpAPI; odds availability depends on your plan and sportsbook coverage. <a href="https://sharpapi.io/" target="_blank" rel="noreferrer">Source: SharpAPI</a>.</div>
+          <div className="db-section-foot"><CircleHelp size={14}/> Live scores and event status are supplied by SportDB; odds availability depends on your plan and sportsbook coverage. <a href="https://sportdb.io/" target="_blank" rel="noreferrer">Source: SportDB</a>.</div>
 
         </section>
 
