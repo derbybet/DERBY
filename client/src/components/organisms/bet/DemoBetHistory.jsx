@@ -4,6 +4,7 @@ import { getSupabase } from "@/services/supabaseClient";
 import "@/css/partner-home.css";
 
 const HISTORY_KEY = "derbybet_demo_history";
+const REMOVED_LEGACY_BETS = new Set(["DB-1798575816531","DB-1798575456964","DB-1798575079651","DB-1798575041864"]);
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 const money = (value) => Number(value || 0).toLocaleString("en-US").replace(/,/g, "/") + " ریال";
@@ -73,13 +74,16 @@ function evaluate(selection, homeScore, awayScore) {
 export default function DemoBetHistory() {
   const [records, setRecords] = useState([]);
   const [ready, setReady] = useState(false);
+  const [activeTab, setActiveTab] = useState("open");
 
   useEffect(() => {
     let alive = true;
     const load = () => {
       try {
         const value = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
-        if (alive) setRecords(Array.isArray(value) ? value : []);
+        const cleaned = Array.isArray(value) ? value.filter((record) => !REMOVED_LEGACY_BETS.has(record.id)) : [];
+        if (cleaned.length !== (Array.isArray(value) ? value.length : 0)) window.localStorage.setItem(HISTORY_KEY, JSON.stringify(cleaned));
+        if (alive) setRecords(cleaned);
       } catch { if (alive) setRecords([]); }
       if (alive) setReady(true);
     };
@@ -204,10 +208,27 @@ export default function DemoBetHistory() {
     };
   }, []);
 
+  const classify = (record) => {
+    if (record.settlementStatus || ["برنده", "بازنده", "لغو شد"].some((word) => String(record.status || "").includes(word))) return "settled";
+    const times = (record.selections || []).map((s) => new Date(s.kickoff || record.createdAt).getTime()).filter(Number.isFinite);
+    return times.length && times.some((time) => time <= Date.now()) ? "live" : "open";
+  };
+  const visibleRecords = records.filter((record) => classify(record) === activeTab);
+  const tabs = [
+    { id: "open", label: "شرط باز", count: records.filter((r) => classify(r) === "open").length },
+    { id: "live", label: "زنده", count: records.filter((r) => classify(r) === "live").length },
+    { id: "settled", label: "تسویه‌شده", count: records.filter((r) => classify(r) === "settled").length }
+  ];
+
   return <section className="db-demo-history" dir="rtl">
-    <header><div><span>DERBYBET / ACTIVITY</span><h2>سابقه ثبت‌های آزمایشی</h2><p>نتیجه هر انتخاب پس از پایان مسابقه و تأیید نتیجه رسمی مشخص می‌شود.</p></div><b>{records.length} مورد</b></header>
-    {!ready ? <div className="db-demo-history-empty">در حال دریافت سابقه…</div> : !records.length ? <div className="db-demo-history-empty"><ReceiptText size={28}/><b>هنوز سابقه‌ای ثبت نشده است</b><span>پس از تأیید برگه آزمایشی، جزئیات آن در این قسمت نمایش داده می‌شود.</span></div> :
-      <div className="db-demo-history-list">{records.map((record) => <article key={record.id}>
+    <header><div><span>DERBYBET / BETTING CENTER</span><h2>مرکز مدیریت شرط‌ها</h2><p>وضعیت و جزئیات تمام شرط‌های آزمایشی شما</p></div><b>{records.length} شرط</b></header>
+    <nav className="db-bet-history-tabs" aria-label="دسته‌بندی شرط‌ها">
+      {tabs.map((tab) => <button type="button" key={tab.id} className={activeTab === tab.id ? "active" : ""} onClick={() => setActiveTab(tab.id)}>
+        <span>{tab.label}</span><b>{tab.count}</b>
+      </button>)}
+    </nav>
+    {!ready ? <div className="db-demo-history-empty">در حال دریافت سابقه…</div> : !visibleRecords.length ? <div className="db-demo-history-empty"><ReceiptText size={28}/><b>هنوز سابقه‌ای ثبت نشده است</b><span>پس از تأیید برگه آزمایشی، جزئیات آن در این قسمت نمایش داده می‌شود.</span></div> :
+      <div className="db-demo-history-list">{visibleRecords.map((record) => <article key={record.id}>
         <div className="db-demo-history-top"><div><small>شناسه ثبت</small><b>{record.id}</b></div><span className={record.settlementStatus === "won" ? "is-won" : record.settlementStatus === "lost" ? "is-lost" : record.settlementStatus === "void" ? "is-void" : ""}><ShieldCheck size={14}/> {record.status || "ثبت آزمایشی"}</span></div>
         <div className="db-demo-history-meta"><span><Clock3 size={13}/> {new Date(record.createdAt).toLocaleString("fa-IR")}</span><b>ضریب {Number(record.combinedOdds).toFixed(2)}</b></div>
         <div className="db-demo-history-selections">{(record.selections || []).map((item, index) => {
