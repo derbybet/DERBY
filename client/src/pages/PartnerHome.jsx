@@ -56,7 +56,7 @@ function mapEvents(events, leagueName, liveEvents = []) {
   }
   return [...source.values()].filter((event) => {
     const live = liveById.get(String(event.id));
-    const status = String(live?.status || event.status || "").toLowerCase();
+    const status = String(live?.status || (live?.game_state?.is_live === true ? "live" : "") || event.status || "").toLowerCase();
     return !["finished","complete","completed","ended","ft","aet","pen","final","cancelled","canceled","postponed","abandoned"].includes(status);
   }).map((event) => {
     const live = liveById.get(String(event.id));
@@ -85,7 +85,7 @@ function mapEvents(events, leagueName, liveEvents = []) {
     const result = live?.result || {};
     const homeScore = state.home_score ?? state.home ?? live?.home_score ?? result.final_home_score ?? null;
     const awayScore = state.away_score ?? state.away ?? live?.away_score ?? result.final_away_score ?? null;
-    const isLive = String(live?.status || event.status || "").toLowerCase() === "live" || event.status === "live";
+    const isLive = live?.game_state?.is_live === true || String(live?.status || event.status || "").toLowerCase() === "live" || event.status === "live";
     const kickoff = event.commence_time || event.event_start_time || live?.start_time || live?.commence_time || null;
     return {
       id: String(event.id),
