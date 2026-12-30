@@ -7,8 +7,36 @@ import "../css/partner-home.css";
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 
-async function loadMatch(matchId, sportKey, signal) {
+async function loadMatch(matchId, sportKey, signal, provider) {
   if (!/^[a-zA-Z0-9_-]+$/.test(String(matchId || ""))) throw new Error("شناسه مسابقه معتبر نیست. لطفاً از فهرست مسابقات دوباره وارد شوید.");
+  if (provider === "sportscore") {
+    const params = new URLSearchParams({ sport: sportKey || "football", id: String(matchId) });
+    const response = await fetch("https://sportscore.com/api/widget/match/?" + params.toString(), {
+      headers: { Accept: "application/json" }, cache: "no-store", signal
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || payload?.error) throw new Error(payload?.error || "دریافت اطلاعات مسابقه از SportScore ناموفق بود.");
+    const raw = payload.match || payload.data?.match || (Array.isArray(payload.matches) ? payload.matches[0] : null) || payload;
+    if (!raw || (!raw.id && !raw.slug)) throw new Error("جزئیات مسابقه در SportScore پیدا نشد.");
+    return {
+      match: {
+        id: String(raw.id || matchId),
+        homeTeam: raw.home || "میزبان",
+        awayTeam: raw.away || "میهمان",
+        leagueName: raw.competition || raw.competition_slug || sportKey,
+        matchDate: raw.time || null,
+        status: raw.status || "unknown",
+        statusText: raw.status_text || "",
+        homeScore: raw.home_score ?? null,
+        awayScore: raw.away_score ?? null,
+        scoreText: sportKey === "cricket"
+          ? String(raw.home_score_text || raw.home_score || "—") + " : " + String(raw.away_score_text || raw.away_score || "—")
+          : ""
+      },
+      markets: [],
+      notice: "اطلاعات مسابقه و نتیجه از SportScore دریافت می‌شود. این منبع ضریب یا بازار شرط ارائه نمی‌کند."
+    };
+  }
   const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "football" });
   const response = await fetch(SUPABASE_URL + "/functions/v1/oddsgrid-preview?" + params.toString(), {
     headers: { apikey: SUPABASE_KEY, Accept: "application/json" },
@@ -23,7 +51,9 @@ export default function MatchMarketsPage() {
   const { matchId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const sportKey = location.state?.sportKey || "football";
+  const params = new URLSearchParams(location.search);
+  const provider = params.get("provider") || location.state?.provider || "oddsgrid";
+  const sportKey = params.get("sport") || location.state?.sportKey || "football";
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -40,7 +70,7 @@ export default function MatchMarketsPage() {
     const timeout = setTimeout(() => controller.abort(), 45000);
     setLoading(true);
     setError("");
-    loadMatch(matchId, sportKey, controller.signal).then((result) => {
+    loadMatch(matchId, sportKey, controller.signal, provider).then((result) => {
       if (alive) { setData(result); setError(""); }
     }).catch((e) => {
       if (alive) setError(e.name === "AbortError"
@@ -51,7 +81,7 @@ export default function MatchMarketsPage() {
       if (alive) setLoading(false);
     });
     return () => { alive = false; clearTimeout(timeout); controller.abort(); };
-  }, [matchId, sportKey, reloadKey]);
+  }, [matchId, sportKey, provider, reloadKey]);
 
   const match = data?.match || location.state?.match;
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
@@ -125,11 +155,12 @@ export default function MatchMarketsPage() {
         <div className="db-eyebrow">{match.leagueName || match.league || sportKey} · MATCH CENTRE</div>
         <div className="db-match-hero-teams"><b>{match.homeTeam || match.home}</b><span>VS</span><b>{match.awayTeam || match.away}</b></div>
         <div className="db-match-hero-time"><Clock3 size={14}/> {match.matchDate ? new Date(match.matchDate).toLocaleString("en-GB", { timeZone:"Europe/Berlin", dateStyle:"medium", timeStyle:"short" }) : match.time || "Scheduled"}</div>
+        {match.homeScore != null && match.awayScore != null && <div className="db-match-hero-score">{match.scoreText || (match.homeScore + " : " + match.awayScore)}<small>{match.statusText || match.status}</small></div>}
       </section>}
       <div className="db-demo-strip"><ShieldCheck size={16}/> <span>INFORMATION ONLY</span> Market prices are for display and comparison only. No bets or payments are accepted.</div>
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>OddsGrid feed</span></div>
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">MATCH INFORMATION</div><h1>Match centre</h1></div><span>{provider === "sportscore" ? "SportScore feed" : "OddsGrid feed"}</span></div>
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
           {data?.notice && <div className="db-section-foot">{data.notice} <a href="https://oddsgrid.dev/" target="_blank" rel="noreferrer">Source: OddsGrid</a></div>}
           {loading && <div className="db-empty">Loading match markets and prices…</div>}
@@ -150,7 +181,7 @@ export default function MatchMarketsPage() {
               </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
             </section>;
           })}
-          {!loading && !error && !data?.markets?.length && <div className="db-empty">در حال حاضر برای این مسابقه بازار یا ضریب قابل‌نمایشی از فید OddsGrid دریافت نشده است.</div>}
+          {!loading && !error && !data?.markets?.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر برای این مسابقه بازار یا ضریب قابل‌نمایشی از فید OddsGrid دریافت نشده است."}</div>}
         </section>
         <aside className="db-market-preview-slip">
           <div className="db-slip-head"><span>PREVIEW SELECTIONS</span><span className="db-slip-count">{selected.length}</span></div>
