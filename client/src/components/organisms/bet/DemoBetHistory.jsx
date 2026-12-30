@@ -28,7 +28,7 @@ async function loadFootballDataDay(date) {
   return rows;
 }
 async function resolveFinalMatch(selection, record) {
-  const created = new Date(record.createdAt);
+  const created = new Date(selection.kickoff || record.createdAt);
   if (Number.isNaN(created.getTime())) return null;
   const date = created.toISOString().slice(0, 10);
   const rows = await loadFootballDataDay(date);
