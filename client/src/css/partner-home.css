@@ -443,3 +443,89 @@
   .db-history-header-actions{flex-direction:column;align-items:stretch}
   .db-history-back{font-size:10px;padding:8px 10px}
 }
+
+
+/* DerbyBet black-and-gold sportsbook layout inspired by the supplied mobile reference */
+.db-book{background:#171717!important;color:#f4f1e9}
+.db-book .db-header{position:sticky;top:0;z-index:40;height:76px;padding:0 4%;background:rgba(8,8,8,.96);border-bottom:1px solid #29251d;backdrop-filter:blur(16px)}
+.db-book .db-brand{color:#f5f0e5}
+.db-book .db-brand-accent{color:#d8b45b}
+.db-book .db-brand-mark{background:linear-gradient(145deg,#f1d27b,#bd8d35);color:#17120a}
+.db-book .db-header-nav a.active,.db-book .db-header-nav a:hover{color:#e6c36b}
+.db-book .db-header-nav a:after{background:#d9b45e}
+.db-sport-rail{position:sticky;top:76px;z-index:35;display:flex;align-items:stretch;gap:4px;padding:9px max(4%,calc((100% - 1320px)/2));overflow-x:auto;background:#202020;border-bottom:1px solid #303030;scrollbar-width:none}
+.db-sport-rail::-webkit-scrollbar{display:none}
+.db-sport-rail button{flex:1 0 90px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#aaa;font:inherit;cursor:pointer}
+.db-sport-rail button span{font-size:23px}
+.db-sport-rail button b{font-size:12px;font-weight:700;white-space:nowrap}
+.db-sport-rail button.active{background:#302817;border-color:#80652f;color:#f0cb70}
+.db-book .db-poster-slider{max-width:1180px!important;width:92%!important;margin:18px auto 20px!important;padding:0!important;border-radius:16px;overflow:hidden;background:#202020}
+.db-book .db-poster-image{display:block;width:100%!important;height:auto!important;max-height:520px!important;object-fit:cover!important}
+.db-book .db-poster-placeholder{min-height:220px;background:radial-gradient(ellipse at 70% 40%,#4a3b20,#171717 68%);color:#e9c66e}
+.db-book .db-demo-strip{background:#28231a;color:#cfc3a7;border-top:1px solid #45371f;border-bottom:1px solid #45371f}
+.db-book .db-demo-strip>span{color:#e5bd60}
+.db-book-layout{background:#171717!important;grid-template-columns:190px minmax(0,1fr) 280px;gap:16px;padding-top:22px}
+.db-sports-sidebar,.db-slip{background:#202020;border:1px solid #333;border-radius:15px}
+.db-side-title{color:#b89a56;border-color:#38332a}
+.db-sports-sidebar>button{color:#d0cbc1;border-color:#ffffff0b}
+.db-sports-sidebar>button.selected{background:#342b1a;color:#f0cb70;border-left-color:#d6ad52}
+.db-fixtures-main{color:#f4f1e9}
+.db-main-head h2,.db-popular h2{color:#f6f1e6}
+.db-eyebrow{color:#c3a45b}
+.db-search,.db-date-tabs,.db-market-head{background:#222;border-color:#393939;color:#b9b3a8}
+.db-date-tabs button{color:#aaa}
+.db-date-tabs button.active{color:#f0c967;border-bottom-color:#d8b45b}
+.db-match-row{background:#222;border-color:#353535;border-radius:12px;margin:7px 0;padding:15px 12px;min-height:88px}
+.db-match-row:hover{background:#29251d}
+.db-match-clubs{color:#f2eee6}
+.db-market-buttons button{background:#303030;border-color:#414141;color:#e8e2d7;border-radius:8px}
+.db-market-buttons button b{color:#e5c16a}
+.db-market-buttons button.picked,.db-market-buttons button:hover{background:#4a3a1c;border-color:#d6ad52;color:#ffe19a}
+.db-slip-head,.db-slip-tabs{border-color:#393939;color:#eee}
+.db-slip-count{background:#d9b45e;color:#17120a}
+.db-slip-empty{color:#eee}
+.db-slip-empty>div{border-color:#8b713d;color:#e3bd65}
+.db-slip-total{border-color:#393939;color:#bcb5a8}
+.db-slip-total b{color:#e6c36b}
+.db-slip-cta{background:linear-gradient(135deg,#e7c56e,#b88b36);color:#17120a;border-radius:9px}
+.db-about-band{background:#202020;border-color:#39332a}
+.db-about-band h2{color:#f4eee2}
+.db-about-band>p,.db-about-points{color:#bdb5a8}
+.db-mobile-dock{display:none}
+@media(max-width:760px){
+ .db-book .db-header{height:68px;padding:0 15px}
+ .db-book .db-header-nav{display:none}
+ .db-book .db-brand{font-size:18px}
+ .db-sport-rail{top:68px;padding:7px 10px;gap:5px}
+ .db-sport-rail button{flex:0 0 76px;min-height:58px;flex-direction:column;gap:3px;padding:6px;border-radius:10px}
+ .db-sport-rail button span{font-size:22px;line-height:1.1}
+ .db-sport-rail button b{font-size:10px}
+ .db-book .db-poster-slider{width:calc(100% - 24px)!important;margin:12px auto!important;border-radius:12px}
+ .db-book .db-poster-image{max-height:none!important;object-fit:contain!important}
+ .db-book .db-demo-strip{padding:9px 12px;font-size:9px;line-height:1.6}
+ .db-book-layout{padding:14px 10px 104px;gap:12px}
+ .db-sports-sidebar{display:none}
+ .db-main-head{margin:5px 2px 13px}
+ .db-main-head h2{font-size:19px}
+ .db-match-row{grid-template-columns:minmax(0,1fr) 128px;gap:8px;padding:12px 9px;border-radius:12px}
+ .db-match-league{font-size:9px}
+ .db-match-detail{gap:7px}
+ .db-match-clubs{font-size:11px}
+ .db-market-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .db-market-buttons button{min-height:42px}
+ .db-market-buttons small{font-size:9px}
+ .db-market-buttons b{font-size:11px}
+ .db-slip{border-radius:12px}
+ .db-mobile-dock{position:fixed;z-index:60;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;min-height:76px;padding:8px 5px 7px;border:1px solid #39342a;border-radius:22px;background:rgba(19,19,19,.97);box-shadow:0 12px 35px #0009;backdrop-filter:blur(16px)}
+ .db-mobile-dock a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;color:#bdb5a5;text-decoration:none}
+ .db-mobile-dock a span{font-size:22px;line-height:1;color:#d4ad55}
+ .db-mobile-dock a b{font-size:9px;font-weight:700;white-space:nowrap}
+ .db-mobile-dock a.db-dock-main{align-self:start;margin-top:-22px}
+ .db-mobile-dock a.db-dock-main span{display:grid;place-items:center;width:58px;height:58px;border:4px solid #171717;border-radius:50%;background:linear-gradient(145deg,#f0cf75,#c0923e);color:#211909;font-size:27px;box-shadow:0 4px 16px #0008}
+ .db-mobile-dock a.db-dock-main b{color:#e5c36f}
+ .db-book .db-footer{padding-bottom:105px}
+}
+@media(min-width:761px){
+ .db-sport-rail{max-width:none}
+ .db-book-layout{max-width:1500px;margin:0 auto}
+}
