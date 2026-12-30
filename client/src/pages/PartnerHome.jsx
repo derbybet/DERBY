@@ -85,8 +85,14 @@ function mapEvents(events, leagueName, liveEvents = []) {
           const price = Number(outcome.price);
           if (!Number.isFinite(price) || price <= 1 || price > 1000) return;
           const line = quote.line ? " " + quote.line : "";
-          const outcomeName = String(outcome.name || "").trim();
-          if (!outcomeName) return;
+          const rawOutcomeName = String(outcome.name || "").trim();
+          if (!rawOutcomeName) return;
+          const normalizedOutcome = rawOutcomeName.toLowerCase().replace(/[_-]+/g, " ").trim();
+          const outcomeName = market.key === "h2h"
+            ? (["home", "home team", "1", "team 1"].includes(normalizedOutcome) ? home
+              : ["away", "away team", "2", "team 2"].includes(normalizedOutcome) ? away
+              : rawOutcomeName)
+            : rawOutcomeName;
           const selection = market.name + line + " · " + outcomeName;
           const key = [market.key, line, outcomeName].join("|");
           const previous = quoteMap.get(key);
