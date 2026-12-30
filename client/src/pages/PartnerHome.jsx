@@ -62,7 +62,7 @@ function mapEvents(events, leagueName) {
   return (Array.isArray(events) ? events : []).filter((event) => { const status=String(event.status||"").toLowerCase(); return !["finished","complete","completed","ended","ft","aet","pen","cancelled","canceled","postponed","abandoned"].includes(status); }).map((event) => {
     const best = {};
     (event.bookmakers || []).forEach((bookmaker) => {
-      (bookmaker.markets || []).filter((market) => market.key === "h2h").forEach((market) => {
+      (bookmaker.markets || []).filter((market) => ["h2h", "moneyline", "moneyline_3-way"].includes(market.key)).forEach((market) => {
         (market.outcomes || []).forEach((outcome) => {
           const price = Number(outcome.price);
           if (Number.isFinite(price) && price > 1 && (!best[outcome.name] || price > best[outcome.name].price)) {
@@ -88,7 +88,7 @@ function mapEvents(events, leagueName) {
       home, away,
       date: formatDay(event.commence_time),
       markets: offers.map(([label, offer]) => [label, offer.price.toFixed(2), offer.bookmaker]),
-      source: "OddsGrid"
+      source: "SharpAPI"
     };
   });
 }
