@@ -59,10 +59,11 @@ function mapEvents(events, leagueName, liveEvents = []) {
     return !["finished","complete","completed","ended","ft","aet","pen","final","cancelled","canceled","postponed","abandoned"].includes(status);
   }).map((event) => {
     const live = liveById.get(String(event.id));
+    const isLive = live?.status === "live" || live?.game_state?.is_live === true || event.status === "live";
     const best = {};
-    // Homepage prices must pass the backend's strict market-level freshness checks.
+    // Live fixtures show only quotes explicitly marked in-play by the bookmaker feed.
     (event.markets || []).filter((market) => market.key === "h2h").forEach((market) => {
-      [...(market.prematch || []), ...(market.inplay || [])].forEach((offer) => {
+      (isLive ? (market.inplay || []) : [...(market.prematch || []), ...(market.inplay || [])]).forEach((offer) => {
         (offer.outcomes || []).forEach((outcome) => {
           const price = Number(outcome.price);
           const name = String(outcome.name || "").trim();
@@ -86,7 +87,6 @@ function mapEvents(events, leagueName, liveEvents = []) {
     const result = live?.result || {};
     const homeScore = state.home_score ?? state.home ?? live?.home_score ?? result.final_home_score ?? null;
     const awayScore = state.away_score ?? state.away ?? live?.away_score ?? result.final_away_score ?? null;
-    const isLive = live?.game_state?.is_live === true || String(live?.status || event.status || "").toLowerCase() === "live" || event.status === "live";
     const kickoff = event.commence_time || event.event_start_time || live?.start_time || live?.commence_time || null;
     return {
       id: String(event.id),
