@@ -224,8 +224,8 @@ export async function onRequestGet({ request, env }) {
     if (mode === "events") {
       const markets = marketList(sport).join(",");
       const [oddsResult, scoresResult] = await Promise.all([
-        upstream("/sports/" + encodeURIComponent(sport) + "/odds?markets=" + encodeURIComponent(markets) + "&max_age=900", key, 20),
-        upstream("/sports/" + encodeURIComponent(sport) + "/scores", key, 20).catch(() => ({ body: [], headers: new Headers() }))
+        upstream("/sports/" + encodeURIComponent(sport) + "/odds?markets=" + encodeURIComponent(markets) + "&max_age=900", key, 120),
+        upstream("/sports/" + encodeURIComponent(sport) + "/scores", key, 600).catch(() => ({ body: [], headers: new Headers() }))
       ]);
       const events = list(oddsResult.body);
       const scores = list(scoresResult.body);
@@ -248,7 +248,7 @@ export async function onRequestGet({ request, env }) {
       if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return json({ error: "Invalid match_id" }, 400);
       const markets = marketList(sport).join(",");
       const [oddsResult, scoresResult] = await Promise.all([
-        upstream("/sports/" + encodeURIComponent(sport) + "/events/" + encodeURIComponent(id) + "/odds?markets=" + encodeURIComponent(markets) + "&max_age=900", key, 10),
+        upstream("/sports/" + encodeURIComponent(sport) + "/events/" + encodeURIComponent(id) + "/odds?markets=" + encodeURIComponent(markets) + "&max_age=900", key, 120),
         upstream("/sports/" + encodeURIComponent(sport) + "/scores", key, 20).catch(() => ({ body: [], headers: new Headers() }))
       ]);
       const item = Array.isArray(oddsResult.body) ? oddsResult.body[0] : oddsResult.body?.event || oddsResult.body;
