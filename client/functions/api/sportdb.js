@@ -55,7 +55,6 @@ function normalizeEvent(event, sport) {
     home_score: event.home_score ?? event.scores?.home ?? null,
     away_score: event.away_score ?? event.scores?.away ?? null,
     status_text: event.status_text || "",
-    status_text: event.status_text || "",
     home_team_logo: event.home_team_logo || event.home_logo || event.homeTeamLogo || null,
     away_team_logo: event.away_team_logo || event.away_logo || event.awayTeamLogo || null,
     bookmakers: Array.isArray(event.bookmakers) ? event.bookmakers : []
