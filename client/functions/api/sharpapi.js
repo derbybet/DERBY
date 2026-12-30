@@ -46,7 +46,11 @@ export async function onRequestGet({ request, env }) {
       upstream.searchParams.set("limit", "200");
     } else {
       const sport = incoming.searchParams.get("sport_key");
+      const league = incoming.searchParams.get("league");
+      const market = incoming.searchParams.get("market");
       if (sport) upstream.searchParams.set("sport", sport);
+      if (league) upstream.searchParams.set("league", league);
+      if (market) upstream.searchParams.set("market", market);
       const range = incoming.searchParams.get("date_range");
       const date = incoming.searchParams.get("date");
       if (range && ["today", "tomorrow", "week"].includes(range)) upstream.searchParams.set("date_range", range);
