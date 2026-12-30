@@ -361,3 +361,17 @@
  .db-poster-slider{width:82%;max-width:620px;padding-left:0;padding-right:0;margin:12px auto 15px}
  .db-poster-arrow{width:30px;height:30px}
 }
+
+
+/* Desktop poster size: noticeably more compact, independent of mobile sizing */
+@media(min-width:681px){
+  .db-poster-slider{
+    width:58%!important;
+    max-width:720px!important;
+    padding-left:0!important;
+    padding-right:0!important;
+    margin:16px auto 20px!important;
+  }
+  .db-poster-track,.db-poster-slide{width:100%!important}
+  .db-poster-image{width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
+}
