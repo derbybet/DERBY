@@ -34,7 +34,7 @@ function PosterManager() {
   useEffect(() => { loadPosters(); }, [loadPosters]);
   useEffect(() => {
     let alive = true;
-    fetch("/api/sharpapi?mode=sports", { headers: { Accept: "application/json" } }).then(r => r.json().then(data => ({ r, data }))).then(({ r, data }) => {
+    fetch("/api/sportdb?mode=sports", { headers: { Accept: "application/json" } }).then(r => r.json().then(data => ({ r, data }))).then(({ r, data }) => {
       if (!r.ok || data.error) throw new Error(data.error || "دریافت ورزش‌ها ناموفق بود.");
       const list = (data.sports || []).filter(item => item.active !== false && item.key);
       if (alive) { setSports(list); const first = list.find(item => /soccer|football/i.test(item.key+" "+item.title)) || list[0]; if (first) setSportKey(first.key); }
@@ -45,7 +45,7 @@ function PosterManager() {
     if (!sportKey) return;
     let alive = true;
     setLoadingMatches(true); setMatchId(""); setMatches([]);
-    fetch("/api/sharpapi?mode=odds&sport_key="+encodeURIComponent(sportKey)+"&market=moneyline&date_range=week", { headers: { Accept: "application/json" } })
+    fetch("/api/sportdb?mode=odds&sport_key="+encodeURIComponent(sportKey)+"&market=moneyline&date_range=week", { headers: { Accept: "application/json" } })
       .then(r => r.json().then(data => ({ r, data }))).then(({ r, data }) => {
         if (!r.ok || data.error) throw new Error(data.error || "دریافت مسابقات ناموفق بود.");
         const list = (data.events || []).map(event => ({ id:String(event.id), home:event.home_team || "میزبان", away:event.away_team || "میهمان", kickoff:event.commence_time, league:event.sport_title || sportKey, markets:event.markets || [] }));
