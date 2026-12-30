@@ -175,3 +175,35 @@ body{padding-top:54px}
 .db-poster-admin-card>div span{overflow:hidden;color:#c5d0dc;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
 .db-poster-admin-card button{min-height:34px;border:1px solid rgba(218,105,124,.35);border-radius:8px;background:rgba(137,44,62,.2);color:#ffc4ce;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
 @media(max-width:560px){.db-poster-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.db-poster-admin-card img{height:125px}}
+
+/* DerbyBet responsive primary navigation */
+body{padding-top:108px}
+.db-site-nav{position:fixed;z-index:1100;top:0;left:0;right:0;height:56px;background:linear-gradient(105deg,#071426,#102844);border-bottom:1px solid #304762;box-shadow:0 7px 22px #0005;color:#f4f7fb}
+.db-site-nav-inner{height:100%;max-width:1440px;margin:0 auto;padding:0 4.5%;display:flex;align-items:center;gap:26px}
+.db-site-brand{display:flex;align-items:center;gap:9px;color:#f4f7fb;text-decoration:none;font-size:19px;font-weight:900;letter-spacing:1.1px;white-space:nowrap}
+.db-site-brand-mark{display:grid;place-items:center;width:32px;height:32px;border:1px solid #d6ad61;border-radius:8px;color:#eac477;font-family:Georgia,serif;font-size:21px;font-style:italic;box-shadow:inset 0 0 12px #d6ad6122}
+.db-site-brand-gold{color:#e8bd68}
+.db-site-links{display:flex;align-items:center;gap:5px;margin-right:auto}
+.db-site-link{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid transparent;border-radius:7px;color:#b9c8d8;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap;transition:.18s}
+.db-site-link:hover,.db-site-link.is-active{color:#f3cf83;background:#1a3048;border-color:#344d67}
+.db-site-menu-toggle{display:none;place-items:center;width:40px;height:40px;border:1px solid #38516d;border-radius:8px;background:#102b46;color:#f0c979;cursor:pointer}
+.db-site-menu-backdrop{display:none}
+.db-site-mobile-menu{display:none}
+.db-global-accountbar{top:56px}
+@media(max-width:760px){
+ body{padding-top:104px}
+ .db-site-nav{height:54px}
+ .db-site-nav-inner{padding:0 12px;gap:12px}
+ .db-site-menu-toggle{display:grid;order:0}
+ .db-site-brand{order:1;font-size:17px}
+ .db-site-links{display:none}
+ .db-global-accountbar{top:54px}
+ .db-site-menu-backdrop{display:block;position:fixed;z-index:1098;inset:54px 0 0;border:0;background:#02091499}
+ .db-site-mobile-menu{display:flex;position:fixed;z-index:1099;top:54px;right:0;bottom:0;width:min(82vw,330px);padding:17px 13px;flex-direction:column;gap:7px;background:linear-gradient(160deg,#102943,#071426 70%);border-left:1px solid #38516d;box-shadow:-12px 0 30px #0006;transform:translateX(110%);transition:transform .23s ease;visibility:hidden}
+ .db-site-mobile-menu.is-open{transform:translateX(0);visibility:visible}
+ .db-site-mobile-heading{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 17px;margin-bottom:5px;border-bottom:1px solid #29435c;color:#f1d08b;font-weight:800;font-size:14px}
+ .db-site-mobile-heading span{font-size:9px;letter-spacing:1.2px;color:#7890a9}
+ .db-site-mobile-link{display:flex;align-items:center;gap:12px;padding:14px 12px;border:1px solid transparent;border-radius:8px;color:#c5d2df;text-decoration:none;font-size:13px;font-weight:700}
+ .db-site-mobile-link b{margin-right:auto;color:#7f99b2;font-size:22px;font-weight:400}
+ .db-site-mobile-link:hover,.db-site-mobile-link.is-active{background:#1b3853;border-color:#405b75;color:#f2cc7d}
+}
