@@ -141,7 +141,7 @@ export default function PartnerHome() {
   const [sports, setSports] = useState([]);
   const [selectedGroup, setSelectedGroup] = useState("Soccer");
   const [selectedSportKey, setSelectedSportKey] = useState("");
-  const [slip, setSlip] = useState([]);
+  const [slip, setSlip] = useState(() => { try { const saved = JSON.parse(localStorage.getItem("derbybet-slip-v1") || "[]"); return Array.isArray(saved) ? saved.map((item) => ({ ...item, id: item.matchId || item.id, odd: Number(item.odd ?? item.price), match: item.match || [item.home, item.away].filter(Boolean).join(" – ") })) : []; } catch { return []; } });
   const [slipOpen, setSlipOpen] = useState(false);
   const [slipStake, setSlipStake] = useState("");
   const [slipConfirmed, setSlipConfirmed] = useState(false);
@@ -155,6 +155,10 @@ export default function PartnerHome() {
   const [posters, setPosters] = useState([]);
   const [posterMatchData, setPosterMatchData] = useState(null);
   const [showAuthActions, setShowAuthActions] = useState(false);
+
+  useEffect(() => {
+    try { localStorage.setItem("derbybet-slip-v1", JSON.stringify(slip)); } catch (error) { console.warn("Could not persist bet slip:", error); }
+  }, [slip]);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -281,9 +285,9 @@ export default function PartnerHome() {
 
   const choose = (game, market) => {
     setSlip((old) =>
-      old.some((item) => item.id === game.id)
-        ? old.map((item) => item.id === game.id ? { id: game.id, match: game.home + " – " + game.away, home: game.home, away: game.away, kickoff: game.kickoff, selection: market[0], odd: market[1] } : item)
-        : [...old, { id: game.id, match: game.home + " – " + game.away, home: game.home, away: game.away, kickoff: game.kickoff, selection: market[0], odd: market[1] }]
+      old.some((item) => (item.matchId || item.id) === game.id)
+        ? old.map((item) => (item.matchId || item.id) === game.id ? { id: game.id, matchId: game.id, match: game.home + " – " + game.away, home: game.home, away: game.away, kickoff: game.kickoff, selection: market[0], odd: market[1] } : item)
+        : [...old, { id: game.id, matchId: game.id, match: game.home + " – " + game.away, home: game.home, away: game.away, kickoff: game.kickoff, selection: market[0], odd: market[1] }]
     );
     setSlipConfirmed(false);
     setSlipOpen(true);
@@ -315,6 +319,7 @@ export default function PartnerHome() {
       if (placeError) throw placeError;
       window.dispatchEvent(new Event("demo-wallet-updated"));
       window.dispatchEvent(new Event("derbybet-history-updated"));
+      try { localStorage.removeItem("derbybet-slip-v1"); } catch (error) { console.warn("Could not clear persisted bet slip:", error); }
       setSlipConfirmed(true);
     } catch (error) {
       console.error("Could not place demo selection:", error);
@@ -374,7 +379,7 @@ export default function PartnerHome() {
           {shown.map((game) => <article className="db-match-row db-match-row-clickable" key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-match-league"><span>{game.flag}</span><b>{leagueName(game.league)}</b><small>{dateName(game.date)}</small></div>
             <div className="db-match-detail"><span className={"db-match-time " + (game.status === "live" ? "db-live-match-time" : "")}>{game.time}</span><div className="db-match-clubs"><b>{teamName(game.home)}</b><b>{teamName(game.away)}</b></div>{game.status === "live" && game.homeScore != null && game.awayScore != null && <span className="db-live-score">{game.homeScore} - {game.awayScore}{game.statusText ? " · " + game.statusText : ""}</span>}</div>
-            <div className="db-market-buttons">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={t("Best available price") + " · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{t("Match details")}</span>}</div>
+            <div className="db-market-buttons">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={t("Best available price") + " · " + market[2]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{t("Match details")}</span>}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? t("Loading live matches…") : error || t("No events match your filters.")}</div>}
           <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by ParlayAPI; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: ParlayAPI")}</a>.</div>
