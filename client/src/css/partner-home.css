@@ -308,3 +308,10 @@
 .db-header-nav a.db-history-nav-link:hover{border-color:#e8bd68;background:#203b56;color:#ffe1a0}
 .db-header-nav a.db-history-nav-link:after{display:none}
 @media(max-width:680px){.db-header-nav a.db-history-nav-link{padding:8px 11px;font-size:10px}}
+
+
+/* Grey styling for voided demo bets and refunded stakes */
+.db-demo-history-top>span.is-void{color:#aab4c2}
+.db-demo-history-selections>div.is-void{border-color:#657184;background:linear-gradient(100deg,#273241,#1b2634)}
+.db-demo-history-selections>div.is-void>b,.db-demo-history-selections>div.is-void>span{color:#c1cad5}
+.db-demo-history-selections>div.is-void .db-demo-selection-result{background:#465363;color:#e0e6ed}
