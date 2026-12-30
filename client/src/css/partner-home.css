@@ -594,3 +594,31 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 .db-live-match-time{color:#ff666f!important;font-weight:900!important;letter-spacing:.5px}
 .db-live-score{display:inline-flex;align-items:center;gap:6px;margin-top:5px;color:#f4d27c;font-size:12px;font-weight:900;direction:ltr}
 .db-date-tabs button{min-width:0}
+
+
+/* Match detail market navigation */
+.db-match-centre-main{max-width:1280px;margin:0 auto;padding:24px 18px 58px}
+.db-match-centre .db-match-hero-card{position:relative;overflow:hidden;padding:24px 20px;margin:12px 0 20px;border:1px solid #554426;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#3b301d 0%,#24211b 48%,#1b1b1b 100%);text-align:center}
+.db-match-centre .db-match-hero-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;margin:20px auto 12px;max-width:760px}
+.db-match-centre .db-match-hero-teams b{font-size:clamp(16px,2.4vw,25px);color:#f7f1e5}
+.db-match-centre .db-match-hero-teams span{color:#d8b45b;font-size:12px;font-weight:900}
+.db-match-centre .db-match-hero-time{display:flex;align-items:center;justify-content:center;gap:7px;color:#b9ad96;font-size:12px}
+.db-match-category-nav{position:sticky;top:76px;z-index:25;display:flex;gap:7px;overflow-x:auto;padding:10px;margin:0 0 15px;border:1px solid #39342a;border-radius:12px;background:rgba(25,25,25,.97);scrollbar-width:none}
+.db-match-category-nav::-webkit-scrollbar{display:none}
+.db-match-category-nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:40px;padding:8px 14px;border:1px solid #3b3831;border-radius:9px;background:#242424;color:#c5bdad;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.db-match-category-nav button.active{border-color:#b28d43;background:#3a2f1c;color:#f0cf79}
+.db-match-category-nav button small{display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#4b3b20;color:#f5d989;font-size:10px}
+.db-match-centre .db-market-card{overflow:hidden;border:1px solid #39352d;border-radius:13px;background:#202020}
+.db-match-centre .db-market-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:#29261f;border-bottom:1px solid #40382a}
+.db-match-centre .db-market-card-head h2{margin:0;color:#f0d18a;font-size:14px}
+.db-match-centre .db-market-offer{padding:12px 14px;border-bottom:1px solid #ffffff0d}
+.db-match-centre .db-market-offer-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.db-match-centre .db-market-offer-meta b{color:#e9e2d4;font-size:11px}
+.db-match-centre .db-market-offer-meta small{color:#a79c87;font-size:10px}
+.db-match-centre .db-market-outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}
+.db-match-centre .db-market-outcomes button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:47px;padding:8px 10px;border:1px solid #45413a;border-radius:8px;background:#2a2a2a;color:#ddd5c5;text-align:start}
+.db-match-centre .db-market-outcomes button b{color:#e8c66c;font-variant-numeric:tabular-nums}
+.db-match-centre .db-market-outcomes button.picked{border-color:#d5ae56;background:#40331c}
+.db-match-centre .db-market-outcomes button:disabled{opacity:.5;cursor:not-allowed}
+.db-match-centre .db-market-unavailable{padding:16px;color:#9e9688;font-size:12px}
+@media(max-width:760px){.db-match-centre-main{padding:14px 10px 38px}.db-match-category-nav{top:68px;margin-left:-1px;margin-right:-1px}.db-match-centre .db-match-hero-card{padding:20px 12px}.db-match-centre .db-match-hero-teams{gap:7px}.db-match-centre .db-market-offer-meta{align-items:flex-start;flex-direction:column;gap:4px}.db-match-centre .db-market-outcomes{grid-template-columns:repeat(2,minmax(0,1fr))}}
