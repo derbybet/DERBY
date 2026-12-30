@@ -255,7 +255,7 @@ export default function PartnerHome() {
 
   useEffect(() => {
     let alive = true;
-    apiRequest("/sportdb?mode=sports").then((catalog) => {
+    apiRequest("/prop-line?mode=sports").then((catalog) => {
       if (!alive) return;
       const available = (catalog.sports || []).filter((item) => item.active !== false && item.key);
       setSports(available);
@@ -312,7 +312,7 @@ export default function PartnerHome() {
         const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
         // PropLine returns the fixtures and available market odds in one events response.
         // Keep this to one provider request per refresh to protect the free monthly quota.
-        const eventData = await apiRequest("/sportdb?mode=events" + query);
+        const eventData = await apiRequest("/prop-line?mode=events" + query);
         const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events, teamName)
           .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         if (!alive) return;
