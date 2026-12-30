@@ -589,3 +589,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 .db-pro-account .db-login{border:1px solid #6c6045;background:#24211b;color:#eee2c6}
 .db-pro-account .db-register{border:1px solid #d8b45b;background:linear-gradient(135deg,#f0cf75,#c0923e);color:#17120a}
 @media(max-width:760px){.db-book .db-header{gap:10px}.db-book .db-pro-account{margin-left:auto;gap:6px}.db-pro-account a{min-height:35px;padding:0 11px;font-size:10px}}
+
+/* Live match status and score */
+.db-live-match-time{color:#ff666f!important;font-weight:900!important;letter-spacing:.5px}
+.db-live-score{display:inline-flex;align-items:center;gap:6px;margin-top:5px;color:#f4d27c;font-size:12px;font-weight:900;direction:ltr}
+.db-date-tabs button{min-width:0}
