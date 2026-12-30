@@ -84,7 +84,10 @@ function decimalOdds(outcome) {
   const decimal = american > 0 ? 1 + american / 100 : 1 + 100 / Math.abs(american);
   return Number.isFinite(decimal) && decimal > 1 && decimal <= 1000 ? decimal : null;
 }
-function marketName(key) {
+function marketName(key, sport) {
+  if (key === "h2h") return sport.startsWith("basketball_") || sport === "tennis" || sport.startsWith("icehockey_") ? "برنده مسابقه" : "نتیجه مسابقه (۱X۲)";
+  if (key === "spreads") return sport.startsWith("basketball_") ? "هندیکپ امتیازی" : sport === "tennis" ? "هندیکپ گیم" : "هندیکپ";
+  if (key === "totals") return sport.startsWith("basketball_") ? "مجموع امتیاز" : sport === "tennis" ? "مجموع گیم" : "مجموع گل";
   return TITLES[key] || String(key || "").replace(/_/g, " ");
 }
 function eventLive(event) {
@@ -138,7 +141,7 @@ function normalizeMarkets(event, sport) {
       };
       if (!output.has(marketId)) output.set(marketId, {
         id: String(event.id) + "-" + key + "-" + output.size,
-        key, name: marketName(key) + (team ? " · " + team : "") + (descriptor && !TITLES[key] ? " · " + descriptor : ""),
+        key, name: marketName(key, sport) + (team ? " · " + team : "") + (descriptor && !TITLES[key] ? " · " + descriptor : ""),
         prematch: [], inplay: []
       });
       output.get(marketId)[live ? "inplay" : "prematch"].push(offer);
