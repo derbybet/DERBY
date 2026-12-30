@@ -6,7 +6,7 @@ import { Activity, ArrowLeft, ArrowRight, CircleHelp, Search, ShieldCheck, Walle
 
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
-const FUNCTIONS_URL = SUPABASE_URL + "/functions/v1";
+const FUNCTIONS_URL = "/api";
 const dateKey = (value) => new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"
 }).format(value);
@@ -189,7 +189,7 @@ export default function PartnerHome() {
 
   useEffect(() => {
     let alive = true;
-    apiRequest("/oddsgrid-preview?mode=sports").then((catalog) => {
+    apiRequest("/sharpapi?mode=sports").then((catalog) => {
       if (!alive) return;
       const available = (catalog.sports || []).filter((item) => item.active === true && item.key);
       setSports(available);
@@ -220,7 +220,7 @@ export default function PartnerHome() {
         const selected = sports.find((item) => item.key === selectedSportKey);
         if (!selected) throw new Error("Selected competition is unavailable.");
         const selectedDate = activeDate === "TOMORROW" ? tomorrowKey() : dateKey(new Date());
-        const data = await apiRequest("/oddsgrid-preview?mode=odds&sport_key=" + encodeURIComponent(selected.key) + "&date=" + selectedDate);
+        const data = await apiRequest("/sharpapi?mode=odds&sport_key=" + encodeURIComponent(selected.key) + "&date=" + selectedDate);
         const nextGames = mapEvents(data.events, selected.title || selected.key)
           .sort((a, b) => new Date(a.kickoff) - new Date(b.kickoff));
         if (!alive) return;
@@ -344,7 +344,7 @@ export default function PartnerHome() {
         <aside className="db-sports-sidebar"><div className="db-side-title">SPORTS</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{group}</button>)}<div className="db-side-title db-side-leagues">COMPETITIONS</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>All competitions</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{item}</button>)}</aside>
         <section className="db-fixtures-main">
           <div className="db-main-head"><div><div className="db-eyebrow">{selectedGroup.toUpperCase()} / LIVE DATA</div><h2>Upcoming matches</h2></div><div className="db-search"><Search size={15}/><input placeholder="Search teams or leagues" value={search} onChange={(e) => setSearch(e.target.value)}/></div></div>
-          <div className="db-data-status"><span>{loading ? "Updating live data…" : error ? error : "Connected to OddsGrid"}</span><button onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Loading" : "Refresh"}</button></div>
+          <div className="db-data-status"><span>{loading ? "Updating live data…" : error ? error : "Connected to SharpAPI"}</span><button onClick={() => setRefreshKey((key) => key + 1)} disabled={loading}>{loading ? "Loading" : "Refresh"}</button></div>
           <div className="db-date-tabs"><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>Today</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>Tomorrow</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>All dates</b><small>Available events</small></button></div>
           <div className="db-market-head"><span>COMPETITION / MATCH</span><div>{(shown[0]?.markets || []).map((market) => <span key={market[0]}>{market[0]}</span>)}</div></div>
           {shown.map((game) => <article className="db-match-row db-match-row-clickable" key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
@@ -353,8 +353,8 @@ export default function PartnerHome() {
             <div className="db-market-buttons">{game.markets.length ? game.markets.map((market) => <button key={market[0]} title={"Best available price · " + market[2]} className={slip.find((item) => item.id === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[0]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">Match details</span>}</div>
           </article>)}
           {!shown.length && <div className="db-empty">{loading ? "Loading live matches…" : error || "No live events match your filters."}</div>}
-          <div className="db-section-foot"><CircleHelp size={14}/> Fixtures and decimal prices are supplied by OddsGrid. Prices may change. <a href="https://oddsgrid.dev/" target="_blank" rel="noreferrer">Source: OddsGrid</a>.</div>
-          <div className="db-popular" id="competitions"><div className="db-popular-head"><div><div className="db-eyebrow">EXPLORE</div><h2>Competitions</h2></div></div><div className="db-league-cards">{competitions.slice(0, 8).map((item) => <button key={item} onClick={() => setLeague(item)}><span>{/soccer|football/i.test(selectedGroup) ? "⚽" : /basketball/i.test(selectedGroup) ? "🏀" : /baseball/i.test(selectedGroup) ? "⚾" : /hockey/i.test(selectedGroup) ? "🏒" : "🏈"}</span><b>{item}</b><small>OddsGrid football feed</small><ArrowRight size={14}/></button>)}</div></div>
+          <div className="db-section-foot"><CircleHelp size={14}/> Pre-match prices are supplied by SharpAPI and may be delayed by 60 seconds on the free plan. <a href="https://sharpapi.io/" target="_blank" rel="noreferrer">Source: SharpAPI</a>.</div>
+          <div className="db-popular" id="competitions"><div className="db-popular-head"><div><div className="db-eyebrow">EXPLORE</div><h2>Competitions</h2></div></div><div className="db-league-cards">{competitions.slice(0, 8).map((item) => <button key={item} onClick={() => setLeague(item)}><span>{/soccer|football/i.test(selectedGroup) ? "⚽" : /basketball/i.test(selectedGroup) ? "🏀" : /baseball/i.test(selectedGroup) ? "⚾" : /hockey/i.test(selectedGroup) ? "🏒" : "🏈"}</span><b>{item}</b><small>SharpAPI sports odds feed</small><ArrowRight size={14}/></button>)}</div></div>
         </section>
         <aside className="db-slip"><div className="db-slip-head"><span>PREVIEW SLIP</span><span className="db-slip-count">{slip.length}</span></div><div className="db-slip-tabs"><b>Selections</b></div>{slip.length ? <div className="db-slip-items">{slip.map((item) => <div className="db-slip-item" key={item.id}><button onClick={() => setSlip((old) => old.filter((entry) => entry.id !== item.id))}>×</button><b>{item.match}</b><span>{item.selection}<strong>{item.odd}</strong></span></div>)}</div> : <div className="db-slip-empty"><div>＋</div><b>Your slip is empty</b><span>Select a price to preview your selections.</span></div>}<div className="db-slip-total"><span>Combined prices</span><b>{slip.length ? slip.reduce((total, item) => total * Number(item.odd), 1).toFixed(2) : "—"}</b></div><button className="db-slip-cta" disabled={!slip.length} onClick={() => setSlipOpen(true)}>مشاهده برگه انتخاب‌ها</button><p>Selections stay in this browser preview and are never submitted.</p></aside>
       </section>
