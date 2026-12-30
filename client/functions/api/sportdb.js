@@ -95,7 +95,7 @@ export async function onRequestGet({ request, env }) {
     if (mode === "events") {
       const [eventsPayload, oddsPayload] = await Promise.all([
         upstream(`/sports/${encodeURIComponent(sport)}/events`, key),
-        upstream(`/sports/${encodeURIComponent(sport)}/odds?regions=global&markets=h2h,spreads,totals`, key).catch(error => ({ _odds_error: error.message, events: [] }))
+        upstream(`/sports/${encodeURIComponent(sport)}/odds?regions=eu&markets=h2h,spreads,totals`, key).catch(error => ({ _odds_error: error.message, events: [] }))
       ]);
       const events = list(eventsPayload);
       const odds = list(oddsPayload);
@@ -115,7 +115,7 @@ export async function onRequestGet({ request, env }) {
       const id = url.searchParams.get("match_id");
       if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return json({ error: "Invalid match_id" }, 400);
       // Prioritize the most useful real match markets. Unsupported markets are ignored by ParlayAPI; no odds are fabricated.
-      const payload = await upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=global&markets=h2h,totals,spreads,alternate_totals,alternate_spreads,h2h_h1,totals_h1,spreads_h1,team_totals`, key);
+      const payload = await upstream(`/sports/${encodeURIComponent(sport)}/events/${encodeURIComponent(id)}/odds?regions=eu&markets=h2h,totals,spreads,alternate_totals,alternate_spreads,h2h_h1,totals_h1,spreads_h1,team_totals`, key);
       const item = Array.isArray(payload) ? payload[0] : payload.event || payload;
       return json({
         match: {
