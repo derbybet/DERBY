@@ -192,7 +192,7 @@ export default function MatchMarketsPage() {
             return <section className="db-market-card" key={market.id}>
               <div className="db-market-card-head"><h2>{t(market.name)}</h2><span>{offers.length ? (language === "fa" ? offers.length.toLocaleString("fa-IR") + " ارائه‌دهنده ضریب" : offers.length + " price providers") : t("No prices available")}</span></div>
               {offers.length ? offers.map((offer, index) => <div className="db-market-offer" key={market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + index}>
-                <div className="db-market-offer-meta"><b>{offer.bookmaker}</b><small>{t(offer.period)}{offer.line ? " · " + offer.line : ""}{offer.live ? " · " + t("LIVE") : ""} · {formatQuoteAge(offer.ageSeconds)}</small></div>
+                <div className="db-market-offer-meta"><b>{language === "fa" ? "ارائه‌دهنده ضریب: " : "Odds provider: "}{offer.bookmaker}</b><small>{t(offer.period)}{offer.line ? " · " + offer.line : ""}{offer.live ? " · " + t("LIVE") : ""} · {formatQuoteAge(offer.ageSeconds)}</small></div>
                 <div className="db-market-outcomes">{offer.outcomes.map((outcome) => {
                   const id = market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + outcome.name;
                   const active = selected.some((item) => item.id === id);
