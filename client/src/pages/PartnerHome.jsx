@@ -62,12 +62,14 @@ function mapEvents(events, leagueName, liveEvents = []) {
   }).map((event) => {
     const live = liveById.get(String(event.id));
     const best = {};
-    (event.bookmakers || []).forEach((bookmaker) => {
-      (bookmaker.markets || []).filter((market) => ["h2h", "moneyline", "moneyline_3-way"].includes(market.key)).forEach((market) => {
-        (market.outcomes || []).forEach((outcome) => {
+    // Homepage prices must pass the backend's strict market-level freshness checks.
+    (event.markets || []).filter((market) => market.key === "h2h").forEach((market) => {
+      [...(market.prematch || []), ...(market.inplay || [])].forEach((offer) => {
+        (offer.outcomes || []).forEach((outcome) => {
           const price = Number(outcome.price);
-          if (Number.isFinite(price) && price > 1 && (!best[outcome.name] || price > best[outcome.name].price)) {
-            best[outcome.name] = { price, bookmaker: bookmaker.title || bookmaker.key || "Bookmaker" };
+          const name = String(outcome.name || "").trim();
+          if (name && Number.isFinite(price) && price > 1 && price <= 1000 && (!best[name] || price > best[name].price)) {
+            best[name] = { price, bookmaker: offer.bookmaker || "Odds provider" };
           }
         });
       });
