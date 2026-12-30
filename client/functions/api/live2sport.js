@@ -117,7 +117,8 @@ export async function onRequestGet({ request }) {
       const id = url.searchParams.get("match_id");
       const sport = url.searchParams.get("sport_key") || "all";
       if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return json({ error: "Invalid match_id" }, 400);
-      const rawMatches = await getMatches(sport, "", "");
+      const date = url.searchParams.get("date") || "";
+      const rawMatches = await getMatches(sport, date, "");
       const raw = rawMatches.find((item) => String(item.id) === String(id));
       if (!raw) return json({ error: "Match not found in the current Live2Sport date feed.", code: "match_not_found" }, 404);
       const match = normalizeMatch(raw);
