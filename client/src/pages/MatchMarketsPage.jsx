@@ -57,7 +57,7 @@ export default function MatchMarketsPage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selected, setSelected] = useState(() => { try { const saved = JSON.parse(localStorage.getItem("derbybet-slip-v1") || "[]"); return Array.isArray(saved) ? saved.filter((item) => item && item.price != null) : []; } catch { return []; } });
+  const [selected, setSelected] = useState(() => { try { const saved = JSON.parse(localStorage.getItem("derbybet-slip-v1") || "[]"); return Array.isArray(saved) ? saved.map((item) => ({ ...item, price: Number(item.price ?? item.odd), title: item.title || item.match || "انتخاب مسابقه", bookmaker: item.bookmaker || "Odds provider" })).filter((item) => Number.isFinite(item.price) && item.price > 1) : []; } catch { return []; } });
   const [slipOpen, setSlipOpen] = useState(false);
   const [slipStake, setSlipStake] = useState("");
   const [slipConfirmed, setSlipConfirmed] = useState(false);
@@ -147,7 +147,7 @@ export default function MatchMarketsPage() {
         combinedOdds,
         profit: Math.round(stake * (combinedOdds - 1)),
         returnAmount: Math.round(stake * combinedOdds),
-        selections: selected.map((item) => ({ matchId, match: (match?.homeTeam || match?.home || "مسابقه") + " – " + (match?.awayTeam || match?.away || ""), market: item.title, marketKey: item.marketKey, home: match?.homeTeam || match?.home, away: match?.awayTeam || match?.away, kickoff: match?.matchDate || match?.kickoff || null, selection: item.selection, odd: Number(item.price), bookmaker: item.bookmaker })),
+        selections: selected.map((item) => ({ matchId: item.matchId || matchId, match: (match?.homeTeam || match?.home || "مسابقه") + " – " + (match?.awayTeam || match?.away || ""), market: item.title, marketKey: item.marketKey, home: match?.homeTeam || match?.home, away: match?.awayTeam || match?.away, kickoff: match?.matchDate || match?.kickoff || null, selection: item.selection, odd: Number(item.price), bookmaker: item.bookmaker })),
         status: "ثبت آزمایشی"
       };
       const { error: placeError } = await supabase.rpc("demo_bet_place", { p_record: record });
