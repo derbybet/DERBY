@@ -38,7 +38,7 @@ async function loadMatch(matchId, sportKey, signal, provider) {
     };
   }
   const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "soccer" });
-  const response = await fetch("/api/sportdb?" + params.toString(), {
+  const response = await fetch("/api/prop-line?" + params.toString(), {
     headers: { Accept: "application/json" }, signal
   });
   const data = await response.json().catch(() => ({}));
@@ -52,7 +52,7 @@ export default function MatchMarketsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
-  const provider = "sportdb";
+  const provider = "prop-line";
   const sportKey = params.get("sport") || location.state?.sportKey || "football";
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -72,7 +72,7 @@ export default function MatchMarketsPage() {
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/sportdb?mode=team-logos&sport_key=" + encodeURIComponent(sportKey), { headers: { Accept: "application/json" } })
+    fetch("/api/prop-line?mode=team-logos&sport_key=" + encodeURIComponent(sportKey), { headers: { Accept: "application/json" } })
       .then(response => response.ok ? response.json() : Promise.reject(new Error("Team logos unavailable")))
       .then(payload => {
         if (!alive) return;
@@ -212,7 +212,7 @@ export default function MatchMarketsPage() {
       </section>}
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">{t("MATCH INFORMATION")}</div><h1>{t("Match centre")}</h1></div><span>{liveMatch ? (language === "fa" ? "● زنده · " : "● LIVE · ") : ""}{language === "fa" ? "ضرایب واقعی · ParlayAPI" : "Verified source quotes · ParlayAPI"}</span></div>
+          <div className="db-market-page-heading"><div><div className="db-eyebrow">{t("MATCH INFORMATION")}</div><h1>{t("Match centre")}</h1></div><span>{liveMatch ? (language === "fa" ? "● زنده · " : "● LIVE · ") : ""}{language === "fa" ? "ضرایب واقعی · PropLine" : "Verified source quotes · PropLine"}</span></div>
           {match && <div className="db-market-category-nav" role="tablist" aria-label="دسته‌بندی بازارها">
             {marketCategories.map((category) => {
               const count = (data?.markets || []).filter((market) => !category.keys || category.keys.includes(market.key)).length;
@@ -220,7 +220,7 @@ export default function MatchMarketsPage() {
             })}
           </div>}
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
-          {data?.notice && <div className="db-section-foot">{language === "fa" ? "ضرایب از ParlayAPI دریافت می‌شوند. موجود بودن بازارها و دفعات به‌روزرسانی به ورزش، بازار و ارائه‌دهنده ضریب بستگی دارد." : data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://parlay-api.com/"} target="_blank" rel="noreferrer">{language === "fa" ? "منبع: ParlayAPI" : "Source: ParlayAPI"}</a><small>{language === "fa" ? "به‌روزرسانی خودکار اطلاعات هر ۶۰ ثانیه انجام می‌شود." : "Data refreshes automatically every 60 seconds."}</small></div>}
+          {data?.notice && <div className="db-section-foot">{language === "fa" ? "ضرایب از PropLine دریافت می‌شوند. موجود بودن بازارها و دفعات به‌روزرسانی به ورزش، بازار و ارائه‌دهنده ضریب بستگی دارد." : data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://parlay-api.com/"} target="_blank" rel="noreferrer">{language === "fa" ? "منبع: PropLine" : "Source: PropLine"}</a><small>{language === "fa" ? "به‌روزرسانی خودکار اطلاعات هر ۶۰ ثانیه انجام می‌شود." : "Data refreshes automatically every 60 seconds."}</small></div>}
           {loading && <div className="db-empty">{t("Loading match markets and prices…")}</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>{t("Try again")}</button></div></div>}
           {!loading && !error && visibleMarkets.map((market) => {
@@ -239,7 +239,7 @@ export default function MatchMarketsPage() {
               </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
             </section>;
           })}
-          {!loading && !error && !visibleMarkets.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر ParlayAPI برای این مسابقه ضریب قابل‌نمایشی ارائه نکرده است. در پلن رایگان، ضرایب مسابقات زنده ممکن است در دسترس نباشند."}</div>}
+          {!loading && !error && !visibleMarkets.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر PropLine برای این مسابقه ضریب قابل‌نمایشی ارائه نکرده است. در پلن رایگان، ضرایب مسابقات زنده ممکن است در دسترس نباشند."}</div>}
         </section>
       </div>
     </main>
