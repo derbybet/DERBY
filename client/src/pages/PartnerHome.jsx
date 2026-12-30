@@ -262,6 +262,10 @@ export default function PartnerHome() {
         <a href="#about">About</a>
         <a className="db-history-nav-link" href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}>سابقه شرط</a>
       </nav>
+      <div className="db-pro-account" aria-label="ورود و ثبت‌نام">
+        <a className="db-login" href="/login" onClick={(event) => { event.preventDefault(); navigate("/login"); }}>ورود</a>
+        <a className="db-register" href="/register" onClick={(event) => { event.preventDefault(); navigate("/register"); }}>ثبت‌نام</a>
+      </div>
     </header>
     <nav className="db-sport-rail" aria-label="انتخاب ورزش">
       {groups.map((group) => <button key={group} className={selectedGroup === group ? "active" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}>
