@@ -559,7 +559,7 @@
 .db-poster-odds>div b{font-size:14px;color:#e8c66c}
 .db-poster-odds>small{font-size:10px;color:#aaa08d;padding:8px}
 
-.db-mobile-dock{display:grid!important}
+@media(max-width:760px){.db-mobile-dock{display:grid!important}}\n@media(min-width:761px){.db-mobile-dock{display:none!important}}
 .db-mobile-dock a.db-dock-active,.db-mobile-dock a.db-dock-active span{color:#f0ca6c}
 .db-casino-page{position:relative;display:grid;place-items:center;min-height:100vh;overflow:hidden;padding:32px 18px 125px;background:radial-gradient(ellipse at 50% 35%,#30291d 0%,#171717 48%,#090a0d 100%);color:#f4ead4}
 .db-casino-glow{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#d2a84b0b,transparent 35%,#d2a84b0a 70%,transparent)}
