@@ -42,6 +42,13 @@ const dictionaries = {
     "Match details": "جزئیات مسابقه",
     "Loading live matches…": "در حال بارگذاری مسابقات زنده…",
     "No live events match your filters.": "رویداد زنده‌ای مطابق فیلترهای شما یافت نشد.",
+    "No events match your filters.": "مسابقه‌ای با این فیلترها پیدا نشد.",
+    "Best available price": "بهترین ضریب موجود",
+    "Live scores and event status are supplied by SportDB; odds availability depends on your plan and sportsbook coverage.": "نتایج زنده و وضعیت مسابقات از SportDB دریافت می‌شود؛ نمایش ضرایب به طرح اشتراک و پوشش سایت‌های ارائه‌دهنده بستگی دارد.",
+    "Source: SportDB": "منبع: SportDB",
+    "All dates": "همه تاریخ‌ها",
+    "INFORMATION ONLY": "صرفاً جهت اطلاع‌رسانی",
+    "Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.": "اطلاعات ورزشی، برنامه مسابقات و نتایج زنده. در این نسخه امکان واریز، شرط‌بندی با پول واقعی یا پرداخت وجود ندارد."
     "Fixtures and decimal prices are supplied by OddsGrid. Prices may change.": "برنامه مسابقات و ضرایب اعشاری توسط OddsGrid ارائه می‌شود و ممکن است تغییر کند.",
     "Source: OddsGrid": "منبع: OddsGrid",
     "EXPLORE": "کاوش",
