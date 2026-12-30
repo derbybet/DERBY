@@ -95,7 +95,7 @@ function normalizeMarkets(event) {
   }).filter((market) => market.prematch[0]?.outcomes.length || market.inplay[0]?.outcomes.length);
 }
 
-async function requestApi(path, env, ttlSeconds = 600) {
+async function requestApi(path, env, ttlSeconds = 600, bypassCache = false) {
   // Keep RapidAPI as the primary route. If its gateway returns the known upstream
   // SSL error (526), retry through FieldFunded's direct API when a direct key exists.
   const rapidKey = String(env.RAPIDAPI_KEY || env.SHARPAPI_KEY || "").trim();
@@ -126,7 +126,7 @@ async function requestApi(path, env, ttlSeconds = 600) {
   const cacheKey = new Request("https://derbybet-edge-cache.invalid/" +
     encodeURIComponent(providers.map(p => p.name).join("+") + path));
   try {
-    const cached = await cache.match(cacheKey);
+    const cached = bypassCache ? null : await cache.match(cacheKey);
     if (cached) {
       const payload = await cached.json().catch(() => ({}));
       return { ok: true, status: 200, payload, cached: true, provider: "edge-cache" };
@@ -145,7 +145,7 @@ async function requestApi(path, env, ttlSeconds = 600) {
       const payload = await response.json().catch(() => ({}));
       if (response.ok) {
         try {
-          await cache.put(cacheKey, new Response(JSON.stringify(payload), {
+          if (!bypassCache) await cache.put(cacheKey, new Response(JSON.stringify(payload), {
             headers: {
               "content-type": "application/json; charset=utf-8",
               "cache-control": "public, max-age=" + Math.max(30, ttlSeconds)
@@ -199,7 +199,7 @@ export async function onRequestGet({ request, env }) {
     if (mode === "verify-key") {
       // Bypass cache. This verifies the active route and falls back to the direct
       // endpoint only when RapidAPI reports the upstream SSL certificate error.
-      const result = await requestApi("/sports", env, 30);
+      const result = await requestApi("/sports", env, 30, true);
       if (!result.ok) {
         return json({
           authenticated: false,
