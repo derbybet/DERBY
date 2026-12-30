@@ -223,7 +223,7 @@ export async function onRequestGet({ request, env }) {
     if (mode === "team-logos") return json({ logos: [], source: "PropLine", supported: true });
     if (mode === "summary") {
       const reportDate = url.searchParams.get("date") || "2027-01-02";
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(reportDate) || !Number.isFinite(Date.parse(reportDate + "T00:00:00Z"))) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(reportDate) || !Number.isFinite(Date.parse(reportDate + "T00:00:00Z"))) {
         return json({ error: "Invalid date. Use YYYY-MM-DD.", code: "invalid_date" }, 400);
       }
       // Iran local day (UTC+03:30): from 20:30 UTC on the previous date to 20:30 UTC on reportDate.
