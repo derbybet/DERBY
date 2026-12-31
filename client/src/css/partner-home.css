@@ -991,3 +991,12 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 .db-match-centre .db-match-hero-score{font-size:32px!important;font-weight:850!important;color:#fff!important;margin-top:16px!important}
 .db-match-centre .db-match-hero-score small{display:block;font-size:10px!important;color:#e8c477!important;margin-top:5px!important}
 @media(max-width:520px){.db-match-centre .db-match-hero-card{padding:25px 12px 21px!important}.db-match-centre .db-match-hero-teams{grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr)!important;gap:5px!important;margin:22px 0 17px!important}.db-match-centre .db-match-hero-side img{width:54px!important;height:54px!important}.db-match-centre .db-match-hero-side b{font-size:13px!important}.db-match-centre .db-match-hero-teams>span{font-size:10px!important}}
+
+/* Compact sport stickers directly below the three homepage categories. */
+.db-sport-sticker-rail{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-width:0;margin:9px 0 12px;padding:0 2px;overflow-x:auto;scrollbar-width:none}
+.db-sport-sticker-rail::-webkit-scrollbar{display:none}
+.db-sport-sticker-rail button{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;border:1px solid #29445e;border-radius:6px;background:#142b4a;color:#eaf2fa;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.db-sport-sticker-rail button span{font-size:15px;line-height:1}
+.db-sport-sticker-rail button:hover{border-color:#6d91b3;background:#1a3b5d}
+.db-sport-sticker-rail button.active{border-color:#438bff;background:#17345b;box-shadow:0 0 0 2px #438bff20}
+@media(max-width:520px){.db-sport-sticker-rail{gap:7px;margin:8px 0 10px}.db-sport-sticker-rail button{flex-basis:28px;width:28px;height:28px;min-width:28px;min-height:28px}}
