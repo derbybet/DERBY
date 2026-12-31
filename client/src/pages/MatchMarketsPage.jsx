@@ -127,6 +127,7 @@ export default function MatchMarketsPage() {
   };
   const displayOutcome = (name) => { const raw = String(name || ""); if (language === "fa") { if (/^(draw|tie|x)$/i.test(raw)) return "مساوی"; if (/^home$/i.test(raw)) return "میزبان"; if (/^away$/i.test(raw)) return "میهمان"; if (/^over\s*/i.test(raw)) return raw.replace(/^Over/i, "بیشتر از"); if (/^under\s*/i.test(raw)) return raw.replace(/^Under/i, "کمتر از"); if (match?.homeTeam && raw === match.homeTeam) return displayTeam(raw); if (match?.awayTeam && raw === match.awayTeam) return displayTeam(raw); } return raw; };
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
+  const liveMatch = /^(live|in_play|in-play)$/i.test(String(match?.status || ""));
   const hasUsableOffer = (market) => liveMatch
     ? (market.inplay || []).length > 0
     : (market.prematch || []).length + (market.inplay || []).length > 0;
@@ -140,7 +141,7 @@ export default function MatchMarketsPage() {
   const marketCategories = marketCategoryDefinitions
     .map((category) => ({
       ...category,
-      count: pricedMarkets.filter((market) => category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || ""))).length
+      count: pricedMarkets.filter((market) => category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || "")))).length
     }))
     .filter((category) => category.count > 0);
   const effectiveCategory = marketCategories.some((category) => category.id === activeCategory)
@@ -150,7 +151,6 @@ export default function MatchMarketsPage() {
     const category = marketCategories.find((item) => item.id === effectiveCategory);
     return Boolean(category && (category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || ""))));
   });
-  const liveMatch = /^(live|in_play|in-play)$/i.test(String(match?.status || ""));
   const choose = (market, offer, outcome) => {
     const item = {
       id: market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + outcome.name,
