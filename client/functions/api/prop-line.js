@@ -1,4 +1,6 @@
 const BASE = "https://api.prop-line.com/v1";
+const BOOKMAKER_KEY = "bovada";
+const BOOKMAKER_TITLE = "Bovada";
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers }
@@ -100,7 +102,7 @@ function normalizeMarkets(event, sport, liveOverride = false) {
   for (const book of (Array.isArray(event.bookmakers) ? event.bookmakers : [])) {
     const bookmakerKey = String(book.key || "").trim();
     const bookmaker = String(book.title || "").trim();
-    if (!bookmakerKey || !bookmaker || bookmakerKey === "prizepicks" || book.delayed === true) continue;
+    if (bookmakerKey !== BOOKMAKER_KEY || !bookmaker || book.delayed === true) continue;
     for (const market of (Array.isArray(book.markets) ? book.markets : [])) {
       const key = String(market.key || "");
       if (!marketList(sport).includes(key) || market.suspended_at) continue;
@@ -229,7 +231,7 @@ export async function onRequestGet({ request, env }) {
       const end = start + 24 * 60 * 60 * 1000;
       const markets = marketList(sport).join(",");
       const oddsResult = await upstream(
-        "/sports/" + encodeURIComponent(sport) + "/odds?markets=" + encodeURIComponent(markets) + "&max_age=900",
+        "/sports/" + encodeURIComponent(sport) + "/odds?markets=" + encodeURIComponent(markets) + "&bookmakers=" + encodeURIComponent(BOOKMAKER_KEY) + "&max_age=900",
         key,
         120
       );
@@ -272,7 +274,7 @@ export async function onRequestGet({ request, env }) {
     if (mode === "events") {
       const markets = marketList(sport).join(",");
       const [oddsResult, scoresResult] = await Promise.all([
-        upstream("/sports/" + encodeURIComponent(sport) + "/odds?markets=" + encodeURIComponent(markets) + "&max_age=900", key, 120),
+        upstream("/sports/" + encodeURIComponent(sport) + "/odds?markets=" + encodeURIComponent(markets) + "&bookmakers=" + encodeURIComponent(BOOKMAKER_KEY) + "&max_age=900", key, 120),
         upstream("/sports/" + encodeURIComponent(sport) + "/scores", key, 600).catch(() => ({ body: [], headers: new Headers() }))
       ]);
       const events = list(oddsResult.body);
@@ -296,7 +298,7 @@ export async function onRequestGet({ request, env }) {
       if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return json({ error: "Invalid match_id" }, 400);
       const markets = marketList(sport).join(",");
       const [oddsResult, scoresResult] = await Promise.all([
-        upstream("/sports/" + encodeURIComponent(sport) + "/events/" + encodeURIComponent(id) + "/odds?markets=" + encodeURIComponent(markets) + "&max_age=900", key, 120),
+        upstream("/sports/" + encodeURIComponent(sport) + "/events/" + encodeURIComponent(id) + "/odds?markets=" + encodeURIComponent(markets) + "&bookmakers=" + encodeURIComponent(BOOKMAKER_KEY) + "&max_age=900", key, 120),
         upstream("/sports/" + encodeURIComponent(sport) + "/scores", key, 20).catch(() => ({ body: [], headers: new Headers() }))
       ]);
       const item = Array.isArray(oddsResult.body) ? oddsResult.body[0] : oddsResult.body?.event || oddsResult.body;
@@ -315,7 +317,7 @@ export async function onRequestGet({ request, env }) {
         },
         markets: normalized.markets,
         notice: "Only current, timestamped market prices supplied by PropLine are shown.",
-        meta: { provider: "PropLine", quota: quotaMeta(oddsResult.headers) }
+        meta: { provider: "PropLine", bookmaker: BOOKMAKER_TITLE, bookmaker_key: BOOKMAKER_KEY, quota: quotaMeta(oddsResult.headers) }
       });
     }
     return json({ error: "Unsupported mode." }, 400);
