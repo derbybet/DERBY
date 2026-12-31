@@ -195,13 +195,13 @@ export default function MatchMarketsPage() {
       <a className="db-brand db-pro-brand" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>
         <span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small>
       </a>
-      <nav className="db-header-nav"><a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>{t("Matches")}</a><a className="active">{t("Match centre")}</a></nav>
+      <nav className="db-header-nav"><a href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}>{t("Matches")}</a></nav>
       <div className="db-account db-pro-account"><span className="db-live-status"><i className="db-dot"/> DATA FEED</span></div>
     </header>
     <main className="db-match-centre-main">
       <button className="db-back-link" onClick={() => navigate(-1)}><ArrowLeft size={16}/> {t("Back to matches")}</button>
       {match && <section className="db-match-hero-card">
-        <div className="db-eyebrow">{match.leagueName || match.league || sportKey} · {t("MATCH CENTRE")}</div>
+        <div className="db-eyebrow">{match.leagueName || match.league || sportKey}</div>
         <div className="db-match-hero-teams">
           <div className="db-match-hero-side">{logoForTeam(match.homeTeam || match.home, match.homeLogo) && <img src={logoForTeam(match.homeTeam || match.home, match.homeLogo)} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}<b>{displayTeam(match.homeTeam || match.home)}</b></div>
           <span>{t("VS")}</span>
@@ -212,7 +212,7 @@ export default function MatchMarketsPage() {
       </section>}
       <div className="db-market-page-layout">
         <section className="db-market-list">
-          <div className="db-market-page-heading"><div><div className="db-eyebrow">{t("MATCH INFORMATION")}</div><h1>{t("Match centre")}</h1></div><span>{liveMatch ? (language === "fa" ? "● زنده · " : "● LIVE · ") : ""}{language === "fa" ? "ضرایب واقعی · PropLine" : "Verified source quotes · PropLine"}</span></div>
+          
           {match && <div className="db-market-category-nav" role="tablist" aria-label="دسته‌بندی بازارها">
             {marketCategories.map((category) => {
               const count = (data?.markets || []).filter((market) => !category.keys || category.keys.includes(market.key)).length;
