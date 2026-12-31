@@ -978,3 +978,16 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 .db-category-tabs button b{font-size:11px!important;line-height:1.4}
 .db-category-tabs button small{font-size:9px!important;line-height:1.4}
 @media(max-width:520px){.db-category-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important}.db-category-tabs button{padding:7px 4px!important;min-height:54px}.db-category-tabs button b{font-size:9px!important}.db-category-tabs button small{font-size:7px!important}}
+
+/* DerbyBet Navy Pro — large match header */
+.db-match-centre .db-match-hero-card{padding:34px 30px 28px!important;margin-bottom:18px!important;border-radius:12px!important;background:radial-gradient(ellipse at 50% 0%,#1b5680 0%,#102b46 48%,#0b1c30 100%)!important;border:1px solid #31516e!important;box-shadow:0 16px 38px #02091455!important}
+.db-match-centre .db-match-hero-card .db-eyebrow{font-size:11px!important;letter-spacing:.04em;color:#e8c477!important}
+.db-match-centre .db-match-hero-teams{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)!important;gap:16px!important;margin:28px 0 22px!important}
+.db-match-centre .db-match-hero-side{gap:12px!important}
+.db-match-centre .db-match-hero-side img{width:72px!important;height:72px!important;padding:7px!important;box-shadow:0 5px 16px #0003!important}
+.db-match-centre .db-match-hero-side b{font-size:clamp(15px,2.4vw,23px)!important;line-height:1.35!important}
+.db-match-centre .db-match-hero-teams>span{font-size:13px!important}
+.db-match-centre .db-match-hero-time{font-size:12px!important}
+.db-match-centre .db-match-hero-score{font-size:32px!important;font-weight:850!important;color:#fff!important;margin-top:16px!important}
+.db-match-centre .db-match-hero-score small{display:block;font-size:10px!important;color:#e8c477!important;margin-top:5px!important}
+@media(max-width:520px){.db-match-centre .db-match-hero-card{padding:25px 12px 21px!important}.db-match-centre .db-match-hero-teams{grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr)!important;gap:5px!important;margin:22px 0 17px!important}.db-match-centre .db-match-hero-side img{width:54px!important;height:54px!important}.db-match-centre .db-match-hero-side b{font-size:13px!important}.db-match-centre .db-match-hero-teams>span{font-size:10px!important}}
