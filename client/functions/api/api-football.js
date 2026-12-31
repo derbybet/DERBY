@@ -59,6 +59,65 @@ export async function onRequestGet({ request, env }) {
       });
     }
 
+
+    if (mode === "matches") {
+      const now = new Date();
+      const from = url.searchParams.get("from") || now.toISOString().slice(0, 10);
+      const end = new Date(now.getTime() + 7 * 86400000);
+      const to = url.searchParams.get("to") || end.toISOString().slice(0, 10);
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to)) {
+        return json({ error: "Invalid date range.", code: "invalid_request" }, 400);
+      }
+      const season = positiveInteger(url.searchParams.get("season") || String(now.getUTCFullYear()), "season", 2000, 2100);
+      const leagueIds = (url.searchParams.get("leagues") || "39,140,78,61,135,290")
+        .split(",").map((value) => positiveInteger(value.trim(), "league"));
+      if (leagueIds.length > 10) return json({ error: "Too many leagues requested.", code: "invalid_request" }, 400);
+      const results = await Promise.all(leagueIds.map(async (league) => {
+        const params = new URLSearchParams({ league: String(league), season: String(season), from, to });
+        const payload = await apiFootball("/fixtures?" + params.toString(), key, 600);
+        return (payload.response || []).map((item) => ({
+          fixture: { id: item.fixture?.id, date: item.fixture?.date, timestamp: item.fixture?.timestamp, status: item.fixture?.status?.short, venue: item.fixture?.venue?.name },
+          league: { id: item.league?.id, name: item.league?.name, season: item.league?.season, round: item.league?.round },
+          teams: {
+            home: { id: item.teams?.home?.id, name: item.teams?.home?.name, logo: item.teams?.home?.logo },
+            away: { id: item.teams?.away?.id, name: item.teams?.away?.name, logo: item.teams?.away?.logo }
+          },
+          goals: item.goals || null,
+          score: item.score || null
+        }));
+      }));
+      const fixtures = results.flat().filter((item) => item.fixture?.id)
+        .sort((a, b) => Number(a.fixture.timestamp || 0) - Number(b.fixture.timestamp || 0));
+      return json({ provider: "API-Football", mode, from, to, season, count: fixtures.length, fixtures,
+        odds: { provider: "DerbyBet", status: "model_not_ready", message: "ضرایب اختصاصی پس از آماده‌سازی و اعتبارسنجی مدل نمایش داده می‌شوند." } });
+    }
+
+    if (mode === "fixture") {
+      const id = positiveInteger(url.searchParams.get("id"), "fixture id");
+      const payload = await apiFootball("/fixtures?id=" + id, key, 600);
+      const item = (payload.response || []).find((row) => Number(row.fixture?.id) === id);
+      if (!item) return json({ error: "Fixture not found.", code: "fixture_not_found" }, 404);
+      const status = String(item.fixture?.status?.short || "").toUpperCase();
+      return json({
+        provider: "API-Football", mode,
+        match: {
+          id: String(item.fixture.id),
+          homeTeam: item.teams?.home?.name || "میزبان",
+          awayTeam: item.teams?.away?.name || "میهمان",
+          homeLogo: item.teams?.home?.logo || null,
+          awayLogo: item.teams?.away?.logo || null,
+          leagueName: item.league?.name || "Football",
+          matchDate: item.fixture?.date || null,
+          status: ["FT","AET","PEN"].includes(status) ? "finished" : ["1H","2H","HT","ET","P","LIVE"].includes(status) ? "live" : "upcoming",
+          statusText: item.fixture?.status?.long || "",
+          homeScore: item.goals?.home ?? null,
+          awayScore: item.goals?.away ?? null
+        },
+        markets: [],
+        notice: "داده مسابقه از API-Football دریافت شده است. بازار و ضریب فقط پس از تولید و اعتبارسنجی توسط موتور اختصاصی DerbyBet نمایش داده می‌شود."
+      });
+    }
+
     if (mode === "leagues") {
       const country = url.searchParams.get("country");
       const season = url.searchParams.get("season");
