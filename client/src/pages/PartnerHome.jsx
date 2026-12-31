@@ -192,7 +192,6 @@ export default function PartnerHome() {
   const [error, setError] = useState("");
   const [posterIndex, setPosterIndex] = useState(0);
   const [posters, setPosters] = useState([]);
-  const [posterMatchData, setPosterMatchData] = useState(null);
 
   useEffect(() => {
     try { localStorage.setItem("derbybet-slip-v1", JSON.stringify(slip)); } catch (error) { console.warn("Could not persist bet slip:", error); }
@@ -222,19 +221,6 @@ export default function PartnerHome() {
 
   const posterSlides = useMemo(() => posters.length ? posters : [null], [posters]);
   const activePoster = posterSlides[posterIndex] || null;
-  useEffect(() => {
-    const poster = posterSlides[posterIndex];
-    if (!poster?.matchId) { setPosterMatchData(null); return; }
-    let alive = true;
-    setPosterMatchData(null);
-    fetch("/api/prop-line?mode=match-detail&match_id="+encodeURIComponent(poster.matchId)+"&sport_key="+encodeURIComponent(poster.sportKey), { headers:{Accept:"application/json"} })
-      .then(response => response.json().then(data => ({response,data})))
-      .then(({response,data}) => { if (!response.ok || data.error) throw new Error(data.error || "Odds unavailable"); if (alive) setPosterMatchData(data); })
-      .catch(() => { if (alive) setPosterMatchData(null); });
-    return () => { alive = false; };
-  }, [posterSlides, posterIndex]);
-
-
   useEffect(() => {
     const timer = window.setInterval(() => setPosterIndex((index) => (index + 1) % posterSlides.length), 5000);
     return () => window.clearInterval(timer);
@@ -392,11 +378,6 @@ export default function PartnerHome() {
       {activePoster?.matchId && <div className="db-poster-match-info">
         <div className="db-poster-match-teams"><b>{activePoster.home}</b><span>VS</span><b>{activePoster.away}</b></div>
         <small>{activePoster.kickoff ? new Date(activePoster.kickoff).toLocaleString("fa-IR", { timeZone:"Asia/Tehran", dateStyle:"medium", timeStyle:"short" }) : activePoster.sportKey}</small>
-        <div className="db-poster-odds">
-          {(posterMatchData?.markets || []).slice(0,1).flatMap(market => (market.prematch || []).slice(0,1).flatMap(offer => offer.outcomes || [])).slice(0,3).map((outcome,index) => <div key={index}><small>{outcome.name}</small><b>{Number(outcome.price).toFixed(2)}</b></div>)}
-          {!posterMatchData && <small>در حال دریافت ضرایب مسابقه…</small>}
-          {posterMatchData && !posterMatchData.markets?.length && <small>برای این مسابقه ضریب موجود نیست.</small>}
-        </div>
       </div>}
       <div className="db-demo-strip"><ShieldCheck size={17}/><div><b>{t("INFORMATION ONLY")}</b><span>{t("Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.")}</span></div><span className="db-demo-strip-tag">DEMO</span></div>
       <section className="db-book-layout" id="matches">
