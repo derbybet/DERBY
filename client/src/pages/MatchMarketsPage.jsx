@@ -149,7 +149,7 @@ export default function MatchMarketsPage() {
   const visibleMarkets = pricedMarkets.filter((market) => {
     if (effectiveCategory === "all") return true;
     const category = marketCategories.find((item) => item.id === effectiveCategory);
-    return Boolean(category && (category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || ""))));
+    return category !== undefined && (category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || ""))));
   });
   const choose = (market, offer, outcome) => {
     const item = {
