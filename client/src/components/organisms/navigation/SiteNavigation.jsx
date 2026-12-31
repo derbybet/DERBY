@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Menu, X, Home, Trophy, ReceiptText, Wallet, UserRound } from "lucide-react";
 import { getSupabase } from "@/services/supabaseClient";
 
@@ -15,6 +15,7 @@ export default function SiteNavigation() {
   const [open, setOpen] = useState(false);
   const [showAuthActions, setShowAuthActions] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
     let alive = true;
     let supabase;
@@ -23,6 +24,18 @@ export default function SiteNavigation() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => { if (alive) setShowAuthActions(!session?.user); });
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
+  const handleLogout = async () => {
+    try {
+      const supabase = getSupabase();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setOpen(false);
+      setShowAuthActions(true);
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
   const active = (item) => item.exact ? location.pathname === "/" : item.to.startsWith("/#") ? false : location.pathname === item.to || location.pathname.startsWith(item.to + "/");
   return (
     <header className="db-site-nav" dir="rtl">
@@ -39,7 +52,7 @@ export default function SiteNavigation() {
       <nav className={`db-site-mobile-menu ${open ? "is-open" : ""}`} aria-label="منوی موبایل">
         <div className="db-site-mobile-heading">منوی اصلی <span>DERBYBET</span></div>
         {items.map(({label,to,Icon,...rest}) => <Link key={label} to={to} onClick={() => setOpen(false)} className={`db-site-mobile-link ${active({to,...rest}) ? "is-active" : ""}`}><Icon size={19}/><span>{label}</span><b>‹</b></Link>)}
-        {location.pathname === "/" && showAuthActions && <><Link className="db-site-mobile-link db-site-mobile-auth" to="/login" onClick={() => setOpen(false)}>ورود به حساب <b>‹</b></Link><Link className="db-site-mobile-link db-site-mobile-auth" to="/register" onClick={() => setOpen(false)}>ساخت حساب <b>‹</b></Link></>}
+        {showAuthActions ? (location.pathname === "/" && <><Link className="db-site-mobile-link db-site-mobile-auth" to="/login" onClick={() => setOpen(false)}>ورود به حساب <b>‹</b></Link><Link className="db-site-mobile-link db-site-mobile-auth" to="/register" onClick={() => setOpen(false)}>ساخت حساب <b>‹</b></Link></>) : <button type="button" className="db-site-mobile-link db-site-mobile-auth" onClick={handleLogout}><span>خروج</span><b>↪</b></button> }
       </nav>
     </header>
   );
