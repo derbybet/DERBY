@@ -136,7 +136,6 @@ export async function onRequestPost({ request, env }) {
         retry_after_seconds: rateLimited ? 300 : null
       }, rateLimited ? 429 : 502);
     }
-    }
   }
 
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
