@@ -179,7 +179,7 @@ export default function PartnerHome() {
   const [sports, setSports] = useState([]);
   const [teamLogos, setTeamLogos] = useState({});
   const [selectedGroup, setSelectedGroup] = useState("Soccer");
-  const [selectedSportKey, setSelectedSportKey] = useState("");
+  const [selectedSportKey, setSelectedSportKey] = useState("ALL");
   const [slip, setSlip] = useState(() => { try { const saved = JSON.parse(localStorage.getItem("derbybet-slip-v1") || "[]"); return Array.isArray(saved) ? saved.map((item) => ({ ...item, id: item.matchId || item.id, odd: Number(item.odd ?? item.price), match: item.match || [item.home, item.away].filter(Boolean).join(" – ") })) : []; } catch { return []; } });
   const [slipOpen, setSlipOpen] = useState(false);
   const [slipStake, setSlipStake] = useState("");
@@ -233,14 +233,8 @@ export default function PartnerHome() {
       if (!alive) return;
       const available = (catalog.sports || []).filter((item) => item.active !== false && item.key);
       setSports(available);
-      const groups = [...new Set(available.map((item) => item.group || "Other"))];
-      // The provider catalog reports eventCount=0 even when event fixtures are available.
-      // Prefer the main soccer league instead of sorting by this unreliable catalog field.
-      const initial = available.find((item) => item.key === "soccer_epl")
-        || available.find((item) => (item.group || "").toLowerCase() === "soccer")
-        || available[0];
-      const initialGroup = initial?.group || groups[0];
-      if (initial) { setSelectedGroup(initialGroup); setSelectedSportKey(initial.key); }
+      // Always open the homepage on the aggregate "All matches" view.
+      setSelectedSportKey("ALL");
       if (!available.length) {
         setError("No active sports are currently available from the provider.");
         setLoading(false);
@@ -255,7 +249,7 @@ export default function PartnerHome() {
   }, []);
 
   useEffect(() => {
-    if (!selectedSportKey) return;
+    if (!selectedSportKey || selectedSportKey === "ALL") { setTeamLogos({}); return; }
     let alive = true;
     apiRequest("/sportdb?mode=team-logos&sport_key=" + encodeURIComponent(selectedSportKey))
       .then((payload) => {
@@ -272,26 +266,40 @@ export default function PartnerHome() {
   }, [selectedSportKey]);
 
   useEffect(() => {
-    if (!selectedSportKey) return;
+    if (!selectedSportKey || !sports.length) return;
     let alive = true;
     const load = async () => {
       setLoading(true);
       setError("");
       try {
-        const selected = sports.find((item) => item.key === selectedSportKey);
-        if (!selected) throw new Error("Selected competition is unavailable.");
+        const selectedSports = selectedSportKey === "ALL"
+          ? sports
+          : sports.filter((item) => item.key === selectedSportKey);
+        if (!selectedSports.length) throw new Error("Selected competition is unavailable.");
         const dateFilter = "date_range=" + (activeDate === "TOMORROW" ? "tomorrow" : "week");
-        const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
-        const leagueFilter = isBasketball ? "&league=nba" : "";
-        const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
-        // PropLine returns the fixtures and available market odds in one events response.
-        // Keep this to one provider request per refresh to protect the free monthly quota.
-        const eventData = await apiRequest("/prop-line?mode=events" + query);
-        const nextGames = mapEvents(eventData.events, selected.title || selected.key, eventData.events, teamName)
+        const collected = [];
+        const failures = [];
+        // One events request per selected sport/competition; requests are sequential to avoid bursts.
+        for (const selected of selectedSports) {
+          try {
+            const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
+            const leagueFilter = isBasketball ? "&league=nba" : "";
+            const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
+            const eventData = await apiRequest("/prop-line?mode=events" + query);
+            const mapped = mapEvents(eventData.events, selected.title || selected.key, eventData.events, teamName)
+              .map((game) => ({ ...game, sportKey: selected.key }));
+            collected.push(...mapped);
+          } catch (e) {
+            failures.push(e?.message || "Could not load " + selected.key);
+          }
+          if (!alive) return;
+        }
+        const unique = [...new Map(collected.map((game) => [String(game.id), game])).values()]
           .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         if (!alive) return;
-        setGames(nextGames);
-        if (!nextGames.length) setError("The provider has no upcoming events with available prices for this competition right now.");
+        setGames(unique);
+        if (!unique.length) setError(failures[0] || "The provider has no upcoming events with available prices right now.");
+        else if (failures.length) setError("Some competitions could not be loaded. Available matches are shown.");
       } catch (e) {
         if (alive) setError(e?.message || "Could not load live sports data.");
       } finally {
@@ -360,6 +368,9 @@ export default function PartnerHome() {
     <nav className="db-competitions-rail" aria-label="انتخاب رقابت">
       <div className="db-competitions-rail-title">رقابت‌ها</div>
       <div className="db-competitions-rail-list">
+        <button key="ALL" className={selectedSportKey === "ALL" ? "active" : ""} onClick={() => { setSelectedSportKey("ALL"); setLeague("All matches"); setGames([]); setActiveDate("ALL"); setSearch(""); }}>
+          <span aria-hidden="true">🌐</span><b>همه مسابقات</b>
+        </button>
         {sports.map((item) => <button key={item.key} className={selectedSportKey === item.key ? "active" : ""} onClick={() => { setSelectedSportKey(item.key); setLeague("All matches"); setGames([]); }}>
           <span aria-hidden="true">{/soccer|football/i.test((item.group || "") + " " + item.title) ? "⚽" : /basketball/i.test((item.group || "") + " " + item.title) ? "🏀" : /tennis/i.test((item.group || "") + " " + item.title) ? "🎾" : /hockey/i.test((item.group || "") + " " + item.title) ? "🏒" : "🏆"}</span>
           <b>{leagueName(item.title || item.key)}</b>
@@ -390,7 +401,7 @@ export default function PartnerHome() {
           {error && <div className="db-feed-error"><span>{error}</span><button type="button" className="db-feed-retry" onClick={() => setRefreshKey((value) => value + 1)}>تلاش دوباره</button></div>}
           <div className="db-fixtures-tools"><div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>{t("Live")}</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>{t("Today")}</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>{t("Tomorrow")}</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>{t("All dates")}</b><small>{t("Available events")}</small></button></div></div>
           <div className="db-market-head"><span>مسابقه و رقابت</span><div><span>۱ · میزبان</span><span>X · مساوی</span><span>۲ · مهمان</span></div></div>
-          {shown.map((game) => <article className={"db-match-row db-match-row-clickable db-concept-one-card " + (game.status === "live" ? "is-live" : "is-prematch")} key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(selectedSportKey), { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(selectedSportKey), { state: { sportKey: selectedSportKey, match: game } }); } }}>
+          {shown.map((game) => <article className={"db-match-row db-match-row-clickable db-concept-one-card " + (game.status === "live" ? "is-live" : "is-prematch")} key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(game.sportKey || selectedSportKey), { state: { sportKey: game.sportKey || selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(selectedSportKey), { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-concept-one-top"><span className="db-concept-one-league">{leagueName(game.league)}</span><span className={"db-concept-one-status " + (game.status === "live" ? "live" : "")}>{game.status === "live" ? "● زنده" : dateName(game.date) + " · " + game.time}</span></div>
             <div className="db-concept-four-teams">
               <div className="db-concept-four-team"><span className="db-concept-one-crest">{logoForTeam(game.home, game.homeLogo) ? <img src={logoForTeam(game.home, game.homeLogo)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : teamName(game.home).slice(0,1)}</span><b>{teamName(game.home)}</b>{game.status === "live" && game.homeScore != null ? <strong>{game.homeScore}</strong> : null}</div>
