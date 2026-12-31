@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, CircleHelp, Search, ShieldCheck } from "lucide-r
 
 const FUNCTIONS_URL = "/api";
 const dateKey = (value) => new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"
+  timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit"
 }).format(value);
 const tomorrowKey = () => {
   const d = new Date(dateKey(new Date()) + "T12:00:00Z");
@@ -15,7 +15,7 @@ const tomorrowKey = () => {
   return dateKey(d);
 };
 const formatTime = (value) => new Date(value).toLocaleTimeString("en-GB", {
-  timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit"
+  timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit"
 });
 const formatDay = (value) => dateKey(new Date(value)) === dateKey(new Date()) ? "TODAY" :
   dateKey(new Date(value)) === tomorrowKey() ? "TOMORROW" : dateKey(new Date(value));
