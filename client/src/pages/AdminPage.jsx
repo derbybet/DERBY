@@ -98,7 +98,7 @@ function PosterManager() {
           let totalPages = 1;
           do {
             setArchiveStatus("در حال ذخیره فصل " + year + " · لیگ " + league.name +
-              " · صفحه " + page + " از " + totalPages + " (" + completed + " از ۳۰ بخش)…");
+              " · صفحه " + page + " از " + totalPages + " (" + completed + " از ۱۲ بخش)…");
             const response = await fetch("/api/ingest-api-football", {
               method: "POST",
               headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
