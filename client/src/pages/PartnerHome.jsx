@@ -187,6 +187,7 @@ export default function PartnerHome() {
   const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [search, setSearch] = useState("");
   const [activeDate, setActiveDate] = useState("ALL");
+  const [activeCategory, setActiveCategory] = useState("LIVE");
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -276,27 +277,35 @@ export default function PartnerHome() {
           ? sports
           : sports.filter((item) => item.key === selectedSportKey);
         if (!selectedSports.length) throw new Error("Selected competition is unavailable.");
-        const dateFilter = "date_range=" + (activeDate === "TOMORROW" ? "tomorrow" : "week");
         const collected = [];
         const failures = [];
-        // One events request per selected sport/competition; requests are sequential to avoid bursts.
-        for (const selected of selectedSports) {
-          try {
-            const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
-            const leagueFilter = isBasketball ? "&league=nba" : "";
-            const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&" + dateFilter;
-            const eventData = await apiRequest("/prop-line?mode=events" + query);
-            const mapped = mapEvents(eventData.events, selected.title || selected.key, eventData.events, teamName)
-              .map((game) => ({ ...game, sportKey: selected.key }));
-            collected.push(...mapped);
-          } catch (e) {
-            failures.push(e?.message || "Could not load " + selected.key);
+        // Fetch a small batch concurrently and publish each completed batch immediately.
+        const concurrency = selectedSportKey === "ALL" ? 4 : 1;
+        let nextIndex = 0;
+        const workers = Array.from({ length: Math.min(concurrency, selectedSports.length) }, async () => {
+          while (nextIndex < selectedSports.length) {
+            const selected = selectedSports[nextIndex++];
+            try {
+              const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
+              const leagueFilter = isBasketball ? "&league=nba" : "";
+              const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&date_range=week";
+              const eventData = await apiRequest("/prop-line?mode=events" + query);
+              const mapped = mapEvents(eventData.events, selected.title || selected.key, eventData.events, teamName)
+                .map((game) => ({ ...game, sportKey: selected.key }));
+              collected.push(...mapped);
+              if (!alive) return;
+              const partial = [...new Map(collected.map((game) => [String(game.sportKey) + ":" + String(game.id), game])).values()]
+                .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
+              setGames(partial);
+            } catch (e) {
+              failures.push(e?.message || "Could not load " + selected.key);
+            }
           }
-          if (!alive) return;
-        }
-        const unique = [...new Map(collected.map((game) => [String(game.id), game])).values()]
-          .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
+        });
+        await Promise.all(workers);
         if (!alive) return;
+        const unique = [...new Map(collected.map((game) => [String(game.sportKey) + ":" + String(game.id), game])).values()]
+          .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
         setGames(unique);
         if (!unique.length) setError(failures[0] || "The provider has no upcoming events with available prices right now.");
         else if (failures.length) setError("Some competitions could not be loaded. Available matches are shown.");
@@ -309,14 +318,21 @@ export default function PartnerHome() {
     load();
     const timer = window.setInterval(load, 10 * 60 * 1000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [selectedSportKey, sports, activeDate, refreshKey]);
+  }, [selectedSportKey, sports, refreshKey]);
 
-  const shown = useMemo(() => games.filter((game) =>
-    (league === "All matches" || game.league === league) &&
-    (activeDate === "ALL" || activeDate === "LIVE" || game.date === activeDate) &&
-    (activeDate !== "LIVE" || game.status === "live") &&
-    (!search || [game.home, game.away, game.league].join(" ").toLowerCase().includes(search.toLowerCase()))
-  ), [games, league, activeDate, search]);
+  const shown = useMemo(() => games.filter((game) => {
+    const kickoff = game.kickoff ? new Date(game.kickoff).getTime() : 0;
+    const remaining = kickoff - Date.now();
+    const major = /premier league|epl|la liga|laliga|serie a|bundesliga|ligue 1|champions league|uefa|nba|euroleague|world cup|iran/i.test(String(game.league || ""));
+    const categoryMatch = activeCategory === "LIVE"
+      ? game.status === "live"
+      : activeCategory === "IMPORTANT"
+        ? major
+        : game.status !== "live" && remaining >= 0 && remaining <= 2 * 60 * 60 * 1000;
+    return categoryMatch &&
+      (league === "All matches" || game.league === league) &&
+      (!search || [game.home, game.away, game.league].join(" ").toLowerCase().includes(search.toLowerCase()));
+  }), [games, league, activeCategory, search]);
 
   const choose = (game, market) => {
     setSlip((old) =>
@@ -399,7 +415,11 @@ export default function PartnerHome() {
           <div className="db-fixtures-heading"><div><span className="db-section-kicker">DERBYBET MATCH CENTRE</span><h1>مسابقات ورزشی</h1><p>برنامه بازی‌ها و ضرایب موجود را در یک نگاه دنبال کنید.</p></div><div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۱۰ دقیقه</small></div></div>
           <label className="db-match-search"><Search size={16}/><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search teams or leagues")} aria-label={t("Search teams or leagues")}/></label>
           {error && <div className="db-feed-error"><span>{error}</span><button type="button" className="db-feed-retry" onClick={() => setRefreshKey((value) => value + 1)}>تلاش دوباره</button></div>}
-          <div className="db-fixtures-tools"><div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>{t("Live")}</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>{t("Today")}</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>{t("Tomorrow")}</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>{t("All dates")}</b><small>{t("Available events")}</small></button></div></div>
+          <div className="db-fixtures-tools"><div className="db-date-tabs db-category-tabs">
+            <button className={activeCategory === "LIVE" ? "active" : ""} onClick={() => setActiveCategory("LIVE")}><b>در حال برگزاری</b><small>مسابقات زنده</small></button>
+            <button className={activeCategory === "IMPORTANT" ? "active" : ""} onClick={() => setActiveCategory("IMPORTANT")}><b>مسابقات مهم</b><small>لیگ‌ها و رقابت‌های برتر</small></button>
+            <button className={activeCategory === "LAST_MINUTE" ? "active" : ""} onClick={() => setActiveCategory("LAST_MINUTE")}><b>پیش‌بینی لحظه آخری</b><small>شروع تا ۲ ساعت آینده</small></button>
+          </div></div>
           <div className="db-market-head"><span>مسابقه و رقابت</span><div><span>۱ · میزبان</span><span>X · مساوی</span><span>۲ · مهمان</span></div></div>
           {shown.map((game) => <article className={"db-match-row db-match-row-clickable db-concept-one-card " + (game.status === "live" ? "is-live" : "is-prematch")} key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(game.sportKey || selectedSportKey), { state: { sportKey: game.sportKey || selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(selectedSportKey), { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-concept-one-top"><span className="db-concept-one-league">{leagueName(game.league)}</span><span className={"db-concept-one-status " + (game.status === "live" ? "live" : "")}>{game.status === "live" ? "● زنده" : dateName(game.date) + " · " + game.time}</span></div>
