@@ -65,7 +65,7 @@ export async function onRequestGet({ request, env }) {
       const from = url.searchParams.get("from") || now.toISOString().slice(0, 10);
       const end = new Date(now.getTime() + 7 * 86400000);
       const to = url.searchParams.get("to") || end.toISOString().slice(0, 10);
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
         return json({ error: "Invalid date range.", code: "invalid_request" }, 400);
       }
       const season = positiveInteger(url.searchParams.get("season") || String(now.getUTCFullYear()), "season", 2000, 2100);
