@@ -57,9 +57,82 @@ function normalizeName(value) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const input = await request.json().catch(() => ({}));
+  const authorization = request.headers.get("authorization") || "";
+  const apiKey = env.API_FOOTBALL_KEY;
+  if (!apiKey) return json({ error: "API_FOOTBALL_KEY is missing from Cloudflare Secrets.", code: "missing_api_key" }, 503);
+
+  // Read-only preflight deliberately works without the service-role secret in Preview.
+  // The signed-in administrator's own profile is checked with their user token.
+  if (input.action === "preflight") {
+    if (!authorization.startsWith("Bearer ")) {
+      return json({ error: "ابتدا با حساب مدیر وارد شوید.", code: "unauthorized" }, 401);
+    }
+    const authResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": authorization, "Accept": "application/json" }
+    });
+    const authUser = await authResponse.json().catch(() => ({}));
+    if (!authResponse.ok || !authUser?.id) return json({ error: "نشست ورود معتبر نیست؛ دوباره وارد شوید.", code: "invalid_session" }, 401);
+    const profileResponse = await fetch(
+      SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(authUser.id) + "&select=role&limit=1",
+      { headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": authorization, "Accept": "application/json" } }
+    );
+    const profileRows = await profileResponse.json().catch(() => []);
+    if (!profileResponse.ok || profileRows?.[0]?.role !== "super_admin") {
+      return json({ error: "فقط مدیرکل می‌تواند بررسی آرشیو را اجرا کند.", code: "admin_required" }, 403);
+    }
+    try {
+      const status = await providerGet("/status", apiKey, 0);
+      const account = status.response?.[0] || {};
+      const leagues = [];
+      const currentYear = new Date().getUTCFullYear();
+      for (const league of LEAGUES) {
+        try {
+          const data = await providerGet("/leagues?id=" + league.id, apiKey, 86400);
+          const item = (data.response || []).find(row => Number(row.league?.id) === league.id);
+          const seasons = (item?.seasons || []).map(s => ({
+            year: Number(s.year),
+            start: s.start || null,
+            end: s.end || null,
+            current: Boolean(s.current),
+            coverage: s.coverage || {}
+          })).filter(s => Number.isInteger(s.year)).sort((x,y) => y.year-x.year);
+          const requestedYears = [currentYear - 3, currentYear - 2];
+          leagues.push({
+            id: league.id,
+            code: league.code,
+            name: item?.league?.name || league.code,
+            country: item?.country?.name || null,
+            requested_seasons: requestedYears.map(year => {
+              const found = seasons.find(s => s.year === year);
+              return found ? { ...found, available: true } : { year, available: false };
+            }),
+            available: requestedYears.every(year => seasons.some(s => s.year === year))
+          });
+        } catch (error) {
+          leagues.push({ id: league.id, code: league.code, available: false, error: error?.message || "League lookup failed." });
+        }
+      }
+      return json({
+        read_only: true,
+        provider: "API-Football",
+        account: {
+          subscription: account.subscription || null,
+          requests: account.requests || null
+        },
+        requested_seasons: [currentYear - 3, currentYear - 2],
+        leagues,
+        all_leagues_available: leagues.length === LEAGUES.length && leagues.every(l => l.available),
+        api_calls_made: 1 + LEAGUES.length,
+        checked_at: new Date().toISOString()
+      });
+    } catch (error) {
+      return json({ error: error?.message || "بررسی API-Football ناموفق بود.", code: "preflight_failed" }, 502);
+    }
+  }
+
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceKey) return json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing from Cloudflare environment secrets.", code: "missing_supabase_service_key" }, 503);
-  const authorization = request.headers.get("authorization") || "";
   const trustedServerCall = authorization === "Bearer " + serviceKey;
   if (!trustedServerCall) {
     if (!authorization.startsWith("Bearer ")) {
@@ -80,11 +153,8 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "Only a super administrator can import the sports archive.", code: "admin_required" }, 403);
     }
   }
-  const apiKey = env.API_FOOTBALL_KEY;
-  if (!apiKey) return json({ error: "API_FOOTBALL_KEY is missing from Cloudflare Secrets.", code: "missing_api_key" }, 503);
 
   try {
-    const input = await request.json().catch(() => ({}));
     const currentYear = new Date().getUTCFullYear();
     const seasons = Array.isArray(input.seasons) ? input.seasons : Array.from({ length: 2 }, (_, i) => currentYear - 3 + i);
     const requestedLeagueId = input.league_id == null ? null : Number(input.league_id);
