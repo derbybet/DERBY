@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Menu, X, Home, Trophy, ReceiptText, Wallet, UserRound } from "lucide-react";
+import { Menu, X, Home, Trophy, ReceiptText, Wallet, UserRound, ShieldCheck } from "lucide-react";
 import { getSupabase } from "@/services/supabaseClient";
 
 const items = [
@@ -14,14 +14,24 @@ const items = [
 export default function SiteNavigation() {
   const [open, setOpen] = useState(false);
   const [showAuthActions, setShowAuthActions] = useState(false);
+  const [showAdminLink, setShowAdminLink] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
     let alive = true;
     let supabase;
     try { supabase = getSupabase(); } catch { if (alive) setShowAuthActions(true); return () => { alive = false; }; }
-    supabase.auth.getSession().then(({ data }) => { if (alive) setShowAuthActions(!data?.session?.user); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => { if (alive) setShowAuthActions(!session?.user); });
+    const syncSession = async (session) => {
+      if (!alive) return;
+      setShowAuthActions(!session?.user);
+      if (!session?.user) { setShowAdminLink(false); return; }
+      try {
+        const { data: profile, error } = await supabase.from("profiles").select("role").eq("id", session.user.id).maybeSingle();
+        if (alive) setShowAdminLink(!error && ["admin", "super_admin"].includes(profile?.role));
+      } catch { if (alive) setShowAdminLink(false); }
+    };
+    supabase.auth.getSession().then(({ data }) => syncSession(data?.session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => { syncSession(session); });
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
   const handleLogout = async () => {
@@ -52,6 +62,7 @@ export default function SiteNavigation() {
       <nav className={`db-site-mobile-menu ${open ? "is-open" : ""}`} aria-label="منوی موبایل">
         <div className="db-site-mobile-heading">منوی اصلی <span>DERBYBET</span></div>
         {items.map(({label,to,Icon,...rest}) => <Link key={label} to={to} onClick={() => setOpen(false)} className={`db-site-mobile-link ${active({to,...rest}) ? "is-active" : ""}`}><Icon size={19}/><span>{label}</span><b>‹</b></Link>)}
+        {showAdminLink && <Link className="db-site-mobile-link" to="/admin" onClick={() => setOpen(false)}><ShieldCheck size={19}/><span>مدیریت</span><b>‹</b></Link>}
         {showAuthActions ? (location.pathname === "/" && <><Link className="db-site-mobile-link db-site-mobile-auth" to="/login" onClick={() => setOpen(false)}>ورود به حساب <b>‹</b></Link><Link className="db-site-mobile-link db-site-mobile-auth" to="/register" onClick={() => setOpen(false)}>ساخت حساب <b>‹</b></Link></>) : <button type="button" className="db-site-mobile-link db-site-mobile-auth" onClick={handleLogout}><span>خروج</span><b>↪</b></button> }
       </nav>
     </header>
