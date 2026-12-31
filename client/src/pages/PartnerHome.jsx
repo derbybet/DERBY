@@ -190,6 +190,7 @@ export default function PartnerHome() {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
   const [posterIndex, setPosterIndex] = useState(0);
   const [posters, setPosters] = useState([]);
 
@@ -300,7 +301,7 @@ export default function PartnerHome() {
     load();
     const timer = window.setInterval(load, 10 * 60 * 1000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [selectedSportKey, sports, activeDate]);
+  }, [selectedSportKey, sports, activeDate, refreshKey]);
 
   const groups = useMemo(() => [...new Set(sports.map((item) => item.group || "Other"))], [sports]);
   const groupCompetitions = useMemo(() => sports.filter((item) => (item.group || "Other") === selectedGroup), [sports, selectedGroup]);
@@ -384,7 +385,7 @@ export default function PartnerHome() {
         <section className="db-fixtures-main">
           <div className="db-fixtures-heading"><div><span className="db-section-kicker">DERBYBET MATCH CENTRE</span><h1>مسابقات ورزشی</h1><p>برنامه بازی‌ها و ضرایب موجود را در یک نگاه دنبال کنید.</p></div><div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۱۰ دقیقه</small></div></div>
           <label className="db-match-search"><Search size={16}/><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search teams or leagues")} aria-label={t("Search teams or leagues")}/></label>
-          {error && <div className="db-feed-error">{error}</div>}
+          {error && <div className="db-feed-error"><span>{error}</span><button type="button" className="db-feed-retry" onClick={() => setRefreshKey((value) => value + 1)}>تلاش دوباره</button></div>}
           <div className="db-fixtures-tools"><div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>{t("Live")}</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>{t("Today")}</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>{t("Tomorrow")}</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>{t("All dates")}</b><small>{t("Available events")}</small></button></div></div>
           <div className="db-market-head"><span>مسابقه و رقابت</span><div><span>برد</span><span>مساوی</span><span>برد</span></div></div>
           {shown.map((game) => <article className={"db-match-row db-match-row-clickable db-concept-one-card " + (game.status === "live" ? "is-live" : "is-prematch")} key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(selectedSportKey), { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(selectedSportKey), { state: { sportKey: selectedSportKey, match: game } }); } }}>
