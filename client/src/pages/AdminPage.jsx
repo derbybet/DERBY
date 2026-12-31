@@ -20,7 +20,22 @@ function PosterManager() {
   const [matches, setMatches] = useState([]);
   const [matchId, setMatchId] = useState("");
   const [loadingMatches, setLoadingMatches] = useState(false);
+  const [preflightRunning, setPreflightRunning] = useState(false);
+  const [preflightStatus, setPreflightStatus] = useState(null);
+  const [canCheckArchive, setCanCheckArchive] = useState(false);
   const supabase = getSupabase();
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+        if (alive) setCanCheckArchive(profile?.role === "super_admin");
+      } catch { if (alive) setCanCheckArchive(false); }
+    })();
+    return () => { alive = false; };
+  }, [supabase]);
   const loadPosters = useCallback(async () => {
     setLoadingPosters(true);
     try {
@@ -53,6 +68,29 @@ function PosterManager() {
       }).catch(e => { if (alive) setPosterError(e.message); }).finally(() => { if (alive) setLoadingMatches(false); });
     return () => { alive = false; };
   }, [sportKey]);
+  const checkFootballArchive = async () => {
+    if (preflightRunning) return;
+    setPreflightRunning(true);
+    setPreflightStatus(null);
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!session?.access_token) throw new Error("ابتدا با حساب مدیرکل وارد شوید.");
+      const response = await fetch("/api/ingest-api-football", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
+        body: JSON.stringify({ action: "preflight" })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "بررسی دسترسی ناموفق بود.");
+      setPreflightStatus(payload);
+    } catch (error) {
+      setPreflightStatus({ error: error?.message || "بررسی ناموفق بود." });
+    } finally {
+      setPreflightRunning(false);
+    }
+  };
+
   const uploadPosters = async (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
@@ -103,6 +141,22 @@ function PosterManager() {
   return <section className="db-wallet-content db-poster-admin">
     <div className="db-wallet-history">
       <h2>مدیریت پوسترهای صفحه اصلی</h2>
+      {canCheckArchive && <div style={{margin:"14px 0",padding:14,border:"1px solid #35445c",borderRadius:10,background:"#111d31"}}>
+        <strong style={{display:"block",marginBottom:6}}>آرشیو آماری فوتبال DerbyBet</strong>
+        <p className="db-poster-admin-help">بررسی فقط‌خواندنیِ دسترسی API-Football و موجودبودن دو فصل موردنظر برای لیگ‌های انگلیس، اسپانیا، آلمان، فرانسه، ایتالیا و ایران. این بررسی هیچ مسابقه‌ای را ذخیره نمی‌کند.</p>
+        <button type="button" disabled={preflightRunning} onClick={checkFootballArchive} style={{padding:"10px 16px",borderRadius:8,border:"1px solid #5b8bd8",background:preflightRunning?"#45536a":"#172b49",color:"#fff",fontWeight:700,cursor:preflightRunning?"wait":"pointer"}}>
+          {preflightRunning ? "در حال بررسی اتصال و فصل‌ها…" : "بررسی دسترسی و فصل‌ها"}
+        </button>
+        {preflightStatus && <div className="db-poster-admin-help" role="status" style={{marginTop:10}}>
+          {preflightStatus.error ? <p>{preflightStatus.error}</p> : <>
+            <p>درخواست‌های بررسی‌شده: {Number(preflightStatus.api_calls_made || 0)} · وضعیت اشتراک: {preflightStatus.account?.subscription?.plan || preflightStatus.account?.subscription?.tier || "دریافت شد"} · مصرف روزانه: {preflightStatus.account?.requests?.current ?? "نامشخص"} از {preflightStatus.account?.requests?.limit_day ?? "نامشخص"}</p>
+            {(preflightStatus.leagues || []).map(league => <p key={league.id} style={{margin:"4px 0"}}>
+              {league.name || league.code}: {league.error ? "خطا: " + league.error : (league.requested_seasons || []).map(s => s.year + (s.available ? " ✓" : " ✕")).join("، ")}
+            </p>)}
+            <strong>{preflightStatus.all_leagues_available ? "فصل‌های موردنیاز در شش لیگ موجودند." : "برخی فصل‌ها در دسترس نیستند؛ آرشیو را اجرا نکن."}</strong>
+          </>}
+        </div>}
+      </div>}
       <p className="db-poster-admin-help">ابتدا ورزش و مسابقه را انتخاب کن، سپس پوستر همان مسابقه را بارگذاری کن. با لمس پوستر در صفحه اصلی، جزئیات همان مسابقه باز می‌شود.</p>
       <label className="db-poster-admin-help">ورزش
         <select value={sportKey} onChange={e => setSportKey(e.target.value)} style={{display:"block",width:"100%",marginTop:8,padding:12,background:"#20242b",color:"#fff",border:"1px solid #444",borderRadius:8}}>
