@@ -233,7 +233,7 @@ export default function PartnerHome() {
     return () => { alive = false; window.clearInterval(refresh); };
   }, []);
 
-  const posterSlides = useMemo(() => posters.length ? posters : [null, null, null], [posters]);
+  const posterSlides = useMemo(() => posters.length ? posters : [null], [posters]);
   const activePoster = posterSlides[posterIndex] || null;
   useEffect(() => {
     const poster = posterSlides[posterIndex];
@@ -386,19 +386,7 @@ export default function PartnerHome() {
   };
 
   return <div className="db-site db-book">
-    <header className="db-header db-pro-header">
-      <a className="db-brand db-pro-brand" href="#home" aria-label="DerbyBet home"><span>DERBY<span className="db-brand-accent">BET</span></span><small>SPORTS</small></a>
-      <nav className="db-header-nav" aria-label="Main navigation">
-        <a className="active" href="#matches">{t("Matches")}</a>
-        <a href="#about">{t("About")}</a>
-        <a className="db-history-nav-link" href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}>سابقه شرط</a>
-      </nav>
-      {showAuthActions && <div className="db-pro-account" aria-label="ورود و ثبت‌نام">
-        <a className="db-login" href="/login" onClick={(event) => { event.preventDefault(); navigate("/login"); }}>ورود</a>
-        <a className="db-register" href="/register" onClick={(event) => { event.preventDefault(); navigate("/register"); }}>ثبت‌نام</a>
-      </div>}
-    </header>
-    <nav className="db-sport-rail" aria-label="انتخاب ورزش">
+    <nav className="db-sport-rail" aria-label="انتخاب ورزش"><div className="db-sport-rail-label">ورزش‌ها</div>
       {groups.map((group) => <button key={group} className={selectedGroup === group ? "active" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}>
         <span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : /cricket/i.test(group) ? "🏏" : /volleyball/i.test(group) ? "🏐" : "🏆"}</span><b>{sportName(group)}</b>
       </button>)}
@@ -407,7 +395,7 @@ export default function PartnerHome() {
       <section className="db-poster-slider" aria-label="Featured posters">
         <div className="db-poster-track">
           {posterSlides.map((poster, index) => <div className={"db-poster-slide db-poster-slide-" + ((index % 3) + 1)} style={{ display: index === posterIndex ? "block" : "none" }} key={poster || index}>
-            {poster ? <button type="button" className="db-poster-open" onClick={() => poster.matchId && navigate("/match-centre/"+encodeURIComponent(poster.matchId)+"?sport="+encodeURIComponent(poster.sportKey), { state: { provider:"oddsgrid", sportKey:poster.sportKey, match:{ id:poster.matchId, homeTeam:poster.home, awayTeam:poster.away, leagueName:poster.sportKey, matchDate:poster.kickoff || null } } })} aria-label={poster.matchId ? "مشاهده جزئیات "+poster.home+" و "+poster.away : "پوستر مسابقه"}><img className="db-poster-image" src={poster.url} alt={"پوستر شماره " + (index + 1)} loading="eager" /></button> : <div className="db-poster-placeholder"><span>DERBYBET</span><b>جایگاه پوستر {index + 1}</b><small>تصویر پوستر در این قسمت قرار می‌گیرد</small></div>}
+            {poster ? <button type="button" className="db-poster-open" onClick={() => poster.matchId && navigate("/match-centre/"+encodeURIComponent(poster.matchId)+"?sport="+encodeURIComponent(poster.sportKey), { state: { provider:"oddsgrid", sportKey:poster.sportKey, match:{ id:poster.matchId, homeTeam:poster.home, awayTeam:poster.away, leagueName:poster.sportKey, matchDate:poster.kickoff || null } } })} aria-label={poster.matchId ? "مشاهده جزئیات "+poster.home+" و "+poster.away : "پوستر مسابقه"}><img className="db-poster-image" src={poster.url} alt={"پوستر شماره " + (index + 1)} loading="eager" /></button> : <div className="db-poster-placeholder"><div className="db-poster-fallback-copy"><span className="db-poster-eyebrow">DERBYBET · SPORTS HUB</span><b>همه مسابقات،<br/><em>یک‌جا و زنده</em></b><small>مسابقات و ضرایب به‌روز را دنبال کنید و جزئیات هر بازی را ببینید.</small><a href="#matches" onClick={(event) => { event.preventDefault(); document.getElementById("matches")?.scrollIntoView({behavior:"smooth"}); }}>مشاهده مسابقات <ArrowLeft size={16}/></a></div><div className="db-poster-fallback-art" aria-hidden="true"><span>DB</span><i/><b>01</b></div></div>}
           </div>)}
         </div>
         <button className="db-poster-arrow db-poster-prev" aria-label="Previous poster" onClick={() => setPosterIndex((index) => (index + posterSlides.length - 1) % posterSlides.length)}><ArrowLeft size={19}/></button>
@@ -423,15 +411,15 @@ export default function PartnerHome() {
           {posterMatchData && !posterMatchData.markets?.length && <small>برای این مسابقه ضریب موجود نیست.</small>}
         </div>
       </div>}
-      <div className="db-demo-strip"><ShieldCheck size={16}/> <span>{t("INFORMATION ONLY")}</span> {t("Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.")}</div>
+      <div className="db-demo-strip"><ShieldCheck size={17}/><div><b>{t("INFORMATION ONLY")}</b><span>{t("Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.")}</span></div><span className="db-demo-strip-tag">DEMO</span></div>
       <section className="db-book-layout" id="matches">
-        <aside className="db-sports-sidebar"><div className="db-side-title">{t("SPORTS")}</div>{groups.map((group) => <button key={group} className={selectedGroup === group ? "selected" : ""} onClick={() => { const first = sports.find((item) => (item.group || "Other") === group); setSelectedGroup(group); setSelectedSportKey(first?.key || ""); setLeague("All matches"); setGames([]); }}><span>{/soccer|football/i.test(group) ? "⚽" : /basketball/i.test(group) ? "🏀" : /tennis/i.test(group) ? "🎾" : "🏅"}</span>{sportName(group)}</button>)}<div className="db-side-title db-side-leagues">{t("COMPETITIONS")}</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>☆</span>{t("All competitions")}</button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>☆</span>{leagueName(item)}</button>)}</aside>
+        <aside className="db-sports-sidebar"><div className="db-side-title">{t("COMPETITIONS")}</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>✦</span>{t("All competitions")}<small>{games.length}</small></button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>◇</span>{leagueName(item)}<small>{games.filter((game) => game.league === item).length}</small></button>)}</aside>
         <section className="db-fixtures-main">
-          <div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۶۰ ثانیه</small></div>
+          <div className="db-fixtures-heading"><div><span className="db-section-kicker">DERBYBET MATCH CENTRE</span><h1>مسابقات ورزشی</h1><p>برنامه بازی‌ها و ضرایب موجود را در یک نگاه دنبال کنید.</p></div><div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۱۰ دقیقه</small></div></div>
           <label className="db-match-search"><Search size={16}/><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search teams or leagues")} aria-label={t("Search teams or leagues")}/></label>
           {error && <div className="db-feed-error">{error}</div>}
-          <div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>{t("Live")}</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>{t("Today")}</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>{t("Tomorrow")}</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>{t("All dates")}</b><small>{t("Available events")}</small></button></div>
-          <div className="db-market-head"><span>{t("COMPETITION / MATCH")}</span><div><span>۱ · برد میزبان</span><span>X · مساوی</span><span>۲ · برد مهمان</span></div></div>
+          <div className="db-fixtures-tools"><div className="db-date-tabs"><button className={activeDate === "LIVE" ? "active" : ""} onClick={() => setActiveDate("LIVE")}><b>{t("Live")}</b><small>مسابقات زنده</small></button><button className={activeDate === "TODAY" ? "active" : ""} onClick={() => setActiveDate("TODAY")}><b>{t("Today")}</b><small>{dateKey(new Date())}</small></button><button className={activeDate === "TOMORROW" ? "active" : ""} onClick={() => setActiveDate("TOMORROW")}><b>{t("Tomorrow")}</b><small>{tomorrowKey()}</small></button><button className={activeDate === "ALL" ? "active" : ""} onClick={() => setActiveDate("ALL")}><b>{t("All dates")}</b><small>{t("Available events")}</small></button></div></div>
+          <div className="db-market-head"><span>مسابقه و رقابت</span><div><span>برد میزبان</span><span>مساوی</span><span>برد مهمان</span></div></div>
           {shown.map((game) => <article className={"db-match-row db-match-row-clickable db-concept-one-card " + (game.status === "live" ? "is-live" : "is-prematch")} key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + game.id, { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-concept-one-top"><span className="db-concept-one-league">{leagueName(game.league)}</span><span className={"db-concept-one-status " + (game.status === "live" ? "live" : "")}>{game.status === "live" ? "● زنده" : dateName(game.date) + " · " + game.time}</span></div>
             <div className="db-concept-four-teams">
@@ -447,7 +435,7 @@ export default function PartnerHome() {
         </section>
 
       </section>
-      
+      <section className="db-about-band" id="about"><div className="db-about-copy"><span className="db-section-kicker">ABOUT DERBYBET</span><h2>تجربه‌ای ساده‌تر برای دنبال‌کردن ورزش</h2><p>در DerbyBet می‌توانید مسابقات، زمان شروع بازی‌ها و ضرایب ارائه‌شده را در محیطی یکپارچه دنبال کنید. اطلاعات مسابقات و قیمت‌ها توسط ارائه‌دهنده داده ورزشی تأمین می‌شود و ممکن است تغییر کند.</p></div><div className="db-about-feature"><span className="db-about-feature-mark">DB</span><div><b>اطلاعات ورزشی در یک نگاه</b><small>مسابقات، نتایج زنده و بازارهای در دسترس</small></div></div><div className="db-about-points"><span>نمایش مسابقات و برنامه بازی‌ها</span><span>بروزرسانی خودکار اطلاعات</span><span>دسترسی به جزئیات بازارهای هر مسابقه</span></div></section>
     </main>
 
       {slipOpen && <div className="db-slip-modal-backdrop" role="presentation" onClick={() => setSlipOpen(false)}><section className="db-slip-modal" role="dialog" aria-modal="true" aria-label="برگه ثبت آزمایشی" onClick={(e) => e.stopPropagation()}>
@@ -465,8 +453,8 @@ export default function PartnerHome() {
       <a href="#matches" onClick={(event) => { event.preventDefault(); setActiveDate("LIVE"); document.getElementById("matches")?.scrollIntoView({behavior:"smooth"}); }}><span>🔴</span><b>زنده</b></a>
       <a href="/casino" onClick={(event) => { event.preventDefault(); navigate("/casino"); }}><span>♛</span><b>کازینو</b></a>
       <a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}><span>▤</span><b>سابقه شرط</b></a>
-      <a href="#more" onClick={(event) => event.preventDefault()}><span>☷</span><b>بیشتر</b></a>
+      <a href="#about" onClick={(event) => { event.preventDefault(); document.getElementById("about")?.scrollIntoView({behavior:"smooth"}); }}><span>ⓘ</span><b>درباره ما</b></a>
     </nav>
-    <footer className="db-footer"><a className="db-brand" href="#home"><span>DERBY<span className="db-brand-accent">BET</span></span></a><div className="db-footer-links"><a href="#about">{t("About")}</a><a href="#matches">{t("Matches")}</a></div><div className="db-footer-note"><b>DERBYBET</b><br/><span>2026 کلیه حقوق این سایت محفوظ می‌باشد</span></div></footer>
+    <footer className="db-footer"><a className="db-footer-brand" href="#home"><span className="db-site-brand-mark">D</span><b>DERBY<span>BET</span></b><small>SPORTS INFORMATION</small></a><div className="db-footer-links"><a href="#matches">مسابقات</a><a href="#about">درباره DerbyBet</a><a href="/user/bets" onClick={(event) => { event.preventDefault(); navigate("/user/bets"); }}>سابقه شرط‌های آزمایشی</a></div><div className="db-footer-note"><b>DERBYBET</b><span>© 2026 · تمامی حقوق محفوظ است.</span><small>این نسخه صرفاً نمایشی است و هیچ شرط‌بندی یا پرداخت واقعی انجام نمی‌شود.</small></div></footer>
   </div>;
 }
