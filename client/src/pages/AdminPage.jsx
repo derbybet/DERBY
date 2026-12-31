@@ -82,7 +82,7 @@ function PosterManager() {
       if (sessionError) throw sessionError;
       if (!session?.access_token) throw new Error("ابتدا با حساب مدیر وارد شوید.");
       const currentYear = new Date().getUTCFullYear();
-      const years = Array.from({ length: 5 }, (_, index) => currentYear - 4 + index);
+      const years = Array.from({ length: 2 }, (_, index) => currentYear - 3 + index);
       const totals = { fixtures: 0, results: 0, api_requests: 0 };
       const failures = [];
       const leagues = [
@@ -186,9 +186,9 @@ function PosterManager() {
       <h2>مدیریت پوسترهای صفحه اصلی</h2>
       <div style={{margin:"14px 0",padding:14,border:"1px solid #35445c",borderRadius:10,background:"#111d31"}}>
         <strong style={{display:"block",marginBottom:6}}>آرشیو آماری فوتبال DerbyBet</strong>
-        <p className="db-poster-admin-help">دریافت پنج فصل اخیر برای لیگ‌های انگلیس، اسپانیا، آلمان، فرانسه، ایتالیا و ایران. این عملیات فقط با اقدام مدیر اجرا می‌شود و با رفرش سایت تکرار نمی‌شود.</p>
+        <p className="db-poster-admin-help">دریافت دو فصل اخیرِ قابل دسترسی برای لیگ‌های انگلیس، اسپانیا، آلمان، فرانسه، ایتالیا و ایران. این عملیات فقط با اقدام مدیر اجرا می‌شود و با رفرش سایت تکرار نمی‌شود.</p>
         <button type="button" disabled={archiveSyncing} onClick={syncFootballArchive} style={{padding:"10px 16px",borderRadius:8,border:0,background:archiveSyncing?"#45536a":"#2563eb",color:"#fff",fontWeight:700,cursor:archiveSyncing?"wait":"pointer"}}>
-          {archiveSyncing ? "در حال دریافت آرشیو…" : "دریافت آرشیو پنج فصل"}
+          {archiveSyncing ? "در حال دریافت آرشیو…" : "دریافت آرشیو دو فصل"}
         </button>
         {archiveStatus && <p className="db-poster-admin-help" role="status" style={{marginTop:10}}>{archiveStatus}</p>}
       </div>
