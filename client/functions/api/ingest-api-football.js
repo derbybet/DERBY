@@ -52,7 +52,7 @@ async function supabaseRequest(path, serviceKey, method = "GET", body = null, up
 }
 
 function normalizeName(value) {
-  return String(value || "").normalize("NFKC").trim().toLowerCase().replace(/\\s+/g, " ");
+  return String(value || "").normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 export async function onRequestPost({ request, env }) {
