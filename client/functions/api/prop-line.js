@@ -14,7 +14,7 @@ const aliases = {
 };
 
 const SOCCER_MARKETS = [
-  "h2h", "spreads", "totals", "both_teams_to_score", "double_chance", "draw_no_bet",
+  "h2h", "h2h_h1", "totals_h1", "spreads_h1", "team_totals_h1", "spreads", "totals", "both_teams_to_score", "double_chance", "draw_no_bet",
   "european_handicap", "correct_score", "first_team_to_score", "result_total_goals",
   "result_btts", "double_chance_total_goals", "double_chance_btts", "btts_total_goals",
   "total_corners", "corners_spread", "team_corners", "total_cards", "cards_1x2",
@@ -31,7 +31,7 @@ const TENNIS_MARKETS = ["h2h", "spreads", "totals", "total_games", "total_sets",
 const BASIC_MARKETS = ["h2h", "spreads", "totals"];
 
 const TITLES = {
-  h2h: "نتیجه مسابقه (۱X۲)", spreads: "هندیکپ", totals: "مجموع گل / امتیاز",
+  h2h: "نتیجه مسابقه (۱X۲)", h2h_h1: "نتیجه نیمه اول", totals_h1: "مجموع گل نیمه اول", spreads_h1: "هندیکپ نیمه اول", team_totals_h1: "گل‌های تیم در نیمه اول", spreads: "هندیکپ", totals: "مجموع گل / امتیاز",
   both_teams_to_score: "گلزنی هر دو تیم", double_chance: "شانس دوگانه",
   draw_no_bet: "مساوی بدون شرط", european_handicap: "هندیکپ اروپایی",
   correct_score: "نتیجه دقیق", first_team_to_score: "اولین تیم گلزن",
