@@ -133,21 +133,21 @@ export default function MatchMarketsPage() {
     : (market.prematch || []).length + (market.inplay || []).length > 0;
   const pricedMarkets = (data?.markets || []).filter(hasUsableOffer);
   const marketCategoryDefinitions = [
+    { id: "all", keys: null, label: language === "fa" ? "همه بازارها" : "All markets" },
     { id: "result", keys: ["h2h","double_chance","draw_no_bet","correct_score","first_team_to_score","result_total_goals","result_btts","double_chance_total_goals","double_chance_btts","btts_total_goals"], label: language === "fa" ? (sportKey.startsWith("basketball") || sportKey === "tennis" ? "برنده" : "نتیجه") : "Result" },
     { id: "goals", keys: ["totals","alternate_totals","team_totals","total_games","total_sets","total_tiebreaks","both_teams_to_score"], label: language === "fa" ? (sportKey.startsWith("basketball") ? "امتیازها" : sportKey === "tennis" ? "گیم‌ها" : "گل‌ها") : "Totals" },
     { id: "handicap", keys: ["spreads","alternate_spreads","european_handicap","corners_spread"], label: language === "fa" ? (sportKey.startsWith("basketball") ? "هندیکپ امتیازی" : sportKey === "tennis" ? "هندیکپ گیم" : "هندیکپ") : "Handicap" },
     { id: "first", keys: ["h2h_h1","totals_h1","spreads_h1","team_totals_h1"], label: language === "fa" ? "نیمه اول" : "First half" }
   ];
-  const marketCategories = marketCategoryDefinitions
-    .map((category) => ({
-      ...category,
-      count: pricedMarkets.filter((market) => category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || "")))).length
-    }))
-    .filter((category) => category.count > 0);
+  const marketCategories = marketCategoryDefinitions.map((category) => ({
+    ...category,
+    count: category.id === "all" ? pricedMarkets.length : pricedMarkets.filter((market) => category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || "")))).length
+  }));
   const effectiveCategory = marketCategories.some((category) => category.id === activeCategory)
     ? activeCategory
-    : (marketCategories[0]?.id || "result");
+    : "all";
   const visibleMarkets = pricedMarkets.filter((market) => {
+    if (effectiveCategory === "all") return true;
     const category = marketCategories.find((item) => item.id === effectiveCategory);
     return Boolean(category && (category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || ""))));
   });
@@ -234,11 +234,12 @@ export default function MatchMarketsPage() {
           {loading && <div className="db-empty">{t("Loading match markets and prices…")}</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>{t("Try again")}</button></div></div>}
           {!loading && !error && visibleMarkets.map((market) => {
-            const offers = liveMatch ? [...(market.inplay || [])] : [...(market.prematch || []), ...(market.inplay || [])];
+            const availableOffers = liveMatch ? [...(market.inplay || [])] : [...(market.prematch || []), ...(market.inplay || [])];
+            const offers = availableOffers.filter((offer) => Array.isArray(offer.outcomes) && offer.outcomes.length).sort((a, b) => Number(a.ageSeconds ?? 999999) - Number(b.ageSeconds ?? 999999)).slice(0, 1);
             return <section className="db-market-card" key={market.id}>
-              <div className="db-market-card-head"><h2>{t(market.name)}</h2><span>{offers.length ? (language === "fa" ? offers.length.toLocaleString("fa-IR") + " ارائه‌دهنده ضریب" : offers.length + " price providers") : t("No prices available")}</span></div>
+              <div className="db-market-card-head"><h2>{t(market.name)}</h2></div>
               {offers.length ? offers.map((offer, index) => <div className="db-market-offer" key={market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + index}>
-                <div className="db-market-offer-meta"><b>{language === "fa" ? "ارائه‌دهنده ضریب: " : "Odds provider: "}{offer.bookmaker}</b><small>{t(offer.period)}{offer.line ? " · " + offer.line : ""}{offer.live ? " · " + t("LIVE") : ""} · {formatQuoteAge(offer.ageSeconds)}</small></div>
+                {(offer.period && offer.period !== "full_time" || offer.line) && <div className="db-market-offer-meta"><small>{offer.period && offer.period !== "full_time" ? t(offer.period) : ""}{offer.line ? " · " + offer.line : ""}</small></div>}
                 <div className="db-market-outcomes">{offer.outcomes.map((outcome) => {
                   const id = market.id + "-" + offer.bookmakerKey + "-" + offer.period + "-" + (offer.line || "") + "-" + outcome.name;
                   const active = selected.some((item) => item.id === id);
