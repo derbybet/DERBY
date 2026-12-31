@@ -45,99 +45,6 @@ async function apiRequest(path) {
   }
 }
 
-function mapEvents(events, leagueName, liveEvents = [], translateTeam = (name) => name) {
-  const liveById = new Map((Array.isArray(liveEvents) ? liveEvents : []).map((event) => [String(event.id), event]));
-  const source = new Map((Array.isArray(events) ? events : []).map((event) => [String(event.id), event]));
-  for (const event of liveById.values()) {
-    if (String(event.status || "").toLowerCase() === "live" && !source.has(String(event.id))) {
-      source.set(String(event.id), { id: event.id, home_team: event.home_team, away_team: event.away_team, sport_title: event.league || event.sport, commence_time: event.start_time || event.commence_time || event.event_start_time, bookmakers: [] });
-    }
-  }
-  return [...source.values()].filter((event) => {
-    const live = liveById.get(String(event.id));
-    const status = String(live?.status || (live?.game_state?.is_live === true ? "live" : "") || event.status || "").toLowerCase();
-    return !["finished","complete","completed","ended","ft","aet","pen","final","cancelled","canceled","postponed","abandoned"].includes(status);
-  }).map((event) => {
-    const live = liveById.get(String(event.id));
-    const isLive = live?.status === "live" || live?.game_state?.is_live === true || event.status === "live";
-    const best = {};
-    // Live fixtures show only quotes explicitly marked in-play by the bookmaker feed.
-    (event.markets || []).filter((market) => market.key === "h2h").forEach((market) => {
-      (isLive ? (market.inplay || []) : [...(market.prematch || []), ...(market.inplay || [])]).forEach((offer) => {
-        (offer.outcomes || []).forEach((outcome) => {
-          const price = Number(outcome.price);
-          const name = String(outcome.name || "").trim();
-          if (name && Number.isFinite(price) && price > 1 && price <= 1000 && (!best[name] || price > best[name].price)) {
-            best[name] = { price, bookmaker: offer.bookmaker || "Odds provider" };
-          }
-        });
-      });
-    });
-    const home = event.home_team || live?.home_team || "Home";
-    const away = event.away_team || live?.away_team || "Away";
-    // Collect every current, validated market quote, not just 1X2.
-    // Live fixtures are restricted to bookmaker quotes explicitly marked in-play.
-    const quoteMap = new Map();
-    (event.markets || []).forEach((market) => {
-      const quotes = isLive ? (market.inplay || []) : [...(market.prematch || []), ...(market.inplay || [])];
-      quotes.forEach((quote) => {
-        (quote.outcomes || []).forEach((outcome) => {
-          const price = Number(outcome.price);
-          if (!Number.isFinite(price) || price <= 1 || price > 1000) return;
-          const line = quote.line ? " " + quote.line : "";
-          const rawOutcomeName = String(outcome.name || "").trim();
-          if (!rawOutcomeName) return;
-          const normalizedOutcome = rawOutcomeName.toLowerCase().replace(/[_-]+/g, " ").trim();
-          const actualOutcomeName = market.key === "h2h"
-            ? (["home", "home team", "1", "team 1"].includes(normalizedOutcome) ? home
-              : ["away", "away team", "2", "team 2"].includes(normalizedOutcome) ? away
-              : rawOutcomeName)
-            : rawOutcomeName;
-          const outcomeName = market.key === "h2h" ? translateTeam(actualOutcomeName) : actualOutcomeName;
-          const isDraw = market.key === "h2h" && /^(draw|tie|x|مساوی)$/i.test(rawOutcomeName);
-          const selection = market.key === "h2h"
-            ? (isDraw ? "مساوی" : "برد " + outcomeName)
-            : market.name + line + " · " + outcomeName;
-          const key = [market.key, line, outcomeName].join("|");
-          const previous = quoteMap.get(key);
-          if (!previous || price > previous.price) quoteMap.set(key, {
-            selection, price, bookmaker: quote.bookmaker || "PropLine",
-            marketName: market.key === "h2h" ? "" : market.name,
-            outcomeName: market.key === "h2h" ? selection : outcomeName,
-            marketKey: market.key, outcomeOrder: market.key === "h2h" ? (isDraw ? 1 : (outcomeName === translateTeam(home) ? 0 : 2)) : 99
-          });
-        });
-      });
-    });
-    const offers = [...quoteMap.values()]
-      .sort((a, b) => a.marketKey === "h2h" && b.marketKey === "h2h" ? a.outcomeOrder - b.outcomeOrder : 0)
-      .map((quote) => [quote.selection, quote.price.toFixed(2), quote.bookmaker, quote.marketName, quote.outcomeName, quote.marketKey, quote.outcomeOrder]);
-    const gameState = live?.game_state || {};
-    const lastSeen = live?.last_seen || {};
-    const state = gameState.game_score || gameState || lastSeen;
-    const result = live?.result || {};
-    const homeScore = state.home_score ?? state.home ?? live?.home_score ?? result.final_home_score ?? null;
-    const awayScore = state.away_score ?? state.away ?? live?.away_score ?? result.final_away_score ?? null;
-    const kickoff = event.commence_time || event.event_start_time || live?.start_time || live?.commence_time || null;
-    return {
-      id: String(event.id),
-      league: event.sport_title || event.league || live?.league || leagueName || "Sports",
-      flag: "🌐",
-      time: isLive ? "LIVE" : (kickoff ? formatTime(kickoff) : "—"),
-      kickoff,
-      home, away,
-      date: kickoff ? formatDay(kickoff) : "TODAY",
-      status: isLive ? "live" : "upcoming",
-      homeScore, awayScore,
-      statusText: [gameState.game_period || lastSeen.game_period, gameState.game_clock || lastSeen.game_clock].filter(Boolean).join(" · ") || live?.status_text || event.status_text || (isLive ? "در جریان" : ""),
-      homeLogo: event.home_team_logo || event.home_logo || live?.home_team_logo || null,
-      awayLogo: event.away_team_logo || event.away_logo || live?.away_team_logo || null,
-      markets: offers.map(([label, price, bookmaker, marketName, outcomeName, marketKey, outcomeOrder]) => [label, price, bookmaker, marketName, outcomeName, marketKey, outcomeOrder]),
-      source: "PropLine"
-    };
-  });
-}
-
 function sportGroupForKey(sportKey, sports) {
   const item = (sports || []).find((sport) => sport.key === sportKey);
   const raw = [item?.group, item?.title, item?.key, sportKey].filter(Boolean).join(" ").toLowerCase();
@@ -176,11 +83,7 @@ export default function PartnerHome() {
     const key = String(name || "").trim().toLowerCase();
     return teamLogos[key] || teamLogos[key.replace(/\s+(fc|afc|cf|sc)$/i, "")] || "";
   };
-  const sportName = (name) => {
-    const raw = String(name || "");
-    const fa = { Soccer:"فوتبال", Football:"فوتبال", Basketball:"بسکتبال", Tennis:"تنیس", Volleyball:"والیبال", Cricket:"کریکت", "All matches":"همه مسابقات", Other:"سایر ورزش‌ها" };
-    return language === "fa" ? (fa[raw] || raw) : (t(raw) || raw);
-  };
+
   const leagueName = (name) => {
     const raw = String(name || "");
     const fa = { EPL:"لیگ برتر انگلیس", "English Premier League":"لیگ برتر انگلیس", "Premier League":"لیگ برتر انگلیس", NBA:"لیگ بسکتبال NBA", "La Liga":"لالیگا اسپانیا", LaLiga:"لالیگا اسپانیا", Bundesliga:"بوندسلیگا آلمان", "Serie A":"سری آ ایتالیا", "Ligue 1":"لیگ یک فرانسه", "UEFA Champions League":"لیگ قهرمانان اروپا", "Champions League":"لیگ قهرمانان اروپا" };
@@ -190,7 +93,6 @@ export default function PartnerHome() {
   const [league, setLeague] = useState("All matches");
   const [sports, setSports] = useState([]);
   const [teamLogos, setTeamLogos] = useState({});
-  const [selectedGroup, setSelectedGroup] = useState("Soccer");
   const [selectedSportKey, setSelectedSportKey] = useState("ALL");
   const [slip, setSlip] = useState(() => { try { const saved = JSON.parse(localStorage.getItem("derbybet-slip-v1") || "[]"); return Array.isArray(saved) ? saved.map((item) => ({ ...item, id: item.matchId || item.id, odd: Number(item.odd ?? item.price), match: item.match || [item.home, item.away].filter(Boolean).join(" – ") })) : []; } catch { return []; } });
   const [slipOpen, setSlipOpen] = useState(false);
@@ -198,7 +100,7 @@ export default function PartnerHome() {
   const [slipConfirmed, setSlipConfirmed] = useState(false);
   const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [search, setSearch] = useState("");
-  const [activeDate, setActiveDate] = useState("ALL");
+  const [, setActiveDate] = useState("ALL");
   const [activeCategory, setActiveCategory] = useState("LIVE");
   const [activeSportFilter, setActiveSportFilter] = useState("FEATURED");
   const [games, setGames] = useState([]);
@@ -242,88 +144,70 @@ export default function PartnerHome() {
   }, [posterSlides.length]);
 
   useEffect(() => {
-    let alive = true;
-    apiRequest("/prop-line?mode=sports").then((catalog) => {
-      if (!alive) return;
-      const available = (catalog.sports || []).filter((item) => item.active !== false && item.key);
-      setSports(available);
-      // Always open the homepage on the aggregate "All matches" view.
-      setSelectedSportKey("ALL");
-      if (!available.length) {
-        setError("No active sports are currently available from the provider.");
-        setLoading(false);
-      }
-    }).catch((e) => {
-      if (alive) {
-        setError(e?.message || "Could not load sports catalog.");
-        setLoading(false);
-      }
-    });
-    return () => { alive = false; };
+    setSports([
+      { key: "football", title: "فوتبال", group: "Football", active: true },
+      { key: "basketball", title: "بسکتبال", group: "Basketball", active: true },
+      { key: "volleyball", title: "والیبال", group: "Volleyball", active: true },
+      { key: "tennis", title: "تنیس", group: "Tennis", active: true },
+      { key: "table_tennis", title: "تنیس روی میز", group: "Table Tennis", active: true },
+      { key: "esports", title: "بازی‌های ویدیویی", group: "Esports", active: true }
+    ]);
+    setSelectedSportKey("ALL");
   }, []);
 
   useEffect(() => {
-    if (!selectedSportKey || selectedSportKey === "ALL") { setTeamLogos({}); return; }
-    let alive = true;
-    apiRequest("/sportdb?mode=team-logos&sport_key=" + encodeURIComponent(selectedSportKey))
-      .then((payload) => {
-        if (!alive) return;
-        const map = {};
-        (payload.logos || []).forEach((team) => {
-          const logo = team.logo;
-          [team.name, team.shortName, team.abbreviation].filter(Boolean).forEach((name) => { map[String(name).trim().toLowerCase()] = logo; });
-        });
-        setTeamLogos(map);
-      })
-      .catch(() => { if (alive) setTeamLogos({}); });
-    return () => { alive = false; };
+    setTeamLogos({});
   }, [selectedSportKey]);
 
   useEffect(() => {
-    if (!selectedSportKey || !sports.length) return;
+    if (!sports.length) return;
     let alive = true;
     const load = async () => {
       setLoading(true);
       setError("");
       try {
-        const selectedSports = selectedSportKey === "ALL"
-          ? sports
-          : sports.filter((item) => item.key === selectedSportKey);
-        if (!selectedSports.length) throw new Error("Selected competition is unavailable.");
-        const collected = [];
-        const failures = [];
-        // Fetch a small batch concurrently and publish each completed batch immediately.
-        const concurrency = selectedSportKey === "ALL" ? 4 : 1;
-        let nextIndex = 0;
-        const workers = Array.from({ length: Math.min(concurrency, selectedSports.length) }, async () => {
-          while (nextIndex < selectedSports.length) {
-            const selected = selectedSports[nextIndex++];
-            try {
-              const isBasketball = /basketball/i.test((selected.group || "") + " " + (selected.title || "") + " " + selected.key);
-              const leagueFilter = isBasketball ? "&league=nba" : "";
-              const query = "&sport_key=" + encodeURIComponent(selected.key) + leagueFilter + "&date_range=week";
-              const eventData = await apiRequest("/prop-line?mode=events" + query);
-              const mapped = mapEvents(eventData.events, selected.title || selected.key, eventData.events, teamName)
-                .map((game) => ({ ...game, sportKey: selected.key }));
-              collected.push(...mapped);
-              if (!alive) return;
-              const partial = [...new Map(collected.map((game) => [String(game.sportKey) + ":" + String(game.id), game])).values()]
-                .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
-              setGames(partial);
-            } catch (e) {
-              failures.push(e?.message || "Could not load " + selected.key);
-            }
+        if (selectedSportKey !== "ALL" && selectedSportKey !== "football") {
+          if (alive) {
+            setGames([]);
+            setError("منبع داده این رشته ورزشی هنوز به موتور جمع‌آوری DerbyBet متصل نشده است.");
           }
+          return;
+        }
+        const payload = await apiRequest("/api-football?mode=matches");
+        const mapped = (payload.fixtures || []).map((item) => {
+          const status = String(item.fixture?.status || "").toUpperCase();
+          const live = ["1H","2H","HT","ET","P","LIVE","BT"].includes(status);
+          const kickoff = item.fixture?.date || null;
+          return {
+            id: String(item.fixture.id),
+            sportKey: "football",
+            league: item.league?.name || "Football",
+            flag: "🌐",
+            time: live ? "LIVE" : (kickoff ? formatTime(kickoff) : "—"),
+            kickoff,
+            date: kickoff ? formatDay(kickoff) : "TODAY",
+            status: live ? "live" : "upcoming",
+            home: item.teams?.home?.name || "میزبان",
+            away: item.teams?.away?.name || "میهمان",
+            homeLogo: item.teams?.home?.logo || null,
+            awayLogo: item.teams?.away?.logo || null,
+            homeScore: item.goals?.home ?? null,
+            awayScore: item.goals?.away ?? null,
+            statusText: live ? status : "",
+            markets: [],
+            oddsStatus: "model_not_ready",
+            source: "API-Football"
+          };
         });
-        await Promise.all(workers);
-        if (!alive) return;
-        const unique = [...new Map(collected.map((game) => [String(game.sportKey) + ":" + String(game.id), game])).values()]
-          .sort((a, b) => (a.status === "live" ? -1 : b.status === "live" ? 1 : 0) || new Date(a.kickoff || 0) - new Date(b.kickoff || 0));
-        setGames(unique);
-        if (!unique.length) setError(failures[0] || "The provider has no upcoming events with available prices right now.");
-        else if (failures.length) setError("Some competitions could not be loaded. Available matches are shown.");
+        if (alive) {
+          setGames(mapped);
+          if (!mapped.length) setError("در بازه فعلی مسابقه‌ای از لیگ‌های انتخاب‌شده دریافت نشد.");
+        }
       } catch (e) {
-        if (alive) setError(e?.message || "Could not load live sports data.");
+        if (alive) {
+          setGames([]);
+          setError(e?.message || "دریافت مسابقات از API-Football ناموفق بود.");
+        }
       } finally {
         if (alive) setLoading(false);
       }
@@ -331,7 +215,7 @@ export default function PartnerHome() {
     load();
     const timer = window.setInterval(load, 10 * 60 * 1000);
     return () => { alive = false; window.clearInterval(timer); };
-  }, [selectedSportKey, sports, refreshKey]);
+  }, [selectedSportKey, sports.length, refreshKey]);
 
   const shown = useMemo(() => games.filter((game) => {
     const kickoff = game.kickoff ? new Date(game.kickoff).getTime() : 0;
@@ -428,7 +312,7 @@ export default function PartnerHome() {
       <section className="db-book-layout" id="matches">
 
         <section className="db-fixtures-main">
-          <div className="db-fixtures-heading"><div><span className="db-section-kicker">DERBYBET MATCH CENTRE</span><h1>مسابقات ورزشی</h1><p>برنامه بازی‌ها و ضرایب موجود را در یک نگاه دنبال کنید.</p></div><div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۱۰ دقیقه</small></div></div>
+          <div className="db-fixtures-heading"><div><span className="db-section-kicker">DERBYBET MATCH CENTRE</span><h1>مسابقات ورزشی</h1><p>برنامه مسابقات را دنبال کنید؛ ضرایب پس از تأیید مدل اختصاصی DerbyBet نمایش داده می‌شوند.</p></div><div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۱۰ دقیقه</small></div></div>
           <label className="db-match-search"><Search size={16}/><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search teams or leagues")} aria-label={t("Search teams or leagues")}/></label>
           {error && <div className="db-feed-error"><span>{error}</span><button type="button" className="db-feed-retry" onClick={() => setRefreshKey((value) => value + 1)}>تلاش دوباره</button></div>}
           <div className="db-fixtures-tools"><div className="db-date-tabs db-category-tabs">
@@ -447,10 +331,10 @@ export default function PartnerHome() {
               <div className="db-concept-four-team"><span className="db-concept-one-crest">{logoForTeam(game.away, game.awayLogo) ? <img src={logoForTeam(game.away, game.awayLogo)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : teamName(game.away).slice(0,1)}</span><b>{teamName(game.away)}</b>{game.status === "live" && game.awayScore != null ? <strong>{game.awayScore}</strong> : null}</div>
               {game.status === "live" && game.statusText ? <small className="db-concept-four-clock">{game.statusText}</small> : null}
             </div>
-            <div className="db-concept-four-markets">{game.markets.filter((market) => market[5] === "h2h").length ? game.markets.filter((market) => market[5] === "h2h").slice().sort((a, b) => Number(a[6] ?? 99) - Number(b[6] ?? 99)).map((market) => <button key={market[0]} title={market[0]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[4]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{game.status === "live" ? "ضرایب زنده برد/مساوی/باخت فعلاً در دسترس نیست" : "ضرایب نتیجه مسابقه در دسترس نیست"}</span>}</div>
+            <div className="db-concept-four-markets">{game.markets.filter((market) => market[5] === "h2h").length ? game.markets.filter((market) => market[5] === "h2h").slice().sort((a, b) => Number(a[6] ?? 99) - Number(b[6] ?? 99)).map((market) => <button key={market[0]} title={market[0]} className={slip.find((item) => (item.matchId || item.id) === game.id)?.selection === market[0] ? "picked" : ""} onClick={(e) => { e.stopPropagation(); choose(game, market); }}><small>{market[4]}</small><b>{market[1]}</b></button>) : <span className="db-no-prices">{game.status === "live" ? "ضرایب زنده برد/مساوی/باخت فعلاً در دسترس نیست" : "ضریب اختصاصی این مسابقه هنوز توسط مدل DerbyBet تأیید نشده است"}</span>}</div>
           </article>)}
-          {!shown.length && <div className={"db-empty db-empty-state " + (loading ? "is-loading" : error ? "has-error" : "is-filter-empty")}>{loading ? <><b>در حال دریافت مسابقات…</b><small>لطفاً چند لحظه صبر کنید.</small></> : error ? <><b>دریافت مسابقات با مشکل روبه‌رو شد</b><small>{error}</small><button type="button" className="db-feed-retry" onClick={() => setRefreshKey((value) => value + 1)}>تلاش دوباره</button></> : <><b>مسابقه‌ای با این فیلتر پیدا نشد</b><small>تاریخ یا رقابت دیگری را انتخاب کنید.</small><button type="button" className="db-empty-reset" onClick={() => { setActiveDate("ALL"); setSearch(""); setLeague("All matches"); }}>نمایش همه بازی‌های این رقابت</button></>}</div>}
-          <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by PropLine; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: PropLine")}</a>.</div>
+          {!shown.length && <div className={"db-empty db-empty-state " + (loading ? "is-loading" : error ? "has-error" : "is-filter-empty")}>{loading ? <><b>در حال دریافت مسابقات…</b><small>لطفاً چند لحظه صبر کنید.</small></> : error ? <><b>دریافت مسابقات با مشکل روبه‌رو شد</b><small>{error}</small><button type="button" className="db-feed-retry" onClick={() => setRefreshKey((value) => value + 1)}>تلاش دوباره</button></> : !["FEATURED","FOOTBALL"].includes(activeSportFilter) ? <><b>منبع داده این رشته هنوز متصل نشده است</b><small>فعلاً دریافت مسابقات فوتبال فعال است؛ اتصال سایر رشته‌ها مرحله‌به‌مرحله انجام می‌شود.</small><button type="button" className="db-empty-reset" onClick={() => setActiveSportFilter("FEATURED")}>بازگشت به مسابقات منتخب</button></> : <><b>مسابقه‌ای با این فیلتر پیدا نشد</b><small>تاریخ یا رقابت دیگری را انتخاب کنید.</small><button type="button" className="db-empty-reset" onClick={() => { setActiveDate("ALL"); setSearch(""); setLeague("All matches"); }}>نمایش همه بازی‌های این رقابت</button></>}</div>}
+          <div className="db-section-foot"><CircleHelp size={14}/> {t("برنامه مسابقات از API-Football دریافت می‌شود؛ ضرایب فقط پس از محاسبه و اعتبارسنجی موتور اختصاصی DerbyBet نمایش داده خواهند شد.")} <span>Source: API-Football · DerbyBet Odds Engine</span>.</div>
 
         </section>
         <aside className="db-betslip-panel" aria-label="برگه انتخاب‌ها">

@@ -17,11 +17,17 @@ export default function LoginForm() {
     if (!email.trim() || !password) return setError("ایمیل و رمز عبور را وارد کنید.");
     setBusy(true);
     try {
-      const { error: authError } = await getSupabase().auth.signInWithPassword({
+      const supabase = getSupabase();
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(), password
       });
       if (authError) throw authError;
-      navigate(location.state?.from?.pathname || "/", { replace: true });
+      // Send administrator accounts to the admin panel after a normal login too.
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
+      if (profileError) throw profileError;
+      const defaultDestination = profile && ["admin", "super_admin"].includes(profile.role) ? "/admin" : "/";
+      navigate(location.state?.from?.pathname || defaultDestination, { replace: true });
     } catch (e) {
       const raw = String(e?.message || "");
       setError(/invalid login credentials/i.test(raw) ? "ایمیل یا رمز عبور صحیح نیست." :
