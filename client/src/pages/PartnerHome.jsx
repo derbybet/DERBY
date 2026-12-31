@@ -138,6 +138,18 @@ function mapEvents(events, leagueName, liveEvents = [], translateTeam = (name) =
   });
 }
 
+function sportGroupForKey(sportKey, sports) {
+  const item = (sports || []).find((sport) => sport.key === sportKey);
+  const raw = [item?.group, item?.title, item?.key, sportKey].filter(Boolean).join(" ").toLowerCase();
+  if (/table.?tennis|ping.?pong/.test(raw)) return "TABLE_TENNIS";
+  if (/soccer|football/.test(raw)) return "FOOTBALL";
+  if (/basketball/.test(raw)) return "BASKETBALL";
+  if (/volleyball/.test(raw)) return "VOLLEYBALL";
+  if (/tennis/.test(raw)) return "TENNIS";
+  if (/esports|e-sports|video.?games|gaming/.test(raw)) return "ESPORTS";
+  return "OTHER";
+}
+
 export default function PartnerHome() {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
@@ -188,6 +200,7 @@ export default function PartnerHome() {
   const [search, setSearch] = useState("");
   const [activeDate, setActiveDate] = useState("ALL");
   const [activeCategory, setActiveCategory] = useState("LIVE");
+  const [activeSportFilter, setActiveSportFilter] = useState("FEATURED");
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -329,10 +342,13 @@ export default function PartnerHome() {
       : activeCategory === "IMPORTANT"
         ? major
         : game.status !== "live" && remaining >= 0 && remaining <= 2 * 60 * 60 * 1000;
-    return categoryMatch &&
+    const sportMatch = activeSportFilter === "FEATURED"
+      ? major
+      : sportGroupForKey(game.sportKey, sports) === activeSportFilter;
+    return categoryMatch && sportMatch &&
       (league === "All matches" || game.league === league) &&
       (!search || [game.home, game.away, game.league].join(" ").toLowerCase().includes(search.toLowerCase()));
-  }), [games, league, activeCategory, search]);
+  }), [games, league, activeCategory, activeSportFilter, sports, search]);
 
   const choose = (game, market) => {
     setSlip((old) =>
@@ -420,6 +436,9 @@ export default function PartnerHome() {
             <button className={activeCategory === "IMPORTANT" ? "active" : ""} onClick={() => setActiveCategory("IMPORTANT")}><b>مسابقات مهم</b><small>لیگ‌ها و رقابت‌های برتر</small></button>
             <button className={activeCategory === "LAST_MINUTE" ? "active" : ""} onClick={() => setActiveCategory("LAST_MINUTE")}><b>پیش‌بینی لحظه آخری</b><small>شروع تا ۲ ساعت آینده</small></button>
           </div></div>
+          <div className="db-sport-sticker-rail" role="group" aria-label="فیلتر رشته ورزشی">
+            {[{ key:"FEATURED", icon:"🔥", label:"منتخب" },{ key:"FOOTBALL", icon:"⚽", label:"فوتبال" },{ key:"BASKETBALL", icon:"🏀", label:"بسکتبال" },{ key:"VOLLEYBALL", icon:"🏐", label:"والیبال" },{ key:"TENNIS", icon:"🎾", label:"تنیس" },{ key:"TABLE_TENNIS", icon:"🏓", label:"تنیس روی میز" },{ key:"ESPORTS", icon:"🎮", label:"بازی‌های ویدیویی" }].map((sport) => <button key={sport.key} type="button" className={activeSportFilter === sport.key ? "active" : ""} title={sport.label} aria-label={sport.label} aria-pressed={activeSportFilter === sport.key} onClick={() => { setActiveSportFilter(sport.key); if (selectedSportKey !== "ALL") { setSelectedSportKey("ALL"); setLeague("All matches"); setGames([]); } }}><span aria-hidden="true">{sport.icon}</span></button>)}
+          </div>
           <div className="db-market-head"><span>مسابقه و رقابت</span><div><span>۱ · میزبان</span><span>X · مساوی</span><span>۲ · مهمان</span></div></div>
           {shown.map((game) => <article className={"db-match-row db-match-row-clickable db-concept-one-card " + (game.status === "live" ? "is-live" : "is-prematch")} key={game.id} role="link" tabIndex={0} onClick={() => navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(game.sportKey || selectedSportKey), { state: { sportKey: game.sportKey || selectedSportKey, match: game } })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate("/match-centre/" + encodeURIComponent(game.id) + "?sport=" + encodeURIComponent(selectedSportKey), { state: { sportKey: selectedSportKey, match: game } }); } }}>
             <div className="db-concept-one-top"><span className="db-concept-one-league">{leagueName(game.league)}</span><span className={"db-concept-one-status " + (game.status === "live" ? "live" : "")}>{game.status === "live" ? "● زنده" : dateName(game.date) + " · " + game.time}</span></div>
