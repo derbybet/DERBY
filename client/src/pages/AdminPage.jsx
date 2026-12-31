@@ -85,19 +85,28 @@ function PosterManager() {
       const years = Array.from({ length: 5 }, (_, index) => currentYear - 4 + index);
       const totals = { fixtures: 0, results: 0, api_requests: 0 };
       const failures = [];
+      const leagues = [
+        { id: 39, name: "انگلیس" }, { id: 140, name: "اسپانیا" },
+        { id: 78, name: "آلمان" }, { id: 61, name: "فرانسه" },
+        { id: 135, name: "ایتالیا" }, { id: 290, name: "ایران" }
+      ];
+      let completed = 0;
       for (const year of years) {
-        setArchiveStatus("در حال دریافت و ذخیره فصل " + year + " برای ۶ لیگ منتخب…");
-        const response = await fetch("/api/ingest-api-football", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
-          body: JSON.stringify({ seasons: [year] })
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload?.error || "ذخیره آرشیو فصل " + year + " ناموفق بود.");
-        totals.fixtures += Number(payload.totals?.fixtures || 0);
-        totals.results += Number(payload.totals?.results || 0);
-        totals.api_requests += Number(payload.totals?.api_requests || 0);
-        if (Array.isArray(payload.failures)) failures.push(...payload.failures);
+        for (const league of leagues) {
+          completed++;
+          setArchiveStatus("در حال ذخیره فصل " + year + " · لیگ " + league.name + " (" + completed + " از ۳۰ بخش)…");
+          const response = await fetch("/api/ingest-api-football", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
+            body: JSON.stringify({ seasons: [year], league_id: league.id })
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok && response.status !== 207) throw new Error(payload?.error || "ذخیره آرشیو فصل " + year + " ناموفق بود.");
+          totals.fixtures += Number(payload.totals?.fixtures || 0);
+          totals.results += Number(payload.totals?.results || 0);
+          totals.api_requests += Number(payload.totals?.api_requests || 0);
+          if (Array.isArray(payload.failures)) failures.push(...payload.failures);
+        }
       }
       setArchiveStatus(
         "پایان آرشیو: " + totals.fixtures + " مسابقه، " + totals.results +
