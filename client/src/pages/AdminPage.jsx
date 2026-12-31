@@ -20,6 +20,8 @@ function PosterManager() {
   const [matches, setMatches] = useState([]);
   const [matchId, setMatchId] = useState("");
   const [loadingMatches, setLoadingMatches] = useState(false);
+  const [archiveSyncing, setArchiveSyncing] = useState(false);
+  const [archiveStatus, setArchiveStatus] = useState("");
   const supabase = getSupabase();
   const loadPosters = useCallback(async () => {
     setLoadingPosters(true);
@@ -71,7 +73,45 @@ function PosterManager() {
     return () => { alive = false; };
   }, [sportKey]);
   
-    const uploadPosters = async (event) => {
+    const syncFootballArchive = async () => {
+    if (archiveSyncing) return;
+    setArchiveSyncing(true);
+    setArchiveStatus("");
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!session?.access_token) throw new Error("ابتدا با حساب مدیر وارد شوید.");
+      const currentYear = new Date().getUTCFullYear();
+      const years = Array.from({ length: 5 }, (_, index) => currentYear - 4 + index);
+      const totals = { fixtures: 0, results: 0, api_requests: 0 };
+      const failures = [];
+      for (const year of years) {
+        setArchiveStatus("در حال دریافت و ذخیره فصل " + year + " برای ۶ لیگ منتخب…");
+        const response = await fetch("/api/ingest-api-football", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
+          body: JSON.stringify({ seasons: [year] })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload?.error || "ذخیره آرشیو فصل " + year + " ناموفق بود.");
+        totals.fixtures += Number(payload.totals?.fixtures || 0);
+        totals.results += Number(payload.totals?.results || 0);
+        totals.api_requests += Number(payload.totals?.api_requests || 0);
+        if (Array.isArray(payload.failures)) failures.push(...payload.failures);
+      }
+      setArchiveStatus(
+        "پایان آرشیو: " + totals.fixtures + " مسابقه، " + totals.results +
+        " نتیجه ذخیره شد؛ " + totals.api_requests + " درخواست API-Football مصرف شد." +
+        (failures.length ? " خطاهای جزئی: " + failures.length : "")
+      );
+    } catch (error) {
+      setArchiveStatus("خطا در آرشیو: " + (error?.message || "عملیات ناموفق بود."));
+    } finally {
+      setArchiveSyncing(false);
+    }
+  };
+
+  const uploadPosters = async (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
     if (!files.length) return;
@@ -121,6 +161,14 @@ function PosterManager() {
   return <section className="db-wallet-content db-poster-admin">
     <div className="db-wallet-history">
       <h2>مدیریت پوسترهای صفحه اصلی</h2>
+      <div style={{margin:"14px 0",padding:14,border:"1px solid #35445c",borderRadius:10,background:"#111d31"}}>
+        <strong style={{display:"block",marginBottom:6}}>آرشیو آماری فوتبال DerbyBet</strong>
+        <p className="db-poster-admin-help">دریافت پنج فصل اخیر برای لیگ‌های انگلیس، اسپانیا، آلمان، فرانسه، ایتالیا و ایران. این عملیات فقط با اقدام مدیر اجرا می‌شود و با رفرش سایت تکرار نمی‌شود.</p>
+        <button type="button" disabled={archiveSyncing} onClick={syncFootballArchive} style={{padding:"10px 16px",borderRadius:8,border:0,background:archiveSyncing?"#45536a":"#2563eb",color:"#fff",fontWeight:700,cursor:archiveSyncing?"wait":"pointer"}}>
+          {archiveSyncing ? "در حال دریافت آرشیو…" : "دریافت آرشیو پنج فصل"}
+        </button>
+        {archiveStatus && <p className="db-poster-admin-help" role="status" style={{marginTop:10}}>{archiveStatus}</p>}
+      </div>
       <p className="db-poster-admin-help">ابتدا ورزش و مسابقه را انتخاب کن، سپس پوستر همان مسابقه را بارگذاری کن. با لمس پوستر در صفحه اصلی، جزئیات همان مسابقه باز می‌شود.</p>
       <label className="db-poster-admin-help">ورزش
         <select value={sportKey} onChange={e => setSportKey(e.target.value)} style={{display:"block",width:"100%",marginTop:8,padding:12,background:"#20242b",color:"#fff",border:"1px solid #444",borderRadius:8}}>
