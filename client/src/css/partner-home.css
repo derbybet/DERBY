@@ -762,3 +762,36 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
   background:transparent!important;color:#73869a!important;font-size:9px!important;
 }
 @media(max-width:760px){.db-match-centre .db-market-category-nav{gap:14px!important;padding:0 2px!important}.db-match-centre .db-market-category-nav button{min-width:60px!important;min-height:45px!important;font-size:11px!important}}
+
+
+/* Homepage match cards — selected concept four: compact two-row fixture layout. */
+.db-book .db-match-row.db-concept-one-card{
+  gap:0!important;padding:12px 13px 11px!important;margin:0 0 10px!important;
+  border:1px solid #263d58!important;border-right:2px solid #3689ce!important;
+  border-radius:11px!important;background:linear-gradient(145deg,#14263b,#101e30)!important;
+  box-shadow:0 5px 15px #02081238!important;
+}
+.db-concept-one-top{margin-bottom:8px!important}
+.db-concept-one-league{padding:3px 8px!important;font-size:9px!important}
+.db-concept-one-status{font-size:9px!important}
+.db-concept-four-teams{display:flex;flex-direction:column;gap:7px;padding:2px 0 8px}
+.db-concept-four-team{display:grid;grid-template-columns:29px minmax(0,1fr) 25px;align-items:center;gap:8px;min-width:0}
+.db-concept-four-team .db-concept-one-crest{width:27px!important;height:27px!important;flex-basis:27px!important}
+.db-concept-four-team b{min-width:0;color:#e8f0fa;font-size:11px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+.db-concept-four-team strong{justify-self:end;color:#f1d17f;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+.db-concept-four-clock{padding:1px 0 0 37px;color:#91a9c2;font-size:9px}
+.db-concept-four-markets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-top:8px;border-top:1px solid #263b53}
+.db-concept-four-markets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:43px;padding:5px 3px;border:1px solid #304b68!important;border-radius:7px!important;background:#192d44!important;color:#dce9f7!important;cursor:pointer}
+.db-concept-four-markets button small{display:block;width:100%;overflow:hidden;color:#a9c0d8!important;font-size:9px!important;font-weight:700;text-align:center;white-space:nowrap;text-overflow:ellipsis}
+.db-concept-four-markets button b{color:#74c0ff!important;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+.db-concept-four-markets button.picked{border-color:#65baff!important;background:#1b4568!important}
+.db-concept-four-markets .db-no-prices{grid-column:1/-1;text-align:center;padding:7px;color:#9bb0c6;font-size:10px}
+@media(max-width:680px){
+ .db-book .db-match-row.db-concept-one-card{padding:11px 10px 10px!important}
+ .db-concept-four-team{grid-template-columns:27px minmax(0,1fr) 22px;gap:7px}
+ .db-concept-four-team b{font-size:10px}
+ .db-concept-four-team strong{font-size:14px}
+ .db-concept-four-markets button{min-height:42px}
+ .db-concept-four-markets button small{font-size:8px!important}
+ .db-concept-four-markets button b{font-size:13px}
+}
