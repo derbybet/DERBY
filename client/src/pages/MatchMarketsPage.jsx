@@ -211,7 +211,7 @@ export default function MatchMarketsPage() {
           <span>{t("VS")}</span>
           <div className="db-match-hero-side">{logoForTeam(match.awayTeam || match.away, match.awayLogo) && <img src={logoForTeam(match.awayTeam || match.away, match.awayLogo)} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />}<b>{displayTeam(match.awayTeam || match.away)}</b></div>
         </div>
-        <div className="db-match-hero-time"><Clock3 size={14}/> {match.matchDate ? new Date(match.matchDate).toLocaleString("en-GB", { timeZone:"Europe/Berlin", dateStyle:"medium", timeStyle:"short" }) : match.time || "Scheduled"}</div>
+        <div className="db-match-hero-time"><Clock3 size={14}/> {match.matchDate ? new Date(match.matchDate).toLocaleString("en-GB", { timeZone:"Asia/Tehran", dateStyle:"medium", timeStyle:"short" }) : match.time || "Scheduled"}</div>
         {match.homeScore != null && match.awayScore != null && <div className="db-match-hero-score">{match.scoreText || (match.homeScore + " : " + match.awayScore)}<small>{match.statusText || match.status}</small></div>}
       </section>}
       <div className="db-market-page-layout">
