@@ -82,69 +82,60 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "فقط مدیرکل می‌تواند بررسی آرشیو را اجرا کند.", code: "admin_required" }, 403);
     }
     try {
-      const status = await providerGet("/status", apiKey, 0);
-      const account = status.response?.[0] || {};
-      const leagues = [];
-      const currentYear = new Date().getUTCFullYear();
-      let rateLimited = false;
-      for (const [index, league] of LEAGUES.entries()) {
-        try {
-          // Keep the preflight below common per-minute subscription limits.
-          // The status request above is also counted by the provider.
-          if (index > 0) await new Promise(resolve => setTimeout(resolve, 8000));
-          const data = await providerGet("/leagues?id=" + league.id, apiKey, 86400);
-          const item = (data.response || []).find(row => Number(row.league?.id) === league.id);
-          const seasons = (item?.seasons || []).map(s => ({
-            year: Number(s.year),
-            start: s.start || null,
-            end: s.end || null,
-            current: Boolean(s.current),
-            coverage: s.coverage || {}
-          })).filter(s => Number.isInteger(s.year)).sort((x,y) => y.year-x.year);
-          const requestedYears = [currentYear - 3, currentYear - 2];
-          leagues.push({
-            id: league.id,
-            code: league.code,
-            name: item?.league?.name || league.code,
-            country: item?.country?.name || null,
-            requested_seasons: requestedYears.map(year => {
-              const found = seasons.find(s => s.year === year);
-              return found ? { ...found, available: true } : { year, available: false };
-            }),
-            available: requestedYears.every(year => seasons.some(s => s.year === year))
-          });
-        } catch (error) {
-          const message = error?.message || "League lookup failed.";
-          leagues.push({ id: league.id, code: league.code, available: false, error: message });
-          if (/too many requests|requests per minute|rate.?limit|\b429\b/i.test(message)) {
-            rateLimited = true;
-            break;
-          }
-        }
+      // Keep the first diagnostic to a single provider call. API-SPORTS documents
+      // shared-IP rate limiting for serverless platforms such as Cloudflare.
+      const response = await fetch(API_BASE + "/status", {
+        headers: { "x-apisports-key": apiKey, "Accept": "application/json" },
+        cf: { cacheTtl: 0, cacheEverything: false }
+      });
+      const status = await response.json().catch(() => ({}));
+      const rateHeaders = {
+        daily_limit: response.headers.get("x-ratelimit-requests-limit"),
+        daily_remaining: response.headers.get("x-ratelimit-requests-remaining"),
+        minute_limit: response.headers.get("X-RateLimit-Limit"),
+        minute_remaining: response.headers.get("X-RateLimit-Remaining")
+      };
+      const apiError = status?.message ||
+        Object.values(status?.errors || {}).join("; ") ||
+        (response.ok ? null : `API-Football returned HTTP ${response.status}`);
+      if (!response.ok || apiError) {
+        const rateLimited = response.status === 429 ||
+          /too many requests|requests per minute|rate.?limit|\\b429\\b/i.test(String(apiError || ""));
+        return json({
+          error: String(apiError || "API-Football status check failed."),
+          code: rateLimited ? "provider_rate_limited" : "preflight_failed",
+          provider_http_status: response.status,
+          rate_limits: rateHeaders,
+          retry_after_seconds: rateLimited ? 300 : null,
+          hint: rateLimited
+            ? "درخواست از سمت API-Football یا IP خروجی سرور محدود شده است. بررسی‌های چنددرخواستی متوقف شده‌اند."
+            : null
+        }, rateLimited ? 429 : 502);
       }
+      const account = status.response?.[0] || status.response || {};
       return json({
         read_only: true,
-        rate_limited: rateLimited,
-        message: rateLimited ? "محدودیت درخواست دقیقه‌ای API-Football فعال شد؛ بررسی متوقف شد تا درخواست اضافه ارسال نشود." : null,
         provider: "API-Football",
+        diagnostic_only: true,
+        message: "اتصال و وضعیت سهمیه بررسی شد. بررسی فصل‌های لیگ‌ها فعلاً متوقف است تا درخواست اضافی مصرف نشود.",
         account: {
           subscription: account.subscription || null,
           requests: account.requests || null
         },
-        requested_seasons: [currentYear - 3, currentYear - 2],
-        leagues,
-        all_leagues_available: leagues.length === LEAGUES.length && leagues.every(l => l.available),
-        api_calls_made: 1 + leagues.length,
+        rate_limits: rateHeaders,
+        api_calls_made: 1,
+        leagues_checked: 0,
         checked_at: new Date().toISOString()
-      }, rateLimited ? 429 : 200);
+      });
     } catch (error) {
       const message = error?.message || "بررسی API-Football ناموفق بود.";
-      const rateLimited = /too many requests|requests per minute|rate.?limit|\b429\b/i.test(message);
+      const rateLimited = /too many requests|requests per minute|rate.?limit|\\b429\\b/i.test(message);
       return json({
         error: message,
         code: rateLimited ? "provider_rate_limited" : "preflight_failed",
-        retry_after_seconds: rateLimited ? 60 : null
+        retry_after_seconds: rateLimited ? 300 : null
       }, rateLimited ? 429 : 502);
+    }
     }
   }
 
