@@ -100,6 +100,7 @@ export async function onRequestPost({ request, env }) {
 
     const totals = { seasons: 0, competitions: 0, teams: 0, fixtures: 0, results: 0, api_requests: 0 };
     const failures = [];
+    let totalPages = 1;
 
     for (const league of targetLeagues) {
       const competitions = await supabaseRequest(
@@ -125,22 +126,18 @@ export async function onRequestPost({ request, env }) {
           if (!seasonId) throw new Error("Supabase did not return the season ID.");
           totals.seasons++;
 
+          const requestedPage = Number(input.page || 1);
+          if (!Number.isInteger(requestedPage) || requestedPage < 1) {
+            throw new Error("page must be a positive integer.");
+          }
           const provider = await providerGet(
-            "/fixtures?league=" + league.id + "&season=" + year + "&page=1",
+            "/fixtures?league=" + league.id + "&season=" + year + "&page=" + requestedPage,
             apiKey, year === currentYear ? 600 : 86400
           );
           totals.api_requests++;
-          const fixtures = Array.isArray(provider.response) ? provider.response : [];
-          const paging = Number(provider.paging?.total || 1);
-          const allFixtures = [...fixtures];
-          for (let page = 2; page <= paging; page++) {
-            const extra = await providerGet(
-              "/fixtures?league=" + league.id + "&season=" + year + "&page=" + page,
-              apiKey, year === currentYear ? 600 : 86400
-            );
-            totals.api_requests++;
-            allFixtures.push(...(Array.isArray(extra.response) ? extra.response : []));
-          }
+          const allFixtures = Array.isArray(provider.response) ? provider.response : [];
+          totalPages = Math.max(1, Number(provider.paging?.total || 1));
+          if (requestedPage > totalPages) throw new Error("Requested page is beyond the provider's available pages.");
 
           const teamMap = new Map();
           for (const item of allFixtures) {
@@ -237,6 +234,12 @@ export async function onRequestPost({ request, env }) {
       seasons,
       totals,
       failures,
+      paging: {
+        current_page: Number(input.page || 1),
+        total_pages: typeof totalPages === "number" ? totalPages : null,
+        next_page: Number(input.page || 1) < Number(totalPages || 1) ? Number(input.page || 1) + 1 : null,
+        done: Number(input.page || 1) >= Number(totalPages || 1)
+      },
       completed_at: new Date().toISOString()
     }, failures.length ? 207 : 200);
   } catch (error) {
