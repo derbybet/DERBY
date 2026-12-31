@@ -303,8 +303,7 @@ export default function PartnerHome() {
   }, [selectedSportKey, sports, activeDate]);
 
   const groups = useMemo(() => [...new Set(sports.map((item) => item.group || "Other"))], [sports]);
-  const leagues = useMemo(() => ["All matches", ...new Set(games.map((game) => game.league))], [games]);
-  const competitions = useMemo(() => leagues.slice(1), [leagues]);
+  const groupCompetitions = useMemo(() => sports.filter((item) => (item.group || "Other") === selectedGroup), [sports, selectedGroup]);
   const shown = useMemo(() => games.filter((game) =>
     (league === "All matches" || game.league === league) &&
     (activeDate === "ALL" || activeDate === "LIVE" || game.date === activeDate) &&
@@ -381,7 +380,7 @@ export default function PartnerHome() {
       </div>}
       <div className="db-demo-strip"><ShieldCheck size={17}/><div><b>{t("INFORMATION ONLY")}</b><span>{t("Live sports information, fixtures and scores. No deposits, real-money bets or payouts are available on this preview.")}</span></div><span className="db-demo-strip-tag">DEMO</span></div>
       <section className="db-book-layout" id="matches">
-        <aside className="db-sports-sidebar"><div className="db-side-title">{t("COMPETITIONS")}</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>✦</span>{t("All competitions")}<small>{games.length}</small></button>{competitions.map((item) => <button key={item} className={league === item ? "selected" : ""} onClick={() => setLeague(item)}><span>◇</span>{leagueName(item)}<small>{games.filter((game) => game.league === item).length}</small></button>)}</aside>
+        <aside className="db-sports-sidebar"><div className="db-side-title">{t("COMPETITIONS")}</div><button className={league === "All matches" ? "selected" : ""} onClick={() => setLeague("All matches")}><span>✦</span>{t("All matches")}<small>{selectedSportKey ? games.length : "—"}</small></button>{groupCompetitions.map((item) => <button key={item.key} className={selectedSportKey === item.key ? "selected" : ""} onClick={() => { setSelectedSportKey(item.key); setLeague("All matches"); setGames([]); }}><span>◇</span>{leagueName(item.title || item.key)}<small>{selectedSportKey === item.key ? games.length : "—"}</small></button>)}</aside>
         <section className="db-fixtures-main">
           <div className="db-fixtures-heading"><div><span className="db-section-kicker">DERBYBET MATCH CENTRE</span><h1>مسابقات ورزشی</h1><p>برنامه بازی‌ها و ضرایب موجود را در یک نگاه دنبال کنید.</p></div><div className="db-auto-refresh" role="status"><i className={loading ? "is-loading" : ""}/><span>{loading ? "در حال دریافت مسابقات" : "بروزرسانی خودکار فعال"}</span><small>هر ۱۰ دقیقه</small></div></div>
           <label className="db-match-search"><Search size={16}/><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search teams or leagues")} aria-label={t("Search teams or leagues")}/></label>
