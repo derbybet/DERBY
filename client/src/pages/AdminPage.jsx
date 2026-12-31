@@ -94,18 +94,32 @@ function PosterManager() {
       for (const year of years) {
         for (const league of leagues) {
           completed++;
-          setArchiveStatus("در حال ذخیره فصل " + year + " · لیگ " + league.name + " (" + completed + " از ۳۰ بخش)…");
-          const response = await fetch("/api/ingest-api-football", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
-            body: JSON.stringify({ seasons: [year], league_id: league.id })
-          });
-          const payload = await response.json().catch(() => ({}));
-          if (!response.ok && response.status !== 207) throw new Error(payload?.error || "ذخیره آرشیو فصل " + year + " ناموفق بود.");
-          totals.fixtures += Number(payload.totals?.fixtures || 0);
-          totals.results += Number(payload.totals?.results || 0);
-          totals.api_requests += Number(payload.totals?.api_requests || 0);
-          if (Array.isArray(payload.failures)) failures.push(...payload.failures);
+          let page = 1;
+          let totalPages = 1;
+          do {
+            setArchiveStatus("در حال ذخیره فصل " + year + " · لیگ " + league.name +
+              " · صفحه " + page + " از " + totalPages + " (" + completed + " از ۳۰ بخش)…");
+            const response = await fetch("/api/ingest-api-football", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
+              body: JSON.stringify({ seasons: [year], league_id: league.id, page })
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok && response.status !== 207) {
+              throw new Error(payload?.error || "ذخیره آرشیو فصل " + year + " ناموفق بود.");
+            }
+            totals.fixtures += Number(payload.totals?.fixtures || 0);
+            totals.results += Number(payload.totals?.results || 0);
+            totals.api_requests += Number(payload.totals?.api_requests || 0);
+            if (Array.isArray(payload.failures)) failures.push(...payload.failures);
+            totalPages = Math.max(1, Number(payload.paging?.total_pages || 1));
+            const nextPage = payload.paging?.next_page;
+            if (nextPage == null) break;
+            if (Number(nextPage) !== page + 1 || page >= 1000) {
+              throw new Error("شماره صفحه بعدی منبع داده معتبر نیست؛ عملیات برای جلوگیری از حلقه بی‌نهایت متوقف شد.");
+            }
+            page = Number(nextPage);
+          } while (true);
         }
       }
       setArchiveStatus(
