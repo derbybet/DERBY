@@ -795,3 +795,33 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
  .db-concept-four-markets button small{font-size:8px!important}
  .db-concept-four-markets button b{font-size:13px}
 }
+
+
+/* Homepage compact match card: keep each crest inline with its team name. */
+.db-book .db-concept-four-team{
+  display:grid!important;
+  grid-template-columns:30px minmax(0,1fr) auto!important;
+  grid-auto-flow:row!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  text-align:right!important;
+  gap:8px!important;
+  min-width:0!important;
+}
+.db-book .db-concept-four-team .db-concept-one-crest{
+  grid-column:1!important;
+  grid-row:1!important;
+  width:27px!important;height:27px!important;
+  flex:0 0 27px!important;
+}
+.db-book .db-concept-four-team>b{
+  grid-column:2!important;
+  grid-row:1!important;
+  min-width:0!important;
+  text-align:right!important;
+}
+.db-book .db-concept-four-team>strong{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+}
