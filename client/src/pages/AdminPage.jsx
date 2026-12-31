@@ -81,8 +81,15 @@ function PosterManager() {
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
         body: JSON.stringify({ action: "preflight" })
       });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || "بررسی دسترسی ناموفق بود.");
+      const rawResponse = await response.text();
+      let payload = {};
+      try { payload = rawResponse ? JSON.parse(rawResponse) : {}; } catch {
+        payload = { error: rawResponse ? rawResponse.slice(0, 240) : "" };
+      }
+      if (!response.ok) {
+        const detail = payload.error || payload.message || payload.detail;
+        throw new Error(detail ? String(detail) + " (HTTP " + response.status + ")" : "سرور بررسی آرشیو پاسخ معتبر نداد (HTTP " + response.status + ").");
+      }
       setPreflightStatus(payload);
     } catch (error) {
       setPreflightStatus({ error: error?.message || "بررسی ناموفق بود." });
