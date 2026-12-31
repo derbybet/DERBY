@@ -37,8 +37,8 @@ async function loadMatch(matchId, sportKey, signal, provider) {
       notice: "اطلاعات مسابقه و نتیجه از SportScore دریافت می‌شود. این منبع ضریب یا بازار شرط ارائه نمی‌کند."
     };
   }
-  const params = new URLSearchParams({ mode: "match-detail", match_id: String(matchId), sport_key: sportKey || "soccer" });
-  const response = await fetch("/api/prop-line?" + params.toString(), {
+  const params = new URLSearchParams({ mode: "fixture", id: String(matchId) });
+  const response = await fetch("/api/api-football?" + params.toString(), {
     headers: { Accept: "application/json" }, signal
   });
   const data = await response.json().catch(() => ({}));
@@ -52,7 +52,7 @@ export default function MatchMarketsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
-  const provider = "prop-line";
+  const provider = "derbybet";
   const sportKey = params.get("sport") || location.state?.sportKey || "football";
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -71,17 +71,7 @@ export default function MatchMarketsPage() {
   }, [selected]);
 
   useEffect(() => {
-    let alive = true;
-    fetch("/api/prop-line?mode=team-logos&sport_key=" + encodeURIComponent(sportKey), { headers: { Accept: "application/json" } })
-      .then(response => response.ok ? response.json() : Promise.reject(new Error("Team logos unavailable")))
-      .then(payload => {
-        if (!alive) return;
-        const map = {};
-        (payload.logos || []).forEach(team => [team.name, team.shortName, team.abbreviation].filter(Boolean).forEach(name => { map[String(name).trim().toLowerCase()] = team.logo; }));
-        setTeamLogos(map);
-      })
-      .catch(() => { if (alive) setTeamLogos({}); });
-    return () => { alive = false; };
+    setTeamLogos({});
   }, [sportKey]);
 
   useEffect(() => {
@@ -244,7 +234,7 @@ export default function MatchMarketsPage() {
               </div>) : <div className="db-market-unavailable">این بازار برای این مسابقه فعلاً ضریب قابل‌نمایشی ندارد.</div>}
             </section>;
           })}
-          {!loading && !error && !visibleMarkets.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "در حال حاضر PropLine برای این مسابقه ضریب قابل‌نمایشی ارائه نکرده است. در پلن رایگان، ضرایب مسابقات زنده ممکن است در دسترس نباشند."}</div>}
+          {!loading && !error && !visibleMarkets.length && <div className="db-empty">{provider === "sportscore" ? "SportScore اطلاعات مسابقه و نتیجه را ارائه می‌کند، اما ضریب و بازار شرط در مستندات این API وجود ندارد." : "هنوز ضریب تأییدشده‌ای برای این مسابقه توسط موتور اختصاصی DerbyBet تولید نشده است. پس از تکمیل داده‌های آماری و اعتبارسنجی مدل، بازارهای قابل‌محاسبه نمایش داده می‌شوند."}</div>}
         </section>
       </div>
     </main>
