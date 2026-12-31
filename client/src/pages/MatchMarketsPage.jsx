@@ -223,7 +223,7 @@ export default function MatchMarketsPage() {
             })}
           </div>}
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
-          {data?.notice && <div className="db-section-foot">{language === "fa" ? "ضرایب از PropLine دریافت می‌شوند. موجود بودن بازارها و دفعات به‌روزرسانی به ورزش، بازار و ارائه‌دهنده ضریب بستگی دارد." : data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://parlay-api.com/"} target="_blank" rel="noreferrer">{language === "fa" ? "منبع: PropLine" : "Source: PropLine"}</a><small>{language === "fa" ? "به‌روزرسانی خودکار اطلاعات هر ۱۰ دقیقه انجام می‌شود." : "Data refreshes automatically every 60 seconds."}</small></div>}
+          {data?.notice && <div className="db-section-foot">{language === "fa" ? "ضرایب از PropLine دریافت می‌شوند. موجود بودن بازارها و دفعات به‌روزرسانی به ورزش، بازار و ارائه‌دهنده ضریب بستگی دارد." : data.notice} <a href={provider === "sportscore" ? "https://sportscore.com/" : "https://parlay-api.com/"} target="_blank" rel="noreferrer">{language === "fa" ? "منبع: PropLine" : "Source: PropLine"}</a><small>{language === "fa" ? "به‌روزرسانی خودکار اطلاعات هر ۱۰ دقیقه انجام می‌شود." : "Data refreshes automatically every 10 minutes."}</small></div>}
           {loading && <div className="db-empty">{t("Loading match markets and prices…")}</div>}
           {error && <div className="db-empty">{error}<div style={{marginTop:12}}><button className="db-back-link" onClick={() => setReloadKey((v) => v + 1)}>{t("Try again")}</button></div></div>}
           {!loading && !error && visibleMarkets.map((market) => {
