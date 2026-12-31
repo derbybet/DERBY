@@ -97,8 +97,6 @@ function eventLive(event) {
 function normalizeMarkets(event, sport) {
   const output = new Map();
   const liveEvent = eventLive(event);
-  const home = String(event.home_team || "");
-  const away = String(event.away_team || "");
   for (const book of (Array.isArray(event.bookmakers) ? event.bookmakers : [])) {
     const bookmakerKey = String(book.key || "").trim();
     const bookmaker = String(book.title || "").trim();
