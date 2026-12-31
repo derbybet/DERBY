@@ -63,7 +63,7 @@ export default function MatchMarketsPage() {
   const [slipConfirmed, setSlipConfirmed] = useState(false);
   const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeCategory, setActiveCategory] = useState("result");
   const [teamLogos, setTeamLogos] = useState({});
 
   useEffect(() => {
@@ -127,17 +127,28 @@ export default function MatchMarketsPage() {
   };
   const displayOutcome = (name) => { const raw = String(name || ""); if (language === "fa") { if (/^(draw|tie|x)$/i.test(raw)) return "مساوی"; if (/^home$/i.test(raw)) return "میزبان"; if (/^away$/i.test(raw)) return "میهمان"; if (/^over\s*/i.test(raw)) return raw.replace(/^Over/i, "بیشتر از"); if (/^under\s*/i.test(raw)) return raw.replace(/^Under/i, "کمتر از"); if (match?.homeTeam && raw === match.homeTeam) return displayTeam(raw); if (match?.awayTeam && raw === match.awayTeam) return displayTeam(raw); } return raw; };
   const matchFinished = /^(finished|complete|completed|ended|ft|aet|pen)$/i.test(String(match?.status || ""));
-  const marketCategories = [
-    { id: "all", label: language === "fa" ? "همه بازارها" : "All markets", keys: null },
-    { id: "result", label: language === "fa" ? "نتیجه" : "Match result", keys: ["h2h","double_chance","draw_no_bet","both_teams_to_score","correct_score","first_team_to_score"] },
-    { id: "goals", label: language === "fa" ? (sportKey.startsWith("basketball") ? "امتیازها" : sportKey === "tennis" ? "گیم‌ها" : "گل‌ها") : "Totals", keys: ["totals","alternate_totals","team_totals"] },
-    { id: "handicap", label: language === "fa" ? "هندیکپ" : "Handicap", keys: ["spreads","alternate_spreads","european_handicap","corners_spread"] },
-    { id: "first", label: language === "fa" ? "نیمه اول" : "First half", keys: ["h2h_h1","totals_h1","spreads_h1"] }
+  const hasUsableOffer = (market) => liveMatch
+    ? (market.inplay || []).length > 0
+    : (market.prematch || []).length + (market.inplay || []).length > 0;
+  const pricedMarkets = (data?.markets || []).filter(hasUsableOffer);
+  const marketCategoryDefinitions = [
+    { id: "result", keys: ["h2h","double_chance","draw_no_bet","both_teams_to_score","correct_score","first_team_to_score","result_total_goals","result_btts","double_chance_total_goals","double_chance_btts","btts_total_goals"], label: language === "fa" ? (sportKey.startsWith("basketball") || sportKey === "tennis" ? "برنده" : "نتیجه") : "Result" },
+    { id: "goals", keys: ["totals","alternate_totals","team_totals","total_games","total_sets","total_tiebreaks","both_teams_to_score"], label: language === "fa" ? (sportKey.startsWith("basketball") ? "امتیازها" : sportKey === "tennis" ? "گیم‌ها" : "گل‌ها") : "Totals" },
+    { id: "handicap", keys: ["spreads","alternate_spreads","european_handicap","corners_spread"], label: language === "fa" ? (sportKey.startsWith("basketball") ? "هندیکپ امتیازی" : sportKey === "tennis" ? "هندیکپ گیم" : "هندیکپ") : "Handicap" },
+    { id: "first", keys: ["h2h_h1","totals_h1","spreads_h1","team_totals_h1"], label: language === "fa" ? "نیمه اول" : "First half" }
   ];
-  const visibleMarkets = (data?.markets || []).filter((market) => {
-    if (activeCategory === "all") return true;
-    const category = marketCategories.find((item) => item.id === activeCategory);
-    return Boolean(category?.keys?.includes(market.key));
+  const marketCategories = marketCategoryDefinitions
+    .map((category) => ({
+      ...category,
+      count: pricedMarkets.filter((market) => category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || ""))).length
+    }))
+    .filter((category) => category.count > 0);
+  const effectiveCategory = marketCategories.some((category) => category.id === activeCategory)
+    ? activeCategory
+    : (marketCategories[0]?.id || "result");
+  const visibleMarkets = pricedMarkets.filter((market) => {
+    const category = marketCategories.find((item) => item.id === effectiveCategory);
+    return Boolean(category && (category.keys.includes(market.key) || (category.id === "first" && /first half|1st half|half 1/i.test(String(market.period || ""))));
   });
   const liveMatch = /^(live|in_play|in-play)$/i.test(String(match?.status || ""));
   const choose = (market, offer, outcome) => {
@@ -215,8 +226,8 @@ export default function MatchMarketsPage() {
           
           {match && <div className="db-market-category-nav" role="tablist" aria-label="دسته‌بندی بازارها">
             {marketCategories.map((category) => {
-              const count = (data?.markets || []).filter((market) => !category.keys || category.keys.includes(market.key)).length;
-              return <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} className={activeCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.label}<small>{count.toLocaleString(language === "fa" ? "fa-IR" : "en-US")}</small></button>;
+              const count = category.count;
+              return <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} className={effectiveCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.label}<small>{category.count.toLocaleString(language === "fa" ? "fa-IR" : "en-US")}</small></button>;
             })}
           </div>}
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
