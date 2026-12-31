@@ -267,6 +267,7 @@ const AdminPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [adminReady, setAdminReady] = useState(false);
+  const [accessError, setAccessError] = useState("");
   const [processingId, setProcessingId] = useState(null);
 
   const loadNotifications = useCallback(async () => {
@@ -294,13 +295,19 @@ const AdminPage = () => {
     (async () => {
       try {
         const supabase = getSupabase();
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) { navigate("/login"); return; }
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        if (!user) { navigate("/login", { replace: true }); return; }
         const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
         if (profileError) throw profileError;
-        if (!["admin", "super_admin"].includes(profile?.role)) { navigate("/"); return; }
-        if (alive) setAdminReady(true);
-      } catch { if (alive) navigate("/"); }
+        if (!profile || !["admin", "super_admin"].includes(profile.role)) {
+          if (alive) setAccessError("این حساب در جدول پروفایل‌ها دسترسی مدیریت ندارد. نقش حساب باید admin یا super_admin باشد.");
+          return;
+        }
+        if (alive) { setAccessError(""); setAdminReady(true); }
+      } catch (e) {
+        if (alive) setAccessError("بررسی دسترسی مدیریت ناموفق بود: " + (e?.message || "خطای نامشخص"));
+      }
     })();
     return () => { alive = false; };
   }, [navigate]);
@@ -330,7 +337,13 @@ const AdminPage = () => {
     setNotifications(old => old.map(item => item.id === id ? { ...item, read_at: new Date().toISOString() } : item));
   };
 
-  if (!adminReady) return null;
+  if (!adminReady) return <main dir="rtl" style={{minHeight:"60vh",display:"grid",placeItems:"center",padding:24,background:"#071426",color:"#e8eef8"}}>
+    <section style={{width:"min(100%,520px)",padding:22,border:"1px solid #35445c",borderRadius:14,background:"#111d31"}}>
+      <h2 style={{marginTop:0}}>ورود به مرکز مدیریت</h2>
+      <p role="status" style={{lineHeight:1.9}}>{accessError || "در حال بررسی سطح دسترسی حساب…"}</p>
+      {accessError && <button type="button" onClick={() => window.location.reload()} style={{padding:"10px 16px",borderRadius:8,border:"1px solid #5b8bd8",background:"#172b49",color:"#fff"}}>تلاش دوباره</button>}
+    </section>
+  </main>;
   const unread = notifications.filter(item => !item.read_at).length;
   const pending = notifications.filter(item => item.status === "pending").length;
 
