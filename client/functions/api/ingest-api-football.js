@@ -1,5 +1,6 @@
 const API_BASE = "https://v3.football.api-sports.io";
 const SUPABASE_URL = "https://mnhrljqoejijuiuhiwni.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1_lPCnLZJsg6nc3g3i4iMQ_iNEEXXMi";
 const LEAGUES = [
   { id: 39, code: "england_premier_league" },
   { id: 140, code: "spain_laliga" },
@@ -57,9 +58,24 @@ function normalizeName(value) {
 
 export async function onRequestPost({ request, env }) {
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing from Cloudflare Secrets.", code: "missing_supabase_service_key" }, 503);
-  if (request.headers.get("authorization") !== "Bearer " + serviceKey) {
-    return json({ error: "Unauthorized.", code: "unauthorized" }, 401);
+  if (!serviceKey) return json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing from Cloudflare Preview Secrets.", code: "missing_supabase_service_key" }, 503);
+  const authorization = request.headers.get("authorization") || "";
+  if (!authorization.startsWith("Bearer ")) {
+    return json({ error: "Sign in as a DerbyBet administrator to run archive ingestion.", code: "unauthorized" }, 401);
+  }
+  const authResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": authorization, "Accept": "application/json" }
+  });
+  const authUser = await authResponse.json().catch(() => ({}));
+  if (!authResponse.ok || !authUser?.id) {
+    return json({ error: "Your session is invalid or has expired.", code: "invalid_session" }, 401);
+  }
+  const profileRows = await supabaseRequest(
+    "profiles?id=eq." + encodeURIComponent(authUser.id) + "&select=role&limit=1",
+    serviceKey
+  );
+  if (profileRows?.[0]?.role !== "super_admin") {
+    return json({ error: "Only a super administrator can import the sports archive.", code: "admin_required" }, 403);
   }
   const apiKey = env.API_FOOTBALL_KEY;
   if (!apiKey) return json({ error: "API_FOOTBALL_KEY is missing from Cloudflare Secrets.", code: "missing_api_key" }, 503);
