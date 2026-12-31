@@ -944,3 +944,20 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; heig
 @media(min-width:761px){.db-book .db-slip-modal-backdrop{display:none!important}}
 @media(min-width:761px) and (max-width:1100px){.db-book-layout{grid-template-columns:190px minmax(0,1fr)!important}:root[dir="rtl"] .db-sports-sidebar{grid-column:2}:root[dir="rtl"] .db-fixtures-main{grid-column:1}.db-betslip-panel{grid-column:1/-1;position:static;max-height:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 20px;padding:14px}.db-betslip-panel-head{grid-column:1/-1}.db-betslip-panel-items{grid-row:2/5}.db-betslip-panel-note{grid-column:1/-1;margin-top:0}}
 @media(max-width:760px){.db-betslip-panel{display:none!important}.db-book .db-slip-modal-backdrop{display:flex!important}}
+
+
+/* Homepage review fixes: mobile date filters, match-card affordance and clear states */
+@media(max-width:680px){
+ .db-date-tabs button:last-child{display:flex!important}
+ .db-date-tabs button{min-width:0!important;flex:1 1 0;padding:8px 4px!important}
+ .db-date-tabs button b{font-size:9px!important}
+ .db-date-tabs button small{display:block!important;font-size:7px!important}
+}
+.db-match-open-hint{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed #29445f;color:#89a9c5;font-size:9px;font-weight:700}
+.db-match-open-hint span{color:#e6c477;font-size:13px}
+.db-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:130px;padding:22px;text-align:center;border:1px dashed #304b67;border-radius:10px;background:#0b1c2d;color:#dce8f4}
+.db-empty-state>b{font-size:13px;color:#e8c879}
+.db-empty-state>small{max-width:520px;color:#91a8bf;font-size:10px;line-height:1.8;overflow-wrap:anywhere}
+.db-empty-state.has-error{border-color:#70404a;background:#251923}
+.db-empty-state.has-error>b{color:#ffb1b8}
+.db-empty-state .db-feed-retry,.db-empty-reset{margin-top:5px;padding:8px 13px;border:1px solid #456583;border-radius:7px;background:#173650;color:#f0d18a;font-size:10px;font-weight:800;cursor:pointer}
