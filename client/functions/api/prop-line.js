@@ -94,9 +94,9 @@ function eventLive(event) {
   return event?.live === true || event?.is_live === true || event?.in_play === true ||
     /^(live|in_play|in-play)$/i.test(String(event?.status || ""));
 }
-function normalizeMarkets(event, sport) {
+function normalizeMarkets(event, sport, liveOverride = false) {
   const output = new Map();
-  const liveEvent = eventLive(event);
+  const liveEvent = eventLive(event) || liveOverride;
   for (const book of (Array.isArray(event.bookmakers) ? event.bookmakers : [])) {
     const bookmakerKey = String(book.key || "").trim();
     const bookmaker = String(book.title || "").trim();
@@ -164,7 +164,7 @@ function normalizeEvent(event, sport, score) {
     status_text: score?.status_text || event.status_text || (live ? "در جریان" : completed ? "پایان مسابقه" : ""),
     home_team_logo: event.home_team_logo_url || event.home_team_logo || null,
     away_team_logo: event.away_team_logo_url || event.away_team_logo || null,
-    markets: normalizeMarkets(event, sport)
+    markets: normalizeMarkets(event, sport, live)
   };
 }
 async function upstream(path, key, cacheTtl = 0) {
