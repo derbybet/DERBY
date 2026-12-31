@@ -15,10 +15,10 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 
-async function providerGet(path, apiKey) {
+async function providerGet(path, apiKey, cacheTtl = 86400) {
   const response = await fetch(API_BASE + path, {
     headers: { "x-apisports-key": apiKey, "Accept": "application/json" },
-    cf: { cacheTtl: 86400, cacheEverything: true }
+    cf: { cacheTtl, cacheEverything: true }
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || (payload.errors && Object.keys(payload.errors).length)) {
@@ -124,7 +124,7 @@ export async function onRequestPost({ request, env }) {
 
           const provider = await providerGet(
             "/fixtures?league=" + league.id + "&season=" + year + "&page=1",
-            apiKey
+            apiKey, year === currentYear ? 600 : 86400
           );
           totals.api_requests++;
           const fixtures = Array.isArray(provider.response) ? provider.response : [];
@@ -133,7 +133,7 @@ export async function onRequestPost({ request, env }) {
           for (let page = 2; page <= Math.min(paging, 5); page++) {
             const extra = await providerGet(
               "/fixtures?league=" + league.id + "&season=" + year + "&page=" + page,
-              apiKey
+              apiKey, year === currentYear ? 600 : 86400
             );
             totals.api_requests++;
             allFixtures.push(...(Array.isArray(extra.response) ? extra.response : []));
