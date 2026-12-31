@@ -33,27 +33,45 @@ function PosterManager() {
   }, [supabase]);
   useEffect(() => { loadPosters(); }, [loadPosters]);
   useEffect(() => {
-    let alive = true;
-    fetch("/api/prop-line?mode=sports", { headers: { Accept: "application/json" } }).then(r => r.json().then(data => ({ r, data }))).then(({ r, data }) => {
-      if (!r.ok || data.error) throw new Error(data.error || "دریافت ورزش‌ها ناموفق بود.");
-      const list = (data.sports || []).filter(item => item.active !== false && item.key);
-      if (alive) { setSports(list); const first = list.find(item => /soccer|football/i.test(item.key+" "+item.title)) || list[0]; if (first) setSportKey(first.key); }
-    }).catch(e => { if (alive) setPosterError(e.message); });
-    return () => { alive = false; };
+    setSports([
+      { key: "football", title: "فوتبال" },
+      { key: "basketball", title: "بسکتبال" },
+      { key: "volleyball", title: "والیبال" },
+      { key: "tennis", title: "تنیس" },
+      { key: "table_tennis", title: "تنیس روی میز" },
+      { key: "esports", title: "بازی‌های ویدیویی" }
+    ]);
+    setSportKey("football");
   }, []);
   useEffect(() => {
     if (!sportKey) return;
     let alive = true;
     setLoadingMatches(true); setMatchId(""); setMatches([]);
-    fetch("/api/prop-line?mode=events&sport_key="+encodeURIComponent(sportKey)+"&date_range=week", { headers: { Accept: "application/json" } })
-      .then(r => r.json().then(data => ({ r, data }))).then(({ r, data }) => {
+    if (sportKey !== "football") {
+      setPosterError("دریافت مسابقات این رشته هنوز به منبع داده DerbyBet متصل نشده است.");
+      setLoadingMatches(false);
+      return () => { alive = false; };
+    }
+    fetch("/api/api-football?mode=matches", { headers: { Accept: "application/json" } })
+      .then(r => r.json().then(data => ({ r, data })))
+      .then(({ r, data }) => {
         if (!r.ok || data.error) throw new Error(data.error || "دریافت مسابقات ناموفق بود.");
-        const list = (data.events || []).map(event => ({ id:String(event.id), home:event.home_team || "میزبان", away:event.away_team || "میهمان", kickoff:event.commence_time, league:event.sport_title || sportKey, markets:event.markets || [] }));
+        const list = (data.fixtures || []).map(item => ({
+          id: String(item.fixture?.id),
+          home: item.teams?.home?.name || "میزبان",
+          away: item.teams?.away?.name || "میهمان",
+          kickoff: item.fixture?.date,
+          league: item.league?.name || "Football",
+          markets: []
+        }));
         if (alive) setMatches(list);
-      }).catch(e => { if (alive) setPosterError(e.message); }).finally(() => { if (alive) setLoadingMatches(false); });
+      })
+      .catch(e => { if (alive) setPosterError(e.message); })
+      .finally(() => { if (alive) setLoadingMatches(false); });
     return () => { alive = false; };
   }, [sportKey]);
-  const uploadPosters = async (event) => {
+  
+    const uploadPosters = async (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
     if (!files.length) return;
@@ -111,7 +129,7 @@ function PosterManager() {
       </label>
       <label className="db-poster-admin-help">مسابقه
         <select value={matchId} onChange={e => setMatchId(e.target.value)} disabled={loadingMatches || !matches.length} style={{display:"block",width:"100%",marginTop:8,padding:12,background:"#20242b",color:"#fff",border:"1px solid #444",borderRadius:8}}>
-          <option value="">{loadingMatches ? "در حال دریافت مسابقات…" : matches.length ? "انتخاب مسابقه" : "مسابقه‌ای با ضریب موجود نیست"}</option>
+          <option value="">{loadingMatches ? "در حال دریافت مسابقات…" : matches.length ? "انتخاب مسابقه" : "مسابقه‌ای از منبع داده دریافت نشد"}</option>
           {matches.map(item => <option key={item.id} value={item.id}>{item.home} – {item.away} · {item.kickoff ? new Date(item.kickoff).toLocaleString("fa-IR") : item.league}</option>)}
         </select>
       </label>
