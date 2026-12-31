@@ -122,10 +122,15 @@ export async function onRequestGet({ request, env }) {
       const country = url.searchParams.get("country");
       const season = url.searchParams.get("season");
       const search = url.searchParams.get("search");
+      const leagueId = url.searchParams.get("id");
       const params = new URLSearchParams();
+      if (leagueId) params.set("id", String(positiveInteger(leagueId, "league id")));
       if (country) params.set("country", country.slice(0, 80));
       if (season) params.set("season", String(positiveInteger(season, "season", 2000, 2100)));
       if (search) params.set("search", search.slice(0, 80));
+      if (![...params.keys()].length) {
+        return json({ error: "Provide at least one filter: id, country, season, or search.", code: "missing_league_filter" }, 400);
+      }
       const payload = await apiFootball("/leagues?" + params.toString(), key, 86400);
       return json({
         provider: "API-Football",
