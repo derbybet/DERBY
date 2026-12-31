@@ -83,11 +83,7 @@ export default function PartnerHome() {
     const key = String(name || "").trim().toLowerCase();
     return teamLogos[key] || teamLogos[key.replace(/\s+(fc|afc|cf|sc)$/i, "")] || "";
   };
-  const sportName = (name) => {
-    const raw = String(name || "");
-    const fa = { Soccer:"فوتبال", Football:"فوتبال", Basketball:"بسکتبال", Tennis:"تنیس", Volleyball:"والیبال", Cricket:"کریکت", "All matches":"همه مسابقات", Other:"سایر ورزش‌ها" };
-    return language === "fa" ? (fa[raw] || raw) : (t(raw) || raw);
-  };
+
   const leagueName = (name) => {
     const raw = String(name || "");
     const fa = { EPL:"لیگ برتر انگلیس", "English Premier League":"لیگ برتر انگلیس", "Premier League":"لیگ برتر انگلیس", NBA:"لیگ بسکتبال NBA", "La Liga":"لالیگا اسپانیا", LaLiga:"لالیگا اسپانیا", Bundesliga:"بوندسلیگا آلمان", "Serie A":"سری آ ایتالیا", "Ligue 1":"لیگ یک فرانسه", "UEFA Champions League":"لیگ قهرمانان اروپا", "Champions League":"لیگ قهرمانان اروپا" };
@@ -97,7 +93,6 @@ export default function PartnerHome() {
   const [league, setLeague] = useState("All matches");
   const [sports, setSports] = useState([]);
   const [teamLogos, setTeamLogos] = useState({});
-  const [selectedGroup, setSelectedGroup] = useState("Soccer");
   const [selectedSportKey, setSelectedSportKey] = useState("ALL");
   const [slip, setSlip] = useState(() => { try { const saved = JSON.parse(localStorage.getItem("derbybet-slip-v1") || "[]"); return Array.isArray(saved) ? saved.map((item) => ({ ...item, id: item.matchId || item.id, odd: Number(item.odd ?? item.price), match: item.match || [item.home, item.away].filter(Boolean).join(" – ") })) : []; } catch { return []; } });
   const [slipOpen, setSlipOpen] = useState(false);
@@ -105,7 +100,7 @@ export default function PartnerHome() {
   const [slipConfirmed, setSlipConfirmed] = useState(false);
   const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [search, setSearch] = useState("");
-  const [activeDate, setActiveDate] = useState("ALL");
+  const [, setActiveDate] = useState("ALL");
   const [activeCategory, setActiveCategory] = useState("LIVE");
   const [activeSportFilter, setActiveSportFilter] = useState("FEATURED");
   const [games, setGames] = useState([]);
