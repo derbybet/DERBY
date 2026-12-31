@@ -86,8 +86,12 @@ export async function onRequestPost({ request, env }) {
       const account = status.response?.[0] || {};
       const leagues = [];
       const currentYear = new Date().getUTCFullYear();
-      for (const league of LEAGUES) {
+      let rateLimited = false;
+      for (const [index, league] of LEAGUES.entries()) {
         try {
+          // Keep the preflight below common per-minute subscription limits.
+          // The status request above is also counted by the provider.
+          if (index > 0) await new Promise(resolve => setTimeout(resolve, 8000));
           const data = await providerGet("/leagues?id=" + league.id, apiKey, 86400);
           const item = (data.response || []).find(row => Number(row.league?.id) === league.id);
           const seasons = (item?.seasons || []).map(s => ({
@@ -110,11 +114,18 @@ export async function onRequestPost({ request, env }) {
             available: requestedYears.every(year => seasons.some(s => s.year === year))
           });
         } catch (error) {
-          leagues.push({ id: league.id, code: league.code, available: false, error: error?.message || "League lookup failed." });
+          const message = error?.message || "League lookup failed.";
+          leagues.push({ id: league.id, code: league.code, available: false, error: message });
+          if (/too many requests|requests per minute|rate.?limit|\b429\b/i.test(message)) {
+            rateLimited = true;
+            break;
+          }
         }
       }
       return json({
         read_only: true,
+        rate_limited: rateLimited,
+        message: rateLimited ? "محدودیت درخواست دقیقه‌ای API-Football فعال شد؛ بررسی متوقف شد تا درخواست اضافه ارسال نشود." : null,
         provider: "API-Football",
         account: {
           subscription: account.subscription || null,
@@ -123,11 +134,17 @@ export async function onRequestPost({ request, env }) {
         requested_seasons: [currentYear - 3, currentYear - 2],
         leagues,
         all_leagues_available: leagues.length === LEAGUES.length && leagues.every(l => l.available),
-        api_calls_made: 1 + LEAGUES.length,
+        api_calls_made: 1 + leagues.length,
         checked_at: new Date().toISOString()
-      });
+      }, rateLimited ? 429 : 200);
     } catch (error) {
-      return json({ error: error?.message || "بررسی API-Football ناموفق بود.", code: "preflight_failed" }, 502);
+      const message = error?.message || "بررسی API-Football ناموفق بود.";
+      const rateLimited = /too many requests|requests per minute|rate.?limit|\b429\b/i.test(message);
+      return json({
+        error: message,
+        code: rateLimited ? "provider_rate_limited" : "preflight_failed",
+        retry_after_seconds: rateLimited ? 60 : null
+      }, rateLimited ? 429 : 502);
     }
   }
 
