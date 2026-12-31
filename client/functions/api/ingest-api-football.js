@@ -58,7 +58,7 @@ function normalizeName(value) {
 
 export async function onRequestPost({ request, env }) {
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceKey) return json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing from Cloudflare Preview Secrets.", code: "missing_supabase_service_key" }, 503);
+  if (!serviceKey) return json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing from Cloudflare environment secrets.", code: "missing_supabase_service_key" }, 503);
   const authorization = request.headers.get("authorization") || "";
   const trustedServerCall = authorization === "Bearer " + serviceKey;
   if (!trustedServerCall) {
@@ -87,6 +87,9 @@ export async function onRequestPost({ request, env }) {
     const input = await request.json().catch(() => ({}));
     const currentYear = new Date().getUTCFullYear();
     const seasons = Array.isArray(input.seasons) ? input.seasons : Array.from({ length: 5 }, (_, i) => currentYear - 4 + i);
+    const requestedLeagueId = input.league_id == null ? null : Number(input.league_id);
+    const targetLeagues = requestedLeagueId == null ? LEAGUES : LEAGUES.filter((league) => league.id === requestedLeagueId);
+    if (!targetLeagues.length) return json({ error: "league_id is not in the approved archive scope.", code: "invalid_league" }, 400);
     if (!seasons.length || seasons.length > 5 || seasons.some((year) => !Number.isInteger(year) || year < currentYear - 4 || year > currentYear)) {
       return json({ error: "seasons must contain one to five years within the latest five-season window.", code: "invalid_seasons" }, 400);
     }
@@ -98,7 +101,7 @@ export async function onRequestPost({ request, env }) {
     const totals = { seasons: 0, competitions: 0, teams: 0, fixtures: 0, results: 0, api_requests: 0 };
     const failures = [];
 
-    for (const league of LEAGUES) {
+    for (const league of targetLeagues) {
       const competitions = await supabaseRequest(
         "competitions?code=eq." + encodeURIComponent(league.code) + "&select=id,sport_id&limit=1",
         serviceKey
@@ -130,7 +133,7 @@ export async function onRequestPost({ request, env }) {
           const fixtures = Array.isArray(provider.response) ? provider.response : [];
           const paging = Number(provider.paging?.total || 1);
           const allFixtures = [...fixtures];
-          for (let page = 2; page <= Math.min(paging, 5); page++) {
+          for (let page = 2; page <= paging; page++) {
             const extra = await providerGet(
               "/fixtures?league=" + league.id + "&season=" + year + "&page=" + page,
               apiKey, year === currentYear ? 600 : 86400
