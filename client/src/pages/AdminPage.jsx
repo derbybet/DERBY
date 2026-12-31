@@ -22,6 +22,8 @@ function PosterManager() {
   const [loadingMatches, setLoadingMatches] = useState(false);
   const [archiveSyncing, setArchiveSyncing] = useState(false);
   const [archiveStatus, setArchiveStatus] = useState("");
+  const [preflightRunning, setPreflightRunning] = useState(false);
+  const [preflightStatus, setPreflightStatus] = useState(null);
   const supabase = getSupabase();
   const loadPosters = useCallback(async () => {
     setLoadingPosters(true);
@@ -73,6 +75,30 @@ function PosterManager() {
     return () => { alive = false; };
   }, [sportKey]);
   
+    const checkFootballArchive = async () => {
+    if (preflightRunning || archiveSyncing) return;
+    setPreflightRunning(true);
+    setPreflightStatus(null);
+    try {
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!session?.access_token) throw new Error("ابتدا با حساب مدیرکل وارد شوید.");
+      const response = await fetch("/api/ingest-api-football", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "Accept": "application/json" },
+        body: JSON.stringify({ action: "preflight" })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "بررسی دسترسی ناموفق بود.");
+      setPreflightStatus(payload);
+      if (!payload.all_leagues_available) setArchiveStatus("هنوز آرشیو را اجرا نکن؛ دست‌کم یک لیگ یا فصل نیاز به بررسی دارد.");
+    } catch (error) {
+      setPreflightStatus({ error: error?.message || "بررسی ناموفق بود." });
+    } finally {
+      setPreflightRunning(false);
+    }
+  };
+
     const syncFootballArchive = async () => {
     if (archiveSyncing) return;
     setArchiveSyncing(true);
@@ -187,9 +213,18 @@ function PosterManager() {
       <div style={{margin:"14px 0",padding:14,border:"1px solid #35445c",borderRadius:10,background:"#111d31"}}>
         <strong style={{display:"block",marginBottom:6}}>آرشیو آماری فوتبال DerbyBet</strong>
         <p className="db-poster-admin-help">دریافت دو فصل اخیرِ قابل دسترسی برای لیگ‌های انگلیس، اسپانیا، آلمان، فرانسه، ایتالیا و ایران. این عملیات فقط با اقدام مدیر اجرا می‌شود و با رفرش سایت تکرار نمی‌شود.</p>
-        <button type="button" disabled={archiveSyncing} onClick={syncFootballArchive} style={{padding:"10px 16px",borderRadius:8,border:0,background:archiveSyncing?"#45536a":"#2563eb",color:"#fff",fontWeight:700,cursor:archiveSyncing?"wait":"pointer"}}>
-          {archiveSyncing ? "در حال دریافت آرشیو…" : "دریافت آرشیو دو فصل"}
+        <button type="button" disabled={preflightRunning || archiveSyncing} onClick={checkFootballArchive} style={{padding:"10px 16px",borderRadius:8,border:"1px solid #5b8bd8",background:preflightRunning?"#45536a":"#172b49",color:"#fff",fontWeight:700,cursor:preflightRunning?"wait":"pointer"}}>
+          {preflightRunning ? "در حال بررسی اتصال و فصل‌ها…" : "بررسی دسترسی و فصل‌ها"}
         </button>
+        {preflightStatus && <div className="db-poster-admin-help" role="status" style={{marginTop:10}}>
+          {preflightStatus.error ? <p>{preflightStatus.error}</p> : <>
+            <p>درخواست‌های بررسی‌شده: {Number(preflightStatus.api_calls_made || 0)} · وضعیت اشتراک: {preflightStatus.account?.subscription?.plan || preflightStatus.account?.subscription?.tier || "دریافت شد"} · مصرف روزانه: {preflightStatus.account?.requests?.current ?? "نامشخص"} از {preflightStatus.account?.requests?.limit_day ?? "نامشخص"}</p>
+            {(preflightStatus.leagues || []).map(league => <p key={league.id} style={{margin:"4px 0"}}>
+              {league.name || league.code}: {league.error ? "خطا: " + league.error : (league.requested_seasons || []).map(s => s.year + (s.available ? " ✓" : " ✕")).join("، ")}
+            </p>)}
+            <strong>{preflightStatus.all_leagues_available ? "فصل‌های موردنیاز در شش لیگ موجودند." : "برخی فصل‌ها در دسترس نیستند؛ آرشیو را اجرا نکن."}</strong>
+          </>}
+        </div>}
         {archiveStatus && <p className="db-poster-admin-help" role="status" style={{marginTop:10}}>{archiveStatus}</p>}
       </div>
       <p className="db-poster-admin-help">ابتدا ورزش و مسابقه را انتخاب کن، سپس پوستر همان مسابقه را بارگذاری کن. با لمس پوستر در صفحه اصلی، جزئیات همان مسابقه باز می‌شود.</p>
