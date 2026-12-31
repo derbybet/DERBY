@@ -86,12 +86,12 @@ export async function onRequestPost({ request, env }) {
   try {
     const input = await request.json().catch(() => ({}));
     const currentYear = new Date().getUTCFullYear();
-    const seasons = Array.isArray(input.seasons) ? input.seasons : Array.from({ length: 5 }, (_, i) => currentYear - 4 + i);
+    const seasons = Array.isArray(input.seasons) ? input.seasons : Array.from({ length: 2 }, (_, i) => currentYear - 3 + i);
     const requestedLeagueId = input.league_id == null ? null : Number(input.league_id);
     const targetLeagues = requestedLeagueId == null ? LEAGUES : LEAGUES.filter((league) => league.id === requestedLeagueId);
     if (!targetLeagues.length) return json({ error: "league_id is not in the approved archive scope.", code: "invalid_league" }, 400);
-    if (!seasons.length || seasons.length > 5 || seasons.some((year) => !Number.isInteger(year) || year < currentYear - 4 || year > currentYear)) {
-      return json({ error: "seasons must contain one to five years within the latest five-season window.", code: "invalid_seasons" }, 400);
+    if (!seasons.length || seasons.length > 2 || seasons.some((year) => !Number.isInteger(year) || year < currentYear - 3 || year > currentYear - 2)) {
+      return json({ error: "seasons must contain one or two years within the latest two seasons available on the free-tier window.", code: "invalid_seasons" }, 400);
     }
 
     const sources = await supabaseRequest("data_sources?code=eq.api_football&select=id&limit=1", serviceKey);
