@@ -197,11 +197,17 @@ export async function onRequestPost({ request, env }) {
             .map((item) => {
               const fixture = fixtureIds.get(String(item.fixture?.id));
               if (!fixture) return null;
-              const homeScore = item.goals?.home;
-              const awayScore = item.goals?.away;
+              const homeScore = item.goals?.home ?? null;
+              const awayScore = item.goals?.away ?? null;
               const homeTeamId = teamIds.get(String(item.teams?.home?.id));
               const awayTeamId = teamIds.get(String(item.teams?.away?.id));
-              const winner = homeScore > awayScore ? homeTeamId : awayScore > homeScore ? awayTeamId : null;
+              const isPenaltyDecision = String(item.fixture?.status?.short || "").toUpperCase() === "PEN";
+              const decisionHomeScore = isPenaltyDecision ? item.score?.penalty?.home : homeScore;
+              const decisionAwayScore = isPenaltyDecision ? item.score?.penalty?.away : awayScore;
+              const winner = Number.isFinite(decisionHomeScore) && Number.isFinite(decisionAwayScore)
+                ? decisionHomeScore > decisionAwayScore ? homeTeamId
+                  : decisionAwayScore > decisionHomeScore ? awayTeamId : null
+                : null;
               return {
                 fixture_id: fixture.id,
                 home_score: homeScore,
