@@ -420,7 +420,18 @@ export default function PartnerHome() {
           <div className="db-section-foot"><CircleHelp size={14}/> {t("Match fixtures and available odds are supplied by PropLine; coverage and refresh timing depend on the sport, market and provider.")} <a href="https://parlay-api.com/" target="_blank" rel="noreferrer">{t("Source: PropLine")}</a>.</div>
 
         </section>
-
+        <aside className="db-betslip-panel" aria-label="برگه انتخاب‌ها">
+          <div className="db-betslip-panel-head"><div><span>DERBYBET · BET SLIP</span><h2>برگه انتخاب‌ها</h2></div><b>{slip.length}</b></div>
+          {!slip.length ? <div className="db-betslip-empty"><span>＋</span><b>هنوز انتخابی ندارید</b><small>برای افزودن گزینه، یکی از ضرایب مسابقه را انتخاب کنید.</small></div> : <>
+            <div className="db-betslip-panel-items">{slip.map((item) => <div className="db-betslip-panel-item" key={item.id}><div><b>{item.match}</b><span>{item.selection}</span><strong>{Number(item.odd).toFixed(2)}</strong></div><button type="button" aria-label="حذف انتخاب" onClick={() => { setSlipConfirmed(false); setSlip((old) => old.filter((x) => x.id !== item.id)); }}>×</button></div>)}</div>
+            <div className="db-betslip-panel-total"><span>ضریب ترکیبی</span><b>{slip.reduce((total, item) => total * Number(item.odd), 1).toFixed(2)}</b></div>
+            <label className="db-betslip-panel-label" htmlFor="db-demo-stake-desktop">مبلغ موردنظر (ریال)</label>
+            <input id="db-demo-stake-desktop" className="db-betslip-panel-input" type="text" inputMode="numeric" placeholder="مبلغ را وارد کنید" value={slipStake ? Number(slipStake).toLocaleString("en-US").replace(/,/g, "/") : ""} disabled={slipConfirmed} onChange={(e) => { setSlipStake(e.target.value.replace(/[^0-9]/g, "")); setSlipConfirmed(false); }} />
+            {Number(slipStake) > 0 && <div className="db-betslip-panel-calc"><div><span>سود احتمالی</span><b>{Math.round(Number(slipStake) * (slip.reduce((total, item) => total * Number(item.odd), 1) - 1)).toLocaleString("en-US")} ریال</b></div><div><span>بازگشت احتمالی</span><b>{Math.round(Number(slipStake) * slip.reduce((total, item) => total * Number(item.odd), 1)).toLocaleString("en-US")} ریال</b></div></div>}
+            {slipConfirmed ? <div className="db-betslip-panel-success"><b>✓ ثبت آزمایشی انجام شد</b><button type="button" onClick={() => navigate("/user/bets")}>مشاهده سابقه</button></div> : <button className="db-betslip-panel-submit" type="button" disabled={!(Number(slipStake)>=1000) || slipSubmitting} onClick={confirmSlip}>{slipSubmitting ? "در حال ثبت…" : "تأیید و ثبت آزمایشی"}</button>}
+          </>}
+          <small className="db-betslip-panel-note">فقط اعتبار آزمایشی؛ بدون پول واقعی یا پرداخت.</small>
+        </aside>
       </section>
       <section className="db-about-band" id="about"><div className="db-about-copy"><span className="db-section-kicker">ABOUT DERBYBET</span><h2>تجربه‌ای ساده‌تر برای دنبال‌کردن ورزش</h2><p>در DerbyBet می‌توانید مسابقات، زمان شروع بازی‌ها و ضرایب ارائه‌شده را در محیطی یکپارچه دنبال کنید. اطلاعات مسابقات و قیمت‌ها توسط ارائه‌دهنده داده ورزشی تأمین می‌شود و ممکن است تغییر کند.</p></div><div className="db-about-feature"><span className="db-about-feature-mark">DB</span><div><b>اطلاعات ورزشی در یک نگاه</b><small>مسابقات، نتایج زنده و بازارهای در دسترس</small></div></div><div className="db-about-points"><span>نمایش مسابقات و برنامه بازی‌ها</span><span>بروزرسانی خودکار اطلاعات</span><span>دسترسی به جزئیات بازارهای هر مسابقه</span></div></section>
     </main>
