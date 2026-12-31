@@ -60,22 +60,25 @@ export async function onRequestPost({ request, env }) {
   const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!serviceKey) return json({ error: "SUPABASE_SERVICE_ROLE_KEY is missing from Cloudflare Preview Secrets.", code: "missing_supabase_service_key" }, 503);
   const authorization = request.headers.get("authorization") || "";
-  if (!authorization.startsWith("Bearer ")) {
-    return json({ error: "Sign in as a DerbyBet administrator to run archive ingestion.", code: "unauthorized" }, 401);
-  }
-  const authResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
-    headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": authorization, "Accept": "application/json" }
-  });
-  const authUser = await authResponse.json().catch(() => ({}));
-  if (!authResponse.ok || !authUser?.id) {
-    return json({ error: "Your session is invalid or has expired.", code: "invalid_session" }, 401);
-  }
-  const profileRows = await supabaseRequest(
-    "profiles?id=eq." + encodeURIComponent(authUser.id) + "&select=role&limit=1",
-    serviceKey
-  );
-  if (profileRows?.[0]?.role !== "super_admin") {
-    return json({ error: "Only a super administrator can import the sports archive.", code: "admin_required" }, 403);
+  const trustedServerCall = authorization === "Bearer " + serviceKey;
+  if (!trustedServerCall) {
+    if (!authorization.startsWith("Bearer ")) {
+      return json({ error: "Sign in as a DerbyBet administrator to run archive ingestion.", code: "unauthorized" }, 401);
+    }
+    const authResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": authorization, "Accept": "application/json" }
+    });
+    const authUser = await authResponse.json().catch(() => ({}));
+    if (!authResponse.ok || !authUser?.id) {
+      return json({ error: "Your session is invalid or has expired.", code: "invalid_session" }, 401);
+    }
+    const profileRows = await supabaseRequest(
+      "profiles?id=eq." + encodeURIComponent(authUser.id) + "&select=role&limit=1",
+      serviceKey
+    );
+    if (profileRows?.[0]?.role !== "super_admin") {
+      return json({ error: "Only a super administrator can import the sports archive.", code: "admin_required" }, 403);
+    }
   }
   const apiKey = env.API_FOOTBALL_KEY;
   if (!apiKey) return json({ error: "API_FOOTBALL_KEY is missing from Cloudflare Secrets.", code: "missing_api_key" }, 503);
