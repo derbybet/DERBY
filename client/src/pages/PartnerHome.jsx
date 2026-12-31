@@ -193,23 +193,10 @@ export default function PartnerHome() {
   const [posterIndex, setPosterIndex] = useState(0);
   const [posters, setPosters] = useState([]);
   const [posterMatchData, setPosterMatchData] = useState(null);
-  const [showAuthActions, setShowAuthActions] = useState(false);
 
   useEffect(() => {
     try { localStorage.setItem("derbybet-slip-v1", JSON.stringify(slip)); } catch (error) { console.warn("Could not persist bet slip:", error); }
   }, [slip]);
-
-  useEffect(() => {
-    const supabase = getSupabase();
-    let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (alive) setShowAuthActions(!data?.session?.user);
-    });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (alive) setShowAuthActions(!session?.user);
-    });
-    return () => { alive = false; subscription.unsubscribe(); };
-  }, []);
 
   useEffect(() => {
     let alive = true;
