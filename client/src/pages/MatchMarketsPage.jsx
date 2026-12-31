@@ -226,8 +226,7 @@ export default function MatchMarketsPage() {
           
           {match && <div className="db-market-category-nav" role="tablist" aria-label="دسته‌بندی بازارها">
             {marketCategories.map((category) => {
-              const count = category.count;
-              return <button key={category.id} type="button" role="tab" aria-selected={activeCategory === category.id} className={effectiveCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.label}<small>{category.count.toLocaleString(language === "fa" ? "fa-IR" : "en-US")}</small></button>;
+              return <button key={category.id} type="button" role="tab" aria-selected={effectiveCategory === category.id} className={effectiveCategory === category.id ? "active" : ""} onClick={() => setActiveCategory(category.id)}>{category.label}<small>{category.count.toLocaleString(language === "fa" ? "fa-IR" : "en-US")}</small></button>;
             })}
           </div>}
           {matchFinished && <div className="db-empty">این مسابقه به پایان رسیده و ثبت انتخاب جدید برای آن غیرفعال است.</div>}
