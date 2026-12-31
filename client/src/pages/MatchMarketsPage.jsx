@@ -63,7 +63,7 @@ export default function MatchMarketsPage() {
   const [slipConfirmed, setSlipConfirmed] = useState(false);
   const [slipSubmitting, setSlipSubmitting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [activeCategory, setActiveCategory] = useState("result");
+  const [activeCategory, setActiveCategory] = useState("all");
   const [teamLogos, setTeamLogos] = useState({});
 
   useEffect(() => {
