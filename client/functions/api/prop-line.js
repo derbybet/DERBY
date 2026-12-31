@@ -201,7 +201,7 @@ function errorResponse(error) {
     retry_after: error?.provider?.retry_after_seconds || null
   }, status >= 400 && status < 600 ? status : 502);
 }
-export async function onRequestGet({ request, env }) {
+async function handleRequestGet({ request, env }) {
   const key = env.PROPLINE_API_KEY;
   if (!key) return json({ error: "PROPLINE_API_KEY is missing from Cloudflare Secrets.", code: "missing_api_key" }, 503);
   const url = new URL(request.url);
@@ -323,5 +323,77 @@ export async function onRequestGet({ request, env }) {
     return json({ error: "Unsupported mode." }, 400);
   } catch (error) {
     return errorResponse(error);
+  }
+}
+
+
+// Cache the normalized API response at Cloudflare's edge so page reloads,
+// multiple visitors and match-detail opens reuse the same result.
+const inFlightRequests = new Map();
+
+function responseCacheTtl(request) {
+  const mode = new URL(request.url).searchParams.get("mode") || "sports";
+  if (mode === "sports") return 3600;
+  if (mode === "events" || mode === "match-detail" || mode === "summary") return 600;
+  return 0;
+}
+
+export async function onRequestGet(context) {
+  const { request } = context;
+  const ttl = responseCacheTtl(request);
+  const edgeCache = globalThis.caches?.default;
+  if (!ttl || !edgeCache || request.method !== "GET") {
+    return handleRequestGet(context);
+  }
+
+  const cacheKey = new Request(request.url, { method: "GET" });
+  try {
+    const cached = await edgeCache.match(cacheKey);
+    if (cached) {
+      const headers = new Headers(cached.headers);
+      headers.set("cache-control", "no-store");
+      headers.set("x-derbybet-edge-cache", "HIT");
+      return new Response(cached.body, {
+        status: cached.status,
+        statusText: cached.statusText,
+        headers
+      });
+    }
+  } catch {
+    // Continue to the provider if the edge cache is temporarily unavailable.
+  }
+
+  const key = cacheKey.url;
+  if (inFlightRequests.has(key)) {
+    const shared = await inFlightRequests.get(key);
+    return shared.clone();
+  }
+
+  const pending = (async () => {
+    const response = await handleRequestGet(context);
+    if (response.ok) {
+      try {
+        const headers = new Headers(response.headers);
+        headers.set("cache-control", "public, max-age=" + ttl);
+        headers.set("x-derbybet-edge-cache", "MISS");
+        const stored = new Response(await response.clone().arrayBuffer(), {
+          status: response.status,
+          statusText: response.statusText,
+          headers
+        });
+        await edgeCache.put(cacheKey, stored);
+      } catch {
+        // A cache write failure must not block valid sports data.
+      }
+    }
+    return response;
+  })();
+
+  inFlightRequests.set(key, pending);
+  try {
+    const response = await pending;
+    return response.clone();
+  } finally {
+    inFlightRequests.delete(key);
   }
 }
