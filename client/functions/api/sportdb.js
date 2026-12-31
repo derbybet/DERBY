@@ -108,7 +108,6 @@ function normalizeMarkets(event, sport) {
   const books = Array.isArray(event.bookmakers) ? event.bookmakers : [];
   const allowed = new Set(["h2h","totals","spreads","alternate_totals","alternate_spreads","h2h_h1","totals_h1","spreads_h1","team_totals"]);
   const byMarket = new Map();
-  const eventLive = Boolean(event.is_live || event.in_play || /^(live|in_play|in-play)$/i.test(String(event.status || "")));
   const home = String(event.home_team || "").trim();
   const away = String(event.away_team || "").trim();
   if (!home || !away) return [];
