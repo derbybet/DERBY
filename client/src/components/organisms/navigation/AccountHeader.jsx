@@ -48,21 +48,21 @@ export default function AccountHeader() {
     ? `${Math.floor(memberId / 1000)}.${String(memberId % 1000).padStart(3, "0")}`
     : "—";
   return <div className="db-global-accountbar" dir="ltr">
-    <Link to="/account" className="db-global-user" title="Account settings">
-      <UserRound size={16}/>
-      <span className="db-global-user-copy"><small>شناسه: {memberIdLabel}</small><b>{account.name}</b></span>
+    <Link to="/balance" className="db-global-balance" title="کیف پول">
+      <Wallet size={18}/>
+      <span><small>کیف پول</small><b>{formatCurrencyFromIRR(account.balanceIrr, account.currency)}</b></span>
     </Link>
     <label className="db-language-switch" aria-label="Website language">
-      <Languages size={15}/>
+      <Languages size={17}/>
       <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label="Website language">
         {LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.code.toUpperCase()} · {item.label}</option>)}
       </select>
     </label>
-    <Link to="/balance" className="db-global-balance" title="Open demo wallet">
-      <Wallet size={16}/>
-      <span><small>DEMO BALANCE</small><b>{formatCurrencyFromIRR(account.balanceIrr, account.currency)}</b></span>
+    <Link to="/account" className="db-global-user" title="Account settings">
+      <UserRound size={18}/>
+      <span className="db-global-user-copy"><small>شناسه: {memberIdLabel}</small><b>{account.name}</b></span>
     </Link>
-    <button className="db-global-logout" type="button" title="Sign out" onClick={async () => { await getSupabase().auth.signOut(); setAccount(null); }}>
+    <button className="db-global-logout" type="button" title="Sign out" aria-label="Sign out" onClick={async () => { await getSupabase().auth.signOut(); setAccount(null); }}>
       <LogOut size={15}/>
     </button>
   </div>;
