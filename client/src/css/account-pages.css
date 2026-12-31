@@ -221,3 +221,7 @@ body{padding-top:108px}
  .db-site-mobile-menu{top:54px;right:0;bottom:0;width:min(82vw,330px);max-height:none;border-radius:0 0 0 0;transform:translateX(110%);opacity:1}
  .db-site-mobile-menu.is-open{transform:translateX(0)}
 }
+
+/* Collapse the reserved account row for signed-out visitors. */
+body:not(:has(.db-global-accountbar)){padding-top:56px}
+@media(max-width:760px){body:not(:has(.db-global-accountbar)){padding-top:54px}}
